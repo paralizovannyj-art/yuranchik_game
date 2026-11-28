@@ -1,4 +1,4 @@
-"""AO окружения в цвета вершин (приём из разбора DemiDevi, docs/design/ps2-style/ps2-environment-vertex-colors-demidevi.md).
+"""AO окружения в цвета вершин (приём из разбора DemiDevi, .claude/skills/ps2-style/SKILL.md).
 
 Берёт готовую игровую модель (.gltf), ставит её туда, где дом стоит в district.blend (соседи и земля
 дают затенение), запекает Cycles AO в атрибут цвета вершин, ослабляет (FLOOR) и экспортирует обратно
