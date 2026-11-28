@@ -38,7 +38,8 @@ const FINGERS_R := [VB + "R_Finger0", VB + "R_Finger01", VB + "R_Finger02", VB +
 		VB + "R_Finger32", VB + "R_Finger4", VB + "R_Finger41", VB + "R_Finger42"]
 const ARM_R := [VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_R
 ## Хват молотка (как оружие в GMod: хват задаёт предмет, а не клип): пока молоток в руке, пальцы правой
-## кисти стоят в позе покоя модели — в ней они обхватывают рукоять. Клип позы собирается в _grip_clip.
+## кисти стоят в позе HammerGrip — клип модели yurchik.gltf (tools/blender/gmod_hands_yurchik.py), пальцы
+## обхватывают рукоять. Кисть и пальцы у Юрчика — как у модели GMod, в покое пальцы чуть согнуты.
 const GRIP_CLIP := "HammerGrip"
 ## пальцы клавиш (DESK_TAPS) → номер пальца ValveBiped
 const FINGER_NO := {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
@@ -200,9 +201,6 @@ func _ready() -> void:
 				if n != &"RESET" and not all.has_animation(n):
 					all.add_animation(n, ml.get_animation(n))
 			_anim.remove_animation_library(ln)
-	var grip := _grip_clip(root, lib)
-	if grip:
-		all.add_animation(GRIP_CLIP, grip)
 	_anim.add_animation_library("", all)
 	var hn := root.find_children("Hammer", "Node3D", true, false)
 	_hammer = hn[0] as Node3D if not hn.is_empty() else null
@@ -232,35 +230,6 @@ func _ready() -> void:
 		_lean_mod = YurchikLean.new()
 		_lean_mod.name = "Lean"
 		(sk[0] as Skeleton3D).add_child(_lean_mod)
-
-
-## Поза хвата: пальцы правой кисти в покое модели (там они сжаты на рукояти молотка). Пути дорожек — как у Idle.
-func _grip_clip(root: Node, lib: AnimationLibrary) -> Animation:
-	var sk := root.get_node_or_null("Yurchik/Skeleton3D") as Skeleton3D
-	if sk == null or not lib.has_animation("Idle"):
-		return null
-	var ref := lib.get_animation("Idle")
-	var prefix := ""
-	for i in ref.get_track_count():
-		var p := str(ref.track_get_path(i))
-		if p.contains(":" + VB):
-			prefix = p.substr(0, p.find(":") + 1)
-			break
-	var a := Animation.new()
-	a.length = 1.0
-	a.loop_mode = Animation.LOOP_LINEAR
-	for n: String in FINGERS_R:
-		var b := sk.find_bone(n)
-		if b < 0:
-			continue
-		var rest := sk.get_bone_rest(b)
-		var t := a.add_track(Animation.TYPE_POSITION_3D)
-		a.track_set_path(t, NodePath(prefix + n))
-		a.position_track_insert_key(t, 0.0, rest.origin)
-		t = a.add_track(Animation.TYPE_ROTATION_3D)
-		a.track_set_path(t, NodePath(prefix + n))
-		a.rotation_track_insert_key(t, 0.0, rest.basis.get_rotation_quaternion())
-	return a
 
 
 func _filter(node: AnimationNode, bones: Array, ref_clip := "Idle") -> void:

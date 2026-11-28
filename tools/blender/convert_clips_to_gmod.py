@@ -13,11 +13,14 @@
 #   новая = старая_в_кадре · (rest импортированной)⁻¹ · rest новой.
 # Новые кости (Spine1, Spine2, Spine4, Neck1, ключицы, Toe0) стоят в покое относительно родителя —
 # вместе это ровно то же движение, что было (ничего не перепостановлено).
+# Кисть и пальцы с 2026-11-28 — как у модели GMod (gmod_hands_yurchik.py), их кости стоят иначе: они
+# повторяют оси старых костей (направление фаланги + нормаль ладони), см. hand_q0.
+# yurchik.gltf (модель + Interact, Throw, HammerGrip) пишет export_model.
 #
 # Запуск в живом Blender (Blender MCP), открыт tools/blender/yurchik_v3.blend (Юрчик уже на скелете GMod):
 #   ns = {"YUR_ROOT": r"<проект>", "YUR_SRC": {...}}; exec(open(r"<проект>\tools\blender\convert_clips_to_gmod.py", encoding="utf-8").read(), ns)
 # YUR_SRC — откуда брать старые файлы (по умолчанию — из git: старые версии лежат в истории, см. GMOD_ANIMATIONS.md).
-import bpy, os
+import bpy, os, re
 from mathutils import Matrix
 
 ROOT = globals().get("YUR_ROOT", r"C:\Users\mrs\Documents\yuranchik_game")
@@ -35,6 +38,40 @@ def vb_name(n):
     if base in VB_FINGER:
         return VB + side + "_Finger" + VB_FINGER[base] + ("" if s == "1" else str(int(s) - 1))
     return VB + side + "_" + {"Shin": "Calf"}.get(base, base)
+
+
+HAND_RE = re.compile(r"_(L|R)_(Hand|Finger)")
+
+
+def palm_normal(head, side):
+    """Нормаль ладони по костяшкам (как в retarget_gmod_yurchik.py)."""
+    p = VB + side + "_"
+    return (head(p + "Finger1") - head(p + "Finger4")).cross(head(p + "Finger2") - head(p + "Hand")).normalized()
+
+
+def frame(d, n):
+    x = d.normalized()
+    z = (n - x * n.dot(x)).normalized()
+    return Matrix((x, z.cross(x), z)).transposed()
+
+
+def hand_q0(src, dst, mapped):
+    """С 2026-11-28 кисти и пальцы — как у модели GMod (gmod_hands_yurchik.py): кости пальцев стоят и смотрят
+    иначе, чем старые. Кость кисти/пальца повторяет не поворот старой кости, а её оси: направление кости и
+    нормаль ладони. q0[новая] — поворот от осей новой кости в покое к осям старой."""
+    q0 = {}
+    sb, db = src.data.bones, dst.data.bones
+    sh = lambda n: sb[mapped[n]].head_local
+    dh = lambda n: db[n].head_local
+    for n in mapped:
+        if not HAND_RE.search(n):
+            continue
+        side = n[len(VB)]
+        o = mapped[n]
+        fs = frame(sb[o].tail_local - sb[o].head_local, palm_normal(sh, side))
+        fd = frame(db[n].tail_local - db[n].head_local, palm_normal(dh, side))
+        q0[n] = fs @ fd.inverted()
+    return q0
 
 
 def import_old(path):
@@ -76,6 +113,7 @@ def bake(dst, src, act):
     mapped = {vb_name(n): n for n in rest_imp}
     missing = [n for n in mapped if n not in rest_new]
     assert not missing, missing
+    q0 = hand_q0(src, dst, mapped)
     frames = []
     for f in range(f0, f1 + 1):
         sc_src.frame_set(f)
@@ -91,7 +129,16 @@ def bake(dst, src, act):
         world = {}
         for n in order:
             b = bones[n]
-            if n in mapped:
+            if n in q0:
+                o = mapped[n]
+                rot = (fr[o].to_3x3() @ rest_imp[o].to_3x3().inverted() @ q0[n] @ rest_new[n].to_3x3()).to_4x4()
+                if b.parent is not None and b.parent.name in q0:     # фаланга — от своего родителя
+                    rel = rest_new[b.parent.name].inverted() @ rest_new[n]
+                    head = (world[b.parent.name] @ rel).translation
+                else:
+                    head = (fr[o] @ rest_imp[o].inverted() @ rest_new[n]).translation
+                world[n] = Matrix.Translation(head) @ rot
+            elif n in mapped:
                 o = mapped[n]
                 world[n] = fr[o] @ rest_imp[o].inverted() @ rest_new[n]
             else:
@@ -122,6 +169,32 @@ def export(sc, arm, body, ham, path, single=False):
         bpy.ops.export_scene.gltf(
             filepath=path, use_selection=True, use_active_scene=True, export_format='GLB',
             export_apply=False, export_skins=True, export_materials='NONE', export_image_format='NONE',
+            export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
+            export_frame_step=1, export_optimize_animation_size=True, export_anim_single_armature=True,
+            export_def_bones=False, export_reset_pose_bones=True, export_bake_animation=False)
+    finally:
+        for o, n in keep.items():
+            o.name = n
+
+
+def export_model(sc, arm, body, ham, path, extra=()):
+    """assets/models/characters/yurchik.gltf: модель + свои клипы (NLA-дорожки) + extra — действия вроде
+    HammerGrip (поза хвата молотка, gmod_hands_yurchik.py), их кладём дорожками с тем же именем."""
+    dad = arm.animation_data or arm.animation_data_create()
+    for name in extra:
+        act = bpy.data.actions[name]
+        tr = dad.nla_tracks.new(); tr.name = name; tr.mute = True
+        st = tr.strips.new(name, int(act.frame_range[0]), act); st.name = name
+    for o in sc.objects:
+        o.select_set(o in (arm, body, ham))
+    bpy.context.view_layer.objects.active = arm
+    keep = {o: o.name for o in (arm, body, ham)}
+    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")):
+        o.name = n
+    try:
+        bpy.ops.export_scene.gltf(
+            filepath=path, use_selection=True, use_active_scene=True, export_format='GLTF_SEPARATE',
+            export_keep_originals=True, export_apply=False, export_skins=True,
             export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
             export_frame_step=1, export_optimize_animation_size=True, export_anim_single_armature=True,
             export_def_bones=False, export_reset_pose_bones=True, export_bake_animation=False)
