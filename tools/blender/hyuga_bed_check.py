@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Проверка позы сна Хьюги на диване Юрчика — в открытом Blender, после build_hyuga.py.
-# Импортирует диван, плед и подушку (assets/models/yurchik_room/*.gltf) в сцену «Hyuga», в коллекцию «HyugaBed»,
+# Импортирует диван, плед и подушку (assets/models/locations/yurchik_room/*.gltf) в сцену «Hyuga», в коллекцию «HyugaBed»,
 # и ставит их вокруг собаки ровно так, как они стоят в игре: позиции и повороты читаются из
 # scenes/levels/stairwell.tscn (узлы YurchikRoom/Sofa, SofaBlanket, Pillow относительно узла Hyuga).
 # Собака остаётся в начале координат — мебель ставится в её систему (корень «HyugaBedRoot» = обратная к Hyuga).
@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(globals().get("__file__") or __file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 TSCN = os.path.join(ROOT, "scenes", "levels", "stairwell.tscn")
-ROOM = os.path.join(ROOT, "assets", "models", "yurchik_room")
+ROOM = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room")
 PARTS = {"Sofa": "sofa.gltf", "SofaBlanket": "sofa_blanket.gltf", "Pillow": "pillow.gltf"}
 COLL = "HyugaBed"
 C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))      # Godot → Blender

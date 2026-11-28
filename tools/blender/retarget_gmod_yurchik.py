@@ -438,7 +438,7 @@ def export():
     for o in sc.objects:
         o.select_set(o in (arm, body, ham))
     bpy.context.view_layer.objects.active = arm
-    # те же имена узлов, что в assets/models/yurchik.gltf — пути дорожек анимаций совпадают
+    # те же имена узлов, что в assets/models/characters/yurchik.gltf — пути дорожек анимаций совпадают
     for o, n in ((arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")):
         o.name = n
     os.makedirs(OUT_DIR, exist_ok=True)

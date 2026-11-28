@@ -1,7 +1,7 @@
 # Анимации Garry's Mod на Юрчике
 
 Анимации игрока Garry's Mod (SMD, скелет ValveBiped) перенесены на скелет Юрчика v3.
-Почти все анимации Юрчика — отсюда. В самой модели `assets/models/yurchik.gltf` остались только
+Почти все анимации Юрчика — отсюда. В самой модели `assets/models/characters/yurchik.gltf` остались только
 три старых клипа из Quaternius UAL: `Interact`, `Throw`, `Push` (их переносит
 `tools/blender/retarget_ual_yurchik.py`, список — `YURCHIK_KEEP`). `yurchik_anim.gd` собирает клипы
 модели и GMod в одну библиотеку без имени, поэтому все клипы зовутся просто `Idle`, `PunchA`, `Throw`. Источник и авторы указаны в

@@ -20,7 +20,7 @@
 #
 # Запуск (из корня проекта, Blender 5.2+):
 #   blender -b tools/blender/yurchik_v3.blend --python tools/blender/retarget_ual_yurchik.py
-# Скрипт перезаписывает клипы в yurchik_v3.blend и экспортирует assets/models/yurchik.gltf
+# Скрипт перезаписывает клипы в yurchik_v3.blend и экспортирует assets/models/characters/yurchik.gltf
 # (модель + три клипа). Если пересобрать модель build_yurchik_v3.py — запустить этот скрипт снова.
 import bpy, os, sys, json, math
 from mathutils import Matrix, Vector, Quaternion
@@ -30,7 +30,7 @@ SRCS = {
     "UAL1": os.path.join(ROOT, "tools", "blender", "ual", "UAL1_Standard.glb"),
     "UAL2": os.path.join(ROOT, "tools", "blender", "ual", "UAL2_Standard.glb"),
 }
-OUT = os.path.join(ROOT, "assets", "models", "yurchik.gltf")
+OUT = os.path.join(ROOT, "assets", "models", "characters", "yurchik.gltf")
 YURCHIK_KEEP = ["Interact", "Throw", "Push"]   ## какие клипы остаются в yurchik.gltf (остальное у Юрчика — из GMod)
 FPS = 30
 

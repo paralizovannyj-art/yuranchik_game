@@ -8,7 +8,7 @@
 #   2) через Blender MCP: exec(open(r"<путь>\tools\blender\build_desk_clutter.py", encoding="utf-8").read(),
 #                              {"__file__": r"<путь>\tools\blender\build_desk_clutter.py", "__name__": "__main__"})
 #      (строит всё в своей сцене DeskClutter, остальные сцены не трогает)
-# Результат: assets/models/yurchik_room/{desk_bottle_tall,desk_bottle_short,mug,bowl}.gltf — те же файлы, что и раньше,
+# Результат: assets/models/locations/yurchik_room/{desk_bottle_tall,desk_bottle_short,mug,bowl}.gltf — те же файлы, что и раньше,
 # точка опоры там же (узлы в stairwell.tscn не двигаются). Предмет строится вокруг своей точки опоры ANCHOR (Godot).
 #
 # Материалы: DcAtlas — непрозрачное (этикетки, крышки, кружка, миска), DcSteel — ложка (двусторонняя),
@@ -24,7 +24,7 @@ import desk_clutter_textures as T
 importlib.reload(T)
 
 TEX = os.path.join(ROOT, "assets", "textures")
-ITEM_DIR = os.path.join(ROOT, "assets", "models", "yurchik_room")
+ITEM_DIR = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room")
 SCENE = "DeskClutter"
 SZ = T.SIZE
 

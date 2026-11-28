@@ -8,7 +8,7 @@
 #   blender -b --factory-startup --python tools/blender/build_room_door.py
 # или через Blender MCP: exec(open(r"<путь>\tools\blender\build_room_door.py", encoding="utf-8").read())
 #   (скрипт строит всё в своей сцене RoomDoor и не трогает остальные сцены).
-# Результат: assets/textures/rd_*.png, assets/models/room_door.gltf (объект RoomDoor_nocol).
+# Результат: assets/textures/rd_*.png, assets/models/locations/yurchik_room/room_door.gltf (объект RoomDoor_nocol).
 #
 # Начало координат модели — нижний конец оси петель. Створка (закрыта) идёт от петель вдоль +Y на 0.83 м,
 # толщина — вдоль +X (x = 0 — сторона комнаты, x = 0.04 — сторона коридора), высота — вдоль +Z.
@@ -28,7 +28,7 @@ import photo_tex as PT
 _ns = {"NO_MAIN": True}
 exec(compile(open(os.path.join(HERE, "build_yard.py"), encoding="utf-8").read(), "build_yard.py", "exec"), _ns)
 B, mat = _ns["B"], _ns["mat"]
-OUT = os.path.join(ROOT, "assets", "models")
+OUT = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room")
 R = np.random.default_rng(4848)               # грязь и сколы на текстурах
 
 # --- размеры створки ---

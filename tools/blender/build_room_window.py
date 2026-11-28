@@ -9,7 +9,7 @@
 #   blender -b --factory-startup --python tools/blender/build_room_window.py
 # или через Blender MCP: exec(open(r"<путь>\tools\blender\build_room_window.py", encoding="utf-8").read())
 #   (скрипт строит всё в своей сцене RoomWindow и не трогает остальные сцены).
-# Результат: assets/textures/rw_*.png, assets/models/room_window.gltf: RoomWindow (рама, с коллизией при импорте),
+# Результат: assets/textures/rw_*.png, assets/models/locations/yurchik_room/room_window.gltf: RoomWindow (рама, с коллизией при импорте),
 #   RoomWindowSash_nocol (створка, пивот на оси петель) и в ней RoomWindowHandle_nocol (ручка, пивот на шейке).
 # В Godot (stairwell.tscn → RoomWindow) стоит в точке (X0, WY0, WZ0) комнаты = (-10.5, 9.3, -1.76) без поворота.
 #
@@ -31,7 +31,7 @@ import photo_tex as PT
 _ns = {"NO_MAIN": True}
 exec(compile(open(os.path.join(HERE, "build_yard.py"), encoding="utf-8").read(), "build_yard.py", "exec"), _ns)
 B, mat = _ns["B"], _ns["mat"]
-OUT = os.path.join(ROOT, "assets", "models")
+OUT = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room")
 R = np.random.default_rng(5151)
 
 # --- размеры (как в комнате: проём 1.37 x 1.44 м, подоконник на 0.9 м от пола) ---

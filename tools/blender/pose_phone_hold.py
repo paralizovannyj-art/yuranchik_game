@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Поза «Юрчик держит телефон правой рукой» — считается автоматически и уходит в игру (assets/models/phone_hold.json).
+"""Поза «Юрчик держит телефон правой рукой» — считается автоматически и уходит в игру (assets/models/props/phone_hold.json).
 
 Как на референсах (references/hands/hold_photo_glove.webp — главный, hold_game_black.png, hold_game_pink.png):
 телефон стоит вертикально, спинкой в ладони; четыре пальца обхватывают ЛЕВОЕ ребро и голыми кончиками ложатся на
@@ -31,8 +31,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = globals().get("YUR_ROOT") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-POSE_JSON = os.path.join(ROOT, "assets", "models", "phone_hold.json")
-PHONE_GLTF = os.path.join(ROOT, "assets", "models", "phone.gltf")
+POSE_JSON = os.path.join(ROOT, "assets", "models", "props", "phone_hold.json")
+PHONE_GLTF = os.path.join(ROOT, "assets", "models", "props", "phone.gltf")
 PHONE_GD = os.path.join(ROOT, "scripts", "ui", "phone.gd")
 BUILD = os.path.join(ROOT, "tools", "blender", "build_yurchik_v3.py")
 SCENE, SRC_SCENE = "PhonePose", "Yurchik3"

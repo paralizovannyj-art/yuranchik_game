@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://biu7nmbtfy7hv" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/flashlight_spill.gd" id="spill"]
 [ext_resource type="Script" uid="uid://ckgje07njha0j" path="res://scripts/player/yurchik_anim.gd" id="2"]
-[ext_resource type="PackedScene" uid="uid://4f8gmarv2h0" path="res://assets/models/yurchik.gltf" id="3"]
+[ext_resource type="PackedScene" uid="uid://4f8gmarv2h0" path="res://assets/models/characters/yurchik.gltf" id="3"]
 [ext_resource type="Script" uid="uid://cw16t6nceymo5" path="res://scenes/characters/breath_particles.gd" id="4_dyp2m"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]

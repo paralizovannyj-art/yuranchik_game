@@ -20,7 +20,7 @@
 # Запуск — ТОЛЬКО в открытом Blender (через Blender MCP или вкладку Scripting), без temp_override:
 #   exec(open(r"C:\Users\mrs\Documents\yuranchik_game\tools\blender\build_margo.py", encoding="utf-8").read(),
 #        {"YUR_ROOT": r"C:\Users\mrs\Documents\yuranchik_game", "YUR_STAGE": "geo"})
-# YUR_STAGE: "geo" — сетка; "tex" — + текстура; "full" — + скелет, анимации, экспорт assets/models/margo.gltf
+# YUR_STAGE: "geo" — сетка; "tex" — + текстура; "full" — + скелет, анимации, экспорт assets/models/characters/margo.gltf
 # и копия сцены в tools/blender/margo.blend. YUR_PREVIEW = папка — сохранить превью-рендеры туда.
 # Оси Blender: Z вверх, персонаж смотрит в -Y (в Godot это +Z), левая сторона персонажа — +X.
 import bpy, os, math, importlib, sys
@@ -849,7 +849,7 @@ def foot_check(sc, arm):
 def export_gltf(sc, arm, body):
     ensure_ctx(sc, [arm, body], arm)
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(ROOT, "assets", "models", "margo.gltf"), use_selection=True, use_active_scene=True,
+        filepath=os.path.join(ROOT, "assets", "models", "characters", "margo.gltf"), use_selection=True, use_active_scene=True,
         export_format='GLTF_SEPARATE', export_keep_originals=True, export_apply=False, export_skins=True,
         export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
         export_frame_step=1, export_optimize_animation_size=True, export_anim_single_armature=True,
@@ -860,7 +860,7 @@ def export_gltf(sc, arm, body):
 #  Сравнение с Юрчиком и превью
 # =====================================================================================
 def add_yurchik(sc):
-    path = os.path.join(ROOT, "assets", "models", "yurchik.gltf")
+    path = os.path.join(ROOT, "assets", "models", "characters", "yurchik.gltf")
     ensure_ctx(sc)
     before = set(bpy.data.objects); before_ac = set(bpy.data.actions)
     bpy.ops.import_scene.gltf(filepath=path)

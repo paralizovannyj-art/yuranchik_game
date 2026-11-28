@@ -3,16 +3,12 @@
 ## - если в модели есть цвета вершин (запечённый AO), они умножают текстуру;
 ## - для окружения добавляет статические коллизии (персонажам и предметам — нет);
 ## - узлы с «nocol» в имени остаются без коллизии (ступени, перила — по ним ходят через невидимые пандусы);
-## - «провал» под капюшоном Анонима (материал *Void): чистый чёрный — без света, теней, тумана и бликов;
-## - вид из окна (window_view.gltf): без коллизии, материалы заменяются шейдером shaders/window_view.gdshader —
-##   свет запечён в текстуры свечения, свой туман метели; лампы, фонарик и туман подъезда на него не действуют.
+## - «провал» под капюшоном Анонима (материал *Void): чистый чёрный — без света, теней, тумана и бликов.
 @tool
 extends EditorScenePostImport
 
-const NO_COLLISION := ["yurchik.gltf", "character", "sergey", "monkey", "hyuga", "anonim", "item_", "window_view"]   # yurchik_room/*.gltf — предметы комнаты, им коллизия нужна
-const NO_FOG := ["window_view"]
+const NO_COLLISION := ["/characters/", "/items/"]   # персонажи и подбираемые предметы; мебели и стенам локаций коллизия нужна
 const NO_SPECULAR := ["RwGlass"]   # стекло окна в комнате: без блика от лампы (иначе на стекле горит «звезда»)
-const VIEW_SHADER := "res://shaders/window_view.gdshader"
 
 
 func _post_import(scene: Node) -> Object:
@@ -21,17 +17,13 @@ func _post_import(scene: Node) -> Object:
 	for k: String in NO_COLLISION:
 		if k in src:
 			collide = false
-	var fog := true
-	for k: String in NO_FOG:
-		if k in src:
-			fog = false
-	_fix(scene, scene, collide, fog)
+	_fix(scene, scene, collide)
 	return scene
 
 
-func _fix(node: Node, root: Node, collide: bool, fog := true) -> void:
+func _fix(node: Node, root: Node, collide: bool) -> void:
 	for child in node.get_children():
-		_fix(child, root, collide, fog)
+		_fix(child, root, collide)
 	if not node is MeshInstance3D:
 		return
 	var mi := node as MeshInstance3D
@@ -49,13 +41,6 @@ func _fix(node: Node, root: Node, collide: bool, fog := true) -> void:
 			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		if mat.resource_name.ends_with("Void"):
 			_void(mat)
-			continue
-		if not fog:
-			var sm := ShaderMaterial.new()
-			sm.resource_name = mat.resource_name
-			sm.shader = load(VIEW_SHADER)
-			sm.set_shader_parameter("tex", mat.emission_texture if mat.emission_texture else mat.albedo_texture)
-			mesh.surface_set_material(i, sm)
 			continue
 		if mat.emission_texture:
 			mat.emission_enabled = true

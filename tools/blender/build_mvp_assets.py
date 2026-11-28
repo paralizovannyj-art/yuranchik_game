@@ -4,7 +4,9 @@
 #
 # Запуск (Blender 5.2, из корня проекта):
 #   blender -b --factory-startup --python tools/blender/build_mvp_assets.py
-# Результат: assets/textures/*.png, assets/models/stairwell.gltf, garage_yur.gltf, item_*.gltf, assets/ui/icons/*.png
+# Результат: assets/models/items/item_*.gltf и assets/ui/icons/*.png.
+# Подъезд и гараж из игры удалены (2026-11-28): без аргументов собираются только предметы. Старые части
+# (и текстуры подъезда) — только явно: «-- tex stairwell garage».
 #
 # Оси Blender: Z — вверх. Подъезд: вход в точке (0, 0, 0), вглубь дома — +Y (в Godot это -Z).
 # Имена объектов: «nocol» в имени — без коллизии (ступени, перила); суффикс «-colonly» — только коллизия (пандусы лестниц).
@@ -22,7 +24,7 @@ import ps2_hero
 _ns = {"NO_MAIN": True}
 exec(compile(open(os.path.join(HERE, "build_yard.py"), encoding="utf-8").read(), "build_yard.py", "exec"), _ns)
 B, mat = _ns["B"], _ns["mat"]
-OUT = os.path.join(ROOT, "assets", "models")
+OUT = os.path.join(ROOT, "assets", "models", "items")
 ICONS = os.path.join(ROOT, "assets", "ui", "icons")
 R = np.random.default_rng(2026)
 RH = np.random.default_rng(2077)                                   # отдельный генератор для ps2_hero
@@ -572,7 +574,7 @@ def items(M):
 # =====================================================================================
 def main():
     clear_scene()
-    if not ONLY or "tex" in ONLY:
+    if "tex" in ONLY:
         tex_pod_wall(); tex_pod_green(); tex_simple(); tex_doors(); tex_misc(); tex_items()
     M = {
         "pod_wall": mat("PodWall", "pod_wall"), "pod_green": mat("PodGreen", "pod_green"),
@@ -591,9 +593,9 @@ def main():
         "items": mat("Items", "items", rough=0.6),
     }
     info = {}
-    if not ONLY or "stairwell" in ONLY:
+    if "stairwell" in ONLY:
         info.update(stairwell(M)); clear_scene()
-    if not ONLY or "garage" in ONLY:
+    if "garage" in ONLY:
         info.update(garage(M)); clear_scene()
     if not ONLY or "items" in ONLY:
         info.update(items(M))

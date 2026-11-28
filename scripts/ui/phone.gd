@@ -1,13 +1,13 @@
 ## Телефон Юрчика — Nokia X2-01 (кнопочный QWERTY-брусок), который он поднимает перед собой (Tab).
-## Модель — assets/models/phone.gltf (tools/blender/build_phone.py). Экран — SubViewport с PhoneScreen,
+## Модель — assets/models/props/phone.gltf (tools/blender/build_phone.py). Экран — SubViewport с PhoneScreen,
 ## «печать» лица и спины (буквы, иконки, надписи, шов крышки) — второй SubViewport, нарисованный один раз
 ## по phone_layout.json. Висит на камере игрока; мир за ним размывается (DOF).
 ## Пауза не ставится: пока телефон в руке, Юрчик идёт шагом, не бьёт и не бегает (player.phone_up).
 class_name Phone
 extends Node3D
 
-const MODEL := preload("res://assets/models/phone.gltf")
-const LAYOUT := preload("res://assets/models/phone_layout.json")
+const MODEL := preload("res://assets/models/props/phone.gltf")
+const LAYOUT := preload("res://assets/models/props/phone_layout.json")
 const SCALE := 1.92                              ## крупнее настоящего, чтобы экран читался на экране
 ## Кисть, которая держит телефон, увеличена меньше: телефон в ладони чуть крупнее настоящего (×1.2),
 ## иначе рядом с вязаной перчаткой он выглядит мелким. Поза кисти считается под это отношение (pose_phone_hold.py).

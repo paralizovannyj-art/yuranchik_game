@@ -19,7 +19,7 @@ func setup(id: String) -> void:
 	sh.radius = 0.08
 	cs.shape = sh
 	add_child(cs)
-	var path := "res://assets/models/item_%s.gltf" % id
+	var path := "res://assets/models/items/item_%s.gltf" % id
 	if ResourceLoader.exists(path):
 		var m := (load(path) as PackedScene).instantiate() as Node3D
 		m.position = Vector3(0, -0.1 if id == "bottle" else -0.03, 0)

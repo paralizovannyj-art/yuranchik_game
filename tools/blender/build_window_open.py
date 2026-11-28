@@ -1,6 +1,6 @@
 # Анимация «Юрчик открывает окно» (WindowOpen) для скелета Юрчика v3 + дорожки створки, ручки и взгляда.
 #
-# Пластиковое окно в его комнате (assets/models/room_window.gltf, scripts/world/room_window.gd): правая створка
+# Пластиковое окно в его комнате (assets/models/locations/yurchik_room/room_window.gltf, scripts/world/room_window.gd): правая створка
 # на петлях справа, ручка — у импоста, на высоте 1.57 м от пола, за подоконником (0.9 м). Юрчик стоит перед
 # ручкой, между комодом и креслом, и открывает окно так, как открывают его в жизни:
 #   A  тянется правой рукой через подоконник к ручке, корпус чуть вперёд, кисть раскрывается;
@@ -27,7 +27,7 @@ from mathutils import Matrix, Vector, Quaternion
 
 ROOT = r"C:\Users\mrs\Documents\yuranchik_game"
 SRC = os.path.join(ROOT, "assets", "animations", "gmod", "yurchik_gmod.glb")
-WINDOW = os.path.join(ROOT, "assets", "models", "room_window.gltf")
+WINDOW = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room", "room_window.gltf")
 OUT_DIR = os.path.join(ROOT, "assets", "animations", "window")
 OUT = os.path.join(OUT_DIR, "yurchik_window.glb")
 OUT_JSON = os.path.join(OUT_DIR, "window_open.json")

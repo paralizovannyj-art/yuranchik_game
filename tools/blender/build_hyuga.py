@@ -37,7 +37,7 @@
 # Запуск — через Blender MCP в открытом Blender (сцена «Hyuga» создаётся заново, остальные сцены не трогаются):
 #   exec(open(r"<проект>\tools\blender\build_hyuga.py", encoding="utf-8").read(),
 #        {"__file__": r"<проект>\tools\blender\build_hyuga.py", "HYUGA_PREVIEW": r"<папка для превью>"})
-# Результат: assets/models/hyuga.gltf (+ .bin), assets/textures/hyuga.png.
+# Результат: assets/models/characters/hyuga.gltf (+ .bin), assets/textures/hyuga.png.
 import bpy, os, sys, math, json, importlib.util
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
@@ -1441,7 +1441,7 @@ def reset_pose(arm):
 def export_gltf(sc, arm, body):
     select_only(sc, [arm, body], arm)
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(ROOT, "assets", "models", "hyuga.gltf"), use_selection=True, use_active_scene=True,
+        filepath=os.path.join(ROOT, "assets", "models", "characters", "hyuga.gltf"), use_selection=True, use_active_scene=True,
         export_format='GLTF_SEPARATE', export_keep_originals=True, export_apply=False, export_skins=True,
         export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
         export_frame_step=1, export_optimize_animation_size=True, export_anim_single_armature=True,

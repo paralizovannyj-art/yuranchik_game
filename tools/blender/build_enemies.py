@@ -8,7 +8,7 @@
 #
 # Запуск (Blender 5.2, из корня проекта):
 #   blender -b --factory-startup --python tools/blender/build_enemies.py -- sergey
-# Результат: assets/models/sergey.gltf (+ sergey.png).
+# Результат: assets/models/characters/sergey.gltf (+ sergey.png).
 # Третий аргумент — папка для превью-рендеров (необязательно).
 import bpy, os, sys, math, json, contextlib
 import numpy as np
@@ -468,7 +468,7 @@ def export(arm, body, name):
     sc = bpy.context.scene
     _sel(sc, [arm, body], arm)
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(ROOT, "assets", "models", name + ".gltf"), use_selection=True, use_active_scene=True,
+        filepath=os.path.join(ROOT, "assets", "models", "characters", name + ".gltf"), use_selection=True, use_active_scene=True,
         export_format='GLTF_SEPARATE', export_keep_originals=True, export_apply=False, export_skins=True,
         export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
         export_frame_step=1, export_optimize_animation_size=True, export_anim_single_armature=True,
