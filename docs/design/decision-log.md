@@ -645,3 +645,8 @@ VIS-054, 055 — сказано в VIS-019 (находки и сюжет, без
 Решили: длины плеча и предплечья — как у модели Kleiner (уменьшены по росту), добавлены кости-помощники локтя и запястья (`Elbow`, `Ulna`, `Wrist`), которые двигает игра, как `$proceduralbones` в GMod. Перчатку без пальцев убрали: кисти — голая кожа в тон лица. Хват телефона не переделывали.
 Почему: просьба автора («сделай всё что ты не сделал, и сделай голую кожу просто рук», телефон — «потом разберусь»).
 Меняет: `assets/models/characters/yurchik.gltf`, `assets/textures/yur3_atlas.png`, `assets/animations/{gmod,sit,window}/*.glb`, `tools/blender/yurchik_v3.blend`, `tools/blender/{gmod_hands_yurchik,convert_clips_to_gmod}.py`, `scripts/player/yurchik_anim.gd`, новые `tools/blender/gmod_arms_yurchik.py`, `scripts/player/yurchik_helpers.gd`; подробности — [GMOD_ANIMATIONS.md](../GMOD_ANIMATIONS.md).
+
+### Решение: молоток не часть модели Юрчика · 2026-11-28
+Решили: убрать молоток из модели Юрчика. В руку игра вешает тот же предмет-молоток, что лежит на полу (`item_hammer.gltf`), на прежнее место, пальцы держат его как раньше.
+Почему: просьба автора («он вообще изначально не должен быть в самой модели»).
+Меняет: `assets/models/characters/yurchik.gltf`, `assets/animations/{gmod,sit,window}/*.glb`, `tools/blender/yurchik_v3.blend`, `tools/blender/{convert_clips_to_gmod,retarget_gmod_yurchik}.py`, `scripts/player/{yurchik_anim,player}.gd`.

@@ -41,6 +41,11 @@ const ARM_R := [VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_R
 ## кисти стоят в позе HammerGrip — клип модели yurchik.gltf (tools/blender/gmod_hands_yurchik.py), пальцы
 ## обхватывают рукоять. Кисть и пальцы у Юрчика — как у модели GMod, в покое пальцы чуть согнуты.
 const GRIP_CLIP := "HammerGrip"
+const HAMMER_SCENE := preload("res://assets/models/items/item_hammer.gltf")
+## Молоток в кисти, в осях кости R_Hand (там, где раньше стоял молоток модели).
+const HAMMER_IN_HAND := Transform3D(
+		Basis(Vector3(0.13198, -0.91867, -0.37232), Vector3(0.29192, 0.39497, -0.87108), Vector3(0.94729, 0.00628, 0.32030)),
+		Vector3(0.00888, 0.04019, 0.08547))
 ## пальцы клавиш (DESK_TAPS) → номер пальца ValveBiped
 const FINGER_NO := {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
 ## зацикленные клипы библиотеки (флаг loop в assets/animations/gmod/clips.json)
@@ -202,8 +207,7 @@ func _ready() -> void:
 					all.add_animation(n, ml.get_animation(n))
 			_anim.remove_animation_library(ln)
 	_anim.add_animation_library("", all)
-	var hn := root.find_children("Hammer", "Node3D", true, false)
-	_hammer = hn[0] as Node3D if not hn.is_empty() else null
+	_hammer = _attach_hammer(root)
 	_walk_len = _anim.get_animation("Walk").length
 	_jog_len = _anim.get_animation("Run").length
 
@@ -233,6 +237,25 @@ func _ready() -> void:
 		var helpers := YurchikHelpers.new()   # кости-помощники локтя и запястья, как в GMod — последним
 		helpers.name = "ArmHelpers"
 		(sk[0] as Skeleton3D).add_child(helpers)
+
+
+## Молоток — не часть модели: в правую кисть вешается тот же предмет, что лежит на полу
+## (item_hammer.gltf), на место старого молотка модели (рукоять в ладони, под хват HammerGrip).
+## Узел называется "Hammer" — по нему его находит player.gd. Видимость ведёт player.gd.
+func _attach_hammer(root: Node) -> Node3D:
+	var sk := root.find_children("*", "Skeleton3D", true, false)
+	if sk.is_empty():
+		return null
+	var att := BoneAttachment3D.new()
+	att.name = "HammerHand"
+	att.bone_name = "ValveBiped.Bip01_R_Hand"
+	(sk[0] as Skeleton3D).add_child(att)
+	var ham := (HAMMER_SCENE.instantiate() as Node3D)
+	ham.name = "Hammer"
+	ham.transform = HAMMER_IN_HAND
+	ham.visible = false
+	att.add_child(ham)
+	return ham
 
 
 func _filter(node: AnimationNode, bones: Array, ref_clip := "Idle") -> void:

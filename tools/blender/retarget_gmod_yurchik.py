@@ -519,12 +519,11 @@ def export():
     sc = bpy.context.scene
     arm = bpy.data.objects["Yurchik3"]
     body = bpy.data.objects["Yurchik3Mesh"]
-    ham = bpy.data.objects["Hammer3"]
     for o in sc.objects:
-        o.select_set(o in (arm, body, ham))
+        o.select_set(o in (arm, body))
     bpy.context.view_layer.objects.active = arm
     # те же имена узлов, что в assets/models/characters/yurchik.gltf — пути дорожек анимаций совпадают
-    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")):
+    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh")):
         o.name = n
     os.makedirs(OUT_DIR, exist_ok=True)
     bpy.ops.export_scene.gltf(

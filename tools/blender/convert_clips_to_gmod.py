@@ -17,7 +17,8 @@
 # повторяют оси старых костей (направление фаланги + нормаль ладони), см. hand_q0.
 # Руки с того же дня длиной как у GMod (gmod_arms_yurchik.py): у всех костей, кроме корня, берётся только
 # поворот, а начало кости — от родителя по новому покою (chain_head), так суставы не разъезжаются.
-# yurchik.gltf (модель + Interact, Throw, HammerGrip) пишет export_model.
+# yurchik.gltf (модель + Interact, Throw, HammerGrip) пишет export_model. Молотка в модели с 2026-11-28 нет:
+# в руку его вешает игра (yurchik_anim.gd, предмет item_hammer.gltf).
 #
 # Запуск в живом Blender (Blender MCP), открыт tools/blender/yurchik_v3.blend (Юрчик уже на скелете GMod):
 #   ns = {"YUR_ROOT": r"<проект>", "YUR_SRC": {...}}; exec(open(r"<проект>\tools\blender\convert_clips_to_gmod.py", encoding="utf-8").read(), ns)
@@ -164,12 +165,12 @@ def bake(dst, src, act):
     return out, (f0, f1)
 
 
-def export(sc, arm, body, ham, path, single=False):
+def export(sc, arm, body, path, single=False):
     for o in sc.objects:
-        o.select_set(o in (arm, body, ham))
+        o.select_set(o in (arm, body))
     bpy.context.view_layer.objects.active = arm
-    keep = {o: o.name for o in (arm, body, ham)}
-    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")):
+    keep = {o: o.name for o in (arm, body)}
+    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh")):
         o.name = n
     try:
         bpy.ops.export_scene.gltf(
@@ -183,7 +184,7 @@ def export(sc, arm, body, ham, path, single=False):
             o.name = n
 
 
-def export_model(sc, arm, body, ham, path, extra=()):
+def export_model(sc, arm, body, path, extra=()):
     """assets/models/characters/yurchik.gltf: модель + свои клипы (NLA-дорожки) + extra — действия вроде
     HammerGrip (поза хвата молотка, gmod_hands_yurchik.py), их кладём дорожками с тем же именем."""
     dad = arm.animation_data or arm.animation_data_create()
@@ -192,10 +193,10 @@ def export_model(sc, arm, body, ham, path, extra=()):
         tr = dad.nla_tracks.new(); tr.name = name; tr.mute = True
         st = tr.strips.new(name, int(act.frame_range[0]), act); st.name = name
     for o in sc.objects:
-        o.select_set(o in (arm, body, ham))
+        o.select_set(o in (arm, body))
     bpy.context.view_layer.objects.active = arm
-    keep = {o: o.name for o in (arm, body, ham)}
-    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")):
+    keep = {o: o.name for o in (arm, body)}
+    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh")):
         o.name = n
     try:
         bpy.ops.export_scene.gltf(
@@ -239,7 +240,7 @@ def convert(src_path, out_path=None, order=None):
         pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0)
     info = {n: rng for n, _, rng in made}
     if out_path:
-        export(main, dst, main.objects["Yurchik3Mesh"], main.objects["Hammer3"], out_path)
+        export(main, dst, main.objects["Yurchik3Mesh"], out_path)
         clear_nla(dst)
     return info
 
