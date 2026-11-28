@@ -27,8 +27,10 @@
 #   playground.gltf       — общая часть меню и локации (до z = PG_SPLIT_Z);
 #   playground_east.gltf  — продолжение за карманом (вторые качели, длинная клумба), только для меню: в локации там
 #                           стоит крыло дома.
-# В каждом: Playground*        — всё, обо что можно удариться (коллизия при импорте, ps2_import.gd), со стволами;
-#           *Trees_nocol       — деревья, туя, ёлочки;  *Ground_nocol — снег на асфальте, бордюры, покрытие.
+# Каждый предмет — отдельный объект со своим именем (Bench_1, Swing, Tower, Lamp_1, Tire_7, …), начало — в середине
+# основания: в Godot это отдельные узлы, с каждым можно взаимодействовать. Коллизия при импорте (ps2_import.gd) — у всех,
+# кроме «_nocol» (снег на асфальте, покрытие, кроны, туи, ёлочки). Дерево — пустышка BedTree_N / BackTree_N с кроной
+# (_Crown_nocol) и невидимым стволом для коллизии (_Trunk); клумба — пустышка Bed_N с оградкой и землёй.
 import bpy
 import math
 import os
@@ -517,15 +519,15 @@ def blue_post(b):
     torus(b, (x - 0.1, 0.1, z + 0.45), (0, 1, 0), (1, 0, 0), 0.27, 0.08, 0.1, 0.0, 2 * math.pi, 10, 6, GREEN, M["pg_tire"])
 
 
-def bollards(b):
-    for (x, z) in BOLLARDS:
-        torus(b, (x, 0.1, z), (0, 1, 0), (1, 0, 0), 0.25, 0.12, 0.1, 0.0, 2 * math.pi, 10, 6, (0.3, 0.55, 0.32), M["pg_tire"])
-        torus(b, (x, 0.3, z), (0, 1, 0), (1, 0, 0), 0.25, 0.12, 0.1, 0.0, 2 * math.pi, 10, 6, (0.9, 0.76, 0.2), M["pg_tire"])
-        face(b, ID, [(x + 0.2 * math.cos(a), 0.34, z + 0.2 * math.sin(a)) for a in [2 * math.pi * i / 8 for i in range(8)]],
-             M["snow"], WHITE, out=(0, 1, 0))
-        tube(b, ID, (x, 0.0, z), (x, 0.75, z), 0.045, M["pg_metal"], (0.55, 0.55, 0.55))
-        face(b, ID, [(x + 0.05 * math.cos(a), 0.76, z + 0.05 * math.sin(a)) for a in [2 * math.pi * i / 6 for i in range(6)]],
-             M["snow"], WHITE, out=(0, 1, 0))
+def bollard(b, x, z):
+    """Тумба на проезде: зелёная покрышка, на ней жёлтая, в середине столбик."""
+    torus(b, (x, 0.1, z), (0, 1, 0), (1, 0, 0), 0.25, 0.12, 0.1, 0.0, 2 * math.pi, 10, 6, (0.3, 0.55, 0.32), M["pg_tire"])
+    torus(b, (x, 0.3, z), (0, 1, 0), (1, 0, 0), 0.25, 0.12, 0.1, 0.0, 2 * math.pi, 10, 6, (0.9, 0.76, 0.2), M["pg_tire"])
+    face(b, ID, [(x + 0.2 * math.cos(a), 0.34, z + 0.2 * math.sin(a)) for a in [2 * math.pi * i / 8 for i in range(8)]],
+         M["snow"], WHITE, out=(0, 1, 0))
+    tube(b, ID, (x, 0.0, z), (x, 0.75, z), 0.045, M["pg_metal"], (0.55, 0.55, 0.55))
+    face(b, ID, [(x + 0.05 * math.cos(a), 0.76, z + 0.05 * math.sin(a)) for a in [2 * math.pi * i / 6 for i in range(6)]],
+         M["snow"], WHITE, out=(0, 1, 0))
 
 
 def lamp(b, x, z):
@@ -588,6 +590,42 @@ def export(obs, path):
                               export_vertex_color='ACTIVE', export_animations=False)
 
 
+class Parts:
+    """Каждый предмет — свой объект (своя модель в Godot, с ним можно взаимодействовать отдельно).
+    part: core — общая часть меню и локации, east — продолжение за карманом (только меню).
+    group: имя пустышки-родителя (дерево = крона без коллизии + ствол с коллизией; клумба = оградка + земля)."""
+    def __init__(self):
+        self.items = []
+        self.names = set()
+
+    def new(self, name, z=None, group=None):
+        assert name not in self.names, name
+        self.names.add(name)
+        b = B()
+        self.items.append((name, b, "core" if z is None or z < SPLIT else "east", group))
+        return b
+
+    def counter(self, prefix, suffix=""):
+        n = [0]
+
+        def nxt(z):
+            n[0] += 1
+            return self.new("%s_%d%s" % (prefix, n[0], suffix), z)
+        return nxt
+
+
+def _origin_to_base(ob):
+    """Начало объекта — в середину его основания (узел в Godot стоит там, где стоит предмет)."""
+    from mathutils import Matrix
+    me = ob.data
+    xs = [v.co.x for v in me.vertices]
+    ys = [v.co.y for v in me.vertices]
+    zs = [v.co.z for v in me.vertices]
+    c = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs)))
+    me.transform(Matrix.Translation(-c))
+    ob.location = c
+
+
 def main():
     sc = bpy.data.scenes.get(SCENE) or bpy.data.scenes.new(SCENE)
     for ob in list(sc.collection.all_objects):
@@ -600,62 +638,87 @@ def main():
     coll = bpy.data.collections.new("Playground")
     sc.collection.children.link(coll)
     materials()
-    b, bt, bg = B(), B(), B()                 # общая часть (меню и локация)
-    be, bte, bge = B(), B(), B()              # продолжение за карманом (только меню)
-    col = lambda z: b if z < SPLIT else be
-    trees = lambda z: bt if z < SPLIT else bte
-    gnd = lambda z: bg if z < SPLIT else bge
+    pt = Parts()
+    g_core, g_east = pt.new("PgGround_nocol"), pt.new("PgGroundEast_nocol", SPLIT + 1)
 
-    ground(gnd)
-    rubber_mat(bg)
-    for (x, z, yaw) in BENCHES:
-        bench(b, F(x, z, yaw))
-    litter_bin(b)
-    swing(b)
-    tower(b)
-    l_bench(b)
-    sandbox(b)
-    for (x, z0, z1, kind) in RAILS:
-        for (za, zb) in ((z0, min(z1, SPLIT)), (max(z0, SPLIT), z1)):
+    ground(lambda z: g_core if z < SPLIT else g_east)
+    rubber_mat(pt.new("RubberMat_nocol"))
+    for i, (x, z, yaw) in enumerate(BENCHES):
+        bench(pt.new("Bench_%d" % (i + 1)), F(x, z, yaw))
+    litter_bin(pt.new("Bin"))
+    swing(pt.new("Swing"))
+    tower(pt.new("Tower"))
+    l_bench(pt.new("LBench"))
+    sandbox(pt.new("Gazebo"))
+    for i, (x, z0, z1, kind) in enumerate(RAILS):
+        for j, (za, zb) in enumerate(((z0, min(z1, SPLIT)), (max(z0, SPLIT), z1))):
             if zb - za > 0.3:
-                rail(col(za), x, za, zb, kind)
-    tire_rows(col)
-    blue_post(col(BLUE_POST[1]))
-    swing2(col(SWING2[1]))
-    bollards(b)
-    for (x, z) in LAMPS:
-        lamp(col(z), x, z)
+                rail(pt.new("Rail_%d%s" % (i + 1, "_East" if j else ""), za), x, za, zb, kind)
+    tire_rows(pt.counter("Tire"))
+    blue_post(pt.new("BluePost", BLUE_POST[1]))
+    swing2(pt.new("Swing2", SWING2[1]))
+    for i, (x, z) in enumerate(BOLLARDS):
+        bollard(pt.new("Bollard_%d" % (i + 1)), x, z)
+    for i, (x, z) in enumerate(LAMPS):
+        lamp(pt.new("Lamp_%d" % (i + 1), z), x, z)
     fx, fz0, fz1 = BACK_FENCE
-    lattice_run(b, fx, fz0, fx, fz1)
+    lattice_run(pt.new("BackFence"), fx, fz0, fx, fz1)
     r = random.Random(4949)
-    for (_kind, poly) in BEDS:
+    for i, (_kind, poly) in enumerate(BEDS):
         zc = sum(p[1] for p in poly) / len(poly)
-        bed_fence(col(zc), poly)
-        bed_soil(trees(zc), poly)
-    thuja(bt, BUSH[0], BUSH[1], r, 1.0)
-    spruce(bt, CONIFER[0], CONIFER[1], 1.1, r)
-    for (x, z, h) in BED_TREES:
-        tree3d(trees(z), x, z, h, False, r)
-        trunk_col(col(z), x, z, h)
-    for (x, z, h, kind) in BACK_TREES:
+        g = "Bed_%d" % (i + 1)
+        bed_fence(pt.new(g + "_Fence", zc, g), poly)
+        bed_soil(pt.new(g + "_Soil_nocol", zc, g), poly)
+    thuja(pt.new("Thuja_nocol"), BUSH[0], BUSH[1], r, 1.0)
+    spruce(pt.new("Spruce_nocol"), CONIFER[0], CONIFER[1], 1.1, r)
+
+    def tree(g, x, z, h, poplar):
+        tree3d(pt.new(g + "_Crown_nocol", z, g), x, z, h, poplar, r)
+        trunk_col(pt.new(g + "_Trunk", z, g), x, z, h, poplar)
+    for i, (x, z, h) in enumerate(BED_TREES):
+        tree("BedTree_%d" % (i + 1), x, z, h, False)
+    for i, (x, z, h, kind) in enumerate(BACK_TREES):
         if kind == "spruce":
-            spruce(trees(z), x, z, h, r)
+            spruce(pt.new("BackSpruce_nocol", z), x, z, h, r)
         elif kind == "thuja":
-            thuja(trees(z), x, z, r, h / 2.3)
+            thuja(pt.new("BackThuja_nocol", z), x, z, r, h / 2.3)
         else:
-            tree3d(trees(z), x, z, h, kind == "poplar", r)
-            trunk_col(col(z), x, z, h, kind == "poplar")
+            tree("BackTree_%d" % (i + 1), x, z, h, kind == "poplar")
+
+    out = {"core": [], "east": []}
+    groups = {}
+    for (name, b, part, group) in pt.items:
+        if not b.col:
+            continue
+        ob = b.build(name, coll)
+        if ob.name != name:                  # имя занято объектом другой сцены (кадр меню) — в Godot ушло бы «.001»
+            raise RuntimeError("имя занято: " + name)
+        _origin_to_base(ob)
+        if group:
+            groups.setdefault((group, part), []).append(ob)
+        else:
+            out[part].append(ob)
+    for (group, part), obs in groups.items():
+        e = bpy.data.objects.new(group, None)
+        coll.objects.link(e)
+        if e.name != group:
+            raise RuntimeError("имя занято: " + group)
+        e.location = sum((o.location for o in obs), Vector()) / len(obs)
+        e.location.z = min(o.location.z for o in obs)
+        for o in obs:
+            loc = o.location - e.location
+            o.parent = e
+            o.location = loc
+        out[part] += [e] + obs
 
     os.makedirs(OUT_DIR, exist_ok=True)
     if bpy.context.window:
         bpy.context.window.scene = sc
-    core = [b.build("Playground", coll), bt.build("PlaygroundTrees_nocol", coll), bg.build("PlaygroundGround_nocol", coll)]
-    east = [be.build("PlaygroundEast", coll), bte.build("PlaygroundEastTrees_nocol", coll),
-            bge.build("PlaygroundEastGround_nocol", coll)]
-    export(core, OUT)
-    export(east, OUT_EAST)
-    stats = {ob.name: len(ob.data.polygons) for ob in core + east}
-    return {"polys": stats, "total": sum(stats.values())}
+    export(out["core"], OUT)
+    export(out["east"], OUT_EAST)
+    meshes = [o for o in out["core"] + out["east"] if o.type == 'MESH']
+    return {"objects": {k: len([o for o in v if o.type == 'MESH']) for k, v in out.items()},
+            "polys": sum(len(o.data.polygons) for o in meshes)}
 
 
 result = main()
