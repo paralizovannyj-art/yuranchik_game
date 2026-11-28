@@ -4,7 +4,6 @@
 ## Клавиши цифрового ряда — спавн врагов, лечение и т. п.; H — спрятать подсказку.
 extends Level
 
-@export var enemy_scene: PackedScene
 @export var sergey_scene: PackedScene
 
 @onready var _spawns: Array[Node] = $Arena/Spawns.get_children()
@@ -14,7 +13,6 @@ var _spawn_i := 0
 
 const HELP := [
 	"ПОЛИГОН   (H — скрыть)",
-	"1 — офник бродит      2 — офник сразу гонится",
 	"3 — Сергей            4 — убрать всех врагов",
 	"5 — вылечиться        6 — все предметы в сумку",
 	"7 — бессмертие        0 — перезапуск полигона",
@@ -57,10 +55,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if k == null or not k.pressed or k.echo:
 		return
 	match k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode:
-		KEY_1:
-			_spawn_enemy(enemy_scene, false)
-		KEY_2:
-			_spawn_enemy(enemy_scene, true)
 		KEY_3:
 			_spawn_enemy(sergey_scene, true)
 		KEY_4:
@@ -124,7 +118,7 @@ func _process(_delta: float) -> void:
 
 
 ## Враг появляется у одной из точек арены по очереди. Позиция ставится до добавления в сцену,
-## чтобы «дом» бродячего офника был там же, где он появился.
+## чтобы «дом» врага был там же, где он появился.
 func _spawn_enemy(scene: PackedScene, alerted: bool) -> void:
 	if scene == null or _spawns.is_empty():
 		return

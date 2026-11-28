@@ -1,4 +1,4 @@
-## Враг: офник или Сергей (is_stalker).
+## Враг (сейчас — Сергей, is_stalker). Офников из игры убрали 2026-11-28.
 ## Поведение: стоит/бродит → замечает (зрение, слух) → преследует → бьёт.
 ## От ударов: в голову — оглушение, по ногам — падает, лежачего бить больнее; смерть — падает и остаётся лежать.
 ## Сергей: не умирает — когда «здоровье» кончается, на время падает на колено, потом встаёт и идёт дальше.
@@ -12,7 +12,6 @@ enum S { IDLE, WANDER, INVESTIGATE, CHASE, ATTACK, STAGGER, DOWN, GETUP, STUNNED
 
 @export_group("Кто это")
 @export var display_name := "Офник"
-@export_enum("random", "a", "b", "c") var variant: String = "random"   ## расцветка одежды
 @export var is_stalker := false         ## Сергей: нельзя убить, только оглушить
 @export var model_scale := 1.0
 @export var eye_height := 1.55           ## высота глаз (м, до model_scale) — отсюда идёт луч «видит ли игрока»
@@ -101,11 +100,6 @@ func _dress() -> void:
 		mat = mat.duplicate() as StandardMaterial3D
 		if is_stalker:
 			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		else:
-			var v: String = variant if variant != "random" else ["a", "b", "c"][randi() % 3]
-			var tex := load("res://assets/textures/enemy_%s.png" % v) as Texture2D
-			if tex:
-				mat.albedo_texture = tex
 		mi.set_surface_override_material(0, mat)
 
 

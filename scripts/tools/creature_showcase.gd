@@ -6,7 +6,7 @@ extends Node3D
 
 @export var model: PackedScene
 @export var title := "Существо"
-@export var texture_override: Texture2D   ## своя расцветка (например, enemy_b.png у офника); пусто — как в модели
+@export var texture_override: Texture2D   ## своя расцветка (например, другая текстура); пусто — как в модели
 @export var double_sided := false         ## у Сергея капюшон виден изнутри — нужны обе стороны граней
 @export var auto_cycle := true            ## сами листаются анимации
 @export var hold := 1.2                   ## пауза после разовой анимации (Death, Punch…), сек
