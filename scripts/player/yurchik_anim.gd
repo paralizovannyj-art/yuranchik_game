@@ -29,10 +29,17 @@ const WINDOW_CLIP := "WindowOpen"
 ## Скелет Юрчика — Garry's Mod (ValveBiped, 56 костей), имена как в GMod. Пальцы: Finger0 — большой, 1 — указательный,
 ## 2 — средний, 3 — безымянный, 4 — мизинец; у каждого три фаланги (Finger1, Finger11, Finger12).
 const VB := "ValveBiped.Bip01_"
-const ARM_R := [VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand",
-		VB + "R_Finger0", VB + "R_Finger01", VB + "R_Finger02", VB + "R_Finger1", VB + "R_Finger11", VB + "R_Finger12",
-		VB + "R_Finger2", VB + "R_Finger21", VB + "R_Finger22", VB + "R_Finger3", VB + "R_Finger31", VB + "R_Finger32",
-		VB + "R_Finger4", VB + "R_Finger41", VB + "R_Finger42"]
+## пальцы, как в GMod: у каждого из пяти три фаланги
+const FINGERS_L := [VB + "L_Finger0", VB + "L_Finger01", VB + "L_Finger02", VB + "L_Finger1", VB + "L_Finger11",
+		VB + "L_Finger12", VB + "L_Finger2", VB + "L_Finger21", VB + "L_Finger22", VB + "L_Finger3", VB + "L_Finger31",
+		VB + "L_Finger32", VB + "L_Finger4", VB + "L_Finger41", VB + "L_Finger42"]
+const FINGERS_R := [VB + "R_Finger0", VB + "R_Finger01", VB + "R_Finger02", VB + "R_Finger1", VB + "R_Finger11",
+		VB + "R_Finger12", VB + "R_Finger2", VB + "R_Finger21", VB + "R_Finger22", VB + "R_Finger3", VB + "R_Finger31",
+		VB + "R_Finger32", VB + "R_Finger4", VB + "R_Finger41", VB + "R_Finger42"]
+const ARM_R := [VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_R
+## Хват молотка (как оружие в GMod: хват задаёт предмет, а не клип): пока молоток в руке, пальцы правой
+## кисти стоят в позе покоя модели — в ней они обхватывают рукоять. Клип позы собирается в _grip_clip.
+const GRIP_CLIP := "HammerGrip"
 ## пальцы клавиш (DESK_TAPS) → номер пальца ValveBiped
 const FINGER_NO := {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
 ## зацикленные клипы библиотеки (флаг loop в assets/animations/gmod/clips.json)
@@ -46,7 +53,7 @@ const LOWER := [VB + "Pelvis", VB + "L_Thigh", VB + "L_Calf", VB + "L_Foot", VB 
 ## таз, корпус и руки — без шеи и головы (камера от первого лица)
 const BODY := [VB + "Pelvis", VB + "Spine", VB + "Spine1", VB + "Spine2", VB + "Spine4",
 		VB + "L_Clavicle", VB + "L_UpperArm", VB + "L_Forearm", VB + "L_Hand",
-		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"]
+		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_L + FINGERS_R
 const JUMP_CHAINS := ["", "b_"]       ## цепочки клипа прыжка: для ног и для тела (см. _build_tree)
 
 @export_group("Клипы")
@@ -123,10 +130,10 @@ var desk_click := false
 var desk_keys: Array[bool] = [false, false, false, false]
 var desk_w := 0.0                    ## вес живых рук сейчас (по нему pc_seat.gd двигает мышку на столе)
 
-## верх тела: позвоночник, шея, голова, ключицы и руки (пальцы — нет: правая держит молоток)
+## верх тела: позвоночник, шея, голова, ключицы, руки и пальцы (правую кисть с молотком держит хват — _grip)
 const UPPER := [VB + "Spine", VB + "Spine1", VB + "Spine2", VB + "Spine4", VB + "Neck1", VB + "Head1",
 		VB + "L_Clavicle", VB + "L_UpperArm", VB + "L_Forearm", VB + "L_Hand",
-		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"]
+		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_L + FINGERS_R
 
 var _anim: AnimationPlayer
 var _tree: AnimationTree
@@ -152,6 +159,8 @@ var _seat := 0.0
 var _desk_mouse := Vector2.ZERO
 var _click := 0.0
 var _taps: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _grip := 0.0
+var _hammer: Node3D
 
 
 func _ready() -> void:
@@ -191,7 +200,12 @@ func _ready() -> void:
 				if n != &"RESET" and not all.has_animation(n):
 					all.add_animation(n, ml.get_animation(n))
 			_anim.remove_animation_library(ln)
+	var grip := _grip_clip(root, lib)
+	if grip:
+		all.add_animation(GRIP_CLIP, grip)
 	_anim.add_animation_library("", all)
+	var hn := root.find_children("Hammer", "Node3D", true, false)
+	_hammer = hn[0] as Node3D if not hn.is_empty() else null
 	_walk_len = _anim.get_animation("Walk").length
 	_jog_len = _anim.get_animation("Run").length
 
@@ -218,6 +232,35 @@ func _ready() -> void:
 		_lean_mod = YurchikLean.new()
 		_lean_mod.name = "Lean"
 		(sk[0] as Skeleton3D).add_child(_lean_mod)
+
+
+## Поза хвата: пальцы правой кисти в покое модели (там они сжаты на рукояти молотка). Пути дорожек — как у Idle.
+func _grip_clip(root: Node, lib: AnimationLibrary) -> Animation:
+	var sk := root.get_node_or_null("Yurchik/Skeleton3D") as Skeleton3D
+	if sk == null or not lib.has_animation("Idle"):
+		return null
+	var ref := lib.get_animation("Idle")
+	var prefix := ""
+	for i in ref.get_track_count():
+		var p := str(ref.track_get_path(i))
+		if p.contains(":" + VB):
+			prefix = p.substr(0, p.find(":") + 1)
+			break
+	var a := Animation.new()
+	a.length = 1.0
+	a.loop_mode = Animation.LOOP_LINEAR
+	for n: String in FINGERS_R:
+		var b := sk.find_bone(n)
+		if b < 0:
+			continue
+		var rest := sk.get_bone_rest(b)
+		var t := a.add_track(Animation.TYPE_POSITION_3D)
+		a.track_set_path(t, NodePath(prefix + n))
+		a.position_track_insert_key(t, 0.0, rest.origin)
+		t = a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(t, NodePath(prefix + n))
+		a.rotation_track_insert_key(t, 0.0, rest.basis.get_rotation_quaternion())
+	return a
 
 
 func _filter(node: AnimationNode, bones: Array, ref_clip := "Idle") -> void:
@@ -368,6 +411,15 @@ func _build_tree() -> AnimationNodeBlendTree:
 		bt.connect_node(key, 1, key + "_ts")
 	bt.connect_node("act_upper", 0, "attack")
 	bt.connect_node("act_full", 0, "act_upper")
+	var top := "act_full"
+	if _anim.has_animation(GRIP_CLIP):
+		var grip := AnimationNodeBlend2.new()
+		_filter(grip, FINGERS_R)
+		bt.add_node("grip", grip)
+		bt.add_node("grip_pose", _clip(GRIP_CLIP))
+		bt.connect_node("grip", 0, "act_full")
+		bt.connect_node("grip", 1, "grip_pose")
+		top = "grip"
 
 	# посадка за комп: кадр клипа ChairSit задаёт seat_time (pc_seat.gd ведёт его вперёд — садится,
 	# назад — встаёт), всё тело. Вес ветки — _seat: на краях клипа поза — обычная стойка, поэтому
@@ -375,11 +427,11 @@ func _build_tree() -> AnimationNodeBlendTree:
 	if _anim.has_animation(SEAT_CLIP):
 		_seek_clip(bt, "seat", SEAT_CLIP)
 		bt.add_node("seat", AnimationNodeBlend2.new())
-		bt.connect_node("seat", 0, "act_full")
+		bt.connect_node("seat", 0, top)
 		bt.connect_node("seat", 1, "seat_ts")
 		base = "seat"
 	else:
-		base = "act_full"
+		base = top
 	base = _build_desk(bt, base)
 	# окно: кадр клипа WindowOpen задаёт window_time, всё тело. Края клипа — обычная стойка на месте у окна,
 	# поэтому ветка включается и выключается сразу (snap_window), когда игрок встаёт на это место.
@@ -531,6 +583,11 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 		br += sin(_time * 1.3) * desk_breath * desk_w   # за компом — еле заметно (руки на клаве и мышке почти не сдвигаются)
 		_lean_mod.spine = Vector3(_lean.x + br, 0.0, _lean.y)
 		_lean_mod.hips_yaw = _hips
+
+	# хват молотка: пока молоток виден в руке (не в сумке, рука не с телефоном, не за компом)
+	var holding := _hammer != null and _hammer.is_visible_in_tree()
+	_grip = move_toward(_grip, 1.0 if holding else 0.0, delta * 8.0)
+	_tree.set("parameters/grip/blend_amount", _grip)
 
 	# кресло: клип стоит на кадре seat_time; вес быстро набирается в начале и уходит, когда встал
 	_seat = move_toward(_seat, 1.0 if seat_time >= 0.0 else 0.0, delta * 6.0)

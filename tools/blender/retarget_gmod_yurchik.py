@@ -18,7 +18,7 @@
 # Root motion (LX LY в QC) у циклов вырезается: таз остаётся на месте, а скорость, с которой должен
 # идти герой, чтобы опорная стопа не скользила, печатается в отчёте (foot_speed) и сохраняется
 # в assets/animations/gmod/clips.json — её читает yurchik_anim.gd.
-# Пальцы рук не переносятся: правая кисть держит молоток, позу пальцев задаёт модель.
+# Пальцы рук переносятся как в GMod; хват молотка правой кистью накладывает игра (yurchik_anim.gd, hammer_grip).
 # Скрипт переименовывает объекты сцены для экспорта и не возвращает имена — в живом Blender после него File → Revert.
 #
 # Запуск (из корня проекта, Blender 5.2+):
@@ -69,10 +69,47 @@ MAP = {
     "R_Foot": ("R_Foot", None, None),
     "R_Toe0": ("R_Toe0", None, None),
 }
+# Кисть и пальцы (с 2026-11-28 переносятся, как в GMod): каждая фаланга берёт поворот одноимённой кости.
+# Кисть и пальцы выравниваются по полной системе осей (направление кости + нормаль ладони), а не только
+# по направлению: ладонь Юрчика в покое повёрнута относительно ладони GMod на ~32°, и без этого пальцы
+# гнулись бы вбок. У кончика (Finger?2) в reference нет следующей кости — направление берётся от средней фаланги.
+FINGER_SEG = ("", "1", "2")
+for _s in "LR":
+    MAP[_s + "_Hand"] = (_s + "_Hand", "FRAME", None)
+    for _f in "01234":
+        for _k, _seg in enumerate(FINGER_SEG):
+            MAP[_s + "_Finger" + _f + _seg] = (_s + "_Finger" + _f + _seg, "FRAME", None)
 MAP = {VB + k: v for k, v in MAP.items()}
+
+
+def palm_normal(head, side):
+    """Нормаль ладони по костяшкам: (указательный − мизинец) × (средний − запястье). head(имя) → Vector."""
+    p = VB + side + "_"
+    return (head(p + "Finger1") - head(p + "Finger4")).cross(head(p + "Finger2") - head(p + "Hand")).normalized()
+
+
+def frame(d, n):
+    """Матрица осей: X — по кости, Z — нормаль ладони (ортогонализованная)."""
+    x = d.normalized()
+    z = (n - x * n.dot(x)).normalized()
+    return Matrix((x, z.cross(x), z)).transposed()
+
+
+def src_dir(src_rest, name):
+    """Направление кости ValveBiped в покое: к следующей кости цепочки (у кончика — как у средней фаланги)."""
+    t = lambda n: src_rest[n].translation
+    side = name[len(VB)]
+    if name.endswith("_Hand"):
+        return t(VB + side + "_Finger2") - t(name)
+    base, seg = name[:-1], name[-1]
+    if name[-2:-1] == "r":                        # Finger0..4 — основная фаланга
+        return t(name + "1") - t(name)
+    if seg == "1":
+        return t(name[:-1] + "2") - t(name)
+    return t(name) - t(name[:-1] + "1")
 FOOT = {"L": VB + "L_Foot", "R": VB + "R_Foot"}
 TOE = {"L": VB + "L_Toe0", "R": VB + "R_Toe0"}
-# Пальцы (Finger0…Finger42) не переносятся: правая кисть держит молоток, позу пальцев задаёт модель.
+# Хват молотка правой кистью накладывает игра поверх (yurchik_anim.gd, hammer_grip) — как оружие в GMod.
 # Ключи покоя кости Anim_Attachment_* и forward — их двигает родитель.
 
 # имя в игре ← (файл SMD, fps источника, флаги). Флаги:
@@ -388,6 +425,7 @@ JUMP_POSE = ("base_m/Idle02.smd", 0)
 # веса — из gm_weightlists.qci (у кости без своей строки — вес родителя)
 JUMP_UPPER = {"Spine": 0.3, "Spine1": 0.5, "Spine2": 0.7, "Spine4": 0.9, "Neck1": 0.9, "Head1": 0.9}  # UpperBodyBlend; ключицы и руки — 1.0
 JUMP_DELTA = {"Neck1": 0.5, "Head1": 0.5}            # jump_delta: шея и голова 0.5, остальной верх — 0.6
+JUMP_DELTA.update({"R_Finger" + f + g: 0.0 for f in "01234" for g in ("", "1", "2")})   # правые пальцы — 0
 JUMP_DELTA_DEFAULT = 0.6
 LEGS_SRC = ("Pelvis", "L_Thigh", "L_Calf", "L_Foot", "L_Toe0", "R_Thigh", "R_Calf", "R_Foot", "R_Toe0")
 
@@ -436,9 +474,19 @@ def main():
         return (m.to_3x3() @ Vector((0, 1, 0))).normalized()
 
     q0 = {}
+    our_n = {s: palm_normal(lambda n: bones[n].head_local, s) for s in "LR"}
+    src_n = {s: palm_normal(lambda n: src_rest[n].translation, s) for s in "LR"}
     for n, (_, a, b) in MAP.items():
         if a is None:
             q0[n] = Quaternion()
+            continue
+        if a == "FRAME":
+            side = n[len(VB)]
+            if n.endswith("_Hand"):
+                d_our = bones[VB + side + "_Finger2"].head_local - bones[n].head_local
+            else:
+                d_our = bdir(bones[n].matrix_local)
+            q0[n] = (frame(src_dir(src_rest, n), src_n[side]) @ frame(d_our, our_n[side]).inverted()).to_quaternion()
             continue
         sdir = (src_rest[VB + b].translation - src_rest[VB + a].translation).normalized()
         q0[n] = bdir(bones[n].matrix_local).rotation_difference(sdir)
