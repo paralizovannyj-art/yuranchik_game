@@ -11,7 +11,7 @@
 #   EB_ROOT = r"<папка проекта>"; exec(open(EB_ROOT + r"\tools\blender\build_east_bridge.py", encoding="utf-8").read())
 # Текстуры (один раз или после правок) — tools/blender/east_bridge_textures.py.
 #
-# Выход — assets/models/east_bridge/*.gltf, по одному на часть локации, и lights.json (фонари для Godot),
+# Выход — assets/models/locations/east_bridge/*.gltf, по одному на часть локации, и lights.json (фонари для Godot),
 # сцена Blender «EastBridge», файл tools/blender/east_bridge.blend.
 #
 # Оси Blender: Z — вверх, X — вдоль путей (+X — на северо-восток), Y — поперёк путей:
@@ -29,7 +29,7 @@ from mathutils import Vector
 
 ROOT = globals().get("EB_ROOT") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HERE = os.path.join(ROOT, "tools", "blender")
-OUT = os.path.join(ROOT, "assets", "models", "east_bridge")
+OUT = os.path.join(ROOT, "assets", "models", "locations", "east_bridge")
 
 # построитель мешей и материалы двора — из build_yard.py (без его main)
 ns = {"NO_MAIN": True}

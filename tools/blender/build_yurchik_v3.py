@@ -22,7 +22,7 @@ from mathutils import Vector
 ROOT = globals().get("YUR_ROOT", r"C:\Users\mrs\Documents\yuranchik_game")
 STAGE = globals().get("YUR_STAGE", "full")          # "geo" — только сетка, "tex" — + текстура, "full" — + скелет и экспорт
 TEX_DIR = os.path.join(ROOT, "assets", "textures")
-OUT_DIR = os.path.join(ROOT, "assets", "models")
+OUT_DIR = os.path.join(ROOT, "assets", "models", "characters")
 REF_PATH = os.path.join(ROOT, "docs", "references", "yurchik_concept_sheet.png")
 ATLAS = 512
 SCENE = "Yurchik3"
@@ -1775,7 +1775,7 @@ def scene_extras(sc):
 
 
 def export_gltf(sc, arm, body, ham):
-    """Экспорт в assets/models/yurchik.gltf. Игра ищет узлы по именам, поэтому в файле они без номера версии."""
+    """Экспорт в assets/models/characters/yurchik.gltf. Игра ищет узлы по именам, поэтому в файле они без номера версии."""
     names = {arm: "Yurchik", body: "YurchikMesh", ham: "Hammer"}
     taken = {}
     for ob, n in names.items():                                       # временно освобождаем имена, занятые старыми сценами

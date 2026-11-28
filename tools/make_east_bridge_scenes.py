@@ -1,6 +1,6 @@
 # Собирает сцену локации «Восточный ж/д мост» (YUR-7) из моделей Blender:
-#   scenes/east_bridge/eb_location.tscn — модели (assets/models/east_bridge/*.gltf), фон и фонари;
-#   фонари ставятся по assets/models/east_bridge/lights.json, который пишет tools/blender/build_east_bridge.py.
+#   scenes/east_bridge/eb_location.tscn — модели (assets/models/locations/east_bridge/*.gltf), фон и фонари;
+#   фонари ставятся по assets/models/locations/east_bridge/lights.json, который пишет tools/blender/build_east_bridge.py.
 # Ночная игровая сцена (scenes/levels/east_bridge.tscn) и дневная игровая (scenes/levels/east_bridge_day.tscn)
 # подключают её целиком — свет, туман и небо у них свои.
 # Ещё создаёт .import-файлы моделей (импорт через scripts/tools/ps2_import.gd), если их нет.
@@ -11,7 +11,7 @@ import json
 import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-MODELS = "assets/models/east_bridge"
+MODELS = "assets/models/locations/east_bridge"
 PARTS = [("Ground", "eb_ground"), ("Bridge", "eb_bridge"), ("Catenary", "eb_catenary"),
          ("Trains", "eb_trains"), ("Props", "eb_props"), ("City", "eb_city"), ("Field", "eb_field")]
 

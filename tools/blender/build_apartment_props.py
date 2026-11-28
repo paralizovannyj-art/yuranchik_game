@@ -2,7 +2,7 @@
 # Квартира 47, шаг 2: двери и мебель прихожей и коридора — по тем же двум фото, что и оболочка
 # (docs/references/apartment/hall_1_to_room.webp, hall_2_to_entrance.webp; оболочка — build_apartment.py).
 #
-# Каждая вещь — отдельная low-poly модель (PS2): assets/models/apartment/<вещь>.gltf, позиции — в общем layout.json.
+# Каждая вещь — отдельная low-poly модель (PS2): assets/models/locations/apartment/<вещь>.gltf, позиции — в общем layout.json.
 #   entry_door_in   — входная дверь изнутри: тёмно-коричневая, глазок, замок, ручка (в Godot — дочерняя к AptDoor
 #                     подъезда и поворачивается вместе с ней);
 #   double_door     — двустворчатая дверь в зал с янтарным рифлёным стеклом (южная стена прихожей);

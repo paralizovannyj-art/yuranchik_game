@@ -9,7 +9,7 @@
 #   blender -b --factory-startup --python tools/blender/build_gaming_chair.py
 # или через Blender MCP: exec(open(r"<путь>\tools\blender\build_gaming_chair.py", encoding="utf-8").read())
 #   (скрипт строит всё в своей сцене GamingChair и не трогает остальные сцены).
-# Результат: assets/textures/gc_*.png, assets/models/gaming_chair.gltf
+# Результат: assets/textures/gc_*.png, assets/models/locations/yurchik_room/gaming_chair.gltf
 #   GamingChair_nocol — само кресло (без коллизии, ps2_import.gd пропускает «nocol»),
 #   GamingChairCol-colonly — простые ящики, из которых Godot делает только коллизию.
 #
@@ -33,7 +33,7 @@ import photo_tex as PT
 _ns = {"NO_MAIN": True}
 exec(compile(open(os.path.join(HERE, "build_yard.py"), encoding="utf-8").read(), "build_yard.py", "exec"), _ns)
 mat = _ns["mat"]
-OUT = os.path.join(ROOT, "assets", "models")
+OUT = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room")
 R = np.random.default_rng(2011)
 
 # --- размеры (м) ---

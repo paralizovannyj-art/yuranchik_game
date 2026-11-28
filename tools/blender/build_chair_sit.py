@@ -32,7 +32,7 @@ from mathutils import Matrix, Vector, Quaternion
 
 ROOT = r"C:\Users\mrs\Documents\yuranchik_game"
 SRC = os.path.join(ROOT, "assets", "animations", "gmod", "yurchik_gmod.glb")
-CHAIR = os.path.join(ROOT, "assets", "models", "gaming_chair.gltf")
+CHAIR = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room", "gaming_chair.gltf")
 OUT_DIR = os.path.join(ROOT, "assets", "animations", "sit")
 OUT = os.path.join(OUT_DIR, "yurchik_sit.glb")
 OUT_JSON = os.path.join(OUT_DIR, "chair_sit.json")

@@ -14,7 +14,7 @@
 #
 # Масштаб. На концепт-листе справа Юрчик в полный рост: от макушки шапки y≈48 до подошвы y≈912 → 864 px.
 # Сидящая обезьянка рядом с ним: от макушки y≈688 до земли y≈912 → 224 px, т.е. 224 / 864 = 0.259 роста Юрчика.
-# Рост Юрчика в assets/models/yurchik.gltf (с шапкой) — 1.783 м → обезьянка сидя 0.259 × 1.783 ≈ 0.462 м.
+# Рост Юрчика в assets/models/characters/yurchik.gltf (с шапкой) — 1.783 м → обезьянка сидя 0.259 × 1.783 ≈ 0.462 м.
 # На трёх видах (слева) обезьянка от макушки y≈408 до земли y≈745 → 337 px → 1 px = 0.462 / 337 = 0.001372 м.
 #
 # Оси Blender: Z — вверх, обезьянка смотрит в −Y (в Godot это +Z), её левая сторона — +X.
@@ -24,7 +24,7 @@
 #   exec(open(r"<проект>\tools\blender\build_monkey.py", encoding="utf-8").read(),
 #        {"__file__": r"<проект>\tools\blender\build_monkey.py", "MONKEY_PREVIEW": r"<папка для превью>"})
 # или без интерфейса:  blender -b --factory-startup --python tools/blender/build_monkey.py -- [папка для превью]
-# Результат: assets/models/monkey.gltf (+ .bin), assets/textures/monkey.png.
+# Результат: assets/models/characters/monkey.gltf (+ .bin), assets/textures/monkey.png.
 import bpy, os, sys, math, json, importlib.util
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
@@ -718,7 +718,7 @@ def reset_pose(arm):
 def export_gltf(sc, arm, body):
     select_only(sc, [arm, body], arm)
     bpy.ops.export_scene.gltf(
-        filepath=os.path.join(ROOT, "assets", "models", "monkey.gltf"), use_selection=True, use_active_scene=True,
+        filepath=os.path.join(ROOT, "assets", "models", "characters", "monkey.gltf"), use_selection=True, use_active_scene=True,
         export_format='GLTF_SEPARATE', export_keep_originals=True, export_apply=False, export_skins=True,
         export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
         export_frame_step=1, export_optimize_animation_size=True, export_anim_single_armature=True,

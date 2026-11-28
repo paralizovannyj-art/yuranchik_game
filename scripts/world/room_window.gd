@@ -3,7 +3,7 @@
 ## от резинки и уходит в комнату; в проём тянет улицей — ветер, метель шипит по откосам, гул района (amb_window),
 ## снег залетает внутрь и тает на лету, а рядом с открытым окном у Юрчика снова идёт пар изо рта.
 ## Закрыть — створка глухо садится на уплотнитель, ручка вниз, улица стихает.
-## Модель: assets/models/room_window.gltf (tools/blender/build_room_window.py) — в ней створка RoomWindowSash_nocol
+## Модель: assets/models/locations/yurchik_room/room_window.gltf (tools/blender/build_room_window.py) — в ней створка RoomWindowSash_nocol
 ## (пивот на оси петель) и ручка RoomWindowHandle_nocol (пивот на шейке). Звуки — tools/audio/synth_window.py.
 ## Узел стоит у самой створки: оттуда звучит окно и по нему меряется, близко ли Юрчик.
 ## Открывает Юрчик руками (клип WindowOpen, tools/blender/build_window_open.py): подходит к месту у окна

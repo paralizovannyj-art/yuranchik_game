@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bg5dquyqdt2p4"]
 
 [ext_resource type="Script" uid="uid://dflwp0fde62yp" path="res://scripts/enemies/enemy.gd" id="1"]
-[ext_resource type="PackedScene" uid="uid://v5suu556tu5o" path="res://assets/models/sergey.gltf" id="2"]
+[ext_resource type="PackedScene" uid="uid://v5suu556tu5o" path="res://assets/models/characters/sergey.gltf" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/props/blob_shadow.tscn" id="blob"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]

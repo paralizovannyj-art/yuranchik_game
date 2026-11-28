@@ -30,8 +30,8 @@
 # Запуск — только через Blender MCP (живой Blender), строит в отдельной сцене «Apartment», открытый файл не трогает:
 #   exec(open(r"<корень>/tools/blender/build_apartment.py", encoding="utf-8").read(),
 #        {"__file__": r"<корень>/tools/blender/build_apartment.py", "__name__": "__main__"})
-# Результат: assets/textures/ap_*.png и квартира по предметам — assets/models/apartment/<предмет>.gltf
-# (точка опоры у основания по центру) + assets/models/apartment/layout.json (позиции в координатах Godot).
+# Результат: assets/textures/ap_*.png и квартира по предметам — assets/models/locations/apartment/<предмет>.gltf
+# (точка опоры у основания по центру) + assets/models/locations/apartment/layout.json (позиции в координатах Godot).
 # Имена объектов: <Предмет> — с коллизией (Godot строит её по сетке, ps2_import.gd), <Предмет>_nocol — без коллизии.
 import bpy, os, sys, math, json
 import numpy as np
@@ -48,7 +48,7 @@ import photo_tex as PT
 _ns = {"NO_MAIN": True, "__file__": os.path.join(HERE, "build_yard.py")}
 exec(compile(open(os.path.join(HERE, "build_yard.py"), encoding="utf-8").read(), "build_yard.py", "exec"), _ns)
 B, mat = _ns["B"], _ns["mat"]
-OUT = os.path.join(ROOT, "assets", "models")
+OUT = os.path.join(ROOT, "assets", "models", "locations")
 ITEM_DIR = os.path.join(OUT, "apartment")
 
 # --- размеры (см. шапку) ---

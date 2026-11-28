@@ -20,9 +20,9 @@
 #   blender -b --factory-startup --python tools/blender/build_yurchik_room.py
 # или через Blender MCP: exec(open(r"<путь>/tools/blender/build_yurchik_room.py", encoding="utf-8").read(), {"__file__": <путь>, "__name__": "__main__"})
 # Результат: assets/textures/yr_*.png (yr_writing.png — с прозрачностью) и комната по предметам —
-# assets/models/yurchik_room/<предмет>.gltf: каждый предмет (стены, диван, плед, кресло, комод, стол, монитор,
+# assets/models/locations/yurchik_room/<предмет>.gltf: каждый предмет (стены, диван, плед, кресло, комод, стол, монитор,
 # системник, колонки, люстра, батарея, мелочь на комоде и подоконнике…) — отдельная модель с точкой опоры
-# у основания по центру (у люстры — сверху). Позиции предметов — assets/models/yurchik_room/layout.json (в координатах
+# у основания по центру (у люстры — сверху). Позиции предметов — assets/models/locations/yurchik_room/layout.json (в координатах
 # Godot); в stairwell.tscn они стоят дочерними узлами YurchikRoom. В Blender каждый предмет — своя коллекция yr_<имя>.
 #
 # Координаты — те же, что у подъезда (build_mvp_assets.py): комната на 4-м этаже, x −10.5…−6.32, y 0.95…3.9,
@@ -49,7 +49,7 @@ import photo_tex as PT
 _ns = {"NO_MAIN": True}
 exec(compile(open(os.path.join(HERE, "build_yard.py"), encoding="utf-8").read(), "build_yard.py", "exec"), _ns)
 B, mat = _ns["B"], _ns["mat"]
-OUT = os.path.join(ROOT, "assets", "models")
+OUT = os.path.join(ROOT, "assets", "models", "locations")
 R = np.random.default_rng(1717)
 
 # --- размеры комнаты (как в build_mvp_assets.stairwell) ---
@@ -834,7 +834,7 @@ def drape(sb, x0, x1, y0, y1, zt, hang, m, rect, rng, n=(10, 12), nh=4, amp=0.01
 
 
 # =====================================================================================
-#  Предметы: каждый — отдельная модель assets/models/yurchik_room/<имя>.gltf
+#  Предметы: каждый — отдельная модель assets/models/locations/yurchik_room/<имя>.gltf
 # =====================================================================================
 ITEM_DIR = os.path.join(OUT, "yurchik_room")
 ANCHOR_TOP = ("chandelier",)               # висит на потолке — точка опоры сверху, у остальных — снизу по центру

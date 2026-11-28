@@ -11,8 +11,8 @@
 #   2) через Blender MCP: exec(open(r"<путь>\tools\blender\build_yurchik_desk.py", encoding="utf-8").read(),
 #                              {"__file__": r"<путь>\tools\blender\build_yurchik_desk.py", "__name__": "__main__"})
 #      (строит всё в своей сцене YurchikDesk, остальные сцены не трогает)
-# Результат: assets/models/yurchik_room/{desk,mousepad,monitor,pc_tower,keyboard,mouse,speaker_left,speaker_right}.gltf
-# и их позиции в assets/models/yurchik_room/layout.json (дописываются к позициям остальной комнаты).
+# Результат: assets/models/locations/yurchik_room/{desk,mousepad,monitor,pc_tower,keyboard,mouse,speaker_left,speaker_right}.gltf
+# и их позиции в assets/models/locations/yurchik_room/layout.json (дописываются к позициям остальной комнаты).
 # В сцене предметы потом можно двигать руками — layout.json хранит только позиции из сборки.
 # В stairwell.tscn эти предметы — дочерние узлы YurchikRoom (позиции из layout.json).
 #
@@ -34,7 +34,7 @@ importlib.reload(L)
 _ns = {"NO_MAIN": True}
 exec(compile(open(os.path.join(HERE, "build_yard.py"), encoding="utf-8").read(), "build_yard.py", "exec"), _ns)
 mat = _ns["mat"]
-ITEM_DIR = os.path.join(ROOT, "assets", "models", "yurchik_room")
+ITEM_DIR = os.path.join(ROOT, "assets", "models", "locations", "yurchik_room")
 SCENE = "YurchikDesk"
 
 DX0, DX1, DY0, DY1, DT, Z, MX = L.DX0, L.DX1, L.DY0, L.DY1, L.DT, L.Z, L.MX

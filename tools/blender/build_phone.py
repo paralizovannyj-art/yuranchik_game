@@ -11,10 +11,10 @@
 # Запуск (Blender 5.2, из корня проекта):
 #   blender -b --factory-startup --python tools/blender/build_phone.py
 # Результат:
-#   assets/models/phone.gltf — один объект Phone_nocol с материалами:
+#   assets/models/props/phone.gltf — один объект Phone_nocol с материалами:
 #     PhRed, PhBack (бока спинки и боковые кнопки), PhPrint (лицо и клавиши), PhBackPrint (спина),
 #     PhScreen (экран), PhChrome (рамка камеры), PhHole (разъёмы);
-#   assets/models/phone_layout.json — что где нарисовать (мм от левого верхнего угла; спина — как на виде сзади).
+#   assets/models/props/phone_layout.json — что где нарисовать (мм от левого верхнего угла; спина — как на виде сзади).
 #
 # Надписей в модели нет. PhPrint и PhBackPrint развёрнуты плоской проекцией в одну текстуру 2W×H:
 # левая половина — лицо, правая — спина (зеркально, как на виде сзади). Рисует её phone.gd по phone_layout.json.
@@ -27,7 +27,7 @@ import bpy, bmesh, os, json, math
 
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else r"C:\Users\mrs\Documents\yuranchik_game\tools\blender"
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-OUT = os.path.join(ROOT, "assets", "models")
+OUT = os.path.join(ROOT, "assets", "models", "props")
 
 MM = 0.001
 W, H = 56.0, 111.0

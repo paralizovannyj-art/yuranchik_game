@@ -17,7 +17,7 @@ func _ready() -> void:
 	super()
 	radius = 1.5
 	prompt = "Подобрать: %s" % Game.item_name(item_id)
-	var path := "res://assets/models/item_%s.gltf" % item_id
+	var path := "res://assets/models/items/item_%s.gltf" % item_id
 	if ResourceLoader.exists(path):
 		add_child((load(path) as PackedScene).instantiate())
 	if glint:

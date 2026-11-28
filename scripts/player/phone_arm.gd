@@ -2,14 +2,14 @@
 ## references/hands/: телефон спинкой в ладони, четыре пальца обхватывают левое ребро и голыми кончиками ложатся
 ## на лицевую сторону, большой палец — на правом ребре в верхней части, запястье справа внизу.
 ## Поза кисти и пальцев считается в Blender (tools/blender/pose_phone_hold.py) и лежит в
-## assets/models/phone_hold.json: повороты костей в осях телефона и начало кости кисти.
+## assets/models/props/phone_hold.json: повороты костей в осях телефона и начало кости кисти.
 ## Плечо и предплечье — двухзвенный IK к кисти (телефон висит на камере и движется вместе с ней).
 ## Работает поверх анимаций: SkeletonModifier3D — дочерний узел Skeleton3D.
 ## weight 0..1 — насколько рука поднята (phone.gd анимирует его вместе с телефоном).
 class_name PhoneArm
 extends SkeletonModifier3D
 
-const POSE := preload("res://assets/models/phone_hold.json")
+const POSE := preload("res://assets/models/props/phone_hold.json")
 const FINGERS := ["Index", "Middle", "Ring", "Pinky", "Thumb"]
 
 var target: Node3D                   ## телефон
