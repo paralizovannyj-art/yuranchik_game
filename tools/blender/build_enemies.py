@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Враги: офники (околофутбол, 3 расцветки одной модели) и Сергей (здоровяк в длинном пуховике с капюшоном).
+# Враг: Сергей (здоровяк в длинном пуховике с капюшоном). Офников из игры убрали (2026-11-28).
 #
 # Модели собираются из тех же «деталей», что и Юрчик (tools/blender/build_yurchik_v3.py): торс, рукава, штаны,
 # ботинки, голова — но без волос, сумки и молотка, с другой одеждой. Текстуры — полностью процедурные
@@ -7,9 +7,8 @@
 # (Quaternius Universal Animation Library, CC0), перенос — функциями из retarget_ual_yurchik.py.
 #
 # Запуск (Blender 5.2, из корня проекта):
-#   blender -b --factory-startup --python tools/blender/build_enemies.py -- enemy
 #   blender -b --factory-startup --python tools/blender/build_enemies.py -- sergey
-# Результат: assets/models/enemy.gltf (+ assets/textures/enemy_a|b|c.png), assets/models/sergey.gltf (+ sergey.png).
+# Результат: assets/models/sergey.gltf (+ sergey.png).
 # Третий аргумент — папка для превью-рендеров (необязательно).
 import bpy, os, sys, math, json, contextlib
 import numpy as np
@@ -17,7 +16,7 @@ from mathutils import Vector, Matrix, Quaternion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["enemy"]
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["sergey"]
 WHO = ARGS[0]
 PREVIEW = ARGS[1] if len(ARGS) > 1 else None
 
@@ -386,25 +385,6 @@ def make_painter(V, unscale=(1.0, 1.0, 1.0)):
 
 
 SKIN_A, SKIN_B = (0.60, 0.46, 0.40), (0.66, 0.52, 0.45)
-VARIANTS = {
-    # чёрный бомбер, балаклава, синие джинсы, белые кроссовки
-    "enemy_a": dict(jacket=(0.050, 0.050, 0.058), rib=(0.035, 0.035, 0.04), zipped=True, patch=((0.80, 0.66, 0.10), (0.05, 0.05, 0.05)),
-                    hoodie=(0.30, 0.30, 0.32), face="balaclava", mask=(0.045, 0.045, 0.05), neck="knit", skin=SKIN_A,
-                    hair=(0.10, 0.08, 0.07), beanie=(0.045, 0.045, 0.05), pants=(0.17, 0.24, 0.40), pants_kind="jeans",
-                    shoe=(0.80, 0.80, 0.78), shoe2=(0.52, 0.53, 0.56), sole=(0.74, 0.74, 0.72), gloves=(0.05, 0.05, 0.055)),
-    # тёмно-синяя ветровка нараспашку, серое худи, шарф на лице, шапка с полосой
-    "enemy_b": dict(jacket=(0.060, 0.085, 0.170), rib=(0.04, 0.05, 0.10), zipped=False, hoodie=(0.33, 0.33, 0.35),
-                    sleeve_stripe=(0.78, 0.78, 0.76), face="scarf", scarf=((0.78, 0.76, 0.72), (0.42, 0.06, 0.07)), neck="scarf",
-                    skin=SKIN_B, hair=(0.16, 0.12, 0.09), beanie=(0.05, 0.05, 0.06), beanie_band=(0.80, 0.78, 0.74),
-                    pants=(0.10, 0.11, 0.13), pants_kind="jeans", shoe=(0.76, 0.76, 0.74), shoe2=(0.10, 0.10, 0.11),
-                    sole=(0.70, 0.70, 0.68)),
-    # оливковая ветровка, чёрное худи, медицинская маска, штаны с лампасом, чёрные кроссовки
-    "enemy_c": dict(jacket=(0.165, 0.180, 0.105), rib=(0.10, 0.11, 0.07), zipped=False, hoodie=(0.055, 0.055, 0.06),
-                    back_print=(0.72, 0.70, 0.62), face="medmask", mask=(0.06, 0.06, 0.07), neck="skin", skin=SKIN_A,
-                    hair=(0.07, 0.06, 0.055), beanie=(0.26, 0.26, 0.28), pants=(0.055, 0.055, 0.062), pants_kind="track",
-                    pants_stripe=(0.78, 0.78, 0.76), shoe=(0.07, 0.07, 0.075), shoe2=(0.16, 0.16, 0.17),
-                    sole=(0.72, 0.72, 0.70), laces=(0.5, 0.5, 0.5), gloves=(0.05, 0.05, 0.055)),
-}
 SERGEY = dict(jacket=(0.060, 0.070, 0.082), rib=(0.03, 0.03, 0.035), zipped=True, quilt=True, fur=(0.30, 0.25, 0.20),
               face="dark", mask=(0.03, 0.03, 0.035), neck="knit", skin=(0.62, 0.56, 0.54), hair=(0.05, 0.05, 0.05),
               beanie=(0.03, 0.03, 0.035), pants=(0.045, 0.045, 0.05), pants_kind="track", shoe=(0.05, 0.05, 0.052),
@@ -521,7 +501,7 @@ def main():
     sc = bpy.context.scene
     for ob in list(sc.objects):
         bpy.data.objects.remove(ob, do_unlink=True)
-    sergey = WHO == "sergey"
+    sergey = True                                     # офников больше нет — только Сергей
     name = "Sergey" if sergey else "Enemy"
     mb = build_mesh(sergey)
     scale = SERGEY_SCALE if sergey else (1.0, 1.0, 1.0)
@@ -537,7 +517,7 @@ def main():
     sys.path.insert(0, os.path.join(ROOT, "tools", "blender")); import ps2_budget
     info["budget"] = ps2_budget.check(name, info["tris"], "character")
 
-    variants = {"sergey": SERGEY} if sergey else VARIANTS
+    variants = {"sergey": SERGEY}
     first = None
     for tex_name, V in variants.items():
         Y["paint"] = make_painter(V, scale)

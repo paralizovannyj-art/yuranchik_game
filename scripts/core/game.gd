@@ -13,8 +13,8 @@ signal noise(pos: Vector3, radius: float)       ## шум, который слы
 signal item_picked(id: String)
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const ROOM_LEVEL := "res://scenes/levels/stairwell.tscn"   ## подъезд с квартирой 47 — там комната Юрчика
-const FIRST_LEVEL := ROOM_LEVEL                 ## двор (district) удалён 2026-11-28 — игра начинается в подъезде
+const ROOM_LEVEL := "res://scenes/levels/apartment.tscn"   ## квартира 47 с комнатой Юрчика
+const FIRST_LEVEL := ROOM_LEVEL                 ## двор и подъезд удалены 2026-11-28 — игра начинается в квартире
 const GRID := Vector2i(8, 5)                    ## размер сетки инвентаря (клеток)
 const MAX_HP := 100.0
 const CLOCK_START := 2 * 60 + 41                ## во сколько начинается ночь на часах телефона, мин

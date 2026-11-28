@@ -7,23 +7,17 @@
 [ext_resource type="Script" path="res://scripts/tools/creature_showcase.gd" id="show"]
 [ext_resource type="Script" path="res://scripts/world/pickup.gd" id="pick"]
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="player"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemy.tscn" id="enemy"]
 [ext_resource type="PackedScene" path="res://scenes/characters/sergey.tscn" id="sergey"]
 [ext_resource type="PackedScene" path="res://assets/models/yurchik.gltf" id="m_yur"]
 [ext_resource type="AnimationLibrary" path="res://assets/animations/gmod/yurchik_gmod.glb" id="lib_yur"]
-[ext_resource type="PackedScene" path="res://assets/models/enemy.gltf" id="m_enemy"]
 [ext_resource type="PackedScene" path="res://assets/models/sergey.gltf" id="m_sergey"]
 [ext_resource type="PackedScene" path="res://assets/models/monkey.gltf" id="m_monkey"]
 [ext_resource type="PackedScene" path="res://assets/models/hyuga.gltf" id="m_hyuga"]
 [ext_resource type="PackedScene" path="res://assets/models/margo.gltf" id="m_margo"]
 [ext_resource type="PackedScene" path="res://scenes/characters/anonim.tscn" id="m_anonim"]
-[ext_resource type="Texture2D" path="res://assets/textures/enemy_a.png" id="tex_a"]
-[ext_resource type="Texture2D" path="res://assets/textures/enemy_b.png" id="tex_b"]
-[ext_resource type="Texture2D" path="res://assets/textures/enemy_c.png" id="tex_c"]
 
 [node name="Playground" type="Node3D"]
 script = ExtResource("lvl")
-enemy_scene = ExtResource("enemy")
 sergey_scene = ExtResource("sergey")
 nav_bounds = AABB(-45, -1, -45, 90, 8, 90)
 
@@ -79,27 +73,6 @@ script = ExtResource("show")
 model = ExtResource("m_yur")
 title = "Юрчик"
 animation_library = ExtResource("lib_yur")
-
-[node name="OfnikA" type="Node3D" parent="Showcase"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 0)
-script = ExtResource("show")
-model = ExtResource("m_enemy")
-title = "Офник (a)"
-texture_override = ExtResource("tex_a")
-
-[node name="OfnikB" type="Node3D" parent="Showcase"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 0)
-script = ExtResource("show")
-model = ExtResource("m_enemy")
-title = "Офник (b)"
-texture_override = ExtResource("tex_b")
-
-[node name="OfnikC" type="Node3D" parent="Showcase"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
-script = ExtResource("show")
-model = ExtResource("m_enemy")
-title = "Офник (c)"
-texture_override = ExtResource("tex_c")
 
 [node name="Sergey" type="Node3D" parent="Showcase"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)
@@ -270,9 +243,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -32)
 
 [node name="S4" type="Marker3D" parent="Arena/Spawns"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, -26)
-
-[node name="Ofnik" parent="Arena" instance=ExtResource("enemy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -28)
 
 [node name="Course" type="Node3D" parent="."]
 
