@@ -450,11 +450,10 @@ def export():
     sc = bpy.context.scene
     arm = bpy.data.objects["Yurchik3"]
     body = bpy.data.objects["Yurchik3Mesh"]
-    ham = bpy.data.objects["Hammer3"]
     for o in sc.objects:
-        o.select_set(o in (arm, body, ham))
+        o.select_set(o in (arm, body))
     bpy.context.view_layer.objects.active = arm
-    ren = [(arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")]
+    ren = [(arm, "Yurchik"), (body, "YurchikMesh")]
     old = [(o, o.name) for o, _ in ren]
     try:
         for o, n in ren:

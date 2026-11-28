@@ -31,7 +31,6 @@ def run(save=True, export=True):
     bpy.context.window.scene = sc
     old = sc.objects["Yurchik3"]
     body = sc.objects["Yurchik3Mesh"]
-    ham = sc.objects["Hammer3"]
     if any(b.name.startswith("ValveBiped.") for b in old.data.bones):
         raise RuntimeError("Юрчик уже на скелете GMod")
     if bpy.context.object and bpy.context.object.mode != 'OBJECT':
@@ -65,20 +64,12 @@ def run(save=True, export=True):
         if m.type == 'ARMATURE':
             m.object = arm
 
-    # молоток: начало объекта — точка хвата (build_all), поворота нет; в .blend он мог съехать, в игре стоял так
-    from mathutils import Matrix
-    _, grip = Y["build_all"]()
-    hw = Matrix.Translation(grip)
-    ham.parent = None
-    ham.matrix_world = hw
-    Y["attach_to_bone"](ham, arm, Y["vb_name"]("HandR"), sc)
-
     bpy.data.objects.remove(old, do_unlink=True)
     bpy.context.view_layer.update()
     info = {"bones": len(arm.data.bones), "deform": sum(1 for b in arm.data.bones if b.use_deform),
-            "groups_used": used, "hammer_moved": round((ham.matrix_world.translation - hw.translation).length, 6)}
+            "groups_used": used}
     if export:
-        Y["export_gltf"](sc, arm, body, ham)
+        Y["export_gltf"](sc, arm, body)
     Y["select_only"](sc, [arm], arm)
     if save:
         bpy.ops.wm.save_mainfile()

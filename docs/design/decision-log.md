@@ -649,4 +649,4 @@ VIS-054, 055 — сказано в VIS-019 (находки и сюжет, без
 ### Решение: молоток не часть модели Юрчика · 2026-11-28
 Решили: убрать молоток из модели Юрчика. В руку игра вешает тот же предмет-молоток, что лежит на полу (`item_hammer.gltf`), на прежнее место, пальцы держат его как раньше.
 Почему: просьба автора («он вообще изначально не должен быть в самой модели»).
-Меняет: `assets/models/characters/yurchik.gltf`, `assets/animations/{gmod,sit,window}/*.glb`, `tools/blender/yurchik_v3.blend`, `tools/blender/{convert_clips_to_gmod,retarget_gmod_yurchik}.py`, `scripts/player/{yurchik_anim,player}.gd`.
+Меняет: `assets/models/characters/yurchik.gltf`, `assets/animations/{gmod,sit,window}/*.glb`, `tools/blender/yurchik_v3.blend`, `tools/blender/{convert_clips_to_gmod,retarget_gmod_yurchik,build_yurchik_v3,rig_yurchik_gmod,retarget_ual_yurchik}.py` (сборка модели молоток больше не делает), `scripts/player/{yurchik_anim,player}.gd`.
