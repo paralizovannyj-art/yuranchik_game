@@ -1,9 +1,6 @@
-## Главное меню: на фоне кадр «Юрчик курит в окне над зимним двором на закате» (scenes/ui/menu_yard.tscn, YUR-19),
-## название и кнопки. Юрчик в окне — слева в кадре, поэтому всё меню справа, над двором и небом; под ним —
-## затемнение градиентом от середины к правому краю (левая половина кадра не тронута).
+## Главное меню: тёмный фон, название и кнопки справа. Кадр двора за меню (menu_yard) убран 2026-11-28 — фон пока пустой.
 extends Node3D
 
-const BACKDROP := "res://scenes/ui/menu_yard.tscn"
 const PLAYGROUND := "res://scenes/levels/playground.tscn"   ## отладка: полигон со всеми существами
 
 var _help: Label
@@ -14,7 +11,6 @@ func _ready() -> void:
 	Game.in_game = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	add_child((load(BACKDROP) as PackedScene).instantiate())
 	Game.ambience("amb_wind", -12.0)
 	Game.music("mus_drone", -9.0)
 
@@ -25,6 +21,11 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = HUD.make_theme()
 	layer.add_child(root)
+	var bg := ColorRect.new()                     # фон, пока за меню нет кадра
+	bg.color = Color(0.02, 0.02, 0.03)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
 	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	grad.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.5)])
