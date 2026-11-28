@@ -33,7 +33,7 @@ func _initialize() -> void:
 	out = args[0]
 	prefix = args[1] if args.size() > 1 else ""
 	DirAccess.make_dir_recursive_absolute(out)
-	level = (load("res://scenes/levels/stairwell.tscn") as PackedScene).instantiate()
+	level = (load("res://scenes/levels/apartment.tscn") as PackedScene).instantiate()
 	root.add_child(level)
 	_run.call_deferred()
 
@@ -55,7 +55,7 @@ func _lights(lit: bool) -> void:
 		(L.get_node(n) as Light3D).visible = lit
 	var room := L.get_node("AptRoom") as OmniLight3D
 	room.visible = lit
-	var room_e = level.get("_room_energy")            # люстра из инспектора (stairwell.gd запомнил до выключения)
+	var room_e = level.get("_room_energy")            # люстра из инспектора (apartment.gd запомнил до выключения)
 	room.light_energy = (float(room_e) if room_e != null else 3.5) if lit else 0.0
 	torch.visible = not lit
 
