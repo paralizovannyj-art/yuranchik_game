@@ -15,6 +15,8 @@
 # вместе это ровно то же движение, что было (ничего не перепостановлено).
 # Кисть и пальцы с 2026-11-28 — как у модели GMod (gmod_hands_yurchik.py), их кости стоят иначе: они
 # повторяют оси старых костей (направление фаланги + нормаль ладони), см. hand_q0.
+# Руки с того же дня длиной как у GMod (gmod_arms_yurchik.py): у всех костей, кроме корня, берётся только
+# поворот, а начало кости — от родителя по новому покою (chain_head), так суставы не разъезжаются.
 # yurchik.gltf (модель + Interact, Throw, HammerGrip) пишет export_model.
 #
 # Запуск в живом Blender (Blender MCP), открыт tools/blender/yurchik_v3.blend (Юрчик уже на скелете GMod):
@@ -127,20 +129,24 @@ def bake(dst, src, act):
     order = [b.name for b in bones]                    # родители раньше детей
     for i, fr in enumerate(frames):
         world = {}
+
+        def chain_head(n, b, m):
+            """Начало кости — от родителя по новому покою (руки с 2026-11-28 длиной как в GMod, старые суставы
+            стоят иначе); у корня — как в старом клипе."""
+            if b.parent is None:
+                return m.translation
+            rel = rest_new[b.parent.name].inverted() @ rest_new[n]
+            return (world[b.parent.name] @ rel).translation
         for n in order:
             b = bones[n]
             if n in q0:
                 o = mapped[n]
                 rot = (fr[o].to_3x3() @ rest_imp[o].to_3x3().inverted() @ q0[n] @ rest_new[n].to_3x3()).to_4x4()
-                if b.parent is not None and b.parent.name in q0:     # фаланга — от своего родителя
-                    rel = rest_new[b.parent.name].inverted() @ rest_new[n]
-                    head = (world[b.parent.name] @ rel).translation
-                else:
-                    head = (fr[o] @ rest_imp[o].inverted() @ rest_new[n]).translation
-                world[n] = Matrix.Translation(head) @ rot
+                world[n] = Matrix.Translation(chain_head(n, b, fr[o] @ rest_imp[o].inverted() @ rest_new[n])) @ rot
             elif n in mapped:
                 o = mapped[n]
-                world[n] = fr[o] @ rest_imp[o].inverted() @ rest_new[n]
+                m = fr[o] @ rest_imp[o].inverted() @ rest_new[n]
+                world[n] = Matrix.Translation(chain_head(n, b, m)) @ m.to_3x3().to_4x4()
             else:
                 world[n] = world[b.parent.name] @ rest_new[b.parent.name].inverted() @ rest_new[n]
             if b.parent is None:

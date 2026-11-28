@@ -9,13 +9,13 @@
 #      нормаль ладони) совпадают с осями старой кисти Юрчика, масштаб — по росту (Юрчик ниже человека GMod).
 #   2. Кости пальцев Юрчика переставляются точно на кости пальцев GMod (те же точки, та же поза покоя — как
 #      у модели GMod: пальцы чуть согнуты). Кость Hand остаётся на месте.
-#   3. Текстура: перчатка и кончики пальцев переносятся со старой кисти. Новая кисть на время сгибается так,
-#      как стояли старые пальцы (вокруг рукояти молотка), и каждый треугольник берёт UV ближайшего старого
-#      треугольника (тот же атлас и материал, новых текстур нет).
+#   3. Текстура: каждый палец развёрнут в полоску своего старого пальца, ладонь — на свою заплатку (тот же
+#      атлас и материал). Перчатку без пальцев закрашивает paint_skin: голая кожа в тон лица, складки на
+#      суставах; ногти и кончики со старой текстуры остаются.
 #   4. Старые кисти удаляются из сетки, новые вливаются в неё со своими весами (имена костей — как в GMod).
 #   5. Поза старых пальцев (хват рукояти) сохраняется действием «HammerGrip» — её накладывает игра,
 #      пока молоток в руке (yurchik_anim.gd).
-# После него: convert_clips_to_gmod.py (свои клипы), retarget_gmod_yurchik.py (клипы GMod),
+# Перед ним — gmod_arms_yurchik.py (длины рук и кости-помощники). После него: convert_clips_to_gmod.py (свои клипы), retarget_gmod_yurchik.py (клипы GMod),
 # convert_phone_hold_hands.py (хват телефона) — все берут новые кости кисти.
 #
 # Запуск в живом Blender (Blender MCP), открыт tools/blender/yurchik_v3.blend:
@@ -269,6 +269,107 @@ def hand_patch(bme, faces, uvl, weights, side):
     return island_rect(us, vs)
 
 
+def paint_skin(bme, faces, uvl, weights, img, seed=7):
+    """Голые руки: в атласе там, где у старой кисти была вязка (ладонь, основные и средние фаланги),
+    рисуется кожа. Её цвет и пятнистость — из открытых кончиков пальцев (те же фото-тексели); кончики с
+    ногтями не трогаются. Три тона: основа, тень у суставов (складки между фалангами), свет — пятнами."""
+    import numpy as np
+    W, H = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    keep = np.zeros((H, W), bool)
+    paint = np.zeros((H, W), bool)
+    seg_v = {}                                       # (палец, фаланга) → список v
+
+    def raster(tri, mask, grow=1):
+        xs = [u * W for u, v in tri]
+        ys = [v * H for u, v in tri]
+        x0, x1 = max(0, int(min(xs)) - grow), min(W - 1, int(max(xs)) + grow)
+        y0, y1 = max(0, int(min(ys)) - grow), min(H - 1, int(max(ys)) + grow)
+        (ax, ay), (bx, by), (cx, cy) = zip(xs, ys)
+        den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(den) < 1e-9:
+            return
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                ok = False
+                for dx in (0.0, -grow, grow):
+                    for dy in (0.0, -grow, grow):
+                        X, Y = x + 0.5 + dx, y + 0.5 + dy
+                        l1 = ((by - cy) * (X - cx) + (cx - bx) * (Y - cy)) / den
+                        l2 = ((cy - ay) * (X - cx) + (ax - cx) * (Y - cy)) / den
+                        if l1 >= 0 and l2 >= 0 and l1 + l2 <= 1:
+                            ok = True
+                if ok:
+                    mask[y, x] = True
+
+    bme.calc_loop_triangles()
+    fset = set(faces)
+    for lt in bme.loop_triangles:
+        if lt.polygon_index not in fset:
+            continue
+        acc = {}
+        for i in lt.vertices:
+            for n, w in weights[i].items():
+                acc[n] = acc.get(n, 0.0) + w
+        top = max(acc, key=acc.get)
+        tri = [tuple(uvl.data[l].uv) for l in lt.loops]
+        m = re.search(r"_Finger([0-4])(\d?)$", top)
+        if m and m.group(2) == "2":
+            raster(tri, keep, 0)
+        else:
+            raster(tri, paint, 1)
+            if m:
+                seg_v.setdefault((top[:-len(m.group(2))] if m.group(2) else top, m.group(2) or "0"), []).extend(
+                    v for _, v in tri)
+    paint &= ~keep
+    # цвет кожи — как у лица (лицо спроецировано с фото; кончики пальцев на атласе краснее)
+    face = np.zeros((H, W), bool)
+    for lt in bme.loop_triangles:
+        acc = {}
+        for i in lt.vertices:
+            for n, w in weights[i].items():
+                acc[n] = acc.get(n, 0.0) + w
+        if acc and max(acc, key=acc.get).endswith("_Head1"):
+            raster([tuple(uvl.data[l].uv) for l in lt.loops], face, 0)
+    fc = px[face][:, :3]
+    fl = fc.mean(axis=1)
+    fc = fc[(fc[:, 0] > fc[:, 1]) & (fc[:, 1] > fc[:, 2]) & (fc[:, 0] - fc[:, 2] > 0.04) & (fl > 0.25) & (fl < 0.85)]
+    face_rgb = np.median(fc, axis=0)
+    skin = px[keep][:, :3]
+    lum = skin.mean(axis=1)
+    skin = skin[(lum < np.percentile(lum, 85)) & (lum > np.percentile(lum, 10))]   # без ногтей и тёмных краёв
+    base = np.median(skin, axis=0)
+    gain = np.clip(face_rgb / np.maximum(base, 1e-3), 0.6, 1.6)
+    tips = keep & (px[..., :3].mean(axis=2) < np.percentile(lum, 85))   # кончики без ногтей — тоже в тон лица
+    px[tips, :3] = np.clip(px[tips, :3] * gain, 0.0, 1.0)
+    skin = np.clip(skin * gain, 0.0, 1.0)
+    base = np.median(skin, axis=0)
+    rng = np.random.default_rng(seed)
+    noise = skin[rng.integers(0, len(skin), size=(H, W))]
+    k = np.ones(3) / 3.0                              # мягкие пятна: размытие 3×3
+    for ax_ in (0, 1):
+        noise = np.apply_along_axis(lambda r: np.convolve(r, k, mode="same"), ax_, noise)
+    col = base * 0.55 + noise * 0.45
+    shade = np.ones((H, W), np.float32)
+    for (finger, seg), vs in seg_v.items():          # складки: тень на границе фаланги, у костяшки темнее
+        if seg != "1":
+            continue
+        lo, hi = min(vs), max(vs)
+        for vb in (lo, hi):
+            y = int(vb * H)
+            for dy, f in ((-1, 0.88), (0, 0.78), (1, 0.88)):
+                if 0 <= y + dy < H:
+                    shade[y + dy] = np.minimum(shade[y + dy], f)
+    light = 1.0 + 0.08 * (rng.random((H, W)) > 0.93)  # редкие светлые точки (поры, блики кожи)
+    tint = np.array([1.02, 0.99, 0.97], np.float32)   # тень — на пару градусов теплее и насыщеннее
+    out = col * (shade[..., None] ** 1.0) * light[..., None]
+    out = np.where((shade < 1.0)[..., None], out * tint, out)
+    px[paint, :3] = np.clip(out[paint], 0.0, 1.0)
+    img.pixels[:] = px.ravel()
+    img.update()
+    return int(paint.sum()), [round(float(x), 3) for x in base]
+
+
 def atlas_image(ob):
     """Картинка атласа тела (первая текстура в материалах)."""
     for sl in ob.material_slots:
@@ -474,6 +575,13 @@ def run(save=True):
             for li, c in zip(p.loop_indices, fits[part].uvs([t for t, _ in tq], [a_ for _, a_ in tq])):
                 uv.data[li].uv = c
         report[s] = {"tris": len(hm.polygons), "palm_tris": n_patch, "fingers": sorted(fits)}
+
+    # ---- 5б. голая кожа на кистях (атлас)
+    img = atlas_image(body)
+    painted, base = paint_skin(bme, old_faces["L"] + old_faces["R"], uvl, old_w, img)
+    report["skin_px"], report["skin_rgb"] = painted, base
+    if save:
+        img.save()
 
     # ---- 6. действие HammerGrip (поза правой кисти вокруг рукояти), покой — обратно
     act = bpy.data.actions.new("HammerGrip")

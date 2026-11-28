@@ -230,6 +230,9 @@ func _ready() -> void:
 		_lean_mod = YurchikLean.new()
 		_lean_mod.name = "Lean"
 		(sk[0] as Skeleton3D).add_child(_lean_mod)
+		var helpers := YurchikHelpers.new()   # кости-помощники локтя и запястья, как в GMod — последним
+		helpers.name = "ArmHelpers"
+		(sk[0] as Skeleton3D).add_child(helpers)
 
 
 func _filter(node: AnimationNode, bones: Array, ref_clip := "Idle") -> void:
