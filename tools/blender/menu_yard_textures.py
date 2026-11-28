@@ -81,7 +81,7 @@ def ground():
     asph = np.zeros((h, w), np.float32)
     for (x0, x1, z0, z1) in [
             (P["WALK_X"][0], P["DRIVE_X"][1], P["DRIVE_Z"][0], P["DRIVE_Z"][1]),
-            P["PARKING"], P["PLAYGROUND"],
+            P["PARKING"], *P["PG_WALK"], P["PG_BAY"], *P["PG_PAVE"],
             (68.0, 76.0, -55.0, 59.0), (P["DRIVE_X"][1], 70.0, -55.0, -49.0),
             P["MARKET_PARKING"], (76.0, 110.0, -49.0, -41.0),
             (-80.0, 240.0, P["AVENUE_Z"][0] - 5.0, P["AVENUE_Z"][1] + 4.0),
@@ -98,9 +98,16 @@ def ground():
     k = asph * (1 - patches * 0.5)
     arr = arr * (1 - k[..., None] * 0.75) + slush * k[..., None] * 0.75
 
-    # клумбы на площадке: земля с листвой под снегом в бортиках
-    for (cx, cz, _kind) in P["PLANTERS"]:
-        bed = rect(cx - 1.2, cx + 1.2, cz - 1.2, cz + 1.2, soft=0.15)
+    # клумбы площадки: земля с листвой под снегом в оградках (контур — многоугольник)
+    for (_kind, poly) in P["PG_BEDS"]:
+        inside = np.zeros((h, w), bool)
+        for i, (xa, za) in enumerate(poly):
+            xb, zb = poly[(i + 1) % len(poly)]
+            if za == zb:
+                continue
+            cross = ((Z >= min(za, zb)) & (Z < max(za, zb))) & (X < xa + (Z - za) * (xb - xa) / (zb - za))
+            inside ^= cross
+        bed = ps2_style.blur(inside.astype(np.float32)[..., None], 0.6)[..., 0]
         arr = arr * (1 - bed[..., None] * 0.45) + rgb((0.35, 0.28, 0.24)) * bed[..., None] * 0.45
     # разметка карманов парковки — чуть видна сквозь кашу
     x0, x1, z0, z1 = P["PARKING"]

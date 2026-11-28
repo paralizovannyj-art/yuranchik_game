@@ -682,7 +682,7 @@ def _blocked():
     bx = [PL["BOX_MAIN"][:4], PL["BOX_ANNEX"][:4], PL["PINK_FENCE"], PL["WHITE_HUT"], PL["RED_CAP"][:4],
           PL["MARKET_HALL"][:4], PL["MARKET_PARKING"], (-80, 240, PL["AVENUE_Z"][0] - 5, PL["AVENUE_Z"][1] + 4),
           PL["STRIP"][:4], (PL["WALK_X"][0], PL["DRIVE_X"][1], -70, 60), PL["PARKING"],
-          PL["PLAYGROUND"], (68, 77, -55, 59), (-28, 10.4, -84, -66), (-28, -20, -84, -30)]
+          OLD_PLAYGROUND, (68, 77, -55, 59), (-28, 10.4, -84, -66), (-28, -20, -84, -30)]
     bx += [g for g in PL["GARAGES"]] + [w[:4] for w in PL["MARKET_WINGS"]] + [e[:4] for e in PL["EAST_ROW"]]
     out = []
     for (a, c, e, f) in bx:
@@ -738,11 +738,17 @@ def trees(coll):
     scatter(96, 160, -5, 75, 14, 8, 12, 0.2)
     blocked = _blocked()
     ghost = B()
+    gx0, gx1, gz0, gz1 = PL["PLAYGROUND"]
     for (x, z, h, pop) in spots:
         if (x, z) in OLD_PLANTERS:
             tree3d(ghost, x, z, h, pop, r)
             continue
         if any(a <= x <= c and e <= z <= f for (a, c, e, f) in blocked):
+            continue
+        # площадка стала шире вдоль дома (YUR-49): деревья, попавшие на неё, тоже «растут вхолостую», а деревья
+        # вокруг неё по фото ставит build_playground.py
+        if gx0 - 0.5 <= x <= gx1 + 0.5 and gz0 - 0.5 <= z <= gz1 + 0.5:
+            tree3d(ghost, x, z, h * (1.3 if pop else 1.0), pop, r)
             continue
         tree3d(b, x, z, h * (1.3 if pop else 1.0), pop, r)
     return b.build("Trees_nocol", coll)
@@ -750,6 +756,7 @@ def trees(coll):
 
 LONE_TREE = PL["LONE_TREE"]
 OLD_PLANTERS = [(13.5, -6.5), (13.5, 2.0), (19.5, -6.5), (22.0, 9.5)]   # клумбы до YUR-49 (только для trees())
+OLD_PLAYGROUND = (10.4, 25.0, -10.0, 13.0)    # площадка до YUR-49: от неё зависит, какие деревья кадра пропущены
 
 
 def walls_box(b, x0, x1, y0, y1, z0, z1, m_wall, wall_scale, m_roof=None, sides=("+x", "-x", "+z", "-z")):
@@ -1046,7 +1053,7 @@ def lamps(coll):
     b = B()
     a0, a1 = PL["AVENUE_Z"]
     pts = [(x, a1 + 0.8, 9.0, -1) for x in range(-60, 235, 30)] + [(x + 15, a0 - 0.8, 9.0, 1) for x in range(-60, 235, 30)]
-    pts += [(11.0, -48.0, 6.0, 1), (11.0, 16.0, 6.0, 1), (34.0, -47.0, 5.0, 1), (48.0, 35.0, 6.0, 1), (67.0, -15.0, 6.0, 1),
+    pts += [(11.0, -48.0, 6.0, 1), (34.0, -47.0, 5.0, 1), (48.0, 35.0, 6.0, 1), (67.0, -15.0, 6.0, 1),
             (67.0, 35.0, 6.0, 1), (100.0, -65.0, 7.0, 1)]
     for i, (x, z, hgt, d) in enumerate(pts):
         b.cur = (1, 1, 1)
@@ -1058,7 +1065,13 @@ def lamps(coll):
         if not far or i % 2 == 0:
             LIGHTS.append({"kind": "street", "pos": [x, hgt - 0.3, z + 0.9 * d], "color": [1.0, 0.55, 0.22],
                            "energy": 4.0, "range": 22.0 if far else 16.0})
+    # фонари площадки — в её модели (build_playground.py), здесь только их свет
+    for (x, y, z) in PG_LAMP_HEADS:
+        LIGHTS.append({"kind": "street", "pos": [x, y, z], "color": [1.0, 0.55, 0.22], "energy": 4.0, "range": 16.0})
     return b.build("Lamps_nocol", coll)
+
+
+PG_LAMP_HEADS = [(13.4, 5.9, -11.9), (13.8, 5.9, 27.4)]   # плафоны фонарей площадки (YUR-49)
 
 
 # ------------------------------------------------------------------ сборка

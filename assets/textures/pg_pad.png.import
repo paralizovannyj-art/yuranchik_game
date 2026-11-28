@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgs01buug7gki"
-path.s3tc="res://.godot/imported/pg_planks.png-3abb0c72385dd573d5e0b9c07dc2652f.s3tc.ctex"
+uid="uid://bq8401455h1vn"
+path.s3tc="res://.godot/imported/pg_pad.png-b435d08a7c135da007c4eabd0eb229d6.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ generator_parameters={}
 
 [deps]
 
-source_file="res://assets/textures/pg_planks.png"
-dest_files=["res://.godot/imported/pg_planks.png-3abb0c72385dd573d5e0b9c07dc2652f.s3tc.ctex"]
+source_file="res://assets/textures/pg_pad.png"
+dest_files=["res://.godot/imported/pg_pad.png-b435d08a7c135da007c4eabd0eb229d6.s3tc.ctex"]
 
 [params]
 

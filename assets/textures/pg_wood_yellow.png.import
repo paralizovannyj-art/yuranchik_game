@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://duwokvfpo1yis"
-path.s3tc="res://.godot/imported/pg_paint.png-74f4b48fc0f1df6778e1ee9f0b65eabe.s3tc.ctex"
+uid="uid://b1plitbsvne0l"
+path.s3tc="res://.godot/imported/pg_wood_yellow.png-6913affc79dbb547ac8f91a223b71d6e.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ generator_parameters={}
 
 [deps]
 
-source_file="res://assets/textures/pg_paint.png"
-dest_files=["res://.godot/imported/pg_paint.png-74f4b48fc0f1df6778e1ee9f0b65eabe.s3tc.ctex"]
+source_file="res://assets/textures/pg_wood_yellow.png"
+dest_files=["res://.godot/imported/pg_wood_yellow.png-6913affc79dbb547ac8f91a223b71d6e.s3tc.ctex"]
 
 [params]
 

@@ -66,7 +66,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 3, -46)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11, 3, -51)
 
 [node name="Playground" parent="." instance=ExtResource("pg")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.5, 3, -62.9)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13.5, 3, -62.9)
 
 [node name="Sheds_mdl" parent="." instance=ExtResource("m10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3, -28.4)
@@ -93,7 +93,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3, 3, -42)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, -34.5)
 
 [node name="Drift2_mdl" parent="." instance=ExtResource("m17")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 3, -40.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 3, -35.5)
 
 [node name="Tree_mdl" parent="." instance=ExtResource("m18")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3, -57)
@@ -137,3 +137,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3, -62.5)
 
 [node name="StreetLight5" parent="." instance=ExtResource("L1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 3, -20)
+
+[node name="StreetLight6" parent="." instance=ExtResource("L1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.6, 3, -47.9)

@@ -257,7 +257,7 @@ script = ExtResource("pick")
 item_id = "bottle"
 
 [node name="Brick1" type="Node3D" parent="Quest/Items"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3, -44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3, -45.9)
 script = ExtResource("pick")
 item_id = "brick"
 

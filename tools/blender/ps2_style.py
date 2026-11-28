@@ -299,7 +299,8 @@ TEXTURES = {
     "menu_ground": "snowfloor", "menu_garage": "wall", "menu_ac": "metal", "menu_plaster": "wall", "menu_windows": "atlas",
     "menu_fac_cream": "facade", "menu_fac_ochre": "facade", "menu_fac_brick": "facade", "menu_bark": "wall", "menu_twigs": "decal",
     # детская площадка под окном Юрчика (YUR-49, playground_textures.py)
-    "pg_paint": "metal", "pg_planks": "wood", "pg_lattice": "decal", "pg_roof": "metal",
+    "pg_wood_yellow": "wood", "pg_wood_green": "wood", "pg_roof_red": "metal", "pg_metal": "metal", "pg_climb": "wood",
+    "pg_tire": "metal", "pg_lattice": "decal", "pg_roof": "metal", "pg_mat": "floor", "pg_pad": "snowfloor", "pg_thuja": "wood",
 }
 
 # у этих текстур есть «пара»-свечение: его надо размыть так же, чтобы окна совпали
