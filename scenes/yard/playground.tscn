@@ -5,3 +5,5 @@
 [node name="Playground" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1")]
+
+[editable path="Model"]

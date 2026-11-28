@@ -29,7 +29,8 @@
 #                           стоит крыло дома.
 # Каждый предмет — отдельный объект со своим именем (Bench_1, Swing, Tower, Lamp_1, Tire_7, …), начало — в середине
 # основания: в Godot это отдельные узлы, с каждым можно взаимодействовать. Коллизия при импорте (ps2_import.gd) — у всех,
-# кроме «_nocol» (снег на асфальте, покрытие, кроны, туи, ёлочки). Дерево — пустышка BedTree_N / BackTree_N с кроной
+# кроме «_nocol» (снег на асфальте, покрытие, кроны, туи, ёлочки). Предметы разложены по папкам (FOLDERS): Furniture,
+# PlayEquipment, Tires, Fences, Lights, Nature, Ground; в playground_east.gltf — те же с «East» на конце. Дерево — пустышка BedTree_N / BackTree_N с кроной
 # (_Crown_nocol) и невидимым стволом для коллизии (_Trunk); клумба — пустышка Bed_N с оградкой и землёй.
 import bpy
 import math
@@ -614,6 +615,23 @@ class Parts:
         return nxt
 
 
+# папки в иерархии: (папка, начала имён предметов) — первая подходящая
+FOLDERS = [("Furniture", ("Bench_", "LBench", "Bin")),                          # лавки, урна
+           ("PlayEquipment", ("Swing", "Tower", "Gazebo", "BluePost")),        # качели, домик, беседка-песочница
+           ("Tires", ("Tire_",)),                                              # вкопанные покрышки
+           ("Fences", ("Rail_", "BackFence", "Bollard_")),                     # перила, заборчик, тумбы на проезде
+           ("Lights", ("Lamp_",)),                                             # фонари
+           ("Nature", ("Bed", "Thuja", "Spruce", "BackSpruce", "BackThuja", "BackTree")),   # клумбы, деревья, туи
+           ("Ground", ("PgGround", "RubberMat"))]                              # снег на асфальте, покрытие
+
+
+def _folder(name):
+    for (folder, prefixes) in FOLDERS:
+        if name.startswith(prefixes):
+            return folder
+    raise RuntimeError("нет папки для " + name)
+
+
 def _origin_to_base(ob):
     """Начало объекта — в середину его основания (узел в Godot стоит там, где стоит предмет)."""
     from mathutils import Matrix
@@ -685,7 +703,7 @@ def main():
         else:
             tree("BackTree_%d" % (i + 1), x, z, h, kind == "poplar")
 
-    out = {"core": [], "east": []}
+    top = {"core": [], "east": []}           # предметы и пустышки деревьев/клумб — до раскладки по папкам
     groups = {}
     for (name, b, part, group) in pt.items:
         if not b.col:
@@ -697,7 +715,8 @@ def main():
         if group:
             groups.setdefault((group, part), []).append(ob)
         else:
-            out[part].append(ob)
+            top[part].append(ob)
+    kids = []
     for (group, part), obs in groups.items():
         e = bpy.data.objects.new(group, None)
         coll.objects.link(e)
@@ -709,7 +728,24 @@ def main():
             loc = o.location - e.location
             o.parent = e
             o.location = loc
-        out[part] += [e] + obs
+        top[part].append(e)
+        kids += obs
+    # папки: в playground.gltf — Furniture, Nature, …; в playground_east.gltf — FurnitureEast, NatureEast, …
+    # (имена в Blender общие на весь файл)
+    out = {"core": [], "east": []}
+    for part in ("core", "east"):
+        folders = {}
+        for ob in sorted(top[part], key=lambda o: o.name):
+            f = _folder(ob.name)
+            if f not in folders:
+                fname = f + ("East" if part == "east" else "")
+                e = bpy.data.objects.new(fname, None)
+                coll.objects.link(e)
+                if e.name != fname:
+                    raise RuntimeError("имя занято: " + fname)
+                folders[f] = e
+            ob.parent = folders[f]
+        out[part] = list(folders.values()) + top[part] + [k for k in kids if k.parent in top[part]]
 
     os.makedirs(OUT_DIR, exist_ok=True)
     if bpy.context.window:
