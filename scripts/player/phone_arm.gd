@@ -10,7 +10,9 @@ class_name PhoneArm
 extends SkeletonModifier3D
 
 const POSE := preload("res://assets/models/props/phone_hold.json")
-const FINGERS := ["Index", "Middle", "Ring", "Pinky", "Thumb"]
+## пальцы ValveBiped: 1 — указательный, 2 — средний, 3 — безымянный, 4 — мизинец, 0 — большой
+const FINGERS := ["1", "2", "3", "4", "0"]
+const VB := "ValveBiped.Bip01_"
 
 var target: Node3D                   ## телефон
 var weight := 0.0
@@ -33,10 +35,10 @@ func _ready() -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	_upper = sk.find_bone("UpperArmR")
-	_fore = sk.find_bone("ForearmR")
-	_hand = sk.find_bone("HandR")
-	if _upper < 0 or _fore < 0 or _hand < 0 or sk.find_bone("IndexR1") < 0:
+	_upper = sk.find_bone(VB + "R_UpperArm")
+	_fore = sk.find_bone(VB + "R_Forearm")
+	_hand = sk.find_bone(VB + "R_Hand")
+	if _upper < 0 or _fore < 0 or _hand < 0 or sk.find_bone(VB + "R_Finger1") < 0:
 		push_warning("PhoneArm: в скелете нет костей правой руки и пальцев — переэкспортируйте yurchik.gltf")
 		_hand = -1
 		return
@@ -51,7 +53,7 @@ func _ready() -> void:
 	for k in 3:
 		var level: Array[int] = []
 		for n: String in FINGERS:
-			var b := sk.find_bone("%sR%d" % [n, k + 1])
+			var b := sk.find_bone(VB + "R_Finger" + n + ("" if k == 0 else str(k)))
 			if b >= 0 and _rot.has(sk.get_bone_name(b)):
 				level.append(b)
 		_chains.append(level)
@@ -72,7 +74,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	# --- кисть: по телефону ---
 	var p := sk.global_transform.affine_inverse() * target.global_transform
 	var pb := p.basis.orthonormalized()
-	var want: Basis = pb * _rot["HandR"]
+	var want: Basis = pb * _rot[VB + "R_Hand"]
 	var wrist := p * _origin
 
 	# --- плечо и предплечье: двухзвенный IK, локоть в сторону pole ---

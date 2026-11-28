@@ -192,7 +192,7 @@ const BODY_LAYER := 1 << 19
 ## триггеры Area3D и само тело — нет: иначе камера дёргалась бы при броске.
 const CAM_CLIP_MASK := 1
 ## Кости, которые камера не должна видеть: иначе голова изнутри закрывает обзор.
-const HIDDEN_BONES := ["Head"]
+const HIDDEN_BONES := ["ValveBiped.Bip01_Head1"]
 const DRAW_TIME := 0.35
 const ATTACK_CLIP := "Melee2Attack"      ## удар молотком (клип библиотеки GMod)
 
@@ -223,7 +223,7 @@ func _ready() -> void:
 	var sk := model.find_children("*", "Skeleton3D", true, false)
 	if sk.size() > 0:
 		_skel = sk[0] as Skeleton3D
-		_head_bone = _skel.find_bone("Head")
+		_head_bone = _skel.find_bone("ValveBiped.Bip01_Head1")
 		_setup_hammer()
 	Game.item_picked.connect(_on_item_picked)
 	refresh_tools()

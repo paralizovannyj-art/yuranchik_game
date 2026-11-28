@@ -3,7 +3,7 @@
 # Источник: https://github.com/robotboy655/gmod-animations — исходники SMD/QC анимаций игрока GMod.
 #   Авторы: Maxime Lebled, Facepunch Studios LTD / Valve Software (см. assets/animations/gmod/CREDITS.txt).
 #   Контент — CC BY-ND 3.0 и Source SDK EULA: только для локальной сборки, не для публикации.
-# Цель:     скелет «Yurchik3» из tools/blender/yurchik_v3.blend.
+# Цель:     скелет «Yurchik3» из tools/blender/yurchik_v3.blend — скелет GMod (ValveBiped), кости один к одному.
 # Результат: assets/animations/gmod/yurchik_gmod.glb — модель + только эти анимации; Godot импортирует
 #   файл как AnimationLibrary «gmod» (см. yurchik_gmod.glb.import), yurchik_anim.gd подключает её к модели.
 #
@@ -18,7 +18,8 @@
 # Root motion (LX LY в QC) у циклов вырезается: таз остаётся на месте, а скорость, с которой должен
 # идти герой, чтобы опорная стопа не скользила, печатается в отчёте (foot_speed) и сохраняется
 # в assets/animations/gmod/clips.json — её читает yurchik_anim.gd.
-# Пальцы не переносятся: правая кисть держит молоток, позу пальцев задаёт модель.
+# Пальцы рук не переносятся: правая кисть держит молоток, позу пальцев задаёт модель.
+# Скрипт переименовывает объекты сцены для экспорта и не возвращает имена — в живом Blender после него File → Revert.
 #
 # Запуск (из корня проекта, Blender 5.2+):
 #   git clone --depth 1 https://github.com/robotboy655/gmod-animations tools/blender/gmod-animations
@@ -37,24 +38,42 @@ FPS = 30            # кадры клипов пересэмплируются �
 INCH = 0.0254
 VB = "ValveBiped.Bip01_"
 
-# наша кость → (кость-источник для поворота, начало и конец направления кости в rest для q0)
+# С 2026-11-28 у Юрчика скелет GMod (build_yurchik_v3.gmod_bones): каждая кость берёт поворот у одноимённой
+# кости ValveBiped. Позвонки Spine…Spine4, шея и ключицы двигаются как в GMod, а не одной костью.
+# наша кость (без "ValveBiped.Bip01_") → (кость-источник, начало и конец направления кости в rest для q0).
+# q0 — только у длинных костей рук и ног (их направление в A-позе Юрчика и в позе GMod разное). Позвоночник,
+# шея, голова, ключицы, стопы и носки — без q0: наш позвоночник прямой, у GMod изогнут, и q0 изогнул бы
+# Юрчика уже в покое; плечи остаются на своём месте.
 MAP = {
     "Pelvis": ("Pelvis", "Pelvis", "Spine2"),
-    "Spine": ("Spine4", "Spine", "Neck1"),
-    "Head": ("Head1", None, None),
-    "UpperArmL": ("L_UpperArm", "L_UpperArm", "L_Forearm"),
-    "ForearmL": ("L_Forearm", "L_Forearm", "L_Hand"),
-    "HandL": ("L_Hand", "L_Hand", "L_Finger2"),
-    "UpperArmR": ("R_UpperArm", "R_UpperArm", "R_Forearm"),
-    "ForearmR": ("R_Forearm", "R_Forearm", "R_Hand"),
-    "HandR": ("R_Hand", "R_Hand", "R_Finger2"),
-    "ThighL": ("L_Thigh", "L_Thigh", "L_Calf"),
-    "ShinL": ("L_Calf", "L_Calf", "L_Foot"),
-    "FootL": ("L_Foot", None, None),
-    "ThighR": ("R_Thigh", "R_Thigh", "R_Calf"),
-    "ShinR": ("R_Calf", "R_Calf", "R_Foot"),
-    "FootR": ("R_Foot", None, None),
+    "Spine": ("Spine", None, None),
+    "Spine1": ("Spine1", None, None),
+    "Spine2": ("Spine2", None, None),
+    "Spine4": ("Spine4", None, None),
+    "Neck1": ("Neck1", None, None),
+    "Head1": ("Head1", None, None),
+    "L_Clavicle": ("L_Clavicle", None, None),
+    "R_Clavicle": ("R_Clavicle", None, None),
+    "L_UpperArm": ("L_UpperArm", "L_UpperArm", "L_Forearm"),
+    "L_Forearm": ("L_Forearm", "L_Forearm", "L_Hand"),
+    "L_Hand": ("L_Hand", "L_Hand", "L_Finger2"),
+    "R_UpperArm": ("R_UpperArm", "R_UpperArm", "R_Forearm"),
+    "R_Forearm": ("R_Forearm", "R_Forearm", "R_Hand"),
+    "R_Hand": ("R_Hand", "R_Hand", "R_Finger2"),
+    "L_Thigh": ("L_Thigh", "L_Thigh", "L_Calf"),
+    "L_Calf": ("L_Calf", "L_Calf", "L_Foot"),
+    "L_Foot": ("L_Foot", None, None),
+    "L_Toe0": ("L_Toe0", None, None),
+    "R_Thigh": ("R_Thigh", "R_Thigh", "R_Calf"),
+    "R_Calf": ("R_Calf", "R_Calf", "R_Foot"),
+    "R_Foot": ("R_Foot", None, None),
+    "R_Toe0": ("R_Toe0", None, None),
 }
+MAP = {VB + k: v for k, v in MAP.items()}
+FOOT = {"L": VB + "L_Foot", "R": VB + "R_Foot"}
+TOE = {"L": VB + "L_Toe0", "R": VB + "R_Toe0"}
+# Пальцы (Finger0…Finger42) не переносятся: правая кисть держит молоток, позу пальцев задаёт модель.
+# Ключи покоя кости Anim_Attachment_* и forward — их двигает родитель.
 
 # имя в игре ← (файл SMD, fps источника, флаги). Флаги:
 #   loop — зацикленный клип; inplace — убрать горизонтальное смещение таза (root motion);
@@ -153,6 +172,19 @@ def find_file(rel):
     return d
 
 
+SRC_PARENT = {}     # кость ValveBiped → родитель (из прочитанных SMD)
+
+
+def fill_missing(frames, need, src_rest):
+    """Кости, которых нет в SMD (например, Toe0 в melee2_attack_01), стоят в покое относительно родителя."""
+    for fr in frames:
+        for s in sorted(need - set(fr), key=lambda n: n.count("Toe")):
+            p = SRC_PARENT.get(s)
+            if p in fr:
+                fr[s] = fr[p] @ src_rest[p].inverted() @ src_rest[s]
+    return frames
+
+
 def load_smd(path):
     """Читает SMD: возвращает список кадров {имя кости: мировая матрица (дюймы)}.
     Кость, которой нет в кадре, берётся из предыдущего кадра (так делает studiomdl)."""
@@ -174,6 +206,8 @@ def load_smd(path):
                 i = int(t[0])
                 names[i] = q[1]
                 parent[i] = int(q[2])
+                if parent[i] >= 0:
+                    SRC_PARENT[q[1]] = names[parent[i]]
             elif mode == "skeleton":
                 if t[0] == "time":
                     cur = dict(frames[-1]) if frames else {}
@@ -256,25 +290,28 @@ def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z
             mats[n] = Matrix.Translation(loc) @ rot.to_matrix().to_4x4()
         poses.append(mats)
 
-    def foot_point(m, f):  # самая низкая точка стопы — лодыжка или носок
-        toe = m.translation + m.to_3x3() @ Vector((0, bones[f].length, 0))
-        return toe if toe.z < m.translation.z else m.translation.copy()
+    def toe_tip(p, s):
+        m = p[TOE[s]]
+        return m.translation + m.to_3x3() @ Vector((0, bones[TOE[s]].length, 0))
 
-    def foot_low(m, f):
-        return foot_point(m, f).z
+    def foot_point(p, s):  # самая низкая точка стопы — лодыжка, подушечка (начало Toe0) или кончик носка
+        return min((p[FOOT[s]].translation.copy(), p[TOE[s]].translation.copy(), toe_tip(p, s)), key=lambda v: v.z)
+
+    def foot_low(p, s):
+        return foot_point(p, s).z
 
     # земля — по опорной стопе: медиана покадрового минимума обеих стоп. Глобальный минимум не годится:
     # в ходьбе GMod носок ноги в махе проходит ниже опорной стопы, и клип «повис» бы на 3 см
     lift = 0.0
     if "ground" in flags:
-        lows = sorted(min(foot_low(p["FootL"], "FootL"), foot_low(p["FootR"], "FootR")) for p in poses)
+        lows = sorted(min(foot_low(p, "L"), foot_low(p, "R")) for p in poses)
         lift = ground_z - lows[len(lows) // 2]
     up = Matrix.Translation((0, 0, lift))
 
     dad = dst.animation_data
     ac = bpy.data.actions.new("Gm_" + name)
     dad.action = ac
-    feet = {"FootL": [], "FootR": []}
+    feet = {"L": [], "R": []}
     for i, mats in enumerate(poses):
         mats = {n: up @ m for n, m in mats.items()}
         for n in order:
@@ -292,9 +329,7 @@ def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z
                 pb.location = loc
                 pb.keyframe_insert("location", frame=i, group=n)
         for f in feet:
-            m = mats[f]
-            feet[f].append((foot_point(m, f), m.translation.copy(),
-                            m.translation + m.to_3x3() @ Vector((0, bones[f].length, 0))))
+            feet[f].append((foot_point(mats, f), mats[FOOT[f]].translation.copy(), toe_tip(mats, f)))
 
     # скорость опорной стопы (самая низкая точка у земли два кадра подряд): с ней должен идти герой
     # опора: точка стопы у земли (не выше уровня опорной стопы + 1.5 см) и не летит вперёд (не мах)
@@ -350,10 +385,11 @@ def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z
 #     наклон корпуса и мах руками прыжка поверх позы стойки.
 # Позой стойки берём первый кадр нашего Idle (base_m/Idle02) — руки как в стойке и ходьбе.
 JUMP_POSE = ("base_m/Idle02.smd", 0)
-JUMP_UPPER = {"Spine4": 0.9, "Head1": 0.9}           # UpperBodyBlend: Spine4 0.9, ключицы и руки — 1.0
-JUMP_DELTA = {"Head1": 0.5}                          # jump_delta: шея 0.5, остальной верх — 0.6
+# веса — из gm_weightlists.qci (у кости без своей строки — вес родителя)
+JUMP_UPPER = {"Spine": 0.3, "Spine1": 0.5, "Spine2": 0.7, "Spine4": 0.9, "Neck1": 0.9, "Head1": 0.9}  # UpperBodyBlend; ключицы и руки — 1.0
+JUMP_DELTA = {"Neck1": 0.5, "Head1": 0.5}            # jump_delta: шея и голова 0.5, остальной верх — 0.6
 JUMP_DELTA_DEFAULT = 0.6
-LEGS_SRC = ("Pelvis", "L_Thigh", "L_Calf", "L_Foot", "R_Thigh", "R_Calf", "R_Foot")
+LEGS_SRC = ("Pelvis", "L_Thigh", "L_Calf", "L_Foot", "L_Toe0", "R_Thigh", "R_Calf", "R_Foot", "R_Toe0")
 
 
 def compose_jump(frames, pose, ref):
@@ -406,9 +442,9 @@ def main():
             continue
         sdir = (src_rest[VB + b].translation - src_rest[VB + a].translation).normalized()
         q0[n] = bdir(bones[n].matrix_local).rotation_difference(sdir)
-    hip_scale = bones["Pelvis"].head_local.z / (src_rest[VB + "Pelvis"].translation.z * INCH)
+    hip_scale = bones[VB + "Pelvis"].head_local.z / (src_rest[VB + "Pelvis"].translation.z * INCH)
     # земля для стоп — как в rest-позе Юрчика
-    ground_z = min(min(bones[f].head_local.z, bones[f].tail_local.z) for f in ("FootL", "FootR"))
+    ground_z = min(min(bones[f].head_local.z, bones[f].tail_local.z) for f in list(FOOT.values()) + list(TOE.values()))
 
     stats, missing = {}, []
     for name, rel, src_fps, flags, *rest in CLIPS:
@@ -419,6 +455,7 @@ def main():
             continue
         frames = resample(load_smd(path), src_fps, rest[0] if rest else None)
         need = {VB + MAP[n][0] for n in order}
+        fill_missing(frames, need, src_rest)
         if not need.issubset(frames[0]):
             missing.append(rel + ": нет костей " + ", ".join(sorted(need - set(frames[0]))))
             continue

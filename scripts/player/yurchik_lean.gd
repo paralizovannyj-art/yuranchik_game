@@ -18,8 +18,8 @@ var _spine := -1
 func _ready() -> void:
 	var sk := get_skeleton()
 	if sk:
-		_pelvis = sk.find_bone("Pelvis")
-		_spine = sk.find_bone("Spine")
+		_pelvis = sk.find_bone("ValveBiped.Bip01_Pelvis")
+		_spine = sk.find_bone("ValveBiped.Bip01_Spine")
 
 
 func _process_modification_with_delta(_delta: float) -> void:

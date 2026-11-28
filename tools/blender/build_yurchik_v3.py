@@ -6,7 +6,8 @@
 #   2. Развёртка — прямоугольные островки, автоматически упакованные в один атлас 512x512 (бюджет PS2).
 #   3. Текстура — запекается проекцией концепт-листа на модель (спереди/сзади/сбоку) + дорисовка процедурно
 #      (волосы с альфой, кисти, сумка, ремень, молоток). Свет «запечён» в текстуру, как в играх той эпохи.
-#   4. Скелет — те же имена костей, что использует scripts/player/yurchik_anim.gd. Поза покоя — A-поза.
+#   4. Скелет — Garry's Mod (ValveBiped, 56 костей, имена как в GMod) в пропорциях Юрчика, см. gmod_bones().
+#      Поза покоя — A-поза. Перевести уже собранную модель на скелет GMod без пересборки — rig_yurchik_gmod.py.
 #   5. Анимаций в модели нет: они лежат отдельно, в assets/animations/gmod/yurchik_gmod.glb. После пересборки
 #      модели сохраните сцену в tools/blender/yurchik_v3.blend и запустите tools/blender/retarget_gmod_yurchik.py —
 #      он перенесёт анимации GMod на новый скелет (docs/GMOD_ANIMATIONS.md).
@@ -1664,25 +1665,162 @@ def select_only(sc, obs, active):
 FINGER_NAMES = ("Index", "Middle", "Ring", "Pinky", "Thumb")
 
 
-def rig(ob, used, mb, coll, sc):
+# =====================================================================================
+#  Скелет Garry's Mod (ValveBiped) — с 2026-11-28 у Юрчика именно он
+# =====================================================================================
+# Иерархия и имена — как в GMod/reference.smd (gmod-animations): 56 костей. Пропорции — Юрчика.
+# Строители сетки (и враги из build_enemies.py, которые их берут) по-прежнему пишут веса под простой
+# 15-костный скелет BONES; для Юрчика rig() переводит их в кости ValveBiped функцией gmod_weights().
+# Кости, которые были и раньше, стоят там же и смотрят туда же, что и старые (таз, нижний позвонок Spine,
+# голова, руки, ноги, пальцы). Новые кости продолжают старые: позвоночник Spine…Spine4 лежит на линии
+# старого Spine, шея Neck1 — между ним и головой, ступня Foot кончается у подушечки, дальше Toe0 до носка.
+# Поэтому старые клипы переносятся на новый скелет один в один (tools/blender/convert_clips_to_gmod.py).
+# YUR_RIG = "legacy" — собрать прежний 15/45-костный скелет (на нём собираются свои клипы, см. GMOD_ANIMATIONS.md).
+RIG = globals().get("YUR_RIG", "gmod")
+VB = "ValveBiped.Bip01_"
+VB_FINGER = {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
+SPINE_Z = (1.04, 1.121, 1.192, 1.374, 1.42)        # Spine, Spine1, Spine2, Spine4, Neck1 — доли GMod от таза до шеи
+CLAV_HEAD = (0.035, -0.006, 1.405)                 # ключица: от шеи к плечевому суставу (левая)
+TOE_AT = 0.70                                      # подушечка стопы — доля длины старой кости Foot
+
+
+def vb_name(n):
+    """Имя старой кости → имя кости ValveBiped."""
+    if n in ("Pelvis", "Spine"):
+        return VB + n
+    if n == "Head":
+        return VB + "Head1"
+    base, s = n.rstrip("0123456789"), n[len(n.rstrip("0123456789")):]
+    side, base = base[-1], base[:-1]
+    if base in VB_FINGER:
+        return VB + side + "_Finger" + VB_FINGER[base] + ("" if s == "1" else str(int(s) - 1))
+    return VB + side + "_" + {"Shin": "Calf"}.get(base, base)
+
+
+def gmod_bones():
+    """(имя, head, tail, родитель, deform, старое имя для roll) — скелет ValveBiped в пропорциях Юрчика."""
+    old = {n: (Vector(h), Vector(t), p) for n, h, t, p in BONES}
+    ph, _, _ = old["Pelvis"]; sh, st, _ = old["Spine"]; hh, ht, _ = old["Head"]
+    up = (st - sh).normalized()
+    spine_pt = [sh + up * (z - sh.z) / up.z for z in SPINE_Z]
+    out = [(VB + "Pelvis", old["Pelvis"][0], old["Pelvis"][1], None, True, "Pelvis")]
+    names = ["Spine", "Spine1", "Spine2", "Spine4", "Neck1"]
+    for i, n in enumerate(names):
+        tail = spine_pt[i + 1] if i + 1 < len(spine_pt) else hh
+        out.append((VB + n, spine_pt[i], tail, VB + (names[i - 1] if i else "Pelvis"), True, "Spine" if i < 4 else None))
+    out.append((VB + "Head1", hh, ht, VB + "Neck1", True, "Head"))
+    face = Vector((0, hh.y - 0.085, hh.z + 0.13))
+    out.append(("ValveBiped.forward", face, face + Vector((0, -0.03, 0)), VB + "Head1", False, None))
+    for s, sx in (("R", -1), ("L", 1)):                  # порядок как в reference.smd: сначала правая сторона
+        ua_h = old["UpperArm" + s][0]
+        out.append((VB + s + "_Clavicle", mx(CLAV_HEAD, sx), ua_h, VB + "Spine4", True, None))
+        for b in ("UpperArm", "Forearm", "Hand"):
+            h, t, p = old[b + s]
+            out.append((vb_name(b + s), h, t, VB + s + "_Clavicle" if b == "UpperArm" else vb_name(p), True, b + s))
+        h, t, _ = old["Hand" + s]
+        d = (t - h).normalized()
+        at = h + (t - h) * 0.6                           # Anim_Attachment — точка хвата в ладони, как у GMod
+        out.append(("ValveBiped.Anim_Attachment_" + s + "H", at, at + d * 0.03, vb_name("Hand" + s), False, "Hand" + s))
+    for s in ("R", "L"):
+        for b in ("Thigh", "Shin"):
+            h, t, p = old[b + s]
+            out.append((vb_name(b + s), h, t, vb_name(p), True, b + s))
+        h, t, p = old["Foot" + s]
+        ball = h.lerp(t, TOE_AT)
+        out.append((vb_name("Foot" + s), h, ball, vb_name(p), True, "Foot" + s))
+        out.append((VB + s + "_Toe0", ball, t, vb_name("Foot" + s), True, "Foot" + s))
+    for s in ("L", "R"):                                 # пальцы: Finger4 (мизинец) … Finger0 (большой), как в reference.smd
+        for f in ("Pinky", "Ring", "Middle", "Index", "Thumb"):
+            for k in (1, 2, 3):
+                n = f + s + str(k)
+                if n in old:
+                    h, t, p = old[n]
+                    out.append((vb_name(n), h, t, vb_name(p), True, n))
+    return out
+
+
+def gmod_weights(p, w):
+    """Веса вершины под простой скелет → веса под ValveBiped (не больше 4 костей)."""
+    p = Vector(p)
+    out = {}
+
+    def add(b, x):
+        if x > 1e-5:
+            out[b] = out.get(b, 0.0) + x
+
+    ax = abs(p.x)
+    for b, x in w.items():
+        if b == "Spine":
+            # позвонки: «шатёр» по серединам костей Spine…Spine4, ключица забирает плечо, шея — верх ворота
+            mids = [(SPINE_Z[i] + SPINE_Z[i + 1]) * 0.5 for i in range(4)]
+            names = ["Spine", "Spine1", "Spine2", "Spine4"]
+            if p.z <= mids[0]:
+                parts = {names[0]: 1.0}
+            elif p.z >= mids[-1]:
+                parts = {names[-1]: 1.0}
+            else:
+                i = max(j for j in range(4) if mids[j] <= p.z)
+                t = (p.z - mids[i]) / (mids[i + 1] - mids[i])
+                parts = {names[i]: 1 - t, names[i + 1]: t}
+            clav = smooth((ax - 0.05) / 0.09) * smooth((p.z - 1.29) / 0.09)
+            neck = smooth((p.z - 1.41) / 0.05) * (1 - smooth((ax - 0.08) / 0.04))
+            side = "L" if p.x > 0 else "R"
+            add(VB + side + "_Clavicle", x * clav)
+            add(VB + "Neck1", x * (1 - clav) * neck)
+            for n, k in parts.items():
+                add(VB + n, x * (1 - clav) * (1 - neck) * k)
+        elif b == "Head":
+            k = 1 - smooth((p.z - 1.455) / 0.05)         # низ головы и шея — частично на Neck1
+            add(VB + "Neck1", x * k * 0.7)
+            add(VB + "Head1", x * (1 - k * 0.7))
+        elif b in ("FootL", "FootR"):
+            h, t = Vector(BONE_POS[b][0]), Vector(BONE_POS[b][1])
+            s = (p - h).dot(t - h) / (t - h).length_squared
+            k = smooth((s - (TOE_AT - 0.1)) / 0.2)
+            add(VB + b[-1] + "_Toe0", x * k)
+            add(vb_name(b), x * (1 - k))
+        else:
+            add(vb_name(b), x)
+    top = sorted(out.items(), key=lambda kv: -kv[1])[:4]
+    tot = sum(x for _, x in top)
+    return {b: x / tot for b, x in top}
+
+
+BONE_POS = {n: (h, t) for n, h, t, p in BONES}
+
+
+def make_armature(coll, sc, name="Yurchik3"):
+    """Пустой скелет (RIG: gmod или legacy) — возвращает объект и список костей."""
     arm_data = bpy.data.armatures.new("Yurchik3Rig")
-    arm = bpy.data.objects.new("Yurchik3", arm_data)
+    arm = bpy.data.objects.new(name, arm_data)
     coll.objects.link(arm)
     select_only(sc, [arm], arm)
+    if RIG == "gmod":
+        bones = gmod_bones()
+    else:
+        bones = [(n, Vector(h), Vector(t), p, True, n) for n, h, t, p in BONES]
     with scene_ctx(sc):
         bpy.ops.object.mode_set(mode='EDIT')
-        for n, h, t, p in BONES:
+        for n, h, t, p, deform, src in bones:
             b = arm_data.edit_bones.new(n)
             b.head = h; b.tail = t; b.roll = 0.0
+            b.use_deform = deform
             if p:
                 b.parent = arm_data.edit_bones[p]
-            if n[:-2] in FINGER_NAMES and n[-2] in "LR":
-                b.align_roll(mx(HAND_PN, 1 if n[-2] == "L" else -1))    # Z кости — к ладони, сгиб — вокруг X
+            if src and src[:-2] in FINGER_NAMES and src[-2] in "LR":
+                b.align_roll(mx(HAND_PN, 1 if src[-2] == "L" else -1))    # Z кости — к ладони, сгиб — вокруг X
         bpy.ops.object.mode_set(mode='OBJECT')
-    groups = {n: ob.vertex_groups.new(name=n) for n, *_ in BONES}
+    return arm, bones
+
+
+def rig(ob, used, mb, coll, sc):
+    arm, bones = make_armature(coll, sc)
+    groups = {n: ob.vertex_groups.new(name=n) for n, h, t, p, deform, src in bones if deform}
     for k, vid in enumerate(used):
         w = {b: x for b, x in mb.w[vid].items() if x > 1e-4}
         assert len(w) <= 4, "у вершины больше 4 костей — glTF их обрежет"
+        if RIG == "gmod":
+            w = gmod_weights(mb.co[vid], w)
         tot = sum(w.values())
         for b, x in w.items():
             groups[b].add([k], x / tot, 'REPLACE')
@@ -1740,7 +1878,7 @@ def main():
         return info
 
     arm = rig(body, used_b, mb, coll, sc)
-    attach_to_bone(ham, arm, "HandR", sc)
+    attach_to_bone(ham, arm, vb_name("HandR") if RIG == "gmod" else "HandR", sc)
     info["objects"] = [o.name for o in sc.objects]
     if globals().get("YUR_EXPORT", True):
         export_gltf(sc, arm, body, ham)

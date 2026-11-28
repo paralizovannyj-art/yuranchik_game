@@ -1,6 +1,6 @@
 ## Анимации Юрчика — анимации игрока Garry's Mod (assets/animations/gmod/yurchik_gmod.glb,
 ## собирает tools/blender/retarget_gmod_yurchik.py). В самой модели yurchik.gltf — только три старых клипа
-## (Interact, Throw, Push, из Quaternius UAL). Здесь клипы модели и GMod собираются в одну библиотеку без имени —
+## (Interact, Throw, из Quaternius UAL). Здесь клипы модели и GMod собираются в одну библиотеку без имени —
 ## они зовутся просто «Idle», «PunchA», «Throw».
 ## Любой клип библиотеки можно сыграть разово: play_action("Wave"), play_action("GrenadeThrow", true).
 ## Смешивание — AnimationTree, собирается здесь в коде:
@@ -26,23 +26,35 @@ const POWER_CLIP := "PowerReach"
 ## ведёт створку до упора, отпускает; закрывает — тот же клип задом наперёд (room_window.gd)
 const WINDOW_LIB := "res://assets/animations/window/yurchik_window.glb"
 const WINDOW_CLIP := "WindowOpen"
-const ARM_R := ["UpperArmR", "ForearmR", "HandR", "IndexR1", "IndexR2", "IndexR3", "MiddleR1", "MiddleR2", "MiddleR3",
-		"RingR1", "RingR2", "RingR3", "PinkyR1", "PinkyR2", "PinkyR3", "ThumbR1", "ThumbR2", "ThumbR3"]
+## Скелет Юрчика — Garry's Mod (ValveBiped, 56 костей), имена как в GMod. Пальцы: Finger0 — большой, 1 — указательный,
+## 2 — средний, 3 — безымянный, 4 — мизинец; у каждого три фаланги (Finger1, Finger11, Finger12).
+const VB := "ValveBiped.Bip01_"
+const ARM_R := [VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand",
+		VB + "R_Finger0", VB + "R_Finger01", VB + "R_Finger02", VB + "R_Finger1", VB + "R_Finger11", VB + "R_Finger12",
+		VB + "R_Finger2", VB + "R_Finger21", VB + "R_Finger22", VB + "R_Finger3", VB + "R_Finger31", VB + "R_Finger32",
+		VB + "R_Finger4", VB + "R_Finger41", VB + "R_Finger42"]
+## пальцы клавиш (DESK_TAPS) → номер пальца ValveBiped
+const FINGER_NO := {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
 ## зацикленные клипы библиотеки (флаг loop в assets/animations/gmod/clips.json)
 const GMOD_LOOPS := ["Idle", "Walk", "WalkBack", "WalkLeft", "WalkRight", "Run", "RunBack", "RunLeft", "RunRight",
 		"CrouchIdle", "CrouchWalk", "CrouchWalkBack", "CrouchWalkLeft", "CrouchWalkRight", "IdleAngry", "IdleScared",
 		"IdleSubtle", "FistsIdle", "RunPanicked", "Swim", "SwimIdle", "Sit", "SitZen"]
-const LEGS := ["ThighL", "ShinL", "FootL", "ThighR", "ShinR", "FootR"]
-const LOWER := ["Pelvis", "ThighL", "ShinL", "FootL", "ThighR", "ShinR", "FootR"]
-const BODY := ["Pelvis", "Spine", "UpperArmL", "ForearmL", "HandL", "UpperArmR", "ForearmR", "HandR"]
+const LEGS := [VB + "L_Thigh", VB + "L_Calf", VB + "L_Foot", VB + "L_Toe0",
+		VB + "R_Thigh", VB + "R_Calf", VB + "R_Foot", VB + "R_Toe0"]
+const LOWER := [VB + "Pelvis", VB + "L_Thigh", VB + "L_Calf", VB + "L_Foot", VB + "L_Toe0",
+		VB + "R_Thigh", VB + "R_Calf", VB + "R_Foot", VB + "R_Toe0"]
+## таз, корпус и руки — без шеи и головы (камера от первого лица)
+const BODY := [VB + "Pelvis", VB + "Spine", VB + "Spine1", VB + "Spine2", VB + "Spine4",
+		VB + "L_Clavicle", VB + "L_UpperArm", VB + "L_Forearm", VB + "L_Hand",
+		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"]
 const JUMP_CHAINS := ["", "b_"]       ## цепочки клипа прыжка: для ног и для тела (см. _build_tree)
 
 @export_group("Клипы")
 ## скорость опорной стопы клипов при ×1 — foot_speed из assets/animations/gmod/clips.json
-@export var walk_speed := 1.834
+@export var walk_speed := 1.779
 @export var back_speed := 1.483
 @export var run_speed := 4.675
-@export var crouch_speed := 1.375
+@export var crouch_speed := 1.35
 @export var crouch_back_speed := 1.41
 @export var walk_rate_max := 1.8     ## быстрее ходьбу не крутим — иначе семенит
 @export var jog_rate_min := 0.8      ## медленнее бег не крутим — иначе «плывёт»
@@ -111,7 +123,10 @@ var desk_click := false
 var desk_keys: Array[bool] = [false, false, false, false]
 var desk_w := 0.0                    ## вес живых рук сейчас (по нему pc_seat.gd двигает мышку на столе)
 
-const UPPER := ["Spine", "Head", "UpperArmL", "ForearmL", "HandL", "UpperArmR", "ForearmR", "HandR"]
+## верх тела: позвоночник, шея, голова, ключицы и руки (пальцы — нет: правая держит молоток)
+const UPPER := [VB + "Spine", VB + "Spine1", VB + "Spine2", VB + "Spine4", VB + "Neck1", VB + "Head1",
+		VB + "L_Clavicle", VB + "L_UpperArm", VB + "L_Forearm", VB + "L_Hand",
+		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"]
 
 var _anim: AnimationPlayer
 var _tree: AnimationTree
@@ -147,12 +162,12 @@ func _ready() -> void:
 	for n: String in GMOD_LOOPS:
 		if lib.has_animation(n):
 			lib.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-	# корень модели — узел, от которого идут пути дорожек библиотеки («Yurchik/Skeleton3D:Pelvis»)
+	# корень модели — узел, от которого идут пути дорожек библиотеки («Yurchik/Skeleton3D:ValveBiped.Bip01_Pelvis»)
 	var root: Node = self
 	for c in get_children():
 		if c.has_node("Yurchik/Skeleton3D"):
 			root = c
-	# общая библиотека: клипы GMod + свои клипы модели (Interact, Throw, Push)
+	# общая библиотека: клипы GMod + свои клипы модели (Interact, Throw)
 	var all := AnimationLibrary.new()
 	for n: StringName in lib.get_animation_list():
 		all.add_animation(n, lib.get_animation(n))
@@ -395,9 +410,10 @@ func _build_desk(bt: AnimationNodeBlendTree, base: String) -> String:
 	bt.connect_node("mouse", 0, base)
 	bt.connect_node("mouse", 1, "mouse_bs")
 	base = "mouse"
-	var keys := {"click": ["DeskClick", ["IndexR1", "IndexR2", "IndexR3"]]}
+	var keys := {"click": ["DeskClick", [VB + "R_Finger1", VB + "R_Finger11", VB + "R_Finger12"]]}
 	for f: String in DESK_TAPS:
-		keys["tap_" + f.to_lower()] = ["DeskTap" + f, [f + "L1", f + "L2", f + "L3"]]
+		var fl: String = VB + "L_Finger" + FINGER_NO[f]
+		keys["tap_" + f.to_lower()] = ["DeskTap" + f, [fl, fl + "1", fl + "2"]]
 	for key: String in keys:
 		if not _anim.has_animation(keys[key][0]):
 			continue
@@ -417,7 +433,7 @@ func _build_desk(bt: AnimationNodeBlendTree, base: String) -> String:
 	return base
 
 
-## Разовое действие: имя клипа (свои — Interact, Throw, Push; GMod — FlinchStomach, FlinchHead, Wave, Laugh…);
+## Разовое действие: имя клипа (свои — Interact, Throw; GMod — FlinchStomach, FlinchHead, Wave, Laugh…);
 ## upper — только верх тела (жесты с предметами в GMod играются только на верх).
 func play_action(clip: String, upper := false, rate := 1.0) -> void:
 	if _tree == null or _dead or not _anim.has_animation(clip):
