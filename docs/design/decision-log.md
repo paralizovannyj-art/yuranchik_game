@@ -630,3 +630,23 @@ VIS-054, 055 — сказано в VIS-019 (находки и сюжет, без
 Решили: удалить подъезд и всё, что видно за окном комнаты Юрчика; игра начинается в прихожей квартиры 47 у входной двери, задача сразу «Включить комп».
 Почему: просьба автора.
 Меняет: уровень `scenes/levels/stairwell.tscn` → `scenes/levels/apartment.tscn`, скрипт `stairwell.gd` → `apartment.gd` (нет лестницы, ламп подъезда, Сергея, предметов на лестнице, открывания входной двери); `Game.ROOM_LEVEL`. Удалены модели `stairwell.gltf`, `window_view.gltf` (+ снег за окном), их текстуры (`pod_*`, `wv_*`, `apt_doors`, `green_metal`, `mailboxes`), `assets/gi/stairwell_gi.res`, `tools/blender/build_window_view.py`. Окно по-прежнему открывается, снег залетает; за стеклом — темнота. В проёме входной двери — невидимая стена (наружная створка была частью модели подъезда). Сергей остаётся только на полигоне.
+
+### Решение: у Юрчика скелет Garry's Mod, клип Push удалён · 2026-11-28
+Решили: перевести Юрчика полностью на скелет GMod (ValveBiped, 56 костей, имена и иерархия как в `GMod/reference.smd`: четыре позвонка, шея, ключицы, пальцы ног), чтобы анимации GMod игрались почти один в один. Внешний вид модели и текстура не меняются. Свои клипы (посадка за комп, стол, кнопка питания, окно, `Interact`, `Throw`) перенесены без изменения движения. Клип `Push` («вырывается из захвата») удалён совсем.
+Почему: просьба автора.
+Меняет: `assets/models/characters/yurchik.gltf`, `assets/animations/{gmod,sit,window}/*.glb`, `assets/models/props/phone_hold.json` (имена костей), `scripts/player/{yurchik_anim,player,phone_arm,yurchik_lean}.gd`, `tools/blender/{build_yurchik_v3,retarget_gmod_yurchik,retarget_ual_yurchik}.py`, новые `tools/blender/{rig_yurchik_gmod,convert_clips_to_gmod}.py`; подробности — [GMOD_ANIMATIONS.md](../GMOD_ANIMATIONS.md).
+
+### Решение: кисти Юрчика — как у модели GMod · 2026-11-28
+Решили: сделать кисти и пальцы Юрчика как у модели игрока GMod. Сетка ладони и пальцев и кости пальцев взяты у модели Kleiner (`gm_playermodel_examples.7z`) и уменьшены по росту. Перчатка без пальцев и открытые кончики остаются из старой текстуры, тот же атлас. Пальцы двигаются по клипам GMod. Пока молоток в руке, пальцы держат рукоять (как оружие в GMod).
+Почему: просьба автора («точно такие же пальцы, ладонь руки как в гмоде»).
+Меняет: `assets/models/characters/yurchik.gltf` (+ клип `HammerGrip`), `assets/animations/{gmod,sit,window}/*.glb`, `assets/models/props/phone_hold.json`, `scripts/player/yurchik_anim.gd` (фильтры пальцев, хват `grip`), `tools/blender/yurchik_v3.blend`, `tools/blender/convert_clips_to_gmod.py`, новые `tools/blender/{gmod_hands_yurchik,convert_phone_hold_hands}.py`; подробности — [GMOD_ANIMATIONS.md](../GMOD_ANIMATIONS.md).
+
+### Решение: руки Юрчика как у модели GMod, кисти — голая кожа · 2026-11-28
+Решили: длины плеча и предплечья — как у модели Kleiner (уменьшены по росту), добавлены кости-помощники локтя и запястья (`Elbow`, `Ulna`, `Wrist`), которые двигает игра, как `$proceduralbones` в GMod. Перчатку без пальцев убрали: кисти — голая кожа в тон лица. Хват телефона не переделывали.
+Почему: просьба автора («сделай всё что ты не сделал, и сделай голую кожу просто рук», телефон — «потом разберусь»).
+Меняет: `assets/models/characters/yurchik.gltf`, `assets/textures/yur3_atlas.png`, `assets/animations/{gmod,sit,window}/*.glb`, `tools/blender/yurchik_v3.blend`, `tools/blender/{gmod_hands_yurchik,convert_clips_to_gmod}.py`, `scripts/player/yurchik_anim.gd`, новые `tools/blender/gmod_arms_yurchik.py`, `scripts/player/yurchik_helpers.gd`; подробности — [GMOD_ANIMATIONS.md](../GMOD_ANIMATIONS.md).
+
+### Решение: молоток не часть модели Юрчика · 2026-11-28
+Решили: убрать молоток из модели Юрчика. В руку игра вешает тот же предмет-молоток, что лежит на полу (`item_hammer.gltf`), на прежнее место, пальцы держат его как раньше.
+Почему: просьба автора («он вообще изначально не должен быть в самой модели»).
+Меняет: `assets/models/characters/yurchik.gltf`, `assets/animations/{gmod,sit,window}/*.glb`, `tools/blender/yurchik_v3.blend`, `tools/blender/{convert_clips_to_gmod,retarget_gmod_yurchik,build_yurchik_v3,rig_yurchik_gmod,retarget_ual_yurchik}.py` (сборка модели молоток больше не делает), `scripts/player/{yurchik_anim,player}.gd`.

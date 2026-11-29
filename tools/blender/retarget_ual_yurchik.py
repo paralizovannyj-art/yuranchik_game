@@ -14,7 +14,7 @@
 # процедурно — make_cycle() и таблица LOCOMOTION ниже. Остальные клипы (удары, броски, смерть) — из UAL.
 #
 # Юрчик анимируется клипами Garry's Mod (retarget_gmod_yurchik.py, docs/GMOD_ANIMATIONS.md).
-# Отсюда в yurchik.gltf идут только три клипа — YURCHIK_KEEP (Interact, Throw, Push); остальные
+# Отсюда в yurchik.gltf идут только два клипа — YURCHIK_KEEP (Interact, Throw); остальные
 # переносятся и сразу удаляются. Ещё файл — библиотека переноса для врагов: build_enemies.py
 # читает его функции до строки «stats = main()».
 #
@@ -31,7 +31,7 @@ SRCS = {
     "UAL2": os.path.join(ROOT, "tools", "blender", "ual", "UAL2_Standard.glb"),
 }
 OUT = os.path.join(ROOT, "assets", "models", "characters", "yurchik.gltf")
-YURCHIK_KEEP = ["Interact", "Throw", "Push"]   ## какие клипы остаются в yurchik.gltf (остальное у Юрчика — из GMod)
+YURCHIK_KEEP = ["Interact", "Throw"]   ## какие клипы остаются в yurchik.gltf (остальное у Юрчика — из GMod)
 FPS = 30
 
 # наша кость → кость-источник
@@ -59,10 +59,9 @@ CLIPS = [
     ("Death", "UAL1", "Death01", False),
     ("Interact", "UAL1", "Interact", False),
     ("PickUp", "UAL1", "PickUp_Table", False),
-    # MVP: бросок, лечение, вырывание из захвата, падение и подъём
+    # MVP: бросок, лечение, падение и подъём
     ("Throw", "UAL2", "OverhandThrow", False),
     ("Consume", "UAL2", "Consume", False),
-    ("Push", "UAL1", "Push_Loop", False),
     ("Knockback", "UAL2", "Hit_Knockback", False),
     ("GetUp", "UAL2", "LayToIdle", False),
 ]
@@ -451,11 +450,10 @@ def export():
     sc = bpy.context.scene
     arm = bpy.data.objects["Yurchik3"]
     body = bpy.data.objects["Yurchik3Mesh"]
-    ham = bpy.data.objects["Hammer3"]
     for o in sc.objects:
-        o.select_set(o in (arm, body, ham))
+        o.select_set(o in (arm, body))
     bpy.context.view_layer.objects.active = arm
-    ren = [(arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")]
+    ren = [(arm, "Yurchik"), (body, "YurchikMesh")]
     old = [(o, o.name) for o, _ in ren]
     try:
         for o, n in ren:

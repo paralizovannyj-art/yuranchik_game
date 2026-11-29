@@ -7,6 +7,11 @@
 Лицензия контента — CC BY-ND 3.0, часть анимаций взята из Half-Life 2 / Source SDK
 (Source SDK EULA). Используются только в локальной сборке для своих, не для публикации и продажи.
 
+Кисти Юрчика (сетка ладони и пальцев, кости пальцев) — из модели игрока Kleiner того же репозитория
+(gm_playermodel_examples.7z → kleiner/Kleiner_reference.smd, Valve Software); ставит
+tools/blender/gmod_hands_yurchik.py. Длины рук и кости-помощники локтя и запястья — оттуда же
+(tools/blender/gmod_arms_yurchik.py).
+
 Собирает tools/blender/retarget_gmod_yurchik.py, описание — docs/GMOD_ANIMATIONS.md.
 clips.json — отчёт сборки: исходный файл, длина, скорость опорной стопы (foot_speed),
 проскальзывание (slide_cm) и подъём клипа к земле (lift) для каждого клипа.

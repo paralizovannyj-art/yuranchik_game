@@ -10,7 +10,9 @@ class_name PhoneArm
 extends SkeletonModifier3D
 
 const POSE := preload("res://assets/models/props/phone_hold.json")
-const FINGERS := ["Index", "Middle", "Ring", "Pinky", "Thumb"]
+## пальцы ValveBiped: 1 — указательный, 2 — средний, 3 — безымянный, 4 — мизинец, 0 — большой
+const FINGERS := ["1", "2", "3", "4", "0"]
+const VB := "ValveBiped.Bip01_"
 
 var target: Node3D                   ## телефон
 var weight := 0.0
@@ -27,16 +29,17 @@ var _chains: Array = []              ## [ [кость1 всех пальцев],
 var _len1 := 0.0
 var _len2 := 0.0
 var _bones: Array[int] = []
+var _axis := {}                      ## кость → направление на следующий сустав в её осях (оси Source: не Y)
 
 
 func _ready() -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	_upper = sk.find_bone("UpperArmR")
-	_fore = sk.find_bone("ForearmR")
-	_hand = sk.find_bone("HandR")
-	if _upper < 0 or _fore < 0 or _hand < 0 or sk.find_bone("IndexR1") < 0:
+	_upper = sk.find_bone(VB + "R_UpperArm")
+	_fore = sk.find_bone(VB + "R_Forearm")
+	_hand = sk.find_bone(VB + "R_Hand")
+	if _upper < 0 or _fore < 0 or _hand < 0 or sk.find_bone(VB + "R_Finger1") < 0:
 		push_warning("PhoneArm: в скелете нет костей правой руки и пальцев — переэкспортируйте yurchik.gltf")
 		_hand = -1
 		return
@@ -51,11 +54,13 @@ func _ready() -> void:
 	for k in 3:
 		var level: Array[int] = []
 		for n: String in FINGERS:
-			var b := sk.find_bone("%sR%d" % [n, k + 1])
+			var b := sk.find_bone(VB + "R_Finger" + n + ("" if k == 0 else str(k)))
 			if b >= 0 and _rot.has(sk.get_bone_name(b)):
 				level.append(b)
 		_chains.append(level)
 		_bones.append_array(level)
+	_axis[_upper] = sk.get_bone_rest(_fore).origin.normalized()
+	_axis[_fore] = sk.get_bone_rest(_hand).origin.normalized()
 	_len1 = sk.get_bone_global_rest(_fore).origin.distance_to(sk.get_bone_global_rest(_upper).origin)
 	_len2 = sk.get_bone_global_rest(_hand).origin.distance_to(sk.get_bone_global_rest(_fore).origin)
 
@@ -72,7 +77,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	# --- кисть: по телефону ---
 	var p := sk.global_transform.affine_inverse() * target.global_transform
 	var pb := p.basis.orthonormalized()
-	var want: Basis = pb * _rot["HandR"]
+	var want: Basis = pb * _rot[VB + "R_Hand"]
 	var wrist := p * _origin
 
 	# --- плечо и предплечье: двухзвенный IK, локоть в сторону pole ---
@@ -105,7 +110,7 @@ func _aim(sk: Skeleton3D, bone: int, dir: Vector3) -> void:
 	if dir.length_squared() < 1e-10:
 		return
 	var g := sk.get_bone_global_pose(bone).basis
-	var cur := (g * Vector3.UP).normalized()
+	var cur := (g * (_axis.get(bone, Vector3.UP) as Vector3)).normalized()
 	var q := Quaternion(cur, dir.normalized())
 	_set_global_basis(sk, bone, Basis(q) * g)
 

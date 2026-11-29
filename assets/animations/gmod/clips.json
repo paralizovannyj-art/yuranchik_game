@@ -1,49 +1,565 @@
 {
  "Agree": {
-  "foot_speed": 0.004,
+  "foot_speed": 0.0,
   "frames": 84,
   "len_s": 2.767,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/gesture_agree.smd"
  },
+ "AimDualCrouch_0": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_1": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_2": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_3": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_4": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_5": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_6": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_7": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDualCrouch_8": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_0": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_1": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_2": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_3": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_4": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_5": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_6": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_7": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimDual_8": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_0": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_1": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_2": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_3": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_4": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_5": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_6": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_7": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimMelee_8": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_0": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_1": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_2": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_3": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_4": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_5": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_6": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_7": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "AimSlamCrouch_8": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
  "Beckon": {
-  "foot_speed": 0.003,
+  "foot_speed": 0.0,
   "frames": 111,
   "len_s": 3.667,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/gesture_comeon.smd"
  },
+ "BodyRotZ_L": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "BodyRotZ_R": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
  "Bow": {
-  "foot_speed": 0.014,
+  "foot_speed": 0.0,
   "frames": 95,
   "len_s": 3.133,
-  "lift": -0.001,
+  "lift": 0.043,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/gesture_bow.smd"
  },
+ "CIdleFist": {
+  "foot_speed": 0.0,
+  "frames": 30,
+  "len_s": 0.967,
+  "lift": 0.034,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "CIdleMelee": {
+  "foot_speed": 0.0,
+  "frames": 30,
+  "len_s": 0.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "CWalkFist_C": {
+  "cycle_s": 0.9667,
+  "foot_speed": 0.0,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.034,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "CWalkFist_E": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.044,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 3.9
+ },
+ "CWalkFist_N": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 1.1
+ },
+ "CWalkFist_NE": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 2.4
+ },
+ "CWalkFist_NW": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 1.8
+ },
+ "CWalkFist_S": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 3.4
+ },
+ "CWalkFist_SE": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.331,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 9.9
+ },
+ "CWalkFist_SW": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.366,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 7.7
+ },
+ "CWalkFist_W": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 4.4
+ },
+ "CWalkMelee_C": {
+  "cycle_s": 0.9667,
+  "foot_speed": 0.0,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "CWalkMelee_E": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.044,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 3.9
+ },
+ "CWalkMelee_N": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 1.1
+ },
+ "CWalkMelee_NE": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 2.4
+ },
+ "CWalkMelee_NW": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 1.8
+ },
+ "CWalkMelee_S": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 3.4
+ },
+ "CWalkMelee_SE": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.331,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 9.9
+ },
+ "CWalkMelee_SW": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.366,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 7.7
+ },
+ "CWalkMelee_W": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.365,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 4.4
+ },
+ "CWalk_C": {
+  "cycle_s": 4.0,
+  "foot_speed": 0.0,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.054,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "CWalk_E": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.695,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.044,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 4.1
+ },
+ "CWalk_N": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.695,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 1.0
+ },
+ "CWalk_NE": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.695,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 5.0
+ },
+ "CWalk_NW": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.695,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 3.6
+ },
+ "CWalk_S": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.695,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 3.6
+ },
+ "CWalk_SE": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.676,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 9.5
+ },
+ "CWalk_SW": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.696,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 10.6
+ },
+ "CWalk_W": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.694,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.365,
+  "slide_cm": 5.8
+ },
  "Cheer": {
-  "foot_speed": 0.042,
+  "foot_speed": 0.005,
   "frames": 85,
   "len_s": 2.8,
-  "lift": 0.014,
+  "lift": 0.056,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "base_m/Cheer1.smd"
  },
  "Cower": {
-  "foot_speed": 0.002,
+  "foot_speed": 0.0,
   "frames": 31,
   "len_s": 1.0,
-  "lift": 0.01,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
@@ -53,74 +569,34 @@
   "foot_speed": 0.0,
   "frames": 181,
   "len_s": 6.0,
-  "lift": 0.035,
+  "lift": 0.054,
   "loop": true,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "base_m/crouch_idle.smd"
  },
  "CrouchToStand": {
-  "foot_speed": 0.065,
+  "foot_speed": 0.108,
   "frames": 22,
   "len_s": 0.7,
-  "lift": 0.02,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.001,
   "slide_cm": 0.0,
   "src": "transitions/Crouch_to_stand.smd"
  },
- "CrouchWalk": {
-  "foot_speed": 1.375,
-  "frames": 31,
-  "len_s": 1.0,
-  "lift": 0.008,
-  "loop": true,
-  "root_speed": 1.431,
-  "slide_cm": 1.1,
-  "src": "base_m/crouch_walkN.smd"
- },
- "CrouchWalkBack": {
-  "foot_speed": 1.41,
-  "frames": 31,
-  "len_s": 1.0,
-  "lift": 0.004,
-  "loop": true,
-  "root_speed": 1.431,
-  "slide_cm": 2.9,
-  "src": "base_m/crouch_walkS.smd"
- },
- "CrouchWalkLeft": {
-  "foot_speed": 1.39,
-  "frames": 31,
-  "len_s": 1.0,
-  "lift": 0.011,
-  "loop": true,
-  "root_speed": 1.431,
-  "slide_cm": 4.6,
-  "src": "base_m/crouch_walkW.smd"
- },
- "CrouchWalkRight": {
-  "foot_speed": 1.397,
-  "frames": 31,
-  "len_s": 1.0,
-  "lift": 0.017,
-  "loop": true,
-  "root_speed": 1.431,
-  "slide_cm": 4.1,
-  "src": "base_m/crouch_walkE.smd"
- },
  "Dance": {
-  "foot_speed": 0.058,
+  "foot_speed": 0.02,
   "frames": 273,
   "len_s": 9.067,
-  "lift": 0.01,
+  "lift": 0.052,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/taunt_dance.smd"
  },
  "Death1": {
-  "foot_speed": 0.044,
+  "foot_speed": 0.102,
   "frames": 49,
   "len_s": 1.6,
   "lift": 0.0,
@@ -130,7 +606,7 @@
   "src": "GMod/death_01.smd"
  },
  "Death2": {
-  "foot_speed": 0.0,
+  "foot_speed": 0.124,
   "frames": 31,
   "len_s": 1.0,
   "lift": 0.0,
@@ -160,10 +636,10 @@
   "src": "GMod/death_04.smd"
  },
  "Disagree": {
-  "foot_speed": 0.005,
+  "foot_speed": 0.0,
   "frames": 81,
   "len_s": 2.667,
-  "lift": 0.0,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
@@ -173,137 +649,219 @@
   "foot_speed": 0.0,
   "frames": 2,
   "len_s": 0.033,
-  "lift": 0.004,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/FightPose_block.smd"
  },
  "FistsAttack": {
-  "foot_speed": 0.017,
+  "foot_speed": 0.0,
   "frames": 61,
   "len_s": 2.0,
-  "lift": -0.008,
+  "lift": 0.034,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/fists_attack_01.smd"
  },
  "FistsIdle": {
-  "foot_speed": 0.019,
+  "foot_speed": 0.0,
   "frames": 128,
   "len_s": 4.233,
-  "lift": -0.009,
+  "lift": 0.034,
   "loop": true,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/fists_idle.smd"
  },
  "Flinch1": {
-  "foot_speed": 0.142,
+  "foot_speed": 0.0,
   "frames": 9,
   "len_s": 0.267,
-  "lift": 0.0,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/flinch_01.smd"
  },
  "Flinch2": {
-  "foot_speed": 0.026,
+  "foot_speed": 0.0,
   "frames": 11,
   "len_s": 0.333,
-  "lift": -0.0,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/flinch_02.smd"
  },
  "FlinchBack": {
-  "foot_speed": 0.111,
+  "foot_speed": 0.0,
   "frames": 16,
   "len_s": 0.5,
-  "lift": 0.001,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/back_01.smd"
  },
  "FlinchHead": {
-  "foot_speed": 0.016,
+  "foot_speed": 0.0,
   "frames": 16,
   "len_s": 0.5,
-  "lift": -0.0,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/head_01.smd"
  },
  "FlinchHead2": {
-  "foot_speed": 0.012,
+  "foot_speed": 0.0,
   "frames": 16,
   "len_s": 0.5,
-  "lift": -0.0,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/head_02.smd"
  },
  "FlinchShoulderL": {
-  "foot_speed": 0.01,
+  "foot_speed": 0.0,
   "frames": 19,
   "len_s": 0.6,
-  "lift": -0.0,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/shoulder_left.smd"
  },
  "FlinchShoulderR": {
-  "foot_speed": 0.019,
+  "foot_speed": 0.0,
   "frames": 19,
   "len_s": 0.6,
-  "lift": 0.0,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/shoulder_right.smd"
  },
  "FlinchStomach": {
-  "foot_speed": 0.082,
+  "foot_speed": 0.0,
   "frames": 19,
   "len_s": 0.6,
-  "lift": 0.001,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/stomach_01.smd"
  },
  "FlinchStomach2": {
-  "foot_speed": 0.059,
+  "foot_speed": 0.0,
   "frames": 19,
   "len_s": 0.6,
-  "lift": 0.001,
+  "lift": 0.044,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/stomach_02.smd"
  },
+ "GestureFistL_Lo": {
+  "delta": true,
+  "frames": 13,
+  "len_s": 0.4,
+  "loop": false
+ },
+ "GestureFistL_Mid": {
+  "delta": true,
+  "frames": 13,
+  "len_s": 0.4,
+  "loop": false
+ },
+ "GestureFistL_Up": {
+  "delta": true,
+  "frames": 13,
+  "len_s": 0.4,
+  "loop": false
+ },
+ "GestureFistR_Lo": {
+  "delta": true,
+  "frames": 16,
+  "len_s": 0.5,
+  "loop": false
+ },
+ "GestureFistR_Mid": {
+  "delta": true,
+  "frames": 16,
+  "len_s": 0.5,
+  "loop": false
+ },
+ "GestureFistR_Up": {
+  "delta": true,
+  "frames": 16,
+  "len_s": 0.5,
+  "loop": false
+ },
+ "GestureLand": {
+  "delta": true,
+  "frames": 21,
+  "len_s": 0.667,
+  "loop": false
+ },
+ "GestureMelee": {
+  "delta": true,
+  "frames": 16,
+  "len_s": 0.5,
+  "loop": false
+ },
  "GrenadeThrow": {
-  "foot_speed": 0.615,
+  "foot_speed": 0.584,
   "frames": 53,
   "len_s": 1.733,
-  "lift": 0.154,
+  "lift": 0.187,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/grenThrow.smd"
  },
+ "HeadRotY_Dn": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "HeadRotY_Up": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "HeadRotZ_L": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "HeadRotZ_R": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "HoldMelee": {
+  "foot_speed": 0.0,
+  "frames": 2,
+  "len_s": 0.033,
+  "lift": 0.042,
+  "loop": false,
+  "root_speed": 0.0,
+  "slide_cm": 0.0,
+  "src": "9way_central/melee.smd"
+ },
  "Idle": {
-  "foot_speed": 0.001,
+  "foot_speed": 0.0,
   "frames": 280,
   "len_s": 9.3,
-  "lift": 0.001,
+  "lift": 0.044,
   "loop": true,
   "root_speed": 0.0,
   "slide_cm": 0.0,
@@ -313,17 +871,35 @@
   "foot_speed": 0.0,
   "frames": 73,
   "len_s": 2.4,
-  "lift": 0.006,
+  "lift": 0.042,
   "loop": true,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "base_m/Idle_Angry.smd"
  },
+ "IdleFist": {
+  "foot_speed": 0.0,
+  "frames": 128,
+  "len_s": 4.233,
+  "lift": 0.034,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "IdleMelee": {
+  "foot_speed": 0.0,
+  "frames": 30,
+  "len_s": 0.967,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
  "IdleScared": {
-  "foot_speed": 0.002,
+  "foot_speed": 0.001,
   "frames": 97,
   "len_s": 3.2,
-  "lift": 0.007,
+  "lift": 0.047,
   "loop": true,
   "root_speed": 0.0,
   "slide_cm": 0.0,
@@ -333,257 +909,534 @@
   "foot_speed": 0.0,
   "frames": 151,
   "len_s": 5.0,
-  "lift": 0.0,
+  "lift": 0.044,
   "loop": true,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "base_m/Idle_subtle.smd"
  },
  "ItemDrop": {
-  "foot_speed": 0.177,
+  "foot_speed": 0.204,
   "frames": 46,
   "len_s": 1.5,
-  "lift": 0.148,
+  "lift": 0.184,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/grenDrop.smd"
  },
  "ItemGive": {
-  "foot_speed": 0.154,
+  "foot_speed": 0.121,
   "frames": 53,
   "len_s": 1.733,
-  "lift": 0.133,
+  "lift": 0.168,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/Heal.smd"
  },
  "ItemPlace": {
-  "foot_speed": 0.26,
+  "foot_speed": 0.267,
   "frames": 48,
   "len_s": 1.567,
-  "lift": 0.159,
+  "lift": 0.195,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/grenPlace.smd"
  },
  "Jump": {
-  "foot_speed": 1.334,
+  "foot_speed": 0.962,
   "frames": 56,
   "len_s": 1.833,
   "lift": 0.0,
   "loop": false,
   "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/jump_c.smd + верх base_m/Idle02.smd, кадр 0 (как $MakeJump)"
+  "slide_cm": 0.0
+ },
+ "JumpFist": {
+  "foot_speed": 0.962,
+  "frames": 56,
+  "len_s": 1.833,
+  "lift": 0.0,
+  "loop": false,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
  },
  "JumpLand": {
-  "foot_speed": 0.033,
+  "foot_speed": 0.0,
   "frames": 21,
   "len_s": 0.667,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/jump_land.smd"
  },
+ "JumpMelee": {
+  "foot_speed": 0.962,
+  "frames": 56,
+  "len_s": 1.833,
+  "lift": 0.0,
+  "loop": false,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
  "Laugh": {
-  "foot_speed": 0.015,
+  "foot_speed": 0.001,
   "frames": 198,
   "len_s": 6.567,
-  "lift": 0.006,
+  "lift": 0.049,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/taunt_laugh.smd"
  },
+ "LayerBreath": {
+  "delta": true,
+  "frames": 73,
+  "len_s": 2.4,
+  "loop": true
+ },
+ "LayerFistRt": {
+  "delta": true,
+  "frames": 128,
+  "len_s": 4.233,
+  "loop": true
+ },
+ "LayerFistWeak": {
+  "delta": true,
+  "frames": 128,
+  "len_s": 4.233,
+  "loop": true
+ },
+ "LayerIdle": {
+  "delta": true,
+  "frames": 280,
+  "len_s": 9.3,
+  "loop": true
+ },
+ "LayerIdleAlt": {
+  "delta": true,
+  "frames": 151,
+  "len_s": 5.0,
+  "loop": true
+ },
  "Melee2Attack": {
-  "foot_speed": 0.462,
+  "foot_speed": 0.399,
   "frames": 22,
   "len_s": 0.7,
-  "lift": 0.016,
+  "lift": 0.052,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/melee2_attack_01.smd"
  },
  "MeleeHit1": {
-  "foot_speed": 0.009,
+  "foot_speed": 0.0,
   "frames": 16,
   "len_s": 0.5,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/meleeweapon_hit1.smd"
  },
  "MeleeHit2": {
-  "foot_speed": 0.018,
+  "foot_speed": 0.0,
   "frames": 15,
   "len_s": 0.467,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/meleeweapon_hit2.smd"
  },
  "MeleeHit3": {
-  "foot_speed": 0.011,
+  "foot_speed": 0.0,
   "frames": 16,
   "len_s": 0.5,
-  "lift": -0.002,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/meleeweapon_hit3.smd"
  },
  "Muscle": {
-  "foot_speed": 0.024,
+  "foot_speed": 0.007,
   "frames": 387,
   "len_s": 12.867,
-  "lift": -0.042,
+  "lift": 0.004,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/taunt_muscle.smd"
  },
  "Persistence": {
-  "foot_speed": 0.016,
+  "foot_speed": 0.0,
   "frames": 101,
   "len_s": 3.333,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/taunt_persistence.smd"
  },
  "PunchA": {
-  "foot_speed": 0.005,
+  "foot_speed": 0.0,
   "frames": 26,
   "len_s": 0.833,
-  "lift": 0.003,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/FightPose_PunchA.smd"
  },
  "PunchB": {
-  "foot_speed": 0.008,
+  "foot_speed": 0.0,
   "frames": 26,
   "len_s": 0.833,
-  "lift": 0.002,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/FightPose_PunchB.smd"
  },
  "Robot": {
-  "foot_speed": 0.019,
+  "foot_speed": 0.015,
   "frames": 344,
   "len_s": 11.433,
-  "lift": -0.008,
+  "lift": 0.037,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/taunt_robot.smd"
  },
- "Run": {
-  "foot_speed": 4.675,
-  "frames": 19,
-  "len_s": 0.6,
-  "lift": -0.028,
+ "RunFist_C": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.0,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.044,
   "loop": true,
-  "root_speed": 5.004,
-  "slide_cm": 1.1,
-  "src": "base_m/runN.smd"
+  "root_speed": 0.0,
+  "slide_cm": 0.0
  },
- "RunBack": {
-  "foot_speed": 3.932,
-  "frames": 19,
-  "len_s": 0.6,
-  "lift": 0.002,
+ "RunFist_E": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.036,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.032,
   "loop": true,
-  "root_speed": 4.051,
-  "slide_cm": 6.1,
-  "src": "base_m/runS.smd"
+  "root_speed": 3.409,
+  "slide_cm": 8.2
  },
- "RunLeft": {
-  "foot_speed": 3.48,
-  "frames": 19,
-  "len_s": 0.6,
-  "lift": -0.003,
+ "RunFist_N": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.877,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.004,
   "loop": true,
-  "root_speed": 3.575,
-  "slide_cm": 9.5,
-  "src": "base_m/runW.smd"
+  "root_speed": 4.773,
+  "slide_cm": 1.5
+ },
+ "RunFist_NE": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.763,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.018,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 6.8
+ },
+ "RunFist_NW": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.922,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.033,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 6.5
+ },
+ "RunFist_S": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.311,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.045,
+  "loop": true,
+  "root_speed": 3.864,
+  "slide_cm": 7.9
+ },
+ "RunFist_SE": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.81,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 9.8
+ },
+ "RunFist_SW": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.873,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.035,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 7.4
+ },
+ "RunFist_W": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.045,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.039,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 13.3
+ },
+ "RunMelee_C": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.0,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.044,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "RunMelee_E": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.036,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.032,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 8.2
+ },
+ "RunMelee_N": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.877,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.004,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 1.5
+ },
+ "RunMelee_NE": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.763,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.018,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 6.8
+ },
+ "RunMelee_NW": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.922,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.033,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 6.5
+ },
+ "RunMelee_S": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.311,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.045,
+  "loop": true,
+  "root_speed": 3.864,
+  "slide_cm": 7.9
+ },
+ "RunMelee_SE": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.81,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 9.8
+ },
+ "RunMelee_SW": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.873,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.035,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 7.4
+ },
+ "RunMelee_W": {
+  "cycle_s": 0.6,
+  "foot_speed": 2.045,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.039,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 13.3
  },
  "RunPanicked": {
-  "foot_speed": 5.331,
+  "foot_speed": 5.44,
   "frames": 21,
   "len_s": 0.667,
-  "lift": -0.045,
+  "lift": -0.014,
   "loop": true,
-  "root_speed": 5.321,
-  "slide_cm": 4.2,
+  "root_speed": 5.074,
+  "slide_cm": 4.7,
   "src": "base_m/Run_panicked.smd"
  },
- "RunRight": {
-  "foot_speed": 3.405,
-  "frames": 19,
-  "len_s": 0.6,
-  "lift": -0.01,
+ "Run_C": {
+  "cycle_s": 9.3,
+  "foot_speed": 0.0,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.044,
   "loop": true,
-  "root_speed": 3.575,
-  "slide_cm": 6.0,
-  "src": "base_m/runE.smd"
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "Run_E": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.027,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.031,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 13.6
+ },
+ "Run_N": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.464,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.003,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 2.2
+ },
+ "Run_NE": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.396,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.01,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 9.0
+ },
+ "Run_NW": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.476,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.031,
+  "loop": true,
+  "root_speed": 4.773,
+  "slide_cm": 6.3
+ },
+ "Run_S": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.168,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.045,
+  "loop": true,
+  "root_speed": 3.864,
+  "slide_cm": 7.9
+ },
+ "Run_SE": {
+  "cycle_s": 0.6,
+  "foot_speed": 0.888,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 9.1
+ },
+ "Run_SW": {
+  "cycle_s": 0.6,
+  "foot_speed": 0.966,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.035,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 7.0
+ },
+ "Run_W": {
+  "cycle_s": 0.6,
+  "foot_speed": 1.041,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.039,
+  "loop": true,
+  "root_speed": 3.409,
+  "slide_cm": 11.0
  },
  "Salute": {
-  "foot_speed": 0.008,
+  "foot_speed": 0.0,
   "frames": 101,
   "len_s": 3.333,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/gesture_salute.smd"
  },
  "Shove": {
-  "foot_speed": 1.071,
+  "foot_speed": 1.063,
   "frames": 29,
   "len_s": 0.933,
-  "lift": 0.163,
+  "lift": 0.196,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/MeleeAttack01.smd"
  },
  "SignalForward": {
-  "foot_speed": 0.008,
+  "foot_speed": 0.003,
   "frames": 39,
   "len_s": 1.267,
-  "lift": 0.034,
+  "lift": 0.069,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/signal_forward.smd"
  },
  "SignalGroup": {
-  "foot_speed": 0.005,
+  "foot_speed": 0.002,
   "frames": 46,
   "len_s": 1.5,
-  "lift": 0.035,
+  "lift": 0.069,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/signal_group.smd"
  },
  "SignalHalt": {
-  "foot_speed": 0.009,
+  "foot_speed": 0.003,
   "frames": 59,
   "len_s": 1.933,
-  "lift": 0.034,
+  "lift": 0.069,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
@@ -610,10 +1463,10 @@
   "src": "GMod/sit_zen.smd"
  },
  "StandToCrouch": {
-  "foot_speed": 0.078,
+  "foot_speed": 0.029,
   "frames": 22,
   "len_s": 0.7,
-  "lift": 0.02,
+  "lift": 0.046,
   "loop": false,
   "root_speed": 0.002,
   "slide_cm": 0.0,
@@ -625,7 +1478,7 @@
   "len_s": 1.2,
   "lift": 0.0,
   "loop": true,
-  "root_speed": 3.976,
+  "root_speed": 3.792,
   "slide_cm": 0.0,
   "src": "GMod/swim_n.smd"
  },
@@ -639,54 +1492,333 @@
   "slide_cm": 0.0,
   "src": "GMod/swim_c.smd"
  },
- "Walk": {
-  "foot_speed": 1.834,
+ "WalkFist_C": {
+  "cycle_s": 0.9667,
+  "foot_speed": 0.0,
   "frames": 31,
   "len_s": 1.0,
-  "lift": 0.004,
+  "lift": 0.034,
   "loop": true,
-  "root_speed": 1.908,
-  "slide_cm": 0.5,
-  "src": "base_m/WalkN.smd"
+  "root_speed": 0.0,
+  "slide_cm": 0.0
  },
- "WalkBack": {
-  "foot_speed": 1.483,
-  "frames": 29,
-  "len_s": 0.933,
-  "lift": -0.001,
+ "WalkFist_E": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.026,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.044,
   "loop": true,
-  "root_speed": 1.532,
-  "slide_cm": 3.0,
-  "src": "base_m/WalkS.smd"
+  "root_speed": 1.181,
+  "slide_cm": 2.9
  },
- "WalkLeft": {
-  "foot_speed": 1.201,
-  "frames": 27,
-  "len_s": 0.867,
-  "lift": 0.003,
+ "WalkFist_N": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.824,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
   "loop": true,
-  "root_speed": 1.237,
-  "slide_cm": 3.1,
-  "src": "base_m/WalkW.smd"
+  "root_speed": 1.82,
+  "slide_cm": 0.4
  },
- "WalkRight": {
-  "foot_speed": 1.203,
-  "frames": 27,
-  "len_s": 0.867,
-  "lift": 0.006,
+ "WalkFist_NE": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.368,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
   "loop": true,
-  "root_speed": 1.238,
-  "slide_cm": 3.3,
-  "src": "base_m/WalkE.smd"
+  "root_speed": 1.576,
+  "slide_cm": 3.2
+ },
+ "WalkFist_NW": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.366,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.575,
+  "slide_cm": 1.0
+ },
+ "WalkFist_S": {
+  "cycle_s": 0.9333,
+  "foot_speed": 1.363,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.461,
+  "slide_cm": 0.7
+ },
+ "WalkFist_SE": {
+  "cycle_s": 0.9333,
+  "foot_speed": 1.137,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.218,
+  "slide_cm": 4.4
+ },
+ "WalkFist_SW": {
+  "cycle_s": 0.9333,
+  "foot_speed": 1.137,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.218,
+  "slide_cm": 6.0
+ },
+ "WalkFist_W": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.023,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.18,
+  "slide_cm": 2.7
+ },
+ "WalkMelee_C": {
+  "cycle_s": 0.9667,
+  "foot_speed": 0.0,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "WalkMelee_E": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.026,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.044,
+  "loop": true,
+  "root_speed": 1.181,
+  "slide_cm": 2.9
+ },
+ "WalkMelee_N": {
+  "cycle_s": 1.0,
+  "foot_speed": 1.824,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.82,
+  "slide_cm": 0.4
+ },
+ "WalkMelee_NE": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.368,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.576,
+  "slide_cm": 3.2
+ },
+ "WalkMelee_NW": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.366,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.575,
+  "slide_cm": 1.0
+ },
+ "WalkMelee_S": {
+  "cycle_s": 0.9333,
+  "foot_speed": 1.363,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.461,
+  "slide_cm": 0.7
+ },
+ "WalkMelee_SE": {
+  "cycle_s": 0.9333,
+  "foot_speed": 1.137,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.218,
+  "slide_cm": 4.4
+ },
+ "WalkMelee_SW": {
+  "cycle_s": 0.9333,
+  "foot_speed": 1.137,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.218,
+  "slide_cm": 6.0
+ },
+ "WalkMelee_W": {
+  "cycle_s": 0.8667,
+  "foot_speed": 1.023,
+  "frames": 31,
+  "len_s": 1.0,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.18,
+  "slide_cm": 2.7
+ },
+ "Walk_C": {
+  "cycle_s": 9.3,
+  "foot_speed": 0.0,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.044,
+  "loop": true,
+  "root_speed": 0.0,
+  "slide_cm": 0.0
+ },
+ "Walk_E": {
+  "cycle_s": 0.8667,
+  "foot_speed": 0.521,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.044,
+  "loop": true,
+  "root_speed": 1.181,
+  "slide_cm": 3.2
+ },
+ "Walk_N": {
+  "cycle_s": 1.0,
+  "foot_speed": 0.928,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.042,
+  "loop": true,
+  "root_speed": 1.82,
+  "slide_cm": 0.7
+ },
+ "Walk_NE": {
+  "cycle_s": 0.8667,
+  "foot_speed": 0.695,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.576,
+  "slide_cm": 3.3
+ },
+ "Walk_NW": {
+  "cycle_s": 0.8667,
+  "foot_speed": 0.695,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.575,
+  "slide_cm": 1.7
+ },
+ "Walk_S": {
+  "cycle_s": 0.9333,
+  "foot_speed": 0.693,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.461,
+  "slide_cm": 0.9
+ },
+ "Walk_SE": {
+  "cycle_s": 0.9333,
+  "foot_speed": 0.578,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.218,
+  "slide_cm": 4.9
+ },
+ "Walk_SW": {
+  "cycle_s": 0.9333,
+  "foot_speed": 0.578,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.218,
+  "slide_cm": 7.9
+ },
+ "Walk_W": {
+  "cycle_s": 0.8667,
+  "foot_speed": 0.52,
+  "frames": 60,
+  "len_s": 1.967,
+  "lift": 0.043,
+  "loop": true,
+  "root_speed": 1.18,
+  "slide_cm": 4.0
  },
  "Wave": {
-  "foot_speed": 0.003,
+  "foot_speed": 0.0,
   "frames": 104,
   "len_s": 3.433,
-  "lift": -0.001,
+  "lift": 0.042,
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/gesture_wave.smd"
+ },
+ "_meta": {
+  "aim": {
+   "AimDual": {
+    "pitch_down": 64.13,
+    "pitch_up": -69.39,
+    "yaw_left": 50.0,
+    "yaw_right": -47.82
+   },
+   "AimDualCrouch": {
+    "pitch_down": 64.22,
+    "pitch_up": -69.52,
+    "yaw_left": 50.0,
+    "yaw_right": -47.53
+   },
+   "AimMelee": {
+    "pitch_down": 49.98,
+    "pitch_up": -30.96,
+    "yaw_left": 50.0,
+    "yaw_right": -50.0
+   },
+   "AimSlamCrouch": {
+    "pitch_down": 59.69,
+    "pitch_up": -39.14,
+    "yaw_left": 50.92,
+    "yaw_right": -63.89
+   },
+   "BodyRotZ": {
+    "yaw_left": 60.0,
+    "yaw_right": -60.0
+   },
+   "HeadRot": {
+    "pitch_down": 60.0,
+    "pitch_up": -60.0,
+    "yaw_left": 75.0,
+    "yaw_right": -75.0
+   }
+  },
+  "grids": {
+   "CWalk": 60,
+   "CWalkFist": 31,
+   "CWalkMelee": 31,
+   "Run": 60,
+   "RunFist": 31,
+   "RunMelee": 31,
+   "Walk": 60,
+   "WalkFist": 31,
+   "WalkMelee": 31
+  }
  }
 }

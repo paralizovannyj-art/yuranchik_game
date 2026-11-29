@@ -3,7 +3,7 @@
 # Источник: https://github.com/robotboy655/gmod-animations — исходники SMD/QC анимаций игрока GMod.
 #   Авторы: Maxime Lebled, Facepunch Studios LTD / Valve Software (см. assets/animations/gmod/CREDITS.txt).
 #   Контент — CC BY-ND 3.0 и Source SDK EULA: только для локальной сборки, не для публикации.
-# Цель:     скелет «Yurchik3» из tools/blender/yurchik_v3.blend.
+# Цель:     скелет «Yurchik3» из tools/blender/yurchik_v3.blend — скелет GMod (ValveBiped), кости один к одному.
 # Результат: assets/animations/gmod/yurchik_gmod.glb — модель + только эти анимации; Godot импортирует
 #   файл как AnimationLibrary «gmod» (см. yurchik_gmod.glb.import), yurchik_anim.gd подключает её к модели.
 #
@@ -18,7 +18,8 @@
 # Root motion (LX LY в QC) у циклов вырезается: таз остаётся на месте, а скорость, с которой должен
 # идти герой, чтобы опорная стопа не скользила, печатается в отчёте (foot_speed) и сохраняется
 # в assets/animations/gmod/clips.json — её читает yurchik_anim.gd.
-# Пальцы не переносятся: правая кисть держит молоток, позу пальцев задаёт модель.
+# Пальцы рук переносятся как в GMod; хват молотка правой кистью накладывает игра (yurchik_anim.gd, hammer_grip).
+# Скрипт переименовывает объекты сцены для экспорта и не возвращает имена — в живом Blender после него File → Revert.
 #
 # Запуск (из корня проекта, Blender 5.2+):
 #   git clone --depth 1 https://github.com/robotboy655/gmod-animations tools/blender/gmod-animations
@@ -37,24 +38,12 @@ FPS = 30            # кадры клипов пересэмплируются �
 INCH = 0.0254
 VB = "ValveBiped.Bip01_"
 
-# наша кость → (кость-источник для поворота, начало и конец направления кости в rest для q0)
-MAP = {
-    "Pelvis": ("Pelvis", "Pelvis", "Spine2"),
-    "Spine": ("Spine4", "Spine", "Neck1"),
-    "Head": ("Head1", None, None),
-    "UpperArmL": ("L_UpperArm", "L_UpperArm", "L_Forearm"),
-    "ForearmL": ("L_Forearm", "L_Forearm", "L_Hand"),
-    "HandL": ("L_Hand", "L_Hand", "L_Finger2"),
-    "UpperArmR": ("R_UpperArm", "R_UpperArm", "R_Forearm"),
-    "ForearmR": ("R_Forearm", "R_Forearm", "R_Hand"),
-    "HandR": ("R_Hand", "R_Hand", "R_Finger2"),
-    "ThighL": ("L_Thigh", "L_Thigh", "L_Calf"),
-    "ShinL": ("L_Calf", "L_Calf", "L_Foot"),
-    "FootL": ("L_Foot", None, None),
-    "ThighR": ("R_Thigh", "R_Thigh", "R_Calf"),
-    "ShinR": ("R_Calf", "R_Calf", "R_Foot"),
-    "FootR": ("R_Foot", None, None),
-}
+# Скелет Юрчика — скелет GMod 1 в 1 (gmod_skeleton_1to1.py): оси и длины костей как у ValveBiped,
+# поэтому мировой поворот каждой кости берётся из SMD без поправок.
+FOOT = {"L": VB + "L_Foot", "R": VB + "R_Foot"}
+TOE = {"L": VB + "L_Toe0", "R": VB + "R_Toe0"}
+# Хват молотка правой кистью накладывает игра поверх (yurchik_anim.gd, hammer_grip) — как оружие в GMod.
+# Ключи покоя кости Anim_Attachment_* и forward — их двигает родитель.
 
 # имя в игре ← (файл SMD, fps источника, флаги). Флаги:
 #   loop — зацикленный клип; inplace — убрать горизонтальное смещение таза (root motion);
@@ -62,28 +51,19 @@ MAP = {
 #   frames=(a, b) — вырезка кадров источника.
 # fps и вырезки — из gm_base_m.qci / gm_sequences.qci.
 CLIPS = [
-    # ---- базовый набор: стойка, ходьба, бег, присед, прыжок
+    # ---- базовый набор: стойка, присед, приземление. Ходьба, бег, присед на ходу, прыжок и стойки с молотком
+    #      и кулаками собираются как в QC GMod — gmod_qc.py, build_qc() ниже
     ("Idle", "base_m/Idle02.smd", 30, {"loop", "ground"}),
-    ("Walk", "base_m/WalkN.smd", 30, {"loop", "inplace", "ground"}),
-    ("WalkBack", "base_m/WalkS.smd", 30, {"loop", "inplace", "ground"}),
-    ("WalkLeft", "base_m/WalkW.smd", 30, {"loop", "inplace", "ground"}),
-    ("WalkRight", "base_m/WalkE.smd", 30, {"loop", "inplace", "ground"}),
-    ("Run", "base_m/runN.smd", 30, {"loop", "inplace", "ground"}),
-    ("RunBack", "base_m/runS.smd", 30, {"loop", "inplace", "ground"}),
-    ("RunLeft", "base_m/runW.smd", 30, {"loop", "inplace", "ground"}),
-    ("RunRight", "base_m/runE.smd", 30, {"loop", "inplace", "ground"}),
     ("CrouchIdle", "base_m/crouch_idle.smd", 20, {"loop", "ground"}),
-    ("CrouchWalk", "base_m/crouch_walkN.smd", 30, {"loop", "inplace", "ground"}),
-    ("CrouchWalkBack", "base_m/crouch_walkS.smd", 30, {"loop", "inplace", "ground"}),
-    ("CrouchWalkLeft", "base_m/crouch_walkW.smd", 30, {"loop", "inplace", "ground"}),
-    ("CrouchWalkRight", "base_m/crouch_walkE.smd", 30, {"loop", "inplace", "ground"}),
-    ("Jump", "GMod/jump_c.smd", 30, {"inplace", "jump"}),   # собирается как $MakeJump — см. compose_jump
     ("JumpLand", "GMod/jump_land.smd", 60, {"inplace", "ground"}, (0, 40)),
     # ---- стойки
     ("IdleAngry", "base_m/Idle_Angry.smd", 25, {"loop", "ground"}),
     ("IdleScared", "base_m/Idle_scared.smd", 25, {"loop", "ground"}),
     ("IdleSubtle", "base_m/Idle_subtle.smd", 30, {"loop", "ground"}),
     ("FistsIdle", "GMod/fists_idle.smd", 30, {"loop", "ground"}),
+    # поза одноручного оружия ближнего боя (монтировка в GMod, holdtype "melee"): из неё игра берёт хват
+    # пальцев правой руки, пока в руке молоток (yurchik_anim.gd, GRIP_CLIP)
+    ("HoldMelee", "9way_central/melee.smd", 30, {"ground"}, (0, 1)),
     ("Cower", "base_m/Cower.smd", 30, {"ground"}),
     ("RunPanicked", "base_m/Run_panicked.smd", 30, {"loop", "inplace", "ground"}),
     ("Swim", "GMod/swim_n.smd", 50, {"loop", "inplace"}),
@@ -153,6 +133,19 @@ def find_file(rel):
     return d
 
 
+SRC_PARENT = {}     # кость ValveBiped → родитель (из прочитанных SMD)
+
+
+def fill_missing(frames, need, src_rest):
+    """Кости, которых нет в SMD (например, Toe0 в melee2_attack_01), стоят в покое относительно родителя."""
+    for fr in frames:
+        for s in sorted(need - set(fr), key=lambda n: n.count("Toe")):
+            p = SRC_PARENT.get(s)
+            if p in fr:
+                fr[s] = fr[p] @ src_rest[p].inverted() @ src_rest[s]
+    return frames
+
+
 def load_smd(path):
     """Читает SMD: возвращает список кадров {имя кости: мировая матрица (дюймы)}.
     Кость, которой нет в кадре, берётся из предыдущего кадра (так делает studiomdl)."""
@@ -174,6 +167,8 @@ def load_smd(path):
                 i = int(t[0])
                 names[i] = q[1]
                 parent[i] = int(q[2])
+                if parent[i] >= 0:
+                    SRC_PARENT[q[1]] = names[parent[i]]
             elif mode == "skeleton":
                 if t[0] == "time":
                     cur = dict(frames[-1]) if frames else {}
@@ -221,7 +216,9 @@ def resample(frames, src_fps, span):
 
 
 # ----------------------------------------------------------------------------- перенос
-def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z):
+def pose_mats(dst, order, frames, flags, src_rest, hip_scale):
+    """Кадры SMD → мировые матрицы костей Юрчика (метры). Повороты — как у костей Source, положения — по цепочке
+    костей Юрчика, таз — смещение от покоя источника (без root motion у inplace)."""
     bones = dst.data.bones
     rest = {n: bones[n].matrix_local for n in order}
     pel = VB + "Pelvis"
@@ -232,16 +229,19 @@ def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z
         d = (frames[-1][pel].translation - frames[0][pel].translation) * INCH * hip_scale
         drift = Vector((d.x, d.y, 0.0))
     root_speed = drift.length / ((n_fr - 1) / FPS) if n_fr > 1 else 0.0
-
     poses = []
     for i, fr in enumerate(frames):
         mats = {}
         for n in order:
-            s = VB + MAP[n][0]
-            sw = fr[s]
-            delta = sw.to_quaternion() @ src_rest[s].to_quaternion().inverted()
-            rot = delta @ q0[n] @ rest[n].to_quaternion()
             b = bones[n]
+            s = n
+            if s in fr:                       # 1 в 1: мировой поворот кости — как у кости Source в кадре
+                sw = fr[s]
+                rot = sw.to_quaternion()
+            else:                             # помощники, кости без ключей — в покое относительно родителя
+                rel = b.parent.matrix_local.inverted() @ b.matrix_local
+                mats[n] = mats[b.parent.name] @ rel
+                continue
             if b.parent is None:
                 off = (sw.translation - src_rest[s].translation) * INCH * hip_scale
                 if "inplace" in flags:
@@ -255,46 +255,74 @@ def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z
                 loc = (mats[b.parent.name] @ rel).translation
             mats[n] = Matrix.Translation(loc) @ rot.to_matrix().to_4x4()
         poses.append(mats)
+    return poses, drift, root_speed
 
-    def foot_point(m, f):  # самая низкая точка стопы — лодыжка или носок
-        toe = m.translation + m.to_3x3() @ Vector((0, bones[f].length, 0))
-        return toe if toe.z < m.translation.z else m.translation.copy()
 
-    def foot_low(m, f):
-        return foot_point(m, f).z
+def basis_of(dst, mats, n):
+    b = dst.data.bones[n]
+    if b.parent is None:
+        return b.matrix_local.inverted() @ mats[n]
+    rel = b.parent.matrix_local.inverted() @ b.matrix_local
+    return rel.inverted() @ mats[b.parent.name].inverted() @ mats[n]
+
+
+def push_track(dst, ac, name):
+    dad = dst.animation_data
+    tr = dad.nla_tracks.new()
+    tr.name = name          # имя анимации в glTF / Godot
+    tr.mute = True
+    st = tr.strips.new(ac.name, 0, ac)
+    st.name = name
+    dad.action = None
+
+
+def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z, dur=None):
+    bones = dst.data.bones
+    n_fr = len(frames)
+    poses, drift, root_speed = pose_mats(dst, order, frames, flags, src_rest, hip_scale)
+    if dur:                   # клип сетки растянут под общий цикл — скорость по настоящей длине цикла
+        root_speed = drift.length / dur
+    TIP = {}
+    for sd in "LR":
+        t, f = bones[TOE[sd]].matrix_local, bones[FOOT[sd]].matrix_local
+        tip = t.translation + (t.translation - f.translation).normalized() * 0.06
+        TIP[sd] = t.inverted() @ tip
+
+    def toe_tip(p, s):                 # кончик носка: продолжение «стопа → носок» на 6 см, в осях носка
+        m = p[TOE[s]]
+        return m @ TIP[s]
+
+    def foot_point(p, s):  # самая низкая точка стопы — лодыжка, подушечка (начало Toe0) или кончик носка
+        return min((p[FOOT[s]].translation.copy(), p[TOE[s]].translation.copy(), toe_tip(p, s)), key=lambda v: v.z)
+
+    def foot_low(p, s):
+        return foot_point(p, s).z
 
     # земля — по опорной стопе: медиана покадрового минимума обеих стоп. Глобальный минимум не годится:
     # в ходьбе GMod носок ноги в махе проходит ниже опорной стопы, и клип «повис» бы на 3 см
     lift = 0.0
     if "ground" in flags:
-        lows = sorted(min(foot_low(p["FootL"], "FootL"), foot_low(p["FootR"], "FootR")) for p in poses)
+        lows = sorted(min(foot_low(p, "L"), foot_low(p, "R")) for p in poses)
         lift = ground_z - lows[len(lows) // 2]
     up = Matrix.Translation((0, 0, lift))
 
     dad = dst.animation_data
     ac = bpy.data.actions.new("Gm_" + name)
     dad.action = ac
-    feet = {"FootL": [], "FootR": []}
+    feet = {"L": [], "R": []}
     for i, mats in enumerate(poses):
         mats = {n: up @ m for n, m in mats.items()}
         for n in order:
             b = bones[n]
             pb = dst.pose.bones[n]
-            if b.parent is None:
-                basis = b.matrix_local.inverted() @ mats[n]
-            else:
-                rel = b.parent.matrix_local.inverted() @ b.matrix_local
-                basis = rel.inverted() @ mats[b.parent.name].inverted() @ mats[n]
-            loc, q, _ = basis.decompose()
+            loc, q, _ = basis_of(dst, mats, n).decompose()
             pb.rotation_quaternion = q
             pb.keyframe_insert("rotation_quaternion", frame=i, group=n)
             if b.parent is None:
                 pb.location = loc
                 pb.keyframe_insert("location", frame=i, group=n)
         for f in feet:
-            m = mats[f]
-            feet[f].append((foot_point(m, f), m.translation.copy(),
-                            m.translation + m.to_3x3() @ Vector((0, bones[f].length, 0))))
+            feet[f].append((foot_point(mats, f), mats[FOOT[f]].translation.copy(), toe_tip(mats, f)))
 
     # скорость опорной стопы (самая низкая точка у земли два кадра подряд): с ней должен идти герой
     # опора: точка стопы у земли (не выше уровня опорной стопы + 1.5 см) и не летит вперёд (не мах)
@@ -329,49 +357,39 @@ def bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z
                             slide = max(slide, max((a - seg[0]).length for a in seg))
                         seg = []
 
-    tr = dad.nla_tracks.new()
-    tr.name = name          # имя анимации в glTF / Godot
-    tr.mute = True
-    st = tr.strips.new(ac.name, 0, ac)
-    st.name = name
-    dad.action = None
-    return {"frames": n_fr, "len_s": round((n_fr - 1) / FPS, 3), "loop": "loop" in flags,
+    push_track(dst, ac, name)
+    out = {"frames": n_fr, "len_s": round((n_fr - 1) / FPS, 3), "loop": "loop" in flags,
             "root_speed": round(root_speed, 3),
             "foot_speed": round(foot_speed, 3), "slide_cm": round(slide * 100, 1),
             "lift": round(lift, 3)}
-
-
-# ----------------------------------------------------------------------------- прыжок
-# В GMod прыжок собирается в QC макросом $MakeJump (macro_gestures.qci), а не играется как есть:
-#   основа — jump_c (ноги и таз: присед-замах, толчок, группировка, снижение, поза падения);
-#   верх тела по весам UpperBodyBlend — поза стойки в мировых осях (worldspaceblend): в самом jump_c
-#     руки в reference-позе (почти T-поза), их всегда закрывает поза оружия/стойки;
-#   сверху — слой gmod_jump_delta = jump_c − reference (вес jump_delta: корпус 0.6, шея 0.5, ноги 0):
-#     наклон корпуса и мах руками прыжка поверх позы стойки.
-# Позой стойки берём первый кадр нашего Idle (base_m/Idle02) — руки как в стойке и ходьбе.
-JUMP_POSE = ("base_m/Idle02.smd", 0)
-JUMP_UPPER = {"Spine4": 0.9, "Head1": 0.9}           # UpperBodyBlend: Spine4 0.9, ключицы и руки — 1.0
-JUMP_DELTA = {"Head1": 0.5}                          # jump_delta: шея 0.5, остальной верх — 0.6
-JUMP_DELTA_DEFAULT = 0.6
-LEGS_SRC = ("Pelvis", "L_Thigh", "L_Calf", "L_Foot", "R_Thigh", "R_Calf", "R_Foot")
-
-
-def compose_jump(frames, pose, ref):
-    """jump_c → прыжок как в игре GMod: ноги и таз из jump_c, верх — поза стойки + дельта прыжка."""
-    upper = [MAP[n][0] for n in MAP if MAP[n][0] not in LEGS_SRC]
-    out = []
-    for fr in frames:
-        new = dict(fr)
-        for b in upper:
-            s = VB + b
-            qj = fr[s].to_quaternion()
-            w = JUMP_UPPER.get(b, 1.0)
-            blended = qj.slerp(pose[s].to_quaternion(), w)
-            d = qj @ ref[s].to_quaternion().inverted()
-            dw = Quaternion().slerp(d, JUMP_DELTA.get(b, JUMP_DELTA_DEFAULT))
-            new[s] = Matrix.Translation(fr[s].translation) @ (dw @ blended).to_matrix().to_4x4()
-        out.append(new)
+    if dur:
+        out["cycle_s"] = round(dur, 4)
     return out
+
+
+def bake_delta(dst, order, name, frames, ref, w, src_rest, hip_scale, loop=False):
+    """Слой-добавка (delta в QC): в клипе — поворот каждой кости относительно опорного кадра ref, умноженный
+    на вес кости. В Godot его кладёт сверху узел Add2 / OneShot (MIX_MODE_ADD): поза · (покой⁻¹ · ключ)."""
+    if len(frames) == 1:
+        frames = frames * 2             # клип в один кадр — две одинаковые точки (длина 1/30 с)
+    pa, _, _ = pose_mats(dst, order, frames, set(), src_rest, hip_scale)
+    pr, _, _ = pose_mats(dst, order, [ref], set(), src_rest, hip_scale)
+    b0 = {n: basis_of(dst, pr[0], n) for n in order}
+    ac = bpy.data.actions.new("Gm_" + name)
+    dst.animation_data.action = ac
+    for i, mats in enumerate(pa):
+        for n in order:
+            pb = dst.pose.bones[n]
+            b1 = basis_of(dst, mats, n)
+            wb = w.get(n, 0.0)
+            q = Quaternion().slerp((b0[n].inverted() @ b1).to_quaternion(), wb)
+            pb.rotation_quaternion = q
+            pb.keyframe_insert("rotation_quaternion", frame=i, group=n)
+            if dst.data.bones[n].parent is None:
+                pb.location = (b1.translation - b0[n].translation) * wb
+                pb.keyframe_insert("location", frame=i, group=n)
+    push_track(dst, ac, name)
+    return {"frames": len(pa), "len_s": round((len(pa) - 1) / FPS, 3), "loop": loop, "delta": True}
 
 
 def main():
@@ -392,23 +410,22 @@ def main():
         pb.location = (0, 0, 0)
         pb.rotation_quaternion = (1, 0, 0, 0)
 
-    order = [b.name for b in dst.data.bones if b.name in MAP]  # родители раньше детей
+    order = [b.name for b in dst.data.bones]  # родители раньше детей
     bones = dst.data.bones
     src_rest = load_smd(find_file("GMod/reference.smd"))[0]
 
     def bdir(m):  # направление нашей кости (ось Y) в мире
         return (m.to_3x3() @ Vector((0, 1, 0))).normalized()
 
-    q0 = {}
-    for n, (_, a, b) in MAP.items():
-        if a is None:
-            q0[n] = Quaternion()
-            continue
-        sdir = (src_rest[VB + b].translation - src_rest[VB + a].translation).normalized()
-        q0[n] = bdir(bones[n].matrix_local).rotation_difference(sdir)
-    hip_scale = bones["Pelvis"].head_local.z / (src_rest[VB + "Pelvis"].translation.z * INCH)
+    q0 = None
+    # тот же масштаб, что у скелета (рост Юрчика / рост Kleiner) — gmod_skeleton_1to1.py
+    hip_scale = json.load(open(os.path.join(OUT_DIR, "helpers.json"), encoding="utf-8"))["scale"]
     # земля для стоп — как в rest-позе Юрчика
-    ground_z = min(min(bones[f].head_local.z, bones[f].tail_local.z) for f in ("FootL", "FootR"))
+    def rest_tip(sd):
+        t, f = bones[TOE[sd]].head_local, bones[FOOT[sd]].head_local
+        return t + (t - f).normalized() * 0.06
+    ground_z = min([bones[f].head_local.z for f in list(FOOT.values()) + list(TOE.values())] +
+                   [rest_tip(sd).z for sd in "LR"])
 
     stats, missing = {}, []
     for name, rel, src_fps, flags, *rest in CLIPS:
@@ -418,28 +435,130 @@ def main():
             missing.append(str(e))
             continue
         frames = resample(load_smd(path), src_fps, rest[0] if rest else None)
-        need = {VB + MAP[n][0] for n in order}
+        need = {n for n in order if n in src_rest}
+        fill_missing(frames, need, src_rest)
         if not need.issubset(frames[0]):
             missing.append(rel + ": нет костей " + ", ".join(sorted(need - set(frames[0]))))
             continue
-        if "jump" in flags:
-            pose = load_smd(find_file(JUMP_POSE[0]))[JUMP_POSE[1]]
-            frames = compose_jump(frames, pose, src_rest)
         stats[name] = bake_clip(dst, order, name, frames, flags, q0, src_rest, hip_scale, ground_z)
-        stats[name]["src"] = rel + (" + верх %s, кадр %d (как $MakeJump)" % JUMP_POSE if "jump" in flags else "")
+        stats[name]["src"] = rel
+    build_qc(dst, order, src_rest, hip_scale, ground_z, stats)
     return stats, missing
+
+
+# ----------------------------------------------------------------------------- сборка как в QC GMod
+# стойка → (поза стойки: файл, кадр; поза в приседе; центр ходьбы 9way_central; одноручное — NoLeftArm;
+#           поза прыжка $MakeJump; слой прицела стоя / в приседе / в прыжке). Из gm_anims.qci:
+#   normal — пустые руки (idle_all_01, walk_all, run_all_01, cidle_all, cwalk_all, jump_slam, слой body_rot_z)
+#   melee  — молоток (idle_melee, walk_melee / run_melee / cwalk_melee — NoLeftArm, jump_melee, aimlayer_melee)
+#   fist   — кулаки (idle_fist, walk_fist, run_fist, cidle_fist, cwalk_fist, jump_fist, aimlayer_dual)
+HOLD = {
+    "Melee": {"pose": ("9way_central/melee.smd", 0), "cpose": ("9way_central/melee_crouch.smd", 0), "central": "melee",
+              "nla": True, "jump": ("9way_central/melee_crouch.smd", 0),
+              "aim": ("AimMelee", "aimlayers/aimlayer_melee.smd"), "caim": ("AimMelee", None),
+              "jaim": ("AimMelee", None)},
+    "Fist": {"pose": ("GMod/fists_idle.smd", 0), "cpose": ("9way_central/fist_crouch.smd", 0), "central": "fist",
+             "nla": False, "jump": ("GMod/fists_idle.smd", 0),
+             "aim": ("AimDual", "aimlayers/aimlayer_dual.smd"), "caim": ("AimDualCrouch", "aimlayers/aimlayer_dual_crouch.smd"),
+             "jaim": ("AimDual", None)},
+}
+REFERENCE = "humans_sdk/Male/Ragdoll_pose.smd"     # $sequence reference в player_male_anims_m_anm.qc
+
+
+def build_qc(dst, order, src_rest, hip_scale, ground_z, stats):
+    ns = dict(globals())
+    ns["NEED"] = {n for n in order if n in src_rest}
+    ns["SRC_REST"] = src_rest
+    path = os.path.join(ROOT, "tools", "blender", "gmod_qc.py")
+    exec(compile(open(path, encoding="utf-8").read(), path, "exec"), ns)
+    meta = {"grids": {}, "aim": {}}
+
+    def grid(name, g):
+        n = min(ns["CYCLE_MAX"], max(len(fr) for fr, _ in g.values()))
+        meta["grids"][name] = n
+        for d, (fr, dur) in g.items():
+            clip = "%s_%s" % (name, d)
+            stats[clip] = bake_clip(dst, order, clip, ns["stretch"](fr, n), {"loop", "inplace", "ground"},
+                                    None, src_rest, hip_scale, ground_z, dur=dur)
+
+    def clip(name, fr, flags):
+        stats[name] = bake_clip(dst, order, name, fr, flags, None, src_rest, hip_scale, ground_z)
+
+    def delta(name, fr, ref, wl, loop=False):
+        stats[name] = bake_delta(dst, order, name, fr, ref, ns["weights"](wl, src_rest), src_rest, hip_scale, loop)
+
+    def aimlayer(name, rel, wl="AimLayerWL"):
+        fr = load_smd(find_file(rel))
+        fill_missing(fr, ns["NEED"], src_rest)
+        meta["aim"][name] = ns["aim_angles"](fr)
+        for i in range(9):
+            delta("%s_%d" % (name, i), [fr[i]], fr[4], wl)
+
+    ref = ns["pose"](REFERENCE, 0)
+    jump_c, _ = ns["anim"]("GMod/jump_c.smd")
+    # пустые руки
+    for kind, name in (("walk", "Walk"), ("run", "Run"), ("cwalk", "CWalk")):
+        grid(name, ns["grid_normal"](kind))
+    clip("Jump", ns["jump"]("aimlayers/aimlayer_slam_crouch.smd", 4, jump_c, ref), {"inplace"})
+    aimlayer("AimSlamCrouch", "aimlayers/aimlayer_slam_crouch.smd")
+    lean = "humans_sdk/male_animations/body_poses_lean.smd"
+    p0 = ns["pose"](lean, 0)
+    delta("BodyRotZ_L", [ns["pose"](lean, 67)], p0, "fullspinenohead")
+    delta("BodyRotZ_R", [ns["pose"](lean, 58)], p0, "fullspinenohead")
+    meta["aim"]["BodyRotZ"] = {"yaw_left": 60.0, "yaw_right": -60.0}
+    # голова (head_rot_z: head_yaw 75…−75, head_rot_y: head_pitch 60…−60), weightlist upperspine
+    for nm, f in (("HeadRotZ_L", 106), ("HeadRotZ_R", 104), ("HeadRotY_Dn", 101), ("HeadRotY_Up", 102)):
+        delta(nm, [ns["pose"](lean, f)], p0, "upperspine")
+    meta["aim"]["HeadRot"] = {"yaw_left": 75.0, "yaw_right": -75.0, "pitch_down": 60.0, "pitch_up": -60.0}
+    # молоток и кулаки
+    for h, H in HOLD.items():
+        p = ns["pose"](*H["pose"])
+        cp = ns["pose"](*H["cpose"])
+        if h == "Fist":
+            fr, _ = ns["anim"]("GMod/fists_idle.smd")      # idle_fist — клип целиком
+            clip("Idle" + h, fr, {"loop", "ground"})
+        else:
+            clip("Idle" + h, ns["still"](p)[0], {"loop", "ground"})
+        clip("CIdle" + h, ns["still"](cp)[0], {"loop", "ground"})
+        for kind, nm in (("walk", "Walk"), ("run", "Run"), ("cwalk", "CWalk")):
+            pr, pf = H["cpose"] if kind == "cwalk" else H["pose"]
+            grid(nm + h, ns["grid_hold"](kind, pr, pf, H["central"], H["nla"]))
+        clip("Jump" + h, ns["jump"](H["jump"][0], H["jump"][1], jump_c, ref), {"inplace"})
+        for key in ("aim", "caim"):
+            if H[key][1]:
+                aimlayer(*H[key])
+    # слои (gm_sequences.qci): дыхание, «живая» стойка, кулаки
+    fr, _ = ns["anim"]("GMod/breath.smd", 25)
+    delta("LayerBreath", fr, ref, "75percent", True)
+    fr, _ = ns["anim"]("base_m/Idle02.smd")
+    delta("LayerIdle", fr, fr[0], "AllBones", True)
+    fr, _ = ns["anim"]("base_m/Idle03.smd")
+    delta("LayerIdleAlt", fr, fr[0], "AllBones", True)
+    fr, _ = ns["anim"]("GMod/fists_idle.smd")
+    delta("LayerFistRt", fr, fr[0], "AimlayerWorldSpaceBlend", True)
+    delta("LayerFistWeak", fr, fr[0], "50percent", True)
+    # жесты удара: range_melee ($MakeRange, NoFeet) и range_fists_r / _l (три высоты по aim_pitch −45…45)
+    fr, _ = ns["anim"]("Player/HL2DM_MeleeAttack.smd", 36)
+    delta("GestureMelee", fr, fr[0], "NoFeet")
+    for side, base, fps in (("R", "FightPose_PunchA", 50), ("L", "FightPose_PunchB", 60)):
+        for sfx, h in (("_Upper", "Up"), ("", "Mid"), ("_Lower", "Lo")):
+            fr, _ = ns["anim"]("GMod/%s%s.smd" % (base, sfx), fps)
+            delta("GestureFist%s_%s" % (side, h), fr, fr[0], "UpperBodyBlend")
+    # приземление: jump_land — тоже добавка (gm_sequences.qci: subtract a_jump_land 40, fps 60, ACT_LAND)
+    fr, _ = ns["anim"]("GMod/jump_land.smd", 60)
+    delta("GestureLand", fr, fr[min(round(40 * FPS / 60), len(fr) - 1)], "AllBones")   # кадр 40 при 60 к/с
+    stats["_meta"] = meta
 
 
 def export():
     sc = bpy.context.scene
     arm = bpy.data.objects["Yurchik3"]
     body = bpy.data.objects["Yurchik3Mesh"]
-    ham = bpy.data.objects["Hammer3"]
     for o in sc.objects:
-        o.select_set(o in (arm, body, ham))
+        o.select_set(o in (arm, body))
     bpy.context.view_layer.objects.active = arm
     # те же имена узлов, что в assets/models/characters/yurchik.gltf — пути дорожек анимаций совпадают
-    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh"), (ham, "Hammer")):
+    for o, n in ((arm, "Yurchik"), (body, "YurchikMesh")):
         o.name = n
     os.makedirs(OUT_DIR, exist_ok=True)
     bpy.ops.export_scene.gltf(
