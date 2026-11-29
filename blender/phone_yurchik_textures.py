@@ -80,16 +80,99 @@ cuff_img = Image.new("L", (512, 512), 0)
 ImageDraw.Draw(cuff_img).polygon(GLOVE_CUFF, fill=255)
 cuff = (np.asarray(cuff_img) > 0) & gmask
 palm = gmask & ~cuff
-# Кожа: ровный кусок ладони из hand.png, растянутый на всю текстуру
-patch = Image.fromarray(np.clip(hand[280:480, 60:460], 0, 255).astype(np.uint8)).resize((512, 512), Image.BILINEAR)
-skin_tex = np.asarray(patch).astype(np.float32)
-# Светотень митенки (крупная), чтобы сохранить объём пальцев и края
+# Кожа: кусок ладони из hand.png в родном разрешении, зеркальной плиткой (без швов и мыла)
+patch = np.clip(hand[280:480, 60:460], 0, 255)
+row = np.concatenate([patch, patch[:, ::-1]], 1)
+skin_tex = np.tile(np.concatenate([row, row[::-1]], 0), (2, 1, 1))[:512, :512]
+# Светотень митенки: средне размытая (вязка не превращается в грязь) ...
 lum = glove.mean(2)
-lum_soft = np.asarray(Image.fromarray(lum.astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32)
-shade = np.clip(lum_soft / max(lum_soft[palm].mean(), 1.0), 0.45, 1.35)[..., None]
+# размытие только по самой митенке: чёрный фон текстуры не должен затемнять края
+_b = lambda a: np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32)
+lum_soft = _b(lum * palm) / np.maximum(_b(palm * 255.0) / 255.0, 0.05)
+shade = np.clip((lum_soft / max(lum_soft[palm].mean(), 1.0)) ** 1.2, 0.4, 1.35)
+# ... плюс тёмный край по контуру кожи: пальцы и большой палец отделяются от ладони,
+# а не «склеиваются» с ней
+m = Image.fromarray((palm * 255).astype(np.uint8))
+edge = np.asarray(m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32) / 255
+
+
+def read_seams():
+    """Рёбра, где кусок «митенки» стыкуется с пальцами из hand.png (по SMD): [(uv_glove, uv_hand), ...]."""
+    tris = {"glove.bmp": [], "hand.bmp": []}
+    lines = open(os.path.join(SRC, "fuck_butt.smd"), encoding="latin-1").read().split("\n")
+    i = lines.index("triangles") + 1
+    while i + 3 < len(lines) and lines[i].strip() != "end":
+        mat = lines[i].strip()
+        vs = []
+        for k in range(1, 4):
+            p = lines[i + k].split()
+            vs.append((tuple(round(float(x), 3) for x in p[1:4]), (float(p[7]) * 512, (1 - float(p[8])) * 512)))
+        if mat in tris:
+            tris[mat].append(vs)
+        i += 4
+    hand_uv = {pos: uv for t in tris["hand.bmp"] for pos, uv in t}
+    seams = []
+    for t in tris["glove.bmp"]:
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            pa, pb = t[a][0], t[b][0]
+            if pa in hand_uv and pb in hand_uv:
+                seams.append(((t[a][1], t[b][1]), (hand_uv[pa], hand_uv[pb])))
+    return seams
+
+
+# На стыке с пальцами кайма не нужна, а цвет должен совпасть с hand.png — иначе палец
+# выглядит склеенным из двух кусков
+SEAM_SIGMA = 10
+seams = read_seams()
+seam_img = Image.new("L", (512, 512), 0)
+d = ImageDraw.Draw(seam_img)
+for (ga, gb), _ in seams:
+    d.line([ga, gb], fill=255, width=3)
+near_seam = np.asarray(seam_img.filter(ImageFilter.GaussianBlur(SEAM_SIGMA))).astype(np.float32) / 255
+near_seam = np.clip(near_seam * 8, 0, 1)
+edge = np.maximum(edge, near_seam)
+# у митенки на кончиках тёмный вязаный край — на стыке с пальцем его не должно быть
+shade = shade * (1 - near_seam) + np.maximum(shade, 0.95) * near_seam
+print("SEAMS", len(seams))
+
+shade = (shade * (0.5 + 0.5 * edge))[..., None]
 out = glove.copy()
 out[palm] = (skin_tex * shade)[palm]
-out = transfer(out, palm, skin_mean, skin_std, keep=0.6)
+out = transfer(out, palm, skin_mean, skin_std, keep=0.4)
+
+
+def sample(img, uv, r=3):
+    x, y = int(round(uv[0])), int(round(uv[1]))
+    win = img[max(y - r, 0):y + r + 1, max(x - r, 0):x + r + 1].reshape(-1, 3)
+    win = win[win.sum(1) > 60]
+    return win.mean(0) if len(win) else None
+
+
+# Поправка цвета: разница «кончик пальца − основание» на стыке, плавно растекается от шва
+delta = np.zeros((512, 512, 3), np.float32)
+weight = np.zeros((512, 512), np.float32)
+for (ga, gb), (ha, hb) in seams:
+    for t in np.linspace(0, 1, 6):
+        g = (ga[0] + (gb[0] - ga[0]) * t, ga[1] + (gb[1] - ga[1]) * t)
+        h = (ha[0] + (hb[0] - ha[0]) * t, ha[1] + (hb[1] - ha[1]) * t)
+        cg, ch = sample(out, g), sample(hand, h)
+        if cg is None or ch is None:
+            continue
+        x, y = int(round(g[0])), int(round(g[1]))
+        if 0 <= x < 512 and 0 <= y < 512:
+            delta[y, x] += ch - cg
+            weight[y, x] += 1
+def blur(a, s=SEAM_SIGMA):
+    k = np.exp(-0.5 * (np.arange(-3 * s, 3 * s + 1) / s) ** 2)
+    k /= k.sum()
+    a = np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 0, a)
+    return np.apply_along_axis(lambda r: np.convolve(r, k, "same"), 1, a)
+
+
+
+w = blur(weight)
+corr = np.stack([blur(delta[..., c]) for c in range(3)], -1) / np.maximum(w, 1e-6)[..., None]
+out[palm] += (corr * near_seam[..., None])[palm]
 out = transfer(out, cuff, jacket_mean * 0.8, jacket_std)
 save(out, "yurchik_glove.png")
 
