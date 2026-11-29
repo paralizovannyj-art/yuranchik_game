@@ -20,19 +20,24 @@ VB = gmod_rig.VB
 # Yurchik v3 joints, left side (+X); the right side is mirrored.
 _TORSO = 1.135  # Yurchik's hip->shoulder height / GMod's
 _PELV_Z = 0.80
+# Depth (Y) of the torso, neck, head and arm joints is calibrated against Valve's own
+# Kleiner reference mesh on the same ValveBiped skeleton: slicing both bodies at
+# every spine joint, Yurchik's torso centre sat 1.0-1.9 cm in front of Valve's and
+# the upper arm 1.2 cm, so those joints were moved forward here by that amount
+# (the fitted body then lands that much further back on the GMod bones).
 YUR_CENTER = {
     "Bip01_Pelvis": (0.0, -0.014, _PELV_Z),
-    "Bip01_Spine": (0.0, 0.062, _PELV_Z + 0.085 * _TORSO),
-    "Bip01_Spine1": (0.0, 0.071, _PELV_Z + 0.186 * _TORSO),
-    "Bip01_Spine2": (0.0, 0.081, _PELV_Z + 0.275 * _TORSO),
-    "Bip01_Spine4": (0.0, 0.085, 1.37),
-    "Bip01_Neck1": (0.0, 0.06, 1.45),
-    "Bip01_Head1": (0.0, 0.0, 1.565),
+    "Bip01_Spine": (0.0, 0.046, _PELV_Z + 0.085 * _TORSO),
+    "Bip01_Spine1": (0.0, 0.059, _PELV_Z + 0.186 * _TORSO),
+    "Bip01_Spine2": (0.0, 0.0705, _PELV_Z + 0.275 * _TORSO),
+    "Bip01_Spine4": (0.0, 0.0695, 1.37),
+    "Bip01_Neck1": (0.0, 0.041, 1.45),
+    "Bip01_Head1": (0.0, -0.019, 1.565),
 }
 YUR_LEFT = {
-    "Clavicle": (0.045, 0.05, 1.41),
-    "UpperArm": (0.18, 0.05, 1.37),
-    "Forearm": (0.305, 0.03, 1.12),
+    "Clavicle": (0.045, 0.038, 1.41),
+    "UpperArm": (0.18, 0.038, 1.37),
+    "Forearm": (0.305, 0.022, 1.12),
     "Hand": (0.42, 0.0, 0.87),
     "Thigh": (0.10, -0.014, _PELV_Z),
     "Calf": (0.11, 0.0, 0.43),
@@ -254,6 +259,62 @@ def gmod_weight_segments(sk):
 def _t(p, a, b):
     d = b - a
     return max(0.0, min(1.0, (p - a).dot(d) / d.length_squared))
+
+
+def _smooth(x, a, b):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def prune_arm_bleed(mesh, segs, near=0.085, far=0.16, pit=(0.03, 0.14), pit_max=0.6):
+    """Bone heat spreads the upper arm over the chest and the jacket's sides down to
+    the waist (30-60 % arm weight 15-30 cm under the shoulder), which pulls the
+    jacket into 'wings' when an arm rises.  On vertices inside the shoulder line and
+    below it, cap the arm's share by the distance to the arm bone (full up to
+    `near`, none past `far`) or, right under the armpit, by the drop below the
+    shoulder (`pit_max` up to pit[0], none past pit[1]).  The removed share goes to
+    the vertex's torso bones, or to the nearest spine bone."""
+    mw = mesh.matrix_world
+    vg = {g.name: g for g in mesh.vertex_groups}
+    idx = {g.index: g.name for g in mesh.vertex_groups}
+    spine = [(segs[VB + n][0].z, VB + n) for n in ("Bip01_Spine1", "Bip01_Spine2", "Bip01_Spine4")]
+    changed = 0
+    for v in mesh.data.vertices:
+        p = mw @ v.co
+        for s in "LR":
+            B = VB + "Bip01_%s_" % s
+            a, b = segs[B + "UpperArm"]
+            if p.z >= a.z or abs(p.x) > abs(a.x) + 0.03:
+                continue
+            w = {idx[g.group]: g.weight for g in v.groups if g.weight > 0}
+            arm_keys = [k for k in w if k.startswith(B) and ("UpperArm" in k or "Forearm" in k)]
+            arm = sum(w[k] for k in arm_keys)
+            if arm <= 0:
+                continue
+            da = (p - a.lerp(b, _t(p, a, b))).length
+            cap = max(1.0 - _smooth(da, near, far), pit_max * (1.0 - _smooth(a.z - p.z, *pit)))
+            if arm <= cap + 1e-4:
+                continue
+            k = cap / arm
+            freed = arm - cap
+            for key in arm_keys:
+                w[key] *= k
+            rest = {key: x for key, x in w.items() if key not in arm_keys and not key.startswith(B + "Hand")
+                    and "Finger" not in key}
+            tot = sum(rest.values())
+            if tot > 1e-4:
+                for key in rest:
+                    w[key] += freed * rest[key] / tot
+            else:
+                tgt = min(spine, key=lambda zs: abs(zs[0] - p.z))[1]
+                w[tgt] = w.get(tgt, 0.0) + freed
+            for g in list(v.groups):
+                vg[idx[g.group]].remove([v.index])
+            for key, x in w.items():
+                if x > 1e-5:
+                    vg[key].add([v.index], x, "REPLACE")
+            changed += 1
+    return changed
 
 
 def add_helper_weights(mesh, sk, segs, max_influences=3):
