@@ -781,10 +781,10 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 	_update_body_yaw(delta, units3)
 	move_angle += aim_yaw_rad()                         # направление шага — относительно ног, а не взгляда
 	_update_jump(air, units)
-	# стойка: молоток в руке — melee; ПКМ или удар без молотка — кулаки; иначе пустые руки
+	# стойка: молоток в руке — melee; удар без молотка — кулаки; иначе пустые руки
 	var holding := _hammer != null and _hammer.is_visible_in_tree()
 	var hold := 1 if holding else (2 if state != 0 else 0)
-	# после удара кулаком (или ПКМ) руки ещё fist_keep с держатся в боевой стойке, потом опускаются
+	# после удара кулаком руки ещё fist_keep с держатся в боевой стойке, потом опускаются
 	if hold == 2:
 		_fist_left = fist_keep
 	elif hold == 0 and _fist_left > 0.0:
