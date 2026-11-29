@@ -650,3 +650,8 @@ VIS-054, 055 — сказано в VIS-019 (находки и сюжет, без
 Решили: убрать молоток из модели Юрчика. В руку игра вешает тот же предмет-молоток, что лежит на полу (`item_hammer.gltf`), на прежнее место, пальцы держат его как раньше.
 Почему: просьба автора («он вообще изначально не должен быть в самой модели»).
 Меняет: `assets/models/characters/yurchik.gltf`, `assets/animations/{gmod,sit,window}/*.glb`, `tools/blender/yurchik_v3.blend`, `tools/blender/{convert_clips_to_gmod,retarget_gmod_yurchik,build_yurchik_v3,rig_yurchik_gmod,retarget_ual_yurchik}.py` (сборка модели молоток больше не делает), `scripts/player/{yurchik_anim,player}.gd`.
+
+### Решение: анимации Юрчика откатили к 28.11, кости оставили · 2026-11-29
+Решили: вернуть анимации Юрчика к тому, как было до 28.11 00:00 (69 клипов GMod, старая логика `yurchik_anim.gd` и `player.gd`, ПКМ — замах и сильный удар). Скелет GMod 1 в 1 (84 кости с помощниками), руки и кисти Kleiner и молоток отдельным предметом остаются. Сборка анимаций как в QC GMod, слои, стопы на месте, рэгдолл, удаление 56 клипов — откачены.
+Почему: просьба автора («откатил всё что мы делали с анимациями юрчика… кроме костей»).
+Меняет: `assets/animations/gmod/{yurchik_gmod.glb,clips.json}`, `scripts/player/{yurchik_anim,player}.gd`, `scripts/core/game.gd`, `tools/blender/retarget_gmod_yurchik.py`, удалены `scripts/player/yurchik_foot_lock.gd`, `tools/blender/gmod_qc.py`; подробности — [GMOD_ANIMATIONS.md](../GMOD_ANIMATIONS.md).
