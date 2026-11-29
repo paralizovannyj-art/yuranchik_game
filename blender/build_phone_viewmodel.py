@@ -1,8 +1,8 @@
 """Телефон в руках (viewmodel) из Cry of Fear -> props/phone/phone_viewmodel.glb
 
 Руки и 17 анимаций — из Cry of Fear, сам телефон — наша Nokia X2 (blender/nokia_x2.py) на кости
-"phone" вместо Sony Ericsson из CoF. Экраны CoF переложены на широкий экран Нокии
-(blender/phone_nokia_screens.py), надписи корпуса — blender/nokia_print/nokia_print.png.
+"phone" вместо Sony Ericsson из CoF. Надписи корпуса — blender/nokia_print/nokia_print.png,
+на экране в игре — живой интерфейс телефона (props/phone/ui/phone_screen.gd).
 
 Источник: models/weapons/mobile/v_mobile.mdl из Cry of Fear, распакованный Crowbar 0.74
 в SMD (меш, скелет, 17 анимаций) и BMP (текстуры 512x512).
@@ -60,9 +60,6 @@ SKIP_TEX = {"tex1.bmp", "tex2.bmp"}  # корпус телефона CoF
 # и сдвиг к ладони. Лицо Нокии смотрит туда же, куда экран CoF (+Y кости).
 NOKIA_SCALE = 1.9
 NOKIA_SHIFT_Y = -0.0008
-# Экраны: имя объекта в Godot -> картинка (её делает phone_nokia_screens.py)
-SCREENS = {"Screen_Msg%d" % i: "fullbright_mess%d" % i for i in range(1, 8)}
-SCREENS.update({"Screen_Off": "phone_off", "Screen_LowBattery": "fullbright_lowbattery"})
 
 # ---------------------------------------------------------------- SMD reader
 def read_smd(path):
@@ -168,7 +165,6 @@ for f in os.listdir(SRC):
     if f.lower().endswith(".bmp"):
         bmp_to_png(f)
 subprocess.run(["python", os.path.join(ROOT, "blender", "phone_yurchik_textures.py"), SRC], check=True)
-subprocess.run(["python", os.path.join(ROOT, "blender", "phone_nokia_screens.py"), SRC], check=True)
 
 
 def material(tex):
@@ -304,20 +300,18 @@ def add_nokia():
     me.set_sharp_from_angle(angle=math.radians(35))
     parts = [(skin(bpy.data.objects.new("PhoneBody", me)), len(me.polygons))]
 
-    # экраны: плоскость над экраном Нокии, у каждого сообщения своя картинка
+    # экран: одна плоскость над экраном Нокии; картинку на неё в игре кладёт phone_viewmodel.gd
+    # (живой интерфейс телефона props/phone/ui/phone_screen.gd в SubViewport 320×240)
     u0, v0, u1, v1 = scr
     w = (nokia_x2.FRONT + 0.06) * nokia_x2.MM
     quad = [Vector((u * nokia_x2.MM, -w, v * nokia_x2.MM)) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
-    for obj_name, png in SCREENS.items():
-        sm = bpy.data.meshes.new(obj_name)
-        sm.from_pydata([to_rig(c) for c in quad], [], [(0, 1, 2, 3)])
-        uvl = sm.uv_layers.new(name="UVMap")
-        for li, uv in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
-            uvl.data[li].uv = uv
-        img = bpy.data.images.load(os.path.join(TEX_DIR, "nokia_" + png + ".png"))
-        img.name = "nokia_" + png
-        sm.materials.append(flat_material(png, img))
-        parts.append((skin(bpy.data.objects.new(obj_name, sm)), 1))
+    sm = bpy.data.meshes.new("Screen")
+    sm.from_pydata([to_rig(c) for c in quad], [], [(0, 1, 2, 3)])
+    uvl = sm.uv_layers.new(name="UVMap")
+    for li, uv in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uvl.data[li].uv = uv
+    sm.materials.append(flat_material("Screen", col=(0, 0, 0, 1)))
+    parts.append((skin(bpy.data.objects.new("Screen", sm)), 1))
     return sum(n for _, n in parts)
 
 

@@ -5,6 +5,8 @@ extends "res://characters/player/player.gd"
 ## F — фонарик, L — день/ночь, R — вернуться на старт, Esc — отпустить мышь.
 ## Телефон (как в Cry of Fear): Q — достать/убрать, ЛКМ — SMS/фонарик, ПКМ — удар,
 ## T — прислать тестовое SMS.
+## Меню телефона (как раньше): Tab — открыть / закрыть; стрелки и колесо — листать,
+## ЛКМ / Enter / E — выбрать, ПКМ / Backspace — назад, Tab / Esc — закрыть. Ходить можно.
 
 @export var day_ambient := 0.45
 @export var night_ambient := 0.02
@@ -22,6 +24,24 @@ func _ready() -> void:
 	_spawn = global_transform
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_apply_day_night()
+
+
+## Тестовые СМС на T — по кругу.
+const TEST_SMS := [
+	["Мама", "Юра, ты где? Уже темно, иди домой"],
+	["Димон", "Ты дома? Тут во дворе кто-то ходит, не выходи"],
+	["Kyivstar", "Ваш баланс: 0,40 грн. Пополните счёт."],
+]
+var _test_sms := 0
+
+
+## Пока меню телефона открыто, клавиши сначала идут в него (мышь вертит камерой как обычно).
+func _input(event: InputEvent) -> void:
+	if phone.ui_input(event):
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
+		phone.open_ui()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -47,7 +67,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_Q:
 				phone.toggle()
 			KEY_T:
-				phone.receive_sms(phone.message % 7 + 1)
+				var m: Array = TEST_SMS[_test_sms % TEST_SMS.size()]
+				_test_sms += 1
+				phone.receive_sms(m[0], m[1])
 
 
 func _physics_process(delta: float) -> void:
@@ -60,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	if _is_fallen():
 		state = "упал"
 	hud.text = "Тестовая карта   WASD ходьба · Shift спринт · Ctrl/C присесть · Пробел прыжок · Alt+направление рывок · F фонарик · L день/ночь · R старт\n" \
-		+ "Телефон: Q достать/убрать · ЛКМ SMS/фонарик · ПКМ удар · T новое SMS\n" \
+		+ "Телефон: Q достать/убрать · ЛКМ SMS/фонарик · ПКМ удар · T новое SMS · Tab меню телефона\n" \
 		+ "x %.1f  y %.2f  z %.1f   скорость %.2f м/с   %s%s   пол: %s\n" % [p.x, p.y, p.z, Vector2(velocity.x, velocity.z).length(), state, "  · лестница" if on_stairs else "", _surface()] \
 		+ "выносливость %d   здоровье %d%s   %s" % [int(stamina), int(health), "  · хромает" if is_low_health() else "", "ночь" if _night else "сумерки"]
 
