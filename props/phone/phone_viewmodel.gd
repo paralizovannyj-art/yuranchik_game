@@ -2,9 +2,9 @@ extends Node3D
 ## Телефон в руках: Nokia X2 с руками и анимациями из Cry of Fear (dlls/CoF_MobilePhone.cpp из DeCoF)
 ## и живым экраном старого телефона Юрчика (props/phone/ui/phone_screen.gd: меню, СМС, музыка, игры,
 ## настройки). Вешается на Camera3D игрока. Два режима, управление вызывает игрок:
-##   take_menu()   — Tab: телефон в режиме управления — поднесён ближе к глазам, открыто меню,
-##                   мир за ним размыт; клавиши идут в ui_input(). Ещё раз Tab (или Esc) — убрать.
-##   take_flash()  — F: телефон в режиме фонарика на обычном расстоянии, как в CoF. Ещё раз F — убрать.
+##   take_menu()   — Tab: телефон в режиме экрана — поза CoF без фонарика (idle_sms, ближе),
+##                   открыто меню, мир за ним размыт; клавиши идут в ui_input(). Ещё раз Tab (или Esc) — убрать.
+##   take_flash()  — F: телефон в режиме фонарика — поза CoF с фонариком (idle_flash, дальше). Ещё раз F — убрать.
 ##   Если телефон уже в руке в другом режиме — он переключается анимацией CoF (smstoflash / flashtosms).
 ##   secondary()   — удар кулаком с телефоном (sms_punch / flash_punch), ПКМ, когда меню закрыто
 ##   receive_sms(from, text) — пришло СМС: вибрация, «посмотреть» (sms_looksms)
@@ -22,10 +22,8 @@ const ACTION_COOLDOWN := 1.0
 const PUNCH_HIT_DELAY := 0.133
 const PUNCH_RANGE := 1.0
 const PUNCH_DAMAGE := 5.0
-## Режим управления (Tab): телефон подносится ближе, мир за ним размывается.
+## Режим экрана (Tab): за сколько секунд размывается мир за телефоном.
 const UI_ANIM := 0.28
-const UI_SCREEN_DIST := 0.26  ## на каком расстоянии от камеры встаёт экран телефона, м
-const UI_SCREEN_Y := 0.01     ## чуть выше середины кадра
 
 ## Скорость анимаций из v_mobile.qc отличается: Blender экспортирует их в 30 к/с,
 ## а в .qc у idle 15 к/с, у «посмотреть SMS» 35, у holster_flash 60 — длины уже учтены при экспорте.
@@ -39,10 +37,6 @@ var out := false  # телефон в руке
 var flash_mode := false  # m_iMobileFlashMode
 var ui_open := false  # открыто меню, клавиши идут в него
 var screen: PhoneScreen
-var _model_home: Vector3  # место модели как в CoF (режим фонарика)
-var _model_close: Vector3  # место модели в режиме управления (меряется один раз, _measure_close)
-var _has_close := false
-var _tween: Tween
 var _busy_until := 0.0
 var _sounds := {}
 var _screen_vp: SubViewport
@@ -56,7 +50,6 @@ func _ready() -> void:
 	for a in ["idle_sms", "idle_flash"]:
 		anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	anim.animation_finished.connect(_on_anim_finished)
-	_model_home = model.position
 	_build_screen()
 	_setup_materials()
 	for s in ["mobile_switch", "mobile_sms", "punch_swing", "punch_smack", "phone_vibrate", "low_battery_warn"]:
@@ -74,7 +67,7 @@ func busy() -> bool:
 	return _now() < _busy_until
 
 
-## Tab: телефон в режиме управления (ближе, с меню). Уже в этом режиме — убрать.
+## Tab: телефон в режиме экрана (поза CoF без фонарика, с меню). Уже в этом режиме — убрать.
 func take_menu() -> void:
 	if busy():
 		return
@@ -165,8 +158,6 @@ func _open_menu() -> void:
 	screen.active = true
 	PhoneInbox.sfx("ui_open", -12.0, 0.1)
 	_blur(true)
-	if _has_close:
-		_move_model(_model_close)
 
 
 func _close_menu() -> void:
@@ -175,7 +166,6 @@ func _close_menu() -> void:
 	ui_open = false
 	screen.active = false
 	_blur(false)
-	_move_model(_model_home)
 
 
 ## Клавиши, пока меню открыто (как в старом hud.gd): колесо и стрелки листают, ЛКМ/Enter/E — OK,
@@ -209,23 +199,6 @@ func ui_input(event: InputEvent) -> bool:
 			_: return false
 		return true
 	return false
-
-
-## Где должна стоять модель, чтобы экран телефона был посередине кадра на UI_SCREEN_DIST от глаз.
-## Меряется по настоящей позе idle_sms, пока модель стоит на месте CoF; запоминается.
-func _measure_close() -> void:
-	var scr := skel.get_node("Screen") as MeshInstance3D
-	var c := global_transform.affine_inverse() * (scr.global_transform * scr.get_aabb().get_center())
-	var want := Vector3(0.0, UI_SCREEN_Y, -UI_SCREEN_DIST)
-	_model_close = _model_home + (want - c)
-	_has_close = true
-
-
-func _move_model(to: Vector3) -> void:
-	if _tween:
-		_tween.kill()
-	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(model, "position", to, UI_ANIM)
 
 
 func _ui_back() -> void:
@@ -314,10 +287,6 @@ func _set_light(on: bool) -> void:
 
 
 func _process(_delta: float) -> void:
-	# первый раз в режиме управления: дождаться позы idle_sms на месте CoF, померить и поднести
-	if ui_open and not _has_close and anim.current_animation == "idle_sms" and model.position == _model_home:
-		_measure_close()
-		_move_model(_model_close)
 	if out and not ui_open:
 		screen.queue_redraw()  # часы и значки идут и когда телефон просто в руке
 
