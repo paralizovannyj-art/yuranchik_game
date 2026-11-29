@@ -1,12 +1,12 @@
 extends Node3D
 ## Телефон в руках: Nokia X2 с руками и анимациями из Cry of Fear (dlls/CoF_MobilePhone.cpp из DeCoF)
 ## и живым экраном старого телефона Юрчика (props/phone/ui/phone_screen.gd: меню, СМС, музыка, игры,
-## настройки). Вешается на Camera3D игрока. Управление вызывает игрок:
-##   toggle()        — достать / убрать (draw_* / holster_*), Q
-##   primary()       — режим SMS <-> фонарик (smstoflash / flashtosms), ЛКМ
-##   secondary()     — удар кулаком с телефоном (sms_punch / flash_punch), ПКМ
-##   open_ui() / close_ui() — меню телефона, как раньше (Tab); телефон остаётся в руке, где он в CoF,
-##                     мир за ним размывается; пока меню открыто, клавиши идут в ui_input()
+## настройки). Вешается на Camera3D игрока. Два режима, управление вызывает игрок:
+##   take_menu()   — Tab: телефон в режиме управления — поднесён ближе к глазам, открыто меню,
+##                   мир за ним размыт; клавиши идут в ui_input(). Ещё раз Tab (или Esc) — убрать.
+##   take_flash()  — F: телефон в режиме фонарика на обычном расстоянии, как в CoF. Ещё раз F — убрать.
+##   Если телефон уже в руке в другом режиме — он переключается анимацией CoF (smstoflash / flashtosms).
+##   secondary()   — удар кулаком с телефоном (sms_punch / flash_punch), ПКМ, когда меню закрыто
 ##   receive_sms(from, text) — пришло СМС: вибрация, «посмотреть» (sms_looksms)
 
 signal flash_changed(on: bool)
@@ -22,8 +22,10 @@ const ACTION_COOLDOWN := 1.0
 const PUNCH_HIT_DELAY := 0.133
 const PUNCH_RANGE := 1.0
 const PUNCH_DAMAGE := 5.0
-## Меню: за сколько секунд размывается мир за телефоном.
+## Режим управления (Tab): телефон подносится ближе, мир за ним размывается.
 const UI_ANIM := 0.28
+const UI_SCREEN_DIST := 0.26  ## на каком расстоянии от камеры встаёт экран телефона, м
+const UI_SCREEN_Y := 0.01     ## чуть выше середины кадра
 
 ## Скорость анимаций из v_mobile.qc отличается: Blender экспортирует их в 30 к/с,
 ## а в .qc у idle 15 к/с, у «посмотреть SMS» 35, у holster_flash 60 — длины уже учтены при экспорте.
@@ -37,7 +39,10 @@ var out := false  # телефон в руке
 var flash_mode := false  # m_iMobileFlashMode
 var ui_open := false  # открыто меню, клавиши идут в него
 var screen: PhoneScreen
-var _ui_drew := false  # телефон достали ради меню (Tab) — с меню и убрать
+var _model_home: Vector3  # место модели как в CoF (режим фонарика)
+var _model_close: Vector3  # место модели в режиме управления (меряется один раз, _measure_close)
+var _has_close := false
+var _tween: Tween
 var _busy_until := 0.0
 var _sounds := {}
 var _screen_vp: SubViewport
@@ -51,6 +56,7 @@ func _ready() -> void:
 	for a in ["idle_sms", "idle_flash"]:
 		anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	anim.animation_finished.connect(_on_anim_finished)
+	_model_home = model.position
 	_build_screen()
 	_setup_materials()
 	for s in ["mobile_switch", "mobile_sms", "punch_swing", "punch_smack", "phone_vibrate", "low_battery_warn"]:
@@ -68,35 +74,66 @@ func busy() -> bool:
 	return _now() < _busy_until
 
 
-func toggle() -> void:
+## Tab: телефон в режиме управления (ближе, с меню). Уже в этом режиме — убрать.
+func take_menu() -> void:
 	if busy():
 		return
-	if out:
-		close_ui()
-		_play("holster_flash" if flash_mode else "holster_sms")
-		_busy_until = _now() + 0.5
-		_set_light(false)
-		out = false
-	else:
-		out = true
-		_play("draw_flash" if flash_mode else "draw_sms")
-		model.visible = true
-		_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		_busy_until = _now() + 0.5
-		if flash_mode:
-			_set_light(true)
+	if not out:
+		flash_mode = false
+		_draw()
+		_open_menu()
+	elif ui_open:
+		_holster()
+	else:  # в руке фонарик — переключить на экран
+		_switch(false)
+		_open_menu()
 
 
-func primary() -> void:
-	if not out or busy():
+## F: телефон в режиме фонарика (как в CoF). Уже в этом режиме — убрать.
+func take_flash() -> void:
+	if busy():
 		return
+	if not out:
+		flash_mode = true
+		_draw()
+	elif flash_mode and not ui_open:
+		_holster()
+	else:  # в руке меню — опустить и включить фонарик
+		_close_menu()
+		_switch(true)
+
+
+func _draw() -> void:
+	out = true
+	_play("draw_flash" if flash_mode else "draw_sms")
+	model.visible = true
+	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_busy_until = _now() + 0.5
+	if flash_mode:
+		_set_light(true)
+
+
+func _holster() -> void:
+	_close_menu()
+	_play("holster_flash" if flash_mode else "holster_sms")
+	_busy_until = _now() + 0.5
+	_set_light(false)
+	out = false
+
+
+## Режим экран <-> фонарик (CMobile::PrimaryAttack): анимация, щелчок, свет с задержкой.
+func _switch(to_flash: bool) -> void:
 	_busy_until = _now() + ACTION_COOLDOWN
-	var to_flash := not flash_mode
 	_play("smstoflash" if to_flash else "flashtosms")
 	_after(SWITCH_SOUND_ON if to_flash else SWITCH_SOUND_OFF, func(): _sound("mobile_switch"))
-	_after(FLASH_ON_DELAY if to_flash else FLASH_OFF_DELAY, func():
-		flash_mode = to_flash
-		_set_light(out and flash_mode))
+	if not to_flash:
+		flash_mode = false
+		_set_light(false)
+		return
+	_after(FLASH_ON_DELAY, func():
+		if out and not ui_open:
+			flash_mode = true
+			_set_light(true))
 
 
 func secondary() -> void:
@@ -122,39 +159,27 @@ func receive_sms(from: String, body: String) -> void:
 
 
 # ----------------------------------------------------------------------------- меню телефона
-## Включить меню телефона. Если телефон убран — сначала достать.
-func open_ui() -> void:
-	if ui_open:
-		return
-	if not out:
-		if busy():
-			return
-		toggle()
-		_ui_drew = true
+func _open_menu() -> void:
 	ui_open = true
 	screen.reset()
 	screen.active = true
 	PhoneInbox.sfx("ui_open", -12.0, 0.1)
 	_blur(true)
+	if _has_close:
+		_move_model(_model_close)
 
 
-## Выключить меню; если телефон доставали ради меню — убрать.
-func close_ui() -> void:
+func _close_menu() -> void:
 	if not ui_open:
 		return
 	ui_open = false
 	screen.active = false
 	_blur(false)
-	if _ui_drew:
-		_ui_drew = false
-		_after(0.05, func():
-			if out and not ui_open:
-				_busy_until = 0.0
-				toggle())
+	_move_model(_model_home)
 
 
 ## Клавиши, пока меню открыто (как в старом hud.gd): колесо и стрелки листают, ЛКМ/Enter/E — OK,
-## ПКМ/Backspace — назад, Tab/Esc — закрыть. Возвращает true, если клавиша съедена меню.
+## ПКМ/Backspace — назад, Tab/Esc — убрать телефон, F — фонарик. Возвращает true, если клавиша съедена меню.
 func ui_input(event: InputEvent) -> bool:
 	if not ui_open:
 		return false
@@ -169,19 +194,38 @@ func ui_input(event: InputEvent) -> bool:
 		return true
 	if event is InputEventKey and event.pressed:
 		match event.keycode:
-			KEY_TAB, KEY_ESCAPE: close_ui()
+			KEY_TAB, KEY_ESCAPE:
+				_busy_until = 0.0
+				_holster()
+			KEY_F:
+				_busy_until = 0.0
+				take_flash()
 			KEY_UP: s.move(Vector2i(0, -1))
 			KEY_DOWN: s.move(Vector2i(0, 1))
 			KEY_LEFT: s.move(Vector2i(-1, 0))
 			KEY_RIGHT: s.move(Vector2i(1, 0))
 			KEY_ENTER, KEY_KP_ENTER, KEY_E: s.ok()
 			KEY_BACKSPACE: _ui_back()
-			KEY_Q:
-				close_ui()
-				toggle()
 			_: return false
 		return true
 	return false
+
+
+## Где должна стоять модель, чтобы экран телефона был посередине кадра на UI_SCREEN_DIST от глаз.
+## Меряется по настоящей позе idle_sms, пока модель стоит на месте CoF; запоминается.
+func _measure_close() -> void:
+	var scr := skel.get_node("Screen") as MeshInstance3D
+	var c := global_transform.affine_inverse() * (scr.global_transform * scr.get_aabb().get_center())
+	var want := Vector3(0.0, UI_SCREEN_Y, -UI_SCREEN_DIST)
+	_model_close = _model_home + (want - c)
+	_has_close = true
+
+
+func _move_model(to: Vector3) -> void:
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(model, "position", to, UI_ANIM)
 
 
 func _ui_back() -> void:
@@ -270,6 +314,10 @@ func _set_light(on: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	# первый раз в режиме управления: дождаться позы idle_sms на месте CoF, померить и поднести
+	if ui_open and not _has_close and anim.current_animation == "idle_sms" and model.position == _model_home:
+		_measure_close()
+		_move_model(_model_close)
 	if out and not ui_open:
 		screen.queue_redraw()  # часы и значки идут и когда телефон просто в руке
 

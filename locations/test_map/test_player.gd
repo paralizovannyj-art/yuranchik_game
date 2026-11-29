@@ -2,16 +2,15 @@ extends "res://characters/player/player.gd"
 ## Игрок тестовой карты: передвижение Cry of Fear (characters/player/player.gd) + отладка.
 ## WASD — ходьба, Shift — спринт, Ctrl/C — присесть, Пробел — прыжок,
 ## Alt + направление (или двойное нажатие) — рывок,
-## F — фонарик, L — день/ночь, R — вернуться на старт, Esc — отпустить мышь.
-## Телефон (как в Cry of Fear): Q — достать/убрать, ЛКМ — SMS/фонарик, ПКМ — удар,
-## T — прислать тестовое SMS.
-## Меню телефона (как раньше): Tab — открыть / закрыть; стрелки и колесо — листать,
-## ЛКМ / Enter / E — выбрать, ПКМ / Backspace — назад, Tab / Esc — закрыть. Ходить можно.
+## L — день/ночь, R — вернуться на старт, Esc — отпустить мышь.
+## Телефон: Tab — взять в режиме управления (ближе, с меню), F — взять фонариком (как в CoF),
+## та же клавиша ещё раз — убрать; ПКМ — удар (когда меню закрыто); T — прислать тестовое SMS.
+## В меню: стрелки и колесо — листать, ЛКМ / Enter / E — выбрать, ПКМ / Backspace — назад,
+## Tab / Esc — убрать телефон, F — переключить на фонарик. Ходить можно.
 
 @export var day_ambient := 0.45
 @export var night_ambient := 0.02
 
-@onready var flashlight: SpotLight3D = $Head/Flashlight
 @onready var hud: Label = $HUD/Info
 @onready var phone: Node3D = $Head/Camera3D/Phone
 
@@ -40,7 +39,7 @@ func _input(event: InputEvent) -> void:
 	if phone.ui_input(event):
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
-		phone.open_ui()
+		phone.take_menu()
 		get_viewport().set_input_as_handled()
 
 
@@ -49,8 +48,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		elif event.button_index == MOUSE_BUTTON_LEFT:
-			phone.primary()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			phone.secondary()
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -58,14 +55,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			KEY_F:
-				flashlight.visible = not flashlight.visible
+				phone.take_flash()
 			KEY_L:
 				_night = not _night
 				_apply_day_night()
 			KEY_R:
 				_respawn()
-			KEY_Q:
-				phone.toggle()
 			KEY_T:
 				var m: Array = TEST_SMS[_test_sms % TEST_SMS.size()]
 				_test_sms += 1
@@ -81,8 +76,8 @@ func _physics_process(delta: float) -> void:
 	var state := "спринт" if sprinting else ("без сил" if exhausted else ("присел" if ducking else "шаг"))
 	if _is_fallen():
 		state = "упал"
-	hud.text = "Тестовая карта   WASD ходьба · Shift спринт · Ctrl/C присесть · Пробел прыжок · Alt+направление рывок · F фонарик · L день/ночь · R старт\n" \
-		+ "Телефон: Q достать/убрать · ЛКМ SMS/фонарик · ПКМ удар · T новое SMS · Tab меню телефона\n" \
+	hud.text = "Тестовая карта   WASD ходьба · Shift спринт · Ctrl/C присесть · Пробел прыжок · Alt+направление рывок · L день/ночь · R старт\n" \
+		+ "Телефон: Tab меню · F фонарик (ещё раз — убрать) · ПКМ удар · T новое SMS\n" \
 		+ "x %.1f  y %.2f  z %.1f   скорость %.2f м/с   %s%s   пол: %s\n" % [p.x, p.y, p.z, Vector2(velocity.x, velocity.z).length(), state, "  · лестница" if on_stairs else "", _surface()] \
 		+ "выносливость %d   здоровье %d%s   %s" % [int(stamina), int(health), "  · хромает" if is_low_health() else "", "ночь" if _night else "сумерки"]
 
