@@ -1,0 +1,244 @@
+[gd_scene format=3 uid="uid://rrqth1gst2c6"]
+
+[ext_resource type="PackedScene" uid="uid://b2v10hwbmdio1" path="res://assets/models/locations/yurchik_room/gaming_chair.gltf" id="14_x75pi"]
+[ext_resource type="PackedScene" uid="uid://c5oapbrxcl3gs" path="res://assets/models/locations/apartment/apartment_shell.gltf" id="ap_apartment_shell"]
+[ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://assets/models/locations/apartment/apartment_trim.gltf" id="ap_apartment_trim"]
+[ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://assets/models/locations/apartment/basket.gltf" id="ap_basket"]
+[ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://assets/models/locations/apartment/desk_lamp.gltf" id="ap_desk_lamp"]
+[ext_resource type="PackedScene" uid="uid://ctoah3mkab7mx" path="res://assets/models/locations/apartment/door_wc.gltf" id="ap_door_wc"]
+[ext_resource type="PackedScene" uid="uid://bvyiemxy6p6ln" path="res://assets/models/locations/apartment/door_white_a.gltf" id="ap_door_white_a"]
+[ext_resource type="PackedScene" uid="uid://yvrlacdqm01m" path="res://assets/models/locations/apartment/door_white_b.gltf" id="ap_door_white_b"]
+[ext_resource type="PackedScene" uid="uid://cyb1mvohfho2q" path="res://assets/models/locations/apartment/double_door.gltf" id="ap_double_door"]
+[ext_resource type="PackedScene" uid="uid://iy6kk3o0okrp" path="res://assets/models/locations/apartment/entry_door_in.gltf" id="ap_entry_door_in"]
+[ext_resource type="PackedScene" uid="uid://dviordgldyipg" path="res://assets/models/locations/apartment/hooks_umbrella.gltf" id="ap_hooks_umbrella"]
+[ext_resource type="PackedScene" uid="uid://d4gk3uukgsi5n" path="res://assets/models/locations/apartment/mop_sticks.gltf" id="ap_mop_sticks"]
+[ext_resource type="PackedScene" uid="uid://b81h0804yqe38" path="res://assets/models/locations/apartment/mug.gltf" id="ap_mug"]
+[ext_resource type="PackedScene" uid="uid://c5xjfqm7braqi" path="res://assets/models/locations/apartment/nightstand.gltf" id="ap_nightstand"]
+[ext_resource type="PackedScene" uid="uid://bfysbbghhhesq" path="res://assets/models/locations/apartment/painting.gltf" id="ap_painting"]
+[ext_resource type="PackedScene" uid="uid://ctwbcu3j7xt3g" path="res://assets/models/locations/apartment/poster.gltf" id="ap_poster"]
+[ext_resource type="PackedScene" uid="uid://dbbl6qjqwr2v4" path="res://assets/models/locations/apartment/runner.gltf" id="ap_runner"]
+[ext_resource type="PackedScene" uid="uid://dmje3jfemf7c5" path="res://assets/models/locations/apartment/sconce.gltf" id="ap_sconce"]
+[ext_resource type="PackedScene" uid="uid://e558runhjvcu" path="res://assets/models/locations/apartment/shelf.gltf" id="ap_shelf"]
+[ext_resource type="PackedScene" uid="uid://d025q0d62ofkw" path="res://assets/models/locations/apartment/switch_corridor.gltf" id="ap_switch_corridor"]
+[ext_resource type="PackedScene" uid="uid://dt8tspj47w6r6" path="res://assets/models/locations/apartment/vacuum.gltf" id="ap_vacuum"]
+[ext_resource type="PackedScene" uid="uid://rybtt27tsa2p" path="res://assets/models/locations/apartment/vase_flowers.gltf" id="ap_vase_flowers"]
+[ext_resource type="PackedScene" uid="uid://bxpfnca54y5a4" path="res://assets/models/locations/apartment/wardrobe.gltf" id="ap_wardrobe"]
+[ext_resource type="PackedScene" uid="uid://jcujcrvodxj5" path="res://assets/models/locations/yurchik_room/room_door.gltf" id="rdoor"]
+[ext_resource type="PackedScene" uid="uid://dofehnsuy624m" path="res://assets/models/locations/yurchik_room/room_window.gltf" id="rwindow"]
+[ext_resource type="PackedScene" uid="uid://dsber4ub5phi3" path="res://assets/models/props/wall_switch.gltf" id="wall_switch"]
+[ext_resource type="PackedScene" uid="uid://dux86p24prqhf" path="res://assets/models/locations/yurchik_room/armchair.gltf" id="yr_armchair"]
+[ext_resource type="PackedScene" uid="uid://b5okf31xfwfa8" path="res://assets/models/locations/yurchik_room/black_boxes.gltf" id="yr_black_boxes"]
+[ext_resource type="PackedScene" uid="uid://dqmpqcuyapgbl" path="res://assets/models/locations/yurchik_room/book_stack.gltf" id="yr_book_stack"]
+[ext_resource type="PackedScene" uid="uid://ci14q27j8p8u3" path="res://assets/models/locations/yurchik_room/bowl.gltf" id="yr_bowl"]
+[ext_resource type="PackedScene" uid="uid://n12v7eeqlgg1" path="res://assets/models/locations/yurchik_room/chandelier.gltf" id="yr_chandelier"]
+[ext_resource type="PackedScene" uid="uid://cpu0ugtah0qc0" path="res://assets/models/locations/yurchik_room/clothes_pile.gltf" id="yr_clothes_pile"]
+[ext_resource type="PackedScene" uid="uid://b8mlf03gmhcii" path="res://assets/models/locations/yurchik_room/desk.gltf" id="yr_desk"]
+[ext_resource type="PackedScene" uid="uid://d0boietr15u40" path="res://assets/models/locations/yurchik_room/desk_bottle_short.gltf" id="yr_desk_bottle_short"]
+[ext_resource type="PackedScene" uid="uid://dsqb555s22oke" path="res://assets/models/locations/yurchik_room/desk_bottle_tall.gltf" id="yr_desk_bottle_tall"]
+[ext_resource type="PackedScene" uid="uid://dlay8hesc10p8" path="res://assets/models/locations/yurchik_room/desk_cables.gltf" id="yr_desk_cables"]
+[ext_resource type="PackedScene" uid="uid://wdadknddgb02" path="res://assets/models/locations/yurchik_room/dresser.gltf" id="yr_dresser"]
+[ext_resource type="PackedScene" uid="uid://dtngtqktiawxe" path="res://assets/models/locations/yurchik_room/dresser_phone.gltf" id="yr_dresser_phone"]
+[ext_resource type="PackedScene" uid="uid://di1iy1nqslqfr" path="res://assets/models/locations/yurchik_room/floor_clothes.gltf" id="yr_floor_clothes"]
+[ext_resource type="PackedScene" uid="uid://dmfar33gfx3so" path="res://assets/models/locations/yurchik_room/icon_frame.gltf" id="yr_icon_frame"]
+[ext_resource type="PackedScene" uid="uid://deycsnd0rkvie" path="res://assets/models/locations/yurchik_room/keyboard.gltf" id="yr_keyboard"]
+[ext_resource type="PackedScene" uid="uid://c4ep38a420ekk" path="res://assets/models/locations/yurchik_room/monitor.gltf" id="yr_monitor"]
+[ext_resource type="PackedScene" uid="uid://bftcoop2bnrtc" path="res://assets/models/locations/yurchik_room/mouse.gltf" id="yr_mouse"]
+[ext_resource type="PackedScene" uid="uid://dll7yx3mv8o8v" path="res://assets/models/locations/yurchik_room/mousepad.gltf" id="yr_mousepad"]
+[ext_resource type="PackedScene" uid="uid://vogiy2mikf7a" path="res://assets/models/locations/yurchik_room/mug.gltf" id="yr_mug"]
+[ext_resource type="PackedScene" uid="uid://cbt06h3rdmpx8" path="res://assets/models/locations/yurchik_room/pc_tower.gltf" id="yr_pc_tower"]
+[ext_resource type="PackedScene" uid="uid://dc5r8n8bvfpm4" path="res://assets/models/locations/yurchik_room/pillow.gltf" id="yr_pillow"]
+[ext_resource type="PackedScene" uid="uid://cbj0ve7tdn0vs" path="res://assets/models/locations/yurchik_room/radiator.gltf" id="yr_radiator"]
+[ext_resource type="PackedScene" uid="uid://clgbxto85iccq" path="res://assets/models/locations/yurchik_room/room_shell.gltf" id="yr_room_shell"]
+[ext_resource type="PackedScene" uid="uid://cr7o7tp1xdemv" path="res://assets/models/locations/yurchik_room/sill_bottle.gltf" id="yr_sill_bottle"]
+[ext_resource type="PackedScene" uid="uid://dyf8mc3n1ln5e" path="res://assets/models/locations/yurchik_room/sill_plant.gltf" id="yr_sill_plant"]
+[ext_resource type="PackedScene" uid="uid://by8gl4ooe272s" path="res://assets/models/locations/yurchik_room/sofa.gltf" id="yr_sofa"]
+[ext_resource type="PackedScene" uid="uid://ba4xd6lh0lld0" path="res://assets/models/locations/yurchik_room/sofa_blanket.gltf" id="yr_sofa_blanket"]
+[ext_resource type="PackedScene" uid="uid://dj0q7fad2tln" path="res://assets/models/locations/yurchik_room/spathiphyllum.gltf" id="yr_spathiphyllum"]
+[ext_resource type="PackedScene" uid="uid://dpv6yhp2mi6qo" path="res://assets/models/locations/yurchik_room/speaker_left.gltf" id="yr_speaker_left"]
+[ext_resource type="PackedScene" uid="uid://croox3oqoauym" path="res://assets/models/locations/yurchik_room/speaker_right.gltf" id="yr_speaker_right"]
+[ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://assets/models/locations/yurchik_room/tablecloth.gltf" id="yr_tablecloth"]
+[ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://assets/models/locations/yurchik_room/wall_writing.gltf" id="yr_wall_writing"]
+
+[node name="Apartment" type="Node3D"]
+
+[node name="Kvartira" type="Node3D" parent="."]
+
+[node name="Shell" parent="Kvartira" instance=ExtResource("ap_apartment_shell")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.787, 8.37, -0.348)
+
+[node name="Trim" parent="Kvartira" instance=ExtResource("ap_apartment_trim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.825, 8.4, -0.41)
+
+[node name="Runner" parent="Kvartira" instance=ExtResource("ap_runner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.175, 8.406, -1.325)
+
+[node name="DoubleDoor" parent="Kvartira" instance=ExtResource("ap_double_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.725, 8.4, -0.38)
+
+[node name="DoorWc" parent="Kvartira" instance=ExtResource("ap_door_wc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 8.4, -0.431)
+
+[node name="DoorWhiteA" parent="Kvartira" instance=ExtResource("ap_door_white_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.463, 8.4, -1.552)
+
+[node name="DoorWhiteB" parent="Kvartira" instance=ExtResource("ap_door_white_b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.469, 8.4, 0.85)
+
+[node name="Wardrobe" parent="Kvartira" instance=ExtResource("ap_wardrobe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7594776, 8.4, -1.86)
+
+[node name="Shelf" parent="Kvartira" instance=ExtResource("ap_shelf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.013463, 8.4, -1.9975796)
+
+[node name="DeskLamp" parent="Kvartira" instance=ExtResource("ap_desk_lamp")]
+transform = Transform3D(0.9251732, 0, -0.3795451, 0, 1, 0, 0.3795451, 0, 0.9251732, -6.262902, 9.02, -1.9726261)
+
+[node name="Painting" parent="Kvartira" instance=ExtResource("ap_painting")]
+transform = Transform3D(0.8653003, 0, 0, 0, 1, 0, 0, 0, 1, -5.9965124, 9.9136305, -2.188)
+
+[node name="Poster" parent="Kvartira" instance=ExtResource("ap_poster")]
+transform = Transform3D(0.9999538, 0.0011758, 0.0095344, -0.0001327, 0.9940779, -0.1086689, -0.0096057, 0.1086626, 0.9940322, -6.0633116, 9.02199, -2.216212)
+
+[node name="MopSticks" parent="Kvartira" instance=ExtResource("ap_mop_sticks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7092743, 8.397, -1.8128457)
+
+[node name="Nightstand" parent="Kvartira" instance=ExtResource("ap_nightstand")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.249524, 8.398921, -0.6346725)
+
+[node name="VaseFlowers" parent="Kvartira" instance=ExtResource("ap_vase_flowers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.305, 9.02, -0.6225176)
+
+[node name="Mug" parent="Kvartira" instance=ExtResource("ap_mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.247, 9.02, -0.47443)
+
+[node name="Sconce" parent="Kvartira" instance=ExtResource("ap_sconce")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -3.315, 10.75, -1.25)
+
+[node name="SwitchCorridor" parent="Kvartira" instance=ExtResource("ap_switch_corridor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, 0.2)
+
+[node name="HooksUmbrella" parent="Kvartira" instance=ExtResource("ap_hooks_umbrella")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5922546, 9.648601, -0.52)
+
+[node name="Vacuum" parent="Kvartira" instance=ExtResource("ap_vacuum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.342164, 8.4, -0.6110662)
+
+[node name="Basket" parent="Kvartira" instance=ExtResource("ap_basket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9489055, 8.357588, -0.6813185)
+
+[node name="EntryDoorIn" parent="Kvartira" instance=ExtResource("ap_entry_door_in")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.0343672, -3.2295928, 8.399082, -1.25)
+
+[node name="HallSwitch" parent="Kvartira" instance=ExtResource("wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 9.84, -0.64)
+
+[node name="YurchikRoom" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.5, 0, -4.82)
+
+[node name="RoomShell" parent="YurchikRoom" instance=ExtResource("yr_room_shell")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.35, 8.4, -2.425)
+
+[node name="Radiator" parent="YurchikRoom" instance=ExtResource("yr_radiator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.41, 8.4, -2.139)
+
+[node name="Chandelier" parent="YurchikRoom" instance=ExtResource("yr_chandelier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.41, 11.1, -2.48)
+
+[node name="Dresser" parent="YurchikRoom" instance=ExtResource("yr_dresser")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.175, 8.4, -1.405)
+
+[node name="Tablecloth" parent="YurchikRoom" instance=ExtResource("yr_tablecloth")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.149, 8.438, -1.428)
+
+[node name="Spathiphyllum" parent="YurchikRoom" instance=ExtResource("yr_spathiphyllum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.229, 9.232, -1.2085088)
+
+[node name="IconFrame" parent="YurchikRoom" instance=ExtResource("yr_icon_frame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.09, 9.234, -1.15)
+
+[node name="BlackBoxes" parent="YurchikRoom" instance=ExtResource("yr_black_boxes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1112175, 9.232, -1.3973588)
+
+[node name="BookStack" parent="YurchikRoom" instance=ExtResource("yr_book_stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.155259, 9.232, -1.6427554)
+
+[node name="DresserPhone" parent="YurchikRoom" instance=ExtResource("yr_dresser_phone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.991262, 9.232, -1.6)
+
+[node name="SillPlant" parent="YurchikRoom" instance=ExtResource("yr_sill_plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.447, 9.3, -1.9048826)
+
+[node name="SillBottle" parent="YurchikRoom" instance=ExtResource("yr_sill_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.42, 9.3, -2.105378)
+
+[node name="Armchair" parent="YurchikRoom" instance=ExtResource("yr_armchair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.915, 8.4, -3.425)
+
+[node name="ClothesPile" parent="YurchikRoom" instance=ExtResource("yr_clothes_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.901641, 8.554192, -3.4500864)
+
+[node name="FloorClothes" parent="YurchikRoom" instance=ExtResource("yr_floor_clothes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.228529, 8.390604, -2.835948)
+
+[node name="Sofa" parent="YurchikRoom" instance=ExtResource("yr_sofa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44, 8.4, -2.815)
+
+[node name="SofaBlanket" parent="YurchikRoom" instance=ExtResource("yr_sofa_blanket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44, 8.443, -2.623)
+
+[node name="Pillow" parent="YurchikRoom" instance=ExtResource("yr_pillow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 8.887, -3.43)
+
+[node name="Desk" parent="YurchikRoom" instance=ExtResource("yr_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.923, 8.4, -3.57)
+
+[node name="Mousepad" parent="YurchikRoom" instance=ExtResource("yr_mousepad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.93, 9.14, -3.444)
+
+[node name="Monitor" parent="YurchikRoom" instance=ExtResource("yr_monitor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.947625, 9.14, -3.71)
+
+[node name="PcTower" parent="YurchikRoom" instance=ExtResource("yr_pc_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.545, 8.4, -3.57)
+
+[node name="SpeakerLeft" parent="YurchikRoom" instance=ExtResource("yr_speaker_left")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.312233, 9.14, -3.705)
+
+[node name="SpeakerRight" parent="YurchikRoom" instance=ExtResource("yr_speaker_right")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.566553, 9.14, -3.705)
+
+[node name="Keyboard" parent="YurchikRoom" instance=ExtResource("yr_keyboard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0025415, 9.089, -3.611)
+
+[node name="Mouse" parent="YurchikRoom" instance=ExtResource("yr_mouse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.816, 9.089, -3.623)
+
+[node name="Mug" parent="YurchikRoom" instance=ExtResource("yr_mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.36, 9.14, -3.374095)
+
+[node name="DeskBottleTall" parent="YurchikRoom" instance=ExtResource("yr_desk_bottle_tall")]
+transform = Transform3D(0.7995975, 0, 0.6005363, 0, 1, 0, -0.6005363, 0, 0.7995975, -7.2011, 9.14, -3.7255754)
+
+[node name="DeskBottleShort" parent="YurchikRoom" instance=ExtResource("yr_desk_bottle_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.43, 9.14, -3.4377222)
+
+[node name="Bowl" parent="YurchikRoom" instance=ExtResource("yr_bowl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.363931, 9.126367, -3.5239792)
+
+[node name="DeskCables" parent="YurchikRoom" instance=ExtResource("yr_desk_cables")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.437, 8.413, -3.008)
+
+[node name="WallWriting" parent="YurchikRoom" instance=ExtResource("yr_wall_writing")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.325, 9.28, -2.91)
+
+[node name="RoomWindow" parent="YurchikRoom" instance=ExtResource("rwindow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 9.3, 1.76)
+
+[node name="LightSwitch" parent="YurchikRoom" instance=ExtResource("wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 9.95, 2.1)
+
+[node name="RoomDoor" parent="YurchikRoom" instance=ExtResource("rdoor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.285, 8.4, 1.89)
+
+[node name="GamingChair" parent="YurchikRoom" instance=ExtResource("14_x75pi")]
+transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, 6.97, 8.4, 3.08)

@@ -10,7 +10,7 @@ sys.path.insert(0, HERE)
 import numpy as np
 import tex_lib
 tex_lib.TEX_DIR = os.path.join(ROOT, "assets", "textures")
-tex_lib.LIB = os.path.join(ROOT, "assets", "texture_library", "ambientcg")
+tex_lib.LIB = os.path.join(ROOT, "tools", "blender", "texture_library", "ambientcg")
 from tex_lib import fbm, streaks, rgb, fill, save, photo, tile
 
 R = np.random.default_rng(4107)

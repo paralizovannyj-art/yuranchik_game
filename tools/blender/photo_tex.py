@@ -14,13 +14,13 @@
 #
 # Исходники:
 #   docs/references/apartment/   — фото квартиры автора (главный источник);
-#   assets/texture_library/      — CC0-наборы (ambientCG, Poly Haven), см. README там.
+#   tools/blender/texture_library/— CC0-наборы (ambientCG, Poly Haven), см. README там.
 import os
 import numpy as np
 
 _ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 REF = os.path.join(_ROOT, "docs", "references", "apartment")
-LIB = os.path.join(_ROOT, "assets", "texture_library")
+LIB = os.path.join(_ROOT, "tools", "blender", "texture_library")
 
 _cache = {}
 

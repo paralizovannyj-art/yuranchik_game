@@ -68,7 +68,7 @@ def save(name, arr):
 
 
 # --- Фототекстуры из библиотеки ---
-LIB = os.path.join(_ROOT, "assets", "texture_library", "ambientcg")
+LIB = os.path.join(_ROOT, "tools", "blender", "texture_library", "ambientcg")
 _LIGHT = np.array([-0.45, 0.55, 0.70], np.float32)
 _LIGHT /= np.linalg.norm(_LIGHT)
 

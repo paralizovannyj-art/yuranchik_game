@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_ground.gltf" id="eb_ground"]
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_bridge.gltf" id="eb_bridge"]
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_catenary.gltf" id="eb_catenary"]
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_trains.gltf" id="eb_trains"]
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_props.gltf" id="eb_props"]
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_city.gltf" id="eb_city"]
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_field.gltf" id="eb_field"]
+[ext_resource type="PackedScene" path="res://assets/models/locations/east_bridge/eb_backdrop.gltf" id="eb_backdrop"]
+
+[node name="EastBridge" type="Node3D"]
+
+[node name="Ground" parent="." instance=ExtResource("eb_ground")]
+
+[node name="Bridge" parent="." instance=ExtResource("eb_bridge")]
+
+[node name="Catenary" parent="." instance=ExtResource("eb_catenary")]
+
+[node name="Trains" parent="." instance=ExtResource("eb_trains")]
+
+[node name="Props" parent="." instance=ExtResource("eb_props")]
+
+[node name="City" parent="." instance=ExtResource("eb_city")]
+
+[node name="Field" parent="." instance=ExtResource("eb_field")]
+
+[node name="Backdrop" parent="." instance=ExtResource("eb_backdrop")]
+

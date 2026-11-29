@@ -25,7 +25,7 @@ importlib.reload(ps2_style)
 importlib.reload(tex_lib)
 importlib.reload(T)
 tex_lib.TEX_DIR = os.path.join(ROOT, "assets", "textures")
-tex_lib.LIB = os.path.join(ROOT, "assets", "texture_library", "ambientcg")
+tex_lib.LIB = os.path.join(ROOT, "tools", "blender", "texture_library", "ambientcg")
 from tex_lib import fbm, vnoise, streaks, rgb, fill, save, photo, draw_text, text_width, FONT
 
 SNOW = rgb((0.80, 0.83, 0.90))
