@@ -63,19 +63,19 @@ const HOLDS := ["", "Melee", "Fist"]
 ## клипы сетки <последовательность>_<сторона>: ряды move_x −1/0/+1 (назад/—/вперёд), в ряду move_y −1/0/+1 (влево/—/вправо)
 const DIRS := ["SW", "S", "SE", "W", "C", "E", "NW", "N", "NE"]
 ## последовательности стойки (activity GMod): ACT_MP_STAND_IDLE, WALK, RUN, CROUCH_IDLE, CROUCHWALK
-const SEQS := ["idle", "walk", "run", "cidle", "cwalk"]
-const GRIDS := ["", "Walk", "Run", "", "CWalk"]
+## + ACT_MP_JUMP: прыжок — тоже главная последовательность (HandlePlayerJumping)
+const SEQS := ["idle", "walk", "run", "cidle", "cwalk", "jump"]
+const GRIDS := ["", "Walk", "Run", "", "CWalk", ""]
+const JUMP := 5
 ## addlayer в QC (gm_base_m.qci, gm_anims.qci): [слой прицела, слои-добавки] для каждой последовательности стойки
 const LAYERS := {
 	"": [["BodyRotZ", ["breath"]], ["BodyRotZ", ["breath"]], ["BodyRotZ", ["breath"]],
-		["BodyRotZ", ["breath", "idle"]], ["BodyRotZ", ["breath"]]],
+		["BodyRotZ", ["breath", "idle"]], ["BodyRotZ", ["breath"]], ["AimSlamCrouch", ["idle_alt"]]],
 	"Melee": [["AimMelee", ["breath", "idle"]], ["AimMelee", ["breath", "idle"]], ["AimMelee", []],
-		["AimMelee", ["breath", "idle"]], ["AimMelee", ["breath"]]],
+		["AimMelee", ["breath", "idle"]], ["AimMelee", ["breath"]], ["AimMelee", ["idle_alt"]]],
 	"Fist": [["none", ["idle"]], ["AimDual", ["breath", "fist_rt"]], ["AimDual", ["fist_rt"]],
-		["AimDualCrouch", ["breath", "fist_weak"]], ["AimDualCrouch", ["breath", "fist_rt"]]],
+		["AimDualCrouch", ["breath", "fist_weak"]], ["AimDualCrouch", ["breath", "fist_rt"]], ["AimDual", ["idle_alt"]]],
 }
-## прыжок ($MakeJump): слой прицела стойки и idle_layer_alt_nofeetlock
-const JUMP_AIM := {"": "AimSlamCrouch", "Melee": "AimMelee", "Fist": "AimDual"}
 const AIMS := ["none", "BodyRotZ", "AimMelee", "AimDual", "AimDualCrouch", "AimSlamCrouch"]
 const LAYER_CLIPS := {"breath": "LayerBreath", "idle": "LayerIdle", "idle_alt": "LayerIdleAlt",
 		"fist_rt": "LayerFistRt", "fist_weak": "LayerFistWeak"}
@@ -89,7 +89,12 @@ const LOWER := [VB + "Pelvis", VB + "L_Thigh", VB + "L_Calf", VB + "L_Foot", VB 
 const BODY := [VB + "Pelvis", VB + "Spine", VB + "Spine1", VB + "Spine2", VB + "Spine4",
 		VB + "L_Clavicle", VB + "L_UpperArm", VB + "L_Forearm", VB + "L_Hand",
 		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_L + FINGERS_R
-const JUMP_CHAINS := ["", "b_"]       ## цепочки клипа прыжка: для ног и для тела (см. _build_tree)
+## кости рэгдолла (как физмодель игрока GMod): кость → [следующая кость (конец капсулы), радиус, м]
+const RAGDOLL := {"Pelvis": ["Spine1", 0.12], "Spine2": ["Neck1", 0.13], "Head1": ["", 0.1],
+		"L_UpperArm": ["L_Forearm", 0.05], "L_Forearm": ["L_Hand", 0.045], "L_Hand": ["", 0.04],
+		"R_UpperArm": ["R_Forearm", 0.05], "R_Forearm": ["R_Hand", 0.045], "R_Hand": ["", 0.04],
+		"L_Thigh": ["L_Calf", 0.07], "L_Calf": ["L_Foot", 0.055], "L_Foot": ["L_Toe0", 0.045],
+		"R_Thigh": ["R_Calf", 0.07], "R_Calf": ["R_Foot", 0.055], "R_Foot": ["R_Toe0", 0.045]}
 
 @export_group("GMod")
 ## base/gamemode/animations.lua (CalcMainActivity): бег — быстрее 150 юнитов/с, шаг — быстрее 0.5 юнита/с
@@ -97,26 +102,7 @@ const JUMP_CHAINS := ["", "b_"]       ## цепочки клипа прыжка:
 @export var walk_from_units := 0.5
 @export var seq_fade := 0.3          ## fadein последовательностей в QC
 @export var attack_rate := 1.0
-@export var death_clip := "Death3"   ## лёжа на спине; у Death1 и Death4 ноги в конце висят в воздухе (в GMod дальше — рэгдолл)
-@export_group("Прыжок")
-## Прыжок — клип Jump<стойка> (jump_c из GMod, $MakeJump). Кадр клипа (30 к/с) выбирается по фазе прыжка:
-## замах на земле: 0 → jump_takeoff_frame; в воздухе по вертикальной скорости vy / скорость отрыва:
-## +1 — отрыв (jump_takeoff_frame), 0 — верхняя точка (jump_apex_frame), −1 — уровень отрыва (jump_fall_frame),
-## дальше (долгое падение) — к jump_hold_frame. Сход с края без прыжка — сразу поза падения jump_hold_frame.
-@export var jump_takeoff_frame := 7.0
-@export var jump_apex_frame := 18.0
-@export var jump_fall_frame := 32.0
-@export var jump_hold_frame := 42.0
-@export var windup_squat := 0.12     ## с — до какого места JumpLand приседают ноги в замахе (0.17 — самый низ)
-@export var reach_eta := 0.2         ## с до касания — ноги начинают тянуться к земле
-@export var air_in := 7.0            ## 1/с — сход с края: как быстро ноги уходят из шага в позу падения
-@export var jump_in := 16.0          ## 1/с — то же при прыжке (замах начинается сразу)
-@export var air_out_stand := 18.0    ## 1/с — выход из позы при касании с места (клип JumpLand начинается с прямых ног)
-@export var air_out_run := 9.0       ## 1/с — то же на бегу: ноги переходят в шаг бега
-@export var air_body := 0.8          ## насколько таз, корпус и руки следуют прыжку (ноги — полностью)
-@export var land_rate := 1.0
-@export var land_max_speed := 1.0    ## м/с — быстрее клип приземления (с места) не играем: ноги сразу продолжают шаг/бег
-@export var move_from := 0.15        ## м/с — с этой скорости считаем, что герой идёт (приземление)
+@export var jump_fade := 0.2         ## fadein/fadeout прыжка ($MakeJump: fadeout 0.2, fadein по умолчанию 0.2)
 
 @export_group("Наклоны")
 ## в GMod процедурных наклонов нет — по умолчанию выключены
@@ -168,10 +154,16 @@ var _cycle := {}                     ## клип сетки → длина ци�
 var _speed := {}                     ## клип сетки → скорость root motion, м/с
 var _aim_meta := {}
 var _grid_len := {}                  ## сетка → длина клипов (все клипы сетки одной длины)
-var _air_time := 0.0
-var _air := 0.0
-var _squat := 0.0
-var _reach := 0.0
+var _air := 0.0                      ## совместимость: > 0.5 — в воздухе
+var _was_air := false
+var _jumping := false                ## m_bJumping (HandlePlayerJumping)
+var _jump_start := 0.0               ## m_flJumpStartTime
+var _prev_v0 := 0.0
+var _feet_yaw := 0.0                 ## m_flCurrentFeetYaw (мир), рад
+var _goal_feet := 0.0                ## m_flGoalFeetYaw
+var _feet_init := false
+var _rot0 := 0.0                     ## поворот модели относительно игрока без отставания
+var _head_meta := {}
 var _seat := 0.0
 var _desk_mouse := Vector2.ZERO
 var _click := 0.0
@@ -191,6 +183,8 @@ func _ready() -> void:
 			var c: Variant = info[n]
 			if n == "_meta":
 				_aim_meta = c["aim"]
+				_head_meta = _aim_meta.get("HeadRot", {})
+				_aim_meta.erase("HeadRot")
 				continue
 			if c.get("loop", false) and lib.has_animation(n):
 				lib.get_animation(n).loop_mode = Animation.LOOP_LINEAR
@@ -240,10 +234,7 @@ func _ready() -> void:
 	_bt = _build_tree()
 	_tree.tree_root = _bt
 	_tree.active = true
-	for pre: String in JUMP_CHAINS:
-		for key: String in ["jump", "reach", "squat"]:
-			_tree.set("parameters/%s%s_ts/scale" % [pre, key], 0.0)
-		_tree.set("parameters/%sreach_seek/seek_request" % pre, 0.0)
+	_rot0 = rotation.y
 	_tree.set("parameters/seat_ts/scale", 0.0)
 	for k: String in LAYER_CLIPS:
 		_layer_w[k] = 0.0
@@ -393,6 +384,12 @@ func _build_tree() -> AnimationNodeBlendTree:
 			var node := "h%d_%s" % [h, SEQS[q]]
 			if GRIDS[q] != "":
 				bt.connect_node("h%d_seq" % h, q, _grid(bt, node, GRIDS[q] + suf))
+			elif q == JUMP:           # $MakeJump: не зациклен, доигрывает и стоит на последнем кадре
+				var jc := "Jump" + suf
+				bt.add_node(node, _clip(jc if _anim.has_animation(jc) else "Jump"))
+				bt.add_node(node + "_ts", AnimationNodeTimeScale.new())
+				bt.connect_node(node + "_ts", 0, node)
+				bt.connect_node("h%d_seq" % h, q, node + "_ts")
 			else:
 				var idle: String = ("Idle" if q == 0 else "CrouchIdle") if suf == "" else ("Idle" if q == 0 else "CIdle") + suf
 				bt.add_node(node, _clip(idle))
@@ -401,42 +398,10 @@ func _build_tree() -> AnimationNodeBlendTree:
 		bt.connect_node("hold", h, "h%d_seq" % h)
 	var base := "hold"
 
-	# прыжок (Jump — jump_c из GMod, собранный как $MakeJump). Клип не играет сам по себе:
-	# кадр выбирается по фазе прыжка (_update_crouch_air) — замах на земле, толчок, группировка
-	# в верхней точке, снижение. Перед касанием ноги тянутся к земле (кадр 0 клипа — «reach»).
-	# На земле, пока идёт замах, ноги приседают по началу JumpLand (там стопы стоят на полу).
-	# Выход узла в дереве идёт только в один вход, поэтому цепочек две: для ног (air)
-	# и для таза, корпуса и рук (air_body, префикс «b_»).
-	# Ноги — полностью, тело — с весом air_body: камера от первого лица не ныряет за наклоном таза
-	for pre: String in JUMP_CHAINS:
-		_seek_clip(bt, pre + "jump", "Jump")
-		_seek_clip(bt, pre + "reach", "Jump")
-		_seek_clip(bt, pre + "squat", "JumpLand")
-		var reach := AnimationNodeBlend2.new()
-		_filter(reach, LEGS)
-		bt.add_node(pre + "reach_mix", reach)
-		bt.connect_node(pre + "reach_mix", 0, pre + "jump_ts")
-		bt.connect_node(pre + "reach_mix", 1, pre + "reach_ts")
-		var squat := AnimationNodeBlend2.new()
-		_filter(squat, LOWER)
-		bt.add_node(pre + "squat_mix", squat)
-		bt.connect_node(pre + "squat_mix", 0, pre + "reach_mix")
-		bt.connect_node(pre + "squat_mix", 1, pre + "squat_ts")
-	var air := AnimationNodeBlend2.new()
-	_filter(air, LEGS)
-	bt.add_node("air", air)
-	bt.connect_node("air", 0, base)
-	bt.connect_node("air", 1, "squat_mix")
-	var body := AnimationNodeBlend2.new()
-	_filter(body, BODY)
-	bt.add_node("air_body", body)
-	bt.connect_node("air_body", 0, "air")
-	bt.connect_node("air_body", 1, "b_squat_mix")
-
-	# приземление: ноги пружинят (JumpLand начинается с прямых ног — как поза «reach»)
+	# приземление: жест ACT_LAND (HandlePlayerLanding, слот GESTURE_SLOT_JUMP) — добавка без плавного входа
 	var land := AnimationNodeOneShot.new()
-	land.fadein_time = 0.05
-	land.fadeout_time = 0.2
+	land.fadein_time = 0.0
+	land.fadeout_time = 0.0
 	var land_clip := "GestureLand"
 	if _anim.has_animation(land_clip):     # jump_land — добавка (gm_sequences.qci), на всё тело
 		land.mix_mode = AnimationNodeOneShot.MIX_MODE_ADD
@@ -447,7 +412,7 @@ func _build_tree() -> AnimationNodeBlendTree:
 	bt.add_node("land_clip", _clip(land_clip))
 	bt.add_node("land_ts", AnimationNodeTimeScale.new())
 	bt.connect_node("land_ts", 0, "land_clip")
-	bt.connect_node("land", 0, "air_body")
+	bt.connect_node("land", 0, base)
 	bt.connect_node("land", 1, "land_ts")
 	base = "land"
 
@@ -470,6 +435,19 @@ func _build_tree() -> AnimationNodeBlendTree:
 		bt.connect_node("lay_" + k, 0, base)
 		bt.connect_node("lay_" + k, 1, "lay_%s_clip" % k)
 		base = "lay_" + k
+	# голова: head_rot_z (head_yaw) и head_rot_y (head_pitch) — autoplay-добавки на всех последовательностях
+	if _anim.has_animation("HeadRotZ_L"):
+		for k: String in ["head_yaw", "head_pitch"]:
+			var b3 := AnimationNodeBlend3.new()
+			bt.add_node(k + "_b", b3)
+			var clips: Array = ["HeadRotZ_R", IDENT, "HeadRotZ_L"] if k == "head_yaw" else ["HeadRotY_Up", IDENT, "HeadRotY_Dn"]
+			for c in 3:
+				bt.add_node("%s_%d" % [k, c], _clip(clips[c]))
+				bt.connect_node(k + "_b", c, "%s_%d" % [k, c])
+			bt.add_node(k, AnimationNodeAdd2.new())
+			bt.connect_node(k, 0, base)
+			bt.connect_node(k, 1, k + "_b")
+			base = k
 
 	# удар — жест-добавка: range_melee (молоток) или range_fists_r / _l (кулаки, три высоты по aim_pitch −45…45)
 	var att := AnimationNodeBlend3.new()
@@ -482,13 +460,23 @@ func _build_tree() -> AnimationNodeBlendTree:
 	bt.add_node("attack_clip_ts", AnimationNodeTimeScale.new())
 	bt.connect_node("attack_clip_ts", 0, "attack_b")
 
-	var shot := AnimationNodeOneShot.new()
-	shot.fadein_time = 0.06
-	shot.fadeout_time = 0.2
+	var shot := AnimationNodeOneShot.new()      # жест GMod: вес 1 сразу, autokill в конце
+	shot.fadein_time = 0.0
+	shot.fadeout_time = 0.0
 	shot.mix_mode = AnimationNodeOneShot.MIX_MODE_ADD
 	bt.add_node("attack", shot)
 	bt.connect_node("attack", 0, base)
 	bt.connect_node("attack", 1, "attack_clip_ts")
+	# старые удары кулаками (PunchA / PunchB) — клип на всё тело поверх
+	var full := AnimationNodeOneShot.new()
+	full.fadein_time = 0.06
+	full.fadeout_time = 0.22
+	bt.add_node("attack_full", full)
+	bt.add_node("attack_full_clip", _clip("PunchA"))
+	bt.add_node("attack_full_ts", AnimationNodeTimeScale.new())
+	bt.connect_node("attack_full_ts", 0, "attack_full_clip")
+	bt.connect_node("attack_full", 0, "attack")
+	bt.connect_node("attack_full", 1, "attack_full_ts")
 
 	# разовые действия поверх всего: act_upper — только верх тела (бросок, лечение), act_full — всё тело
 	for key: String in ["act_upper", "act_full"]:
@@ -502,7 +490,7 @@ func _build_tree() -> AnimationNodeBlendTree:
 		bt.add_node(key + "_ts", AnimationNodeTimeScale.new())
 		bt.connect_node(key + "_ts", 0, key + "_clip")
 		bt.connect_node(key, 1, key + "_ts")
-	bt.connect_node("act_upper", 0, "attack")
+	bt.connect_node("act_upper", 0, "attack_full")
 	bt.connect_node("act_full", 0, "act_upper")
 	var top := "act_full"
 	if _anim.has_animation(GRIP_CLIP):
@@ -596,7 +584,8 @@ func stop_action() -> void:
 		_tree.set("parameters/%s/request" % key, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 
-## Смерть: дерево смешивания выключается, клип падения доигрывает до конца и замирает.
+## Смерть — как в GMod: анимации нет, тело сразу становится рэгдоллом (физические кости),
+## со скоростью, с которой двигался герой.
 func play_death() -> void:
 	if _tree == null or _dead:
 		return
@@ -605,11 +594,76 @@ func play_death() -> void:
 	if _lean_mod:
 		_lean_mod.spine = Vector3.ZERO
 		_lean_mod.hips_yaw = 0.0
-	_anim.play(death_clip, 0.15)
+	var sk_list := find_children("*", "Skeleton3D", true, false)
+	if sk_list.is_empty():
+		return
+	var sk := sk_list[0] as Skeleton3D
+	var body := get_parent() as CollisionObject3D
+	var vel := Vector3.ZERO
+	if body is CharacterBody3D:
+		vel = (body as CharacterBody3D).velocity
+	var sim := PhysicalBoneSimulator3D.new()
+	sim.name = "Ragdoll"
+	sk.add_child(sim)
+	var made := {}
+	for short: String in RAGDOLL:
+		var bone := sk.find_bone(VB + short)
+		if bone < 0:
+			continue
+		var spec: Array = RAGDOLL[short]
+		var sc := sk.global_transform.basis.get_scale().x       # размеры — в метрах мира
+		var g := sk.get_bone_global_pose(bone)                   # в осях скелета
+		var r := float(spec[1]) / sc
+		var end := sk.find_bone(VB + String(spec[0])) if spec[0] != "" else -1
+		var tip_local: Vector3                                   # конец капсулы в осях кости
+		if end >= 0:
+			tip_local = g.affine_inverse() * sk.get_bone_global_pose(end).origin
+		else:
+			tip_local = Vector3(0.0, r * 2.0, 0.0)
+		if tip_local.length() < r:
+			tip_local = tip_local.normalized() * r * 2.0 if tip_local.length() > 0.001 else Vector3(0.0, r * 2.0, 0.0)
+		var pb := PhysicalBone3D.new()
+		pb.name = "PB_" + short
+		pb.bone_name = VB + short
+		pb.mass = 4.0 if short in ["Pelvis", "Spine2"] else 1.5
+		pb.joint_type = PhysicalBone3D.JOINT_TYPE_HINGE if short.ends_with("Calf") or short.ends_with("Forearm") 				else PhysicalBone3D.JOINT_TYPE_CONE
+		if pb.joint_type == PhysicalBone3D.JOINT_TYPE_CONE:
+			pb.set("joint_constraints/swing_span", 50.0)
+			pb.set("joint_constraints/twist_span", 30.0)
+		else:
+			pb.set("joint_constraints/angular_limit_enabled", true)
+		# как «Создать физический скелет» в редакторе Godot: тело посередине кости, −Z смотрит на конец
+		var off := Transform3D.IDENTITY
+		var up := Vector3.UP if absf(tip_local.normalized().dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+		off = off.looking_at(tip_local, up)
+		off.origin = tip_local * 0.5
+		pb.body_offset = off
+		var cs := CollisionShape3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = r
+		cap.height = maxf(tip_local.length() + r, r * 2.0)
+		cs.shape = cap
+		cs.transform = Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0)), Vector3.ZERO)
+		pb.add_child(cs)
+		if body:
+			pb.collision_layer = 0
+			pb.collision_mask = body.collision_mask
+		sim.add_child(pb)
+		pb.linear_velocity = vel
+		made[short] = pb
+	if body:
+		body.set_deferred("collision_layer", 0)
+	sim.physical_bones_start_simulation()
 
 
 ## clip — удар молотком или кулаком (имена клипов задаёт player.gd).
 func play_attack(clip: String) -> void:
+	if _tree and not clip.begins_with("Gesture"):   # обычный клип на всё тело (старые удары кулаками)
+		if _anim.has_animation(clip):
+			(_bt.get_node("attack_full_clip") as AnimationNodeAnimation).animation = clip
+		_tree.set("parameters/attack_full_ts/scale", attack_rate)
+		_tree.set("parameters/attack_full/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		return
 	if _tree:
 		# жест в трёх высотах (кулаки: _Up/_Mid/_Lo по aim_pitch −45…45) или один клип (молоток)
 		var three := _anim.has_animation(clip + "_Mid")
@@ -641,12 +695,18 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 	_time += delta
 	var spd := absf(speed)
 	var units := spd / UNIT
+	var units3 := Vector2(spd, vy).length() / UNIT      # GM:UpdateAnimation берёт полную скорость (с вертикалью)
+	_update_body_yaw(delta, units3)
+	move_angle += aim_yaw_rad()                         # направление шага — относительно ног, а не взгляда
+	_update_jump(air, units)
 	# стойка: молоток в руке — melee; ПКМ или удар без молотка — кулаки; иначе пустые руки
 	var holding := _hammer != null and _hammer.is_visible_in_tree()
 	var hold := 1 if holding else (2 if state != 0 else 0)
 	# последовательность — CalcMainActivity (base/gamemode/animations.lua)
 	var seq := 0
-	if crouching:
+	if _jumping:
+		seq = JUMP
+	elif crouching:
 		seq = 4 if units > walk_from_units else 3
 	elif units > run_from_units:
 		seq = 2
@@ -663,8 +723,14 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 	if GRIDS[seq] != "":
 		var gmax := maxf(_grid_eval(grid, dir).y, 0.01)
 		move = (dir * clampf(spd / gmax, 0.01, 10.0)).clamp(-Vector2.ONE, Vector2.ONE)
-		if units > 0.2:
-			rate = minf(spd / gmax, 2.0)
+		if units3 > 0.2:
+			rate = minf(units3 * UNIT / gmax, 2.0)
+	elif units3 > 0.2 and seq == JUMP:
+		rate = 2.0             # у прыжка нет своей скорости: скорость / 0 → min(…, 2)
+	if air and units3 >= 1000.0:
+		rate = 0.1
+	for h in HOLDS.size():
+		_tree.set("parameters/h%d_jump_ts/scale" % h, rate)
 	for h in HOLDS.size():
 		for q in SEQS.size():
 			if GRIDS[q] == "":
@@ -676,7 +742,6 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 			_tree.set("parameters/%s_g/blend_amount" % key, move.x)
 			_tree.set("parameters/%s_ts/scale" % key, rate * _grid_len.get(g, 1.0) * _grid_eval(g, move).x)
 	_crouch = lerpf(_crouch, 1.0 if crouching and not air else 0.0, 1.0 - exp(-8.0 * delta))
-	_update_crouch_air(delta, speed, crouching, air, vy)
 	_update_layers(delta, hold, seq)
 
 	# фаза шагов для покачивания камеры: π на шаг (|sin| — одна волна на шаг)
@@ -716,17 +781,76 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 ## Смена стойки и последовательности (как смена sequence в GMod: новая плавно проявляется за seq_fade).
 func _set_hold_seq(hold: int, seq: int) -> void:
 	if seq != _seq:
+		# переход — за fadein новой последовательности (прыжок 0.2), из прыжка — за его fadeout
+		var fade := jump_fade if seq == JUMP or _seq == JUMP else seq_fade
 		_seq = seq
 		for h in HOLDS.size():
+			(_bt.get_node("h%d_seq" % h) as AnimationNodeTransition).xfade_time = fade
 			_tree.set("parameters/h%d_seq/transition_request" % h, SEQS[seq])
 	if hold != _hold:
 		_hold = hold
 		_tree.set("parameters/hold/transition_request", "h%d" % hold)
-		for pre: String in JUMP_CHAINS:     # прыжок — свой у каждой стойки ($MakeJump с позой стойки)
-			for key: String in ["jump_clip", "reach_clip"]:
-				var n := _bt.get_node(pre + key) as AnimationNodeAnimation
-				var clip: String = "Jump" + HOLDS[hold]
-				n.animation = clip if _anim.has_animation(clip) else "Jump"
+
+
+## Отставание тела от взгляда — CMultiPlayerAnimState::ComputePoseParam_AimYaw: пока стоит, ноги на месте,
+## а когда взгляд уходит дальше 45°, цель ног сдвигается на 45° и ноги доворачивают (ConvergeYawAngles,
+## 720°/с, медленнее у самой цели). На ходу ноги смотрят туда же, куда взгляд. Разница — aim_yaw.
+func _update_body_yaw(delta: float, units3: float) -> void:
+	var p := get_parent() as Node3D
+	if p == null:
+		return
+	var eye := p.global_rotation.y
+	var forced := seat_time >= 0.0 or window_time >= 0.0 or power_time >= 0.0
+	if not _feet_init or forced or units3 > 1.0:
+		_goal_feet = eye
+		if not _feet_init or forced:
+			_feet_yaw = eye
+		_feet_init = true
+	else:
+		var d := angle_difference(eye, _goal_feet)        # goal − eye
+		if absf(d) > deg_to_rad(45.0):
+			_goal_feet += deg_to_rad(45.0) * (-1.0 if d > 0.0 else 1.0)
+	_goal_feet = wrapf(_goal_feet, -PI, PI)
+	var dy := angle_difference(_feet_yaw, _goal_feet)
+	if dy != 0.0:
+		var step := deg_to_rad(720.0) * delta * clampf(absf(dy) / deg_to_rad(60.0), 0.01, 1.0)
+		_feet_yaw = _goal_feet if absf(dy) < step else wrapf(_feet_yaw + step * signf(dy), -PI, PI)
+	rotation.y = _rot0 + angle_difference(eye, _feet_yaw)
+	aim_yaw = rad_to_deg(angle_difference(_feet_yaw, eye))   # > 0 — взгляд левее ног
+
+
+func aim_yaw_rad() -> float:
+	return deg_to_rad(aim_yaw)
+
+
+## HandlePlayerJumping + HandlePlayerLanding (base/gamemode/animations.lua): прыжок — с толчка до касания
+## (не раньше 0.2 с); падение без прыжка — ноги «идут по воздуху», пока скорость по горизонтали не упадёт
+## до 0.5 юнита/с. Касание земли — жест ACT_LAND.
+func _update_jump(air: bool, units: float) -> void:
+	_air = 1.0 if air else 0.0
+	if jump_v0 > 0.0 and _prev_v0 <= 0.0:       # PLAYERANIMEVENT_JUMP
+		_jumping = true
+		_jump_start = _time
+		_restart_main()
+	_prev_v0 = jump_v0
+	if not _jumping and air and _was_air and units * units < 0.25:
+		_jumping = true
+		_jump_start = -1.0
+	if _jumping and not air and _time - _jump_start > 0.2:
+		_jumping = false
+		_restart_main()
+	if _was_air and not air:
+		_tree.set("parameters/land_ts/scale", 1.0)
+		_tree.set("parameters/land/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_was_air = air
+
+
+## AnimRestartMainSequence: текущая последовательность — с начала.
+func _restart_main() -> void:
+	if _seq >= 0:
+		var q: String = SEQS[_seq]
+		for h in HOLDS.size():
+			_tree.set("parameters/h%d_seq/transition_request" % h, q)
 
 
 ## Слои поверх последовательности: прицел (по aim_yaw / aim_pitch) и добавки с весом 0…1.
@@ -734,9 +858,6 @@ func _update_layers(delta: float, hold: int, seq: int) -> void:
 	var lay: Array = LAYERS[HOLDS[hold]][seq]
 	var aim: String = lay[0]
 	var adds: Array = lay[1]
-	if _air > 0.5:
-		aim = JUMP_AIM[HOLDS[hold]]
-		adds = ["idle_alt"]
 	_tree.set("parameters/aim_sel/transition_request", aim)
 	for k: String in LAYER_CLIPS:
 		_layer_w[k] = move_toward(_layer_w[k], 1.0 if k in adds else 0.0, delta / seq_fade)
@@ -756,6 +877,12 @@ func _update_layers(delta: float, hold: int, seq: int) -> void:
 		for r in 3:
 			_tree.set("parameters/aim_%s_r%d/blend_amount" % [name, r], ay)
 		_tree.set("parameters/aim_%s_g/blend_amount" % name, ap)
+	# голова смотрит туда же, куда взгляд (head_yaw 75…−75, head_pitch 60…−60)
+	if _bt.has_node("head_yaw") and not _head_meta.is_empty():
+		_tree.set("parameters/head_yaw_b/blend_amount", clampf(aim_yaw / 75.0, -1.0, 1.0))
+		_tree.set("parameters/head_pitch_b/blend_amount", clampf(aim_pitch / 60.0, -1.0, 1.0))
+		_tree.set("parameters/head_yaw/add_amount", 1.0)
+		_tree.set("parameters/head_pitch/add_amount", 1.0)
 
 
 ## Живые руки у стола и клип кнопки питания (см. _build_desk).
@@ -827,56 +954,3 @@ func _hide_until_skinned() -> void:
 	visible = false
 	await get_tree().process_frame     # в этом кадре скелет пересчитает скин до отрисовки
 	visible = true
-
-
-func _update_crouch_air(delta: float, speed: float, crouching: bool, air: bool, vy: float) -> void:
-	var spd := absf(speed)
-
-	# на бегу (moving → 1) без клипа приземления: иначе ноги на полсекунды замирают в стойке,
-	# а герой едет дальше — цикл бега продолжается с касания опорной стопы
-	var moving := smoothstep(move_from, land_max_speed * 1.5, spd)
-	if air:
-		_air_time += delta
-	elif _air_time > 0.0:
-		if _air_time > 0.25:     # короткий отрыв (ступенька) не считаем прыжком
-			if spd < land_max_speed:
-				_tree.set("parameters/land_ts/scale", land_rate)
-				_tree.set("parameters/land/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-		_air_time = 0.0
-	# вес прыжка: замах и прыжок — сразу; сход с края — только если в воздухе дольше мгновения
-	# (ступенька — не прыжок); вход и выход плавные (smoothstep), без рывка в начале и в конце
-	var winding := jump_windup >= 0.0 and not air
-	var jumping := winding or (air and jump_v0 > 0.0)
-	var target := 1.0 if jumping or (air and _air_time > 0.06) else 0.0
-	var rate := (jump_in if jumping else air_in) if target > _air else lerpf(air_out_stand, air_out_run, moving)
-	_air = move_toward(_air, target, delta * rate)
-	var w := smoothstep(0.0, 1.0, _air)
-	_tree.set("parameters/air/blend_amount", w)
-	_tree.set("parameters/air_body/blend_amount", w * air_body)
-
-	# кадр клипа прыжка по фазе
-	var frame := jump_hold_frame
-	if winding:
-		frame = jump_windup * jump_takeoff_frame
-	elif air and jump_v0 > 0.0:
-		var u := vy / jump_v0
-		if u >= 0.0:
-			frame = lerpf(jump_apex_frame, jump_takeoff_frame, minf(u, 1.0))
-		elif u >= -1.0:
-			frame = lerpf(jump_apex_frame, jump_fall_frame, -u)
-		else:
-			frame = lerpf(jump_fall_frame, jump_hold_frame, minf(-u - 1.0, 1.0))
-	# замах: ноги приседают (на бегу — меньше); после отрыва быстро переходят на ноги прыжка
-	_squat = move_toward(_squat, 1.0 if winding else 0.0, delta * 12.0)
-	# перед касанием ноги тянутся к земле (кадр 0 клипа — почти прямые ноги, носки вниз)
-	var reach := 0.0
-	if air and vy < 0.0:
-		reach = 1.0 - smoothstep(reach_eta * 0.4, reach_eta, land_eta)
-	_reach = move_toward(_reach, reach, delta * 10.0)
-	for pre: String in JUMP_CHAINS:
-		if air or winding:
-			_tree.set("parameters/%sjump_seek/seek_request" % pre, frame / 30.0)
-		if winding:
-			_tree.set("parameters/%ssquat_seek/seek_request" % pre, jump_windup * windup_squat)
-		_tree.set("parameters/%ssquat_mix/blend_amount" % pre, _squat * lerpf(1.0, 0.5, moving))
-		_tree.set("parameters/%sreach_mix/blend_amount" % pre, _reach)

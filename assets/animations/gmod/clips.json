@@ -823,6 +823,30 @@
   "slide_cm": 0.0,
   "src": "GMod/grenThrow.smd"
  },
+ "HeadRotY_Dn": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "HeadRotY_Up": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "HeadRotZ_L": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
+ "HeadRotZ_R": {
+  "delta": true,
+  "frames": 2,
+  "len_s": 0.033,
+  "loop": false
+ },
  "HoldMelee": {
   "foot_speed": 0.0,
   "frames": 2,
@@ -1777,6 +1801,12 @@
    "BodyRotZ": {
     "yaw_left": 60.0,
     "yaw_right": -60.0
+   },
+   "HeadRot": {
+    "pitch_down": 60.0,
+    "pitch_up": -60.0,
+    "yaw_left": 75.0,
+    "yaw_right": -75.0
    }
   },
   "grids": {

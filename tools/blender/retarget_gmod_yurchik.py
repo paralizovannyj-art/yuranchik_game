@@ -506,6 +506,10 @@ def build_qc(dst, order, src_rest, hip_scale, ground_z, stats):
     delta("BodyRotZ_L", [ns["pose"](lean, 67)], p0, "fullspinenohead")
     delta("BodyRotZ_R", [ns["pose"](lean, 58)], p0, "fullspinenohead")
     meta["aim"]["BodyRotZ"] = {"yaw_left": 60.0, "yaw_right": -60.0}
+    # голова (head_rot_z: head_yaw 75…−75, head_rot_y: head_pitch 60…−60), weightlist upperspine
+    for nm, f in (("HeadRotZ_L", 106), ("HeadRotZ_R", 104), ("HeadRotY_Dn", 101), ("HeadRotY_Up", 102)):
+        delta(nm, [ns["pose"](lean, f)], p0, "upperspine")
+    meta["aim"]["HeadRot"] = {"yaw_left": 75.0, "yaw_right": -75.0, "pitch_down": 60.0, "pitch_up": -60.0}
     # молоток и кулаки
     for h, H in HOLD.items():
         p = ns["pose"](*H["pose"])

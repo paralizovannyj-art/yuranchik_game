@@ -34,8 +34,8 @@ enum State { NORMAL, AIM, ATTACK, HURT, THROW, BUSY, DEAD }
 @export var jump_height := 0.45        ## м — высота прыжка (взрослый в зимней одежде)
 @export var jump_cost := 10.0          ## выносливость за прыжок
 @export var air_control := 0.15        ## доля отклика шага в воздухе: направление прыжка почти не меняется
-@export var jump_windup_stand := 0.17  ## с — присед-замах перед отрывом с места
-@export var jump_windup_run := 0.07    ## с — то же на бегу (толчок прямо из шага)
+@export var jump_windup_stand := 0.0   ## с — присед-замах перед отрывом с места
+@export var jump_windup_run := 0.0     ## с — то же на бегу (толчок прямо из шага)
 @export var tired_jump := 0.7          ## доля высоты прыжка при почти пустой выносливости (с половины полоски — ниже)
 @export var land_brake := 0.3          ## доля горизонтальной скорости, которую гасит жёсткое приземление
 @export var land_recover := 0.35       ## с — после жёсткого приземления шаг медленнее и прыгнуть нельзя
@@ -457,7 +457,7 @@ func _physics_process(delta: float) -> void:
 	_sprint_blend = _run
 	var local := global_basis.inverse() * planar
 	var move_angle := atan2(-local.x, -local.z) if planar.length() > 0.2 else 0.0
-	model.set("jump_windup", _windup / _windup_len if _windup >= 0.0 else -1.0)
+	model.set("jump_windup", _windup / maxf(_windup_len, 0.001) if _windup >= 0.0 else -1.0)
 	model.set("jump_v0", _jump_v0 if _jumped and not is_on_floor() else 0.0)
 	model.set("land_eta", _ground_eta())
 	model.set("aim_pitch", -rad_to_deg(cam_pitch))   # Source: > 0 — вниз
@@ -749,7 +749,7 @@ func _start_attack() -> void:
 	_hit_done = false
 	var clip := ATTACK_CLIP
 	if _punch:                             # кулаком — по очереди: джеб, кросс, джеб…
-		clip = "GestureFistL" if _punch_alt else "GestureFistR"   # range_fists_l / range_fists_r GMod
+		clip = "PunchB" if _punch_alt else "PunchA"
 		_punch_alt = not _punch_alt
 	model.attack_rate = 1.3 if _punch else (1.0 if _attack_heavy else 1.2)
 	if model.has_method("attack_length"):
