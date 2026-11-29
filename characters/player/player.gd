@@ -11,7 +11,8 @@ class_name CoFPlayer
 ##
 ## Что перенесено:
 ##  • скорости из skill.cfg CoF — это проценты от команды движения (cl_forwardspeed 300,
-##    потолок sv_maxspeed 300): шаг 75% ≈ 5.7 м/с, спринт 125% → потолок 7.6 м/с,
+##    потолок sv_maxspeed 300): шаг 75% ≈ 5.7 м/с, спринт 125% → потолок 7.6 м/с
+##    (всё умножается на speed_scale — по умолчанию 0.55, медленнее CoF),
 ##    лестница 50%, без сил 45%, присев ещё ×0.333;
 ##  • разгон/трение HL (accelerate 10, friction 4, stopspeed 100, edgefriction 2);
 ##  • при спринте нельзя идти боком, по диагонали скорость вперёд делится пополам;
@@ -36,6 +37,9 @@ const U := 0.0254 # метров в одной единице Half-Life
 
 # --- скорости CoF (skill.cfg: sk_primary/sprint/stair/secondary_speed) ---
 @export_group("Скорости CoF (% от команды движения, как pev->maxspeed в CoF)")
+## Общий множитель скорости: 1 = как в CoF (шаг 5.7 м/с), меньше — медленнее всё:
+## шаг, спринт, присед, рывок. Ритм шагов замедляется вместе со скоростью.
+@export_range(0.3, 1.0, 0.05) var speed_scale := 0.55
 @export var sv_maxspeed := 300.0 # потолок скорости, u/s (config.cfg CoF)
 @export var primary_speed := 75.0
 @export var sprint_speed := 125.0
@@ -271,10 +275,10 @@ func _physics_process(delta: float) -> void:
 	var duck_btn := _key(KEY_CTRL) or _key(KEY_C)
 	var jump_btn := _key(KEY_SPACE)
 	if not fallen:
-		if _key(KEY_W): fmove += forward_speed
-		if back_btn: fmove -= back_speed
-		if _key(KEY_D): smove += side_speed
-		if _key(KEY_A): smove -= side_speed
+		if _key(KEY_W): fmove += forward_speed * speed_scale
+		if back_btn: fmove -= back_speed * speed_scale
+		if _key(KEY_D): smove += side_speed * speed_scale
+		if _key(KEY_A): smove -= side_speed * speed_scale
 	else:
 		run_btn = false
 		duck_btn = false
@@ -296,8 +300,9 @@ func _physics_process(delta: float) -> void:
 	elif smove != 0.0 and fmove != 0.0:
 		fmove /= 2.0
 	var spd := sqrt(fmove * fmove + smove * smove)
-	if spd != 0.0 and spd > sv_maxspeed:
-		var ratio := sv_maxspeed / spd
+	var top := sv_maxspeed * speed_scale
+	if spd != 0.0 and spd > top:
+		var ratio := top / spd
 		fmove *= ratio
 		smove *= ratio
 
@@ -332,8 +337,8 @@ func _physics_process(delta: float) -> void:
 	var wishdir := wishvel / wishspeed if wishspeed > 0.0 else Vector3.ZERO
 	# buz/CoF: clientmaxspeed — множитель скорости в процентах
 	wishspeed = wishspeed * speed_factor / 100.0
-	if wishspeed > sv_maxspeed:
-		wishspeed = sv_maxspeed
+	if wishspeed > top:
+		wishspeed = top
 
 	if on_ground:
 		_vel_u.y = 0.0
@@ -344,8 +349,8 @@ func _physics_process(delta: float) -> void:
 				wishspeed *= 0.75
 				if _step_left:
 					wishspeed *= 0.75
-			if wishspeed < 30.0:
-				wishspeed = 30.0
+			if wishspeed < 30.0 * speed_scale:
+				wishspeed = 30.0 * speed_scale
 			_accelerate(wishdir, wishspeed, accelerate, delta)
 		else:
 			_vel_u.x = 0.0
@@ -441,7 +446,8 @@ func _friction(delta: float) -> void:
 	q.exclude = [get_rid()]
 	if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
 		f *= edge_friction
-	var control := stop_speed if speed < stop_speed else speed
+	var stop := stop_speed * speed_scale # иначе на малой скорости трение «съедает» разгон
+	var control := stop if speed < stop else speed
 	var newspeed := maxf(speed - control * f * delta, 0.0) / speed
 	_vel_u *= newspeed
 
@@ -452,7 +458,7 @@ func _jump() -> void:
 	_vel_u.y = sqrt(2.0 * gravity_u * jump_height)
 	# PM_PreventMegaBunnyJumping: не быстрее 1.7 × maxspeed
 	var h := Vector2(_vel_u.x, _vel_u.z)
-	var cap := 1.7 * sv_maxspeed
+	var cap := 1.7 * sv_maxspeed * speed_scale
 	if h.length() > cap:
 		h = h.normalized() * cap
 		_vel_u.x = h.x
@@ -647,16 +653,16 @@ func dodge(direction: int) -> void:
 	var y := _vel_u.y
 	match direction:
 		1:
-			_vel_u = fwd * 600.0
+			_vel_u = fwd * 600.0 * speed_scale
 			view_punch(4, 2, 2)
 		2:
-			_vel_u = -fwd * 600.0
+			_vel_u = -fwd * 600.0 * speed_scale
 			view_punch(-4, 2, 2)
 		3:
-			_vel_u = -rgt * 600.0
+			_vel_u = -rgt * 600.0 * speed_scale
 			view_punch(2, 4, 2)
 		4:
-			_vel_u = rgt * 600.0
+			_vel_u = rgt * 600.0 * speed_scale
 			view_punch(2, -4, 2)
 	_vel_u.y = y
 	velocity = _vel_u * U
@@ -714,6 +720,11 @@ func _surface() -> String:
 	return default_surface
 
 
+## Медленнее идём — реже шаги, но и шаг короче (как у человека): темп ~ √скорости
+func _cadence() -> float:
+	return sqrt(speed_scale)
+
+
 func _update_step_sound() -> void:
 	if _step_timer_ms > 0.0 or _is_fallen():
 		return
@@ -734,7 +745,7 @@ func _update_step_sound() -> void:
 	if ducking:
 		t += 100.0
 		fvol *= 0.35
-	_step_timer_ms = t
+	_step_timer_ms = t / _cadence()
 	_play_step(fvol)
 
 
@@ -834,7 +845,7 @@ func _process(delta: float) -> void:
 	# 3) покачивание в ритм шагов: фаза идёт со скоростью шагов (2 шага = период)
 	var hspeed := Vector2(_vel_u.x, _vel_u.z).length()
 	var moving := is_on_floor() and hspeed > 10.0 and not _is_fallen()
-	var step_s := (sprint_step_ms if sprinting else (exhausted_step_ms if exhausted else walk_step_ms)) / 1000.0
+	var step_s := (sprint_step_ms if sprinting else (exhausted_step_ms if exhausted else walk_step_ms)) / 1000.0 / _cadence()
 	if ducking:
 		step_s += 0.1
 	var target_amount := 0.0
