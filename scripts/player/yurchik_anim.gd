@@ -170,6 +170,9 @@ var _click := 0.0
 var _taps: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _grip := 0.0
 var _hammer: Node3D
+var _tree2: AnimationTree              ## то же дерево без слоёв-добавок — для iklock стоп (YurchikFootLock)
+var _foot_lock: YurchikFootLock
+var _base_skeleton: Skeleton3D
 
 
 func _ready() -> void:
@@ -234,22 +237,77 @@ func _ready() -> void:
 	_bt = _build_tree()
 	_tree.tree_root = _bt
 	_tree.active = true
+	_build_base(root)
 	_rot0 = rotation.y
-	_tree.set("parameters/seat_ts/scale", 0.0)
+	_tset("parameters/seat_ts/scale", 0.0)
 	for k: String in LAYER_CLIPS:
 		_layer_w[k] = 0.0
 	for key: String in ["power", "window"]:
 		if _bt.has_node(key + "_ts"):
-			_tree.set("parameters/%s_ts/scale" % key, 0.0)
+			_tset("parameters/%s_ts/scale" % key, 0.0)
 
 	var sk := find_children("*", "Skeleton3D", true, false)
 	if sk.size() > 0:
 		_lean_mod = YurchikLean.new()
 		_lean_mod.name = "Lean"
 		(sk[0] as Skeleton3D).add_child(_lean_mod)
+		_foot_lock = YurchikFootLock.new()      # стопы на месте под слоями (iklock) — до помощников
+		_foot_lock.name = "FootLock"
+		(sk[0] as Skeleton3D).add_child(_foot_lock)
+		_foot_lock.base = _base_skeleton
 		var helpers := YurchikHelpers.new()   # кости-помощники локтя и запястья, как в GMod — последним
 		helpers.name = "ArmHelpers"
 		(sk[0] as Skeleton3D).add_child(helpers)
+
+
+## Невидимая копия скелета и второе дерево с теми же узлами: там играет только основная последовательность
+## (и всё, что не добавка), по ней YurchikFootLock ставит стопы.
+func _build_base(root: Node) -> void:
+	var sks := root.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var src := sks[0] as Skeleton3D
+	var base_root := Node3D.new()
+	base_root.name = "FootLockBase"
+	base_root.visible = false
+	root.add_child(base_root)
+	var parent: Node = base_root
+	var rel := String(root.get_path_to(src.get_parent()))        # «Yurchik» — как в путях дорожек
+	for part in rel.split("/", false):
+		var n := Node3D.new()
+		n.name = part
+		parent.add_child(n)
+		parent = n
+	var sk := Skeleton3D.new()
+	sk.name = src.name
+	for i in src.get_bone_count():
+		sk.add_bone(src.get_bone_name(i))
+	for i in src.get_bone_count():
+		sk.set_bone_parent(i, src.get_bone_parent(i))
+		sk.set_bone_rest(i, src.get_bone_rest(i))
+	sk.reset_bone_poses()
+	parent.add_child(sk)
+	_tree2 = AnimationTree.new()
+	_tree2.name = "AnimationTreeBase"
+	root.add_child(_tree2)
+	_tree2.anim_player = _tree2.get_path_to(_anim)
+	_tree2.root_node = _tree2.get_path_to(base_root)
+	_tree2.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_tree2.tree_root = _bt
+	_tree2.active = true
+	_base_skeleton = sk
+
+
+## Параметр в оба дерева. Во втором слои-добавки выключены, жесты-добавки не запускаются.
+func _tset(path: String, v: Variant) -> void:
+	_tree.set(path, v)
+	if _tree2 == null:
+		return
+	if path.ends_with("/add_amount"):
+		v = 0.0
+	elif path == "parameters/land/request" or path == "parameters/attack/request":
+		return
+	_tree2.set(path, v)
 
 
 ## Молоток — не часть модели: в правую кисть вешается тот же предмет, что лежит на полу
@@ -348,6 +406,24 @@ func _aim_grid(bt: AnimationNodeBlendTree, name: String) -> String:
 static func _w3(a: float) -> Array:
 	a = clampf(a, -1.0, 1.0)
 	return [maxf(-a, 0.0), 1.0 - absf(a), maxf(a, 0.0)]
+
+
+## move по направлению dir, при котором скорость сетки = spd (поиск делением пополам до края сетки).
+func _grid_move(grid: String, dir: Vector2, spd: float) -> Vector2:
+	if dir.length() < 0.001 or spd <= 0.0:
+		return Vector2.ZERO
+	var kmax := 1.0 / maxf(absf(dir.x), absf(dir.y))
+	if _grid_eval(grid, dir * kmax).y <= spd:
+		return dir * kmax
+	var lo := 0.0
+	var hi := kmax
+	for i in 14:
+		var mid := (lo + hi) * 0.5
+		if _grid_eval(grid, dir * mid).y < spd:
+			lo = mid
+		else:
+			hi = mid
+	return dir * hi
 
 
 ## Сетка при move (x — move_x, y — move_y): циклов в секунду (Studio_CPS) и скорость root motion, м/с.
@@ -573,15 +649,15 @@ func play_action(clip: String, upper := false, rate := 1.0) -> void:
 		return
 	var key := "act_upper" if upper else "act_full"
 	(_bt.get_node(key + "_clip") as AnimationNodeAnimation).animation = clip
-	_tree.set("parameters/%s_ts/scale" % key, rate)
-	_tree.set("parameters/%s/request" % key, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_tset("parameters/%s_ts/scale" % key, rate)
+	_tset("parameters/%s/request" % key, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
 func stop_action() -> void:
 	if _tree == null or _dead:
 		return
 	for key: String in ["act_upper", "act_full"]:
-		_tree.set("parameters/%s/request" % key, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+		_tset("parameters/%s/request" % key, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 
 ## Смерть — как в GMod: анимации нет, тело сразу становится рэгдоллом (физические кости),
@@ -591,6 +667,10 @@ func play_death() -> void:
 		return
 	_dead = true
 	_tree.active = false
+	if _tree2:
+		_tree2.active = false
+	if _foot_lock:
+		_foot_lock.active = false
 	if _lean_mod:
 		_lean_mod.spine = Vector3.ZERO
 		_lean_mod.hips_yaw = 0.0
@@ -661,8 +741,8 @@ func play_attack(clip: String) -> void:
 	if _tree and not clip.begins_with("Gesture"):   # обычный клип на всё тело (старые удары кулаками)
 		if _anim.has_animation(clip):
 			(_bt.get_node("attack_full_clip") as AnimationNodeAnimation).animation = clip
-		_tree.set("parameters/attack_full_ts/scale", attack_rate)
-		_tree.set("parameters/attack_full/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		_tset("parameters/attack_full_ts/scale", attack_rate)
+		_tset("parameters/attack_full/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		return
 	if _tree:
 		# жест в трёх высотах (кулаки: _Up/_Mid/_Lo по aim_pitch −45…45) или один клип (молоток)
@@ -672,9 +752,9 @@ func play_attack(clip: String) -> void:
 			var c: String = clip + ["_Up", "_Mid", "_Lo"][i] if three else clip
 			if _anim.has_animation(c):
 				n.animation = c
-		_tree.set("parameters/attack_b/blend_amount", clampf(aim_pitch / 45.0, -1.0, 1.0) if three else 0.0)
-		_tree.set("parameters/attack_clip_ts/scale", attack_rate)
-		_tree.set("parameters/attack/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		_tset("parameters/attack_b/blend_amount", clampf(aim_pitch / 45.0, -1.0, 1.0) if three else 0.0)
+		_tset("parameters/attack_clip_ts/scale", attack_rate)
+		_tset("parameters/attack/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
 ## Длина удара в секундах — по ней player.gd считает, когда удар закончится.
@@ -721,16 +801,19 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 	var move := Vector2.ZERO
 	var rate := 1.0
 	if GRIDS[seq] != "":
-		var gmax := maxf(_grid_eval(grid, dir).y, 0.01)
-		move = (dir * clampf(spd / gmax, 0.01, 10.0)).clamp(-Vector2.ONE, Vector2.ONE)
-		if units3 > 0.2:
-			rate = minf(units3 * UNIT / gmax, 2.0)
+		# move_x / move_y — такие, чтобы сетка шла ровно со скоростью героя (стопы не скользят), а скорость
+		# проигрывания растёт только когда сетка уже на краю. Источник делит на скорость сетки в единичном
+		# направлении, и по диагонали (там в смеси есть центр-стойка) ноги крутились в 1.5 раза быстрее.
+		move = _grid_move(grid, dir, spd)
+		var gs := _grid_eval(grid, move).y
+		if units3 > 0.2 and gs > 0.01:
+			rate = clampf(spd / gs, 1.0, 2.0) if units > walk_from_units else 1.0
 	elif units3 > 0.2 and seq == JUMP:
 		rate = 2.0             # у прыжка нет своей скорости: скорость / 0 → min(…, 2)
 	if air and units3 >= 1000.0:
 		rate = 0.1
 	for h in HOLDS.size():
-		_tree.set("parameters/h%d_jump_ts/scale" % h, rate)
+		_tset("parameters/h%d_jump_ts/scale" % h, rate)
 	for h in HOLDS.size():
 		for q in SEQS.size():
 			if GRIDS[q] == "":
@@ -738,9 +821,9 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 			var key := "h%d_%s" % [h, SEQS[q]]
 			var g: String = GRIDS[q] + HOLDS[h]
 			for r in 3:
-				_tree.set("parameters/%s_r%d/blend_amount" % [key, r], move.y)
-			_tree.set("parameters/%s_g/blend_amount" % key, move.x)
-			_tree.set("parameters/%s_ts/scale" % key, rate * _grid_len.get(g, 1.0) * _grid_eval(g, move).x)
+				_tset("parameters/%s_r%d/blend_amount" % [key, r], move.y)
+			_tset("parameters/%s_g/blend_amount" % key, move.x)
+			_tset("parameters/%s_ts/scale" % key, rate * _grid_len.get(g, 1.0) * _grid_eval(g, move).x)
 	_crouch = lerpf(_crouch, 1.0 if crouching and not air else 0.0, 1.0 - exp(-8.0 * delta))
 	_update_layers(delta, hold, seq)
 
@@ -761,21 +844,23 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 
 	# хват молотка: пока молоток виден в руке (не в сумке, рука не с телефоном, не за компом)
 	_grip = move_toward(_grip, 1.0 if holding else 0.0, delta * 8.0)
-	_tree.set("parameters/grip/blend_amount", _grip)
+	_tset("parameters/grip/blend_amount", _grip)
 
 	# кресло: клип стоит на кадре seat_time; вес быстро набирается в начале и уходит, когда встал
 	_seat = move_toward(_seat, 1.0 if seat_time >= 0.0 else 0.0, delta * 6.0)
-	_tree.set("parameters/seat/blend_amount", _seat)
+	_tset("parameters/seat/blend_amount", _seat)
 	if seat_time >= 0.0:
-		_tree.set("parameters/seat_seek/seek_request", seat_time)
+		_tset("parameters/seat_seek/seek_request", seat_time)
 	_update_desk(delta)
 	if _bt.has_node("window_mix"):
 		# начало и конец WindowOpen — стойка, как у Idle: включаем сразу
-		_tree.set("parameters/window_mix/blend_amount", 1.0 if window_time >= 0.0 else 0.0)
+		_tset("parameters/window_mix/blend_amount", 1.0 if window_time >= 0.0 else 0.0)
 		if window_time >= 0.0:
-			_tree.set("parameters/window_seek/seek_request", window_time)
+			_tset("parameters/window_seek/seek_request", window_time)
 
 	_tree.advance(delta)
+	if _tree2:
+		_tree2.advance(delta)
 
 
 ## Смена стойки и последовательности (как смена sequence в GMod: новая плавно проявляется за seq_fade).
@@ -786,10 +871,10 @@ func _set_hold_seq(hold: int, seq: int) -> void:
 		_seq = seq
 		for h in HOLDS.size():
 			(_bt.get_node("h%d_seq" % h) as AnimationNodeTransition).xfade_time = fade
-			_tree.set("parameters/h%d_seq/transition_request" % h, SEQS[seq])
+			_tset("parameters/h%d_seq/transition_request" % h, SEQS[seq])
 	if hold != _hold:
 		_hold = hold
-		_tree.set("parameters/hold/transition_request", "h%d" % hold)
+		_tset("parameters/hold/transition_request", "h%d" % hold)
 
 
 ## Отставание тела от взгляда — CMultiPlayerAnimState::ComputePoseParam_AimYaw: пока стоит, ноги на месте,
@@ -840,8 +925,8 @@ func _update_jump(air: bool, units: float) -> void:
 		_jumping = false
 		_restart_main()
 	if _was_air and not air:
-		_tree.set("parameters/land_ts/scale", 1.0)
-		_tree.set("parameters/land/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		_tset("parameters/land_ts/scale", 1.0)
+		_tset("parameters/land/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	_was_air = air
 
 
@@ -850,7 +935,7 @@ func _restart_main() -> void:
 	if _seq >= 0:
 		var q: String = SEQS[_seq]
 		for h in HOLDS.size():
-			_tree.set("parameters/h%d_seq/transition_request" % h, q)
+			_tset("parameters/h%d_seq/transition_request" % h, q)
 
 
 ## Слои поверх последовательности: прицел (по aim_yaw / aim_pitch) и добавки с весом 0…1.
@@ -858,11 +943,11 @@ func _update_layers(delta: float, hold: int, seq: int) -> void:
 	var lay: Array = LAYERS[HOLDS[hold]][seq]
 	var aim: String = lay[0]
 	var adds: Array = lay[1]
-	_tree.set("parameters/aim_sel/transition_request", aim)
+	_tset("parameters/aim_sel/transition_request", aim)
 	for k: String in LAYER_CLIPS:
 		_layer_w[k] = move_toward(_layer_w[k], 1.0 if k in adds else 0.0, delta / seq_fade)
-		_tree.set("parameters/lay_%s/add_amount" % k, _layer_w[k])
-	_tree.set("parameters/aim_add/add_amount", 1.0)
+		_tset("parameters/lay_%s/add_amount" % k, _layer_w[k])
+	_tset("parameters/aim_add/add_amount", 1.0)
 	for name: String in AIMS:
 		if name == "none" or not _aim_meta.has(name):
 			continue
@@ -870,19 +955,19 @@ func _update_layers(delta: float, hold: int, seq: int) -> void:
 		var ay := clampf(aim_yaw / float(m["yaw_left"]), 0.0, 1.0) if aim_yaw >= 0.0 \
 				else -clampf(aim_yaw / float(m["yaw_right"]), 0.0, 1.0)
 		if name == "BodyRotZ":
-			_tree.set("parameters/aim_BodyRotZ_g/blend_amount", ay)
+			_tset("parameters/aim_BodyRotZ_g/blend_amount", ay)
 			continue
 		var ap := clampf(aim_pitch / float(m["pitch_down"]), 0.0, 1.0) if aim_pitch >= 0.0 \
 				else -clampf(aim_pitch / float(m["pitch_up"]), 0.0, 1.0)
 		for r in 3:
-			_tree.set("parameters/aim_%s_r%d/blend_amount" % [name, r], ay)
-		_tree.set("parameters/aim_%s_g/blend_amount" % name, ap)
+			_tset("parameters/aim_%s_r%d/blend_amount" % [name, r], ay)
+		_tset("parameters/aim_%s_g/blend_amount" % name, ap)
 	# голова смотрит туда же, куда взгляд (head_yaw 75…−75, head_pitch 60…−60)
 	if _bt.has_node("head_yaw") and not _head_meta.is_empty():
-		_tree.set("parameters/head_yaw_b/blend_amount", clampf(aim_yaw / 75.0, -1.0, 1.0))
-		_tree.set("parameters/head_pitch_b/blend_amount", clampf(aim_pitch / 60.0, -1.0, 1.0))
-		_tree.set("parameters/head_yaw/add_amount", 1.0)
-		_tree.set("parameters/head_pitch/add_amount", 1.0)
+		_tset("parameters/head_yaw_b/blend_amount", clampf(aim_yaw / 75.0, -1.0, 1.0))
+		_tset("parameters/head_pitch_b/blend_amount", clampf(aim_pitch / 60.0, -1.0, 1.0))
+		_tset("parameters/head_yaw/add_amount", 1.0)
+		_tset("parameters/head_pitch/add_amount", 1.0)
 
 
 ## Живые руки у стола и клип кнопки питания (см. _build_desk).
@@ -892,22 +977,22 @@ func _update_desk(delta: float) -> void:
 	var live := desk_live and seat_time >= 0.0 and power_time < 0.0
 	desk_w = move_toward(desk_w, 1.0 if live else 0.0, delta * 4.0)
 	_desk_mouse = _desk_mouse.lerp(desk_mouse.clamp(-Vector2.ONE, Vector2.ONE), 1.0 - exp(-20.0 * delta))
-	_tree.set("parameters/mouse_bs/blend_position", _desk_mouse)
-	_tree.set("parameters/mouse/blend_amount", desk_w)
+	_tset("parameters/mouse_bs/blend_position", _desk_mouse)
+	_tset("parameters/mouse/blend_amount", desk_w)
 	# палец доходит до кнопки/клавиши за ~60 мс и так же отпускает
 	_click = move_toward(_click, 1.0 if desk_click and live else 0.0, delta * 16.0)
 	if _bt.has_node("click"):
-		_tree.set("parameters/click/blend_amount", smoothstep(0.0, 1.0, _click) * desk_w)
+		_tset("parameters/click/blend_amount", smoothstep(0.0, 1.0, _click) * desk_w)
 	for i in DESK_TAPS.size():
 		_taps[i] = move_toward(_taps[i], 1.0 if desk_keys[i] and live else 0.0, delta * 16.0)
 		var key := "tap_" + String(DESK_TAPS[i]).to_lower()
 		if _bt.has_node(key):
-			_tree.set("parameters/%s/blend_amount" % key, smoothstep(0.0, 1.0, _taps[i]) * desk_w)
+			_tset("parameters/%s/blend_amount" % key, smoothstep(0.0, 1.0, _taps[i]) * desk_w)
 	if _bt.has_node("power_mix"):
 		# начало и конец PowerReach — поза у стола, как конец ChairSit: включаем сразу
-		_tree.set("parameters/power_mix/blend_amount", 1.0 if power_time >= 0.0 else 0.0)
+		_tset("parameters/power_mix/blend_amount", 1.0 if power_time >= 0.0 else 0.0)
 		if power_time >= 0.0:
-			_tree.set("parameters/power_seek/seek_request", power_time)
+			_tset("parameters/power_seek/seek_request", power_time)
 
 
 ## Длина клипа PowerReach, с (0 — клипа нет).
@@ -936,12 +1021,14 @@ func seat_length() -> float:
 func snap_seat(on: bool) -> void:
 	_seat = 1.0 if on else 0.0
 	if _tree:
-		_tree.set("parameters/seat/blend_amount", _seat)
+		_tset("parameters/seat/blend_amount", _seat)
 		if on and seat_time >= 0.0:
-			_tree.set("parameters/seat_seek/seek_request", seat_time)
+			_tset("parameters/seat_seek/seek_request", seat_time)
 		# поза — сразу, в этом же кадре: иначе голова кадр стоит в старой позе на новом месте,
 		# и взгляд, посчитанный от неё (pc_seat.gd), дёргается на ~20°
 		_tree.advance(0.0)
+		if _tree2:
+			_tree2.advance(0.0)
 	_hide_until_skinned()
 
 
