@@ -24,7 +24,7 @@ class_name CoFPlayer
 ##  • «пружинная» тряска камеры CoF (damping 9, spring 65): от каждого шага,
 ##    приземления, рывка, падения;
 ##  • шаги по таймеру CoF: 375 мс шаг, 300 спринт, 410 без сил, +100 присев;
-##    звук по поверхности, шорох рюкзака, ползком — шорох одежды;
+##    звук по поверхности;
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
 ##  • наклон при стрейфе (rollangle 2);
 ##  • качание головы CoF (V_CalcBob: cl_bob 0.01, cl_bobcycle 0.8, cl_bobup 0.5);
@@ -234,9 +234,8 @@ func _make_player() -> AudioStreamPlayer:
 
 func _load_sounds() -> void:
 	var base := "res://sounds/player/"
-	for s: String in SURFACES + ["crawl"]:
+	for s: String in SURFACES:
 		_sounds[s] = _load_group(base + "footsteps/" + s + "%d.wav", 1, 4)
-	_sounds["bag"] = [load(base + "sprint/bag_movement.wav")]
 	_sounds["sprint_breathe"] = _load_group(base + "sprint/sprint_breathe%d.wav", 1, 5)
 	_sounds["out_of_breath"] = [load(base + "vocal/player_out_of_breath.wav")]
 	_sounds["fallpain"] = [load(base + "vocal/pl_fallpain.wav")]
@@ -549,7 +548,6 @@ func _land_real() -> void:
 
 func _jump() -> void:
 	play(_surface(), 1.0, 100, "body")
-	play("bag", 1.0, 100 + randi_range(-30, 30))
 	_vel_u.y = sqrt(2.0 * gravity_u * jump_height)
 	# PM_PreventMegaBunnyJumping: не быстрее 1.7 × maxspeed
 	var h := Vector2(_vel_u.x, _vel_u.z)
@@ -575,7 +573,6 @@ func _check_falling() -> void:
 		fvol = 0.0
 	if fvol > 0.0:
 		_step_timer_ms = 0.0
-		play("bag", 0.7)
 		play(_surface(), fvol, 100, "body")
 		var punch := minf(_fall_speed, 700.0) * 0.42
 		_punch_vel.x += punch
@@ -896,8 +893,6 @@ func _update_step_sound() -> void:
 
 func _play_step(fvol: float) -> void:
 	_step_left = not _step_left
-	# шорох рюкзака
-	play("bag", 0.7 if sprinting else 0.1, 100 + randi_range(-30, 30))
 	# покачивание от шага (PM_PlayStepSound)
 	# CoF толкает камеру на каждом шаге (-0.75/0.5, спринт -3/1) всегда в одну сторону;
 	# здесь толчок мягче и рысканье чередуется по ногам, чтобы не было рывков
@@ -909,8 +904,6 @@ func _play_step(fvol: float) -> void:
 		view_punch(-3.0 * step_punch_scale, 1.0 * step_punch_scale * side, roll, true)
 	else:
 		view_punch(-0.75 * step_punch_scale, 0.5 * step_punch_scale * side, roll, true)
-	if ducking:
-		play("crawl", 0.7)
 	play(_surface(), fvol, 100, "body")
 
 
