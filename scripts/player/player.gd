@@ -354,7 +354,7 @@ func _physics_process(delta: float) -> void:
 	_update_crouch(delta)
 	_sprinting = want_run and state == State.NORMAL and not exhausted and not crouching
 	_run = move_toward(_run, 1.0 if _sprinting else 0.0, delta * (run_ramp if _sprinting else run_ramp * 2.0))
-	var readied := control and armed and not phone_up and Input.is_action_pressed("ready_weapon")   # замах — только с молотком
+	var readied := false   # ПКМ (ready_weapon) пока ничего не делает — автор придумает, что на ней будет
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 
 	match state:
@@ -743,7 +743,7 @@ func _start_attack() -> void:
 	if stamina < 5.0:
 		return
 	_punch = not armed
-	_attack_heavy = armed and Input.is_action_pressed("ready_weapon")
+	_attack_heavy = false   # сильный удар был на ПКМ — пока выключен
 	_spend(punch_cost if _punch else (heavy_attack_cost if _attack_heavy else attack_cost))
 	state = State.ATTACK
 	_hit_done = false
