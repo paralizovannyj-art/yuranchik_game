@@ -128,6 +128,7 @@ def build():
     wrig = F.weight_rig("GmodWeights", segs, {}, coll)
     _weights_from(wrig, body)
     bpy.data.objects.remove(wrig)
+    F.prune_arm_bleed(body, segs)
     F.add_helper_weights(body, sk, segs, max_influences=3)
 
     # --- 3. the real skeleton ---------------------------------------------
