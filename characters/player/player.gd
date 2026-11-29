@@ -29,9 +29,11 @@ class_name CoFPlayer
 ##  • тяжёлое дыхание на спринте (BreatheThink);
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
 ##  • наклон при стрейфе (rollangle 2);
-##  • камера сглажена (не из CoF): считается каждый кадр между тиками физики,
-##    плавно догоняет тело на ступеньках, мягкое покачивание в ритм шагов,
+##  • качание головы CoF (V_CalcBob: cl_bob 0.01, cl_bobcycle 0.8, cl_bobup 0.5);
+##  • ступеньки CoF: камера догоняет тело со скоростью 150 u/s, отстаёт не больше 18 u;
+##  • камера считается каждый кадр между тиками физики (не из CoF),
 ##    толчки от шагов слабее (step_punch_scale) и чередуются по ногам;
+##    с выключенным cof_camera — прежнее мягкое покачивание и пружина на ступеньках;
 ##  • при спринте угол обзора чуть шире (CoF: 90 → 95).
 
 const U := 0.0254 # метров в одной единице Half-Life
@@ -76,9 +78,27 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var sprint_fov_add := 4.0
 @export var double_tap_dodge := true # cl_nodoubletapdodge 0
 
+@export_group("Камера CoF (view.cpp)")
+## Включено — качание головы и ступеньки как в CoF (V_CalcBob и «smooth out stair step ups»).
+## Выключено — прежнее мягкое покачивание в ритм шагов и пружина на ступеньках (не из CoF).
+@export var cof_camera := true
+## cl_bob: сила качания — доля от скорости (0.01 → при 300 u/s качание 3 u ≈ 7.6 см)
+@export var cl_bob := 0.01
+## cl_bobcycle: длина одного качания, секунды (не зависит от ритма шагов — как в CoF)
+@export var cl_bobcycle := 0.8
+## cl_bobup: какая доля цикла уходит на подъём (0.5 — поровну)
+@export var cl_bobup := 0.5
+## Множитель качания поверх CoF (1 = один в один)
+@export var bob_scale := 1.0
+## Скорость, с которой камера догоняет тело на ступеньке, u/s (CoF: 150 ≈ 3.8 м/с)
+@export var step_view_speed := 150.0
+## Максимальное отставание камеры от тела на ступеньках, u (CoF: 18 ≈ 46 см)
+@export var step_view_max_lag := 18.0
+
 @export_group("Плавность камеры")
 ## Сила толчков камеры от шагов (1 = как в CoF, меньше — мягче)
 @export var step_punch_scale := 0.35
+## (только при выключенном cof_camera)
 ## Покачивание в ритм шагов: вверх-вниз и вбок, метры (шаг / спринт)
 @export var sway_up_walk := 0.018
 @export var sway_side_walk := 0.012
@@ -87,7 +107,7 @@ const U := 0.0254 # метров в одной единице Half-Life
 ## Наклон головы в ритм шагов, градусы (шаг / спринт)
 @export var sway_roll_walk := 0.35
 @export var sway_roll_sprint := 0.7
-## Как быстро камера догоняет тело на ступеньках (больше — резче)
+## Как быстро камера догоняет тело на ступеньках (больше — резче; только при выключенном cof_camera)
 @export var stair_smooth := 16.0
 
 @export_group("Здоровье")
@@ -147,6 +167,8 @@ var _getting_up := false
 var _sway_phase := 0.0
 var _sway_amount := 0.0 # 0 — стоим, 1 — шаг, 2 — спринт (плавно)
 var _roll_smooth := 0.0
+var _bob_time := 0.0 # V_CalcBob: bobtime
+var _bob := 0.0 # V_CalcBob: последнее значение, u
 var _step_offset := 0.0 # насколько камера отстаёт по высоте от тела после ступеньки, м
 var _step_offset_vel := 0.0
 var _tick_step_dy := 0.0 # сколько тело прыгнуло по ступенькам за этот тик физики
@@ -408,7 +430,8 @@ func _physics_process(delta: float) -> void:
 	elif _tick_step_dy != 0.0:
 		# ступенька: убираем скачок из интерполяции, камера догонит плавно
 		_prev_origin.y += _tick_step_dy
-		_step_offset = clampf(_step_offset - _tick_step_dy, -0.4, 0.4)
+		var max_lag := step_view_max_lag * U if cof_camera else 0.4
+		_step_offset = clampf(_step_offset - _tick_step_dy, -max_lag, max_lag)
 
 
 func _is_fallen() -> bool:
@@ -854,18 +877,27 @@ func _process(delta: float) -> void:
 	var origin := _prev_origin.lerp(_cur_origin, f)
 
 	# 2) ступеньки: тело прыгает на ступеньку разом, камера догоняет плавно
-	# пружина с критическим затуханием: камера плавно набирает и сбрасывает скорость, без излома
-	var w := stair_smooth
-	var steps := maxi(1, ceili(delta / 0.004))
-	var h := delta / steps
-	for i in steps:
-		_step_offset_vel += (-w * w * _step_offset - 2.0 * w * _step_offset_vel) * h
-		_step_offset += _step_offset_vel * h
+	if cof_camera:
+		# CoF V_CalcNormalRefdef: камера догоняет тело с постоянной скоростью 150 u/s
+		# (в CoF только вверх; здесь так же и вниз, иначе спуск по лестнице дёргается)
+		_step_offset = move_toward(_step_offset, 0.0, step_view_speed * U * delta)
+		_step_offset_vel = 0.0
+	else:
+		# пружина с критическим затуханием: камера плавно набирает и сбрасывает скорость, без излома
+		var w := stair_smooth
+		var steps := maxi(1, ceili(delta / 0.004))
+		var h := delta / steps
+		for i in steps:
+			_step_offset_vel += (-w * w * _step_offset - 2.0 * w * _step_offset_vel) * h
+			_step_offset += _step_offset_vel * h
 	var view_y := origin.y + head.position.y + _step_offset
 
-	# 3) покачивание в ритм шагов: фаза идёт со скоростью шагов (2 шага = период)
 	var hspeed := Vector2(_vel_u.x, _vel_u.z).length()
-	var moving := is_on_floor() and hspeed > 10.0 and not _is_fallen()
+	if cof_camera:
+		view_y += _calc_bob(delta, hspeed) * bob_scale * U
+
+	# 3) покачивание в ритм шагов: фаза идёт со скоростью шагов (2 шага = период)
+	var moving := is_on_floor() and hspeed > 10.0 and not _is_fallen() and not cof_camera
 	var step_s := (sprint_step_ms if sprinting else (exhausted_step_ms if exhausted else walk_step_ms)) / 1000.0 / _cadence()
 	if ducking:
 		step_s += 0.1
@@ -899,3 +931,21 @@ func _process(delta: float) -> void:
 
 	var fov_target := _base_fov + (sprint_fov_add if sprinting else 0.0)
 	camera.fov = lerpf(camera.fov, fov_target, 1.0 - exp(-5.0 * delta))
+
+
+## V_CalcBob (view.cpp): качание головы вверх-вниз, в u.
+## Треть качания — постоянный подъём, остальное — синус по циклу cl_bobcycle.
+## В воздухе (и когда лежим) значение замирает — как в CoF при onground == -1.
+func _calc_bob(delta: float, hspeed: float) -> float:
+	if not is_on_floor() or _is_fallen():
+		return _bob
+	_bob_time += delta
+	var cycle := fmod(_bob_time, cl_bobcycle) / cl_bobcycle
+	if cycle < cl_bobup:
+		cycle = PI * cycle / cl_bobup
+	else:
+		cycle = PI + PI * (cycle - cl_bobup) / (1.0 - cl_bobup)
+	var b := hspeed * cl_bob
+	b = b * 0.3 + b * 0.7 * sin(cycle)
+	_bob = clampf(b, -7.0, 4.0)
+	return _bob
