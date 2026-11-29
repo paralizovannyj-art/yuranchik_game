@@ -4,7 +4,8 @@ extends Node3D
 ## настройки). Вешается на Camera3D игрока. Два режима, управление вызывает игрок:
 ##   take_menu()   — Tab: телефон в режиме экрана — поза CoF без фонарика (idle_sms, ближе),
 ##                   открыто меню, мир за ним размыт; клавиши идут в ui_input(). Ещё раз Tab (или Esc) — убрать.
-##   take_flash()  — F: телефон в режиме фонарика — поза CoF с фонариком (idle_flash, дальше). Ещё раз F — убрать.
+##   take_flash()  — F: телефон в режиме фонарика — поза CoF с фонариком (idle_flash, дальше). Достаётся как экран (draw_sms),
+##                   а потом включается той же анимацией, что F из меню (smstoflash). Ещё раз F — убрать.
 ##   Если телефон уже в руке в другом режиме — он переключается анимацией CoF (smstoflash / flashtosms).
 ##   secondary()   — удар кулаком с телефоном (sms_punch / flash_punch), ПКМ, когда меню закрыто
 ##   receive_sms(from, text) — пришло СМС: вибрация, «посмотреть» (sms_looksms)
@@ -38,6 +39,7 @@ var flash_mode := false  # m_iMobileFlashMode
 var ui_open := false  # открыто меню, клавиши идут в него
 var screen: PhoneScreen
 var _busy_until := 0.0
+var _flash_after_draw := false  # F из кармана: после draw_sms сразу smstoflash
 var _sounds := {}
 var _screen_vp: SubViewport
 var _attrs: CameraAttributesPractical
@@ -87,8 +89,11 @@ func take_flash() -> void:
 	if busy():
 		return
 	if not out:
-		flash_mode = true
+		# Достаём в режиме экрана, а потом — та же анимация включения фонарика, что и F из меню.
+		flash_mode = false
 		_draw()
+		_flash_after_draw = true
+		_busy_until = _now() + anim.get_animation("draw_sms").length + 0.1
 	elif flash_mode and not ui_open:
 		_holster()
 	else:  # в руке меню — опустить и включить фонарик
@@ -107,6 +112,7 @@ func _draw() -> void:
 
 
 func _holster() -> void:
+	_flash_after_draw = false
 	_close_menu()
 	_play("holster_flash" if flash_mode else "holster_sms")
 	_busy_until = _now() + 0.5
@@ -260,6 +266,11 @@ func _on_anim_finished(name: StringName) -> void:
 			model.visible = false
 			_screen_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
+	if name == &"draw_sms" and _flash_after_draw:
+		_flash_after_draw = false
+		if out and not ui_open:
+			_switch(true)
+			return
 	if out:
 		_play("idle_flash" if flash_mode else "idle_sms")
 
