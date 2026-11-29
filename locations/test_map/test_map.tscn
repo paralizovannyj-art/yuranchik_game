@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://cqa12rsq16drl" path="res://props/kamaz/kamaz_container.png" id="16_5flgk"]
 [ext_resource type="Texture2D" uid="uid://d3r238rplw34j" path="res://props/kamaz/kamaz_container_in.png" id="17_luxfq"]
 [ext_resource type="Script" uid="uid://bnpg3mn8ox65b" path="res://locations/test_map/test_player.gd" id="18_2d1oc"]
+[ext_resource type="PackedScene" path="res://props/phone/phone_viewmodel.tscn" id="19_phone"]
 
 [sub_resource type="Environment" id="Environment_yv76w"]
 background_mode = 1
@@ -30087,6 +30088,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 [node name="Camera3D" type="Camera3D" parent="Player/Head" unique_id=354172428]
 current = true
 fov = 70.0
+
+[node name="Phone" parent="Player/Head/Camera3D" instance=ExtResource("19_phone")]
 
 [node name="Flashlight" type="SpotLight3D" parent="Player/Head" unique_id=217729057]
 visible = false
