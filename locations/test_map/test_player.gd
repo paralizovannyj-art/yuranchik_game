@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 	if _is_fallen():
 		state = "упал"
 	hud.text = "Тестовая карта   WASD ходьба · Shift спринт · Ctrl/C присесть · Пробел прыжок · Alt+направление рывок · F фонарик · L день/ночь · R старт\n" \
-		+ "x %.1f  y %.2f  z %.1f   скорость %.2f м/с   %s%s\n" % [p.x, p.y, p.z, Vector2(velocity.x, velocity.z).length(), state, "  · лестница" if on_stairs else ""] \
+		+ "x %.1f  y %.2f  z %.1f   скорость %.2f м/с   %s%s   пол: %s\n" % [p.x, p.y, p.z, Vector2(velocity.x, velocity.z).length(), state, "  · лестница" if on_stairs else "", _surface()] \
 		+ "выносливость %d   здоровье %d%s   %s" % [int(stamina), int(health), "  · хромает" if is_low_health() else "", "ночь" if _night else "сумерки"]
 
 
