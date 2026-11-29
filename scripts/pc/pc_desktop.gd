@@ -6,14 +6,12 @@
 class_name PcDesktop
 extends Control
 
-signal sound(name: String)         ## звук Windows (pc_seat играет его из колонок компа)
 signal shut_down                   ## «Завершение работы» — комп гаснет
 
 const WALLPAPER: Texture2D = preload("res://assets/pc/win7/wallpaper.jpg")
 const CELL := Vector2(76, 86)      ## клетка значка на рабочем столе
 
 var fs := W7Fs.new()
-var speakers: Node                 ## колонки компа (PcSpeakers, ставит pc_seat)
 var cursor: Control                ## PcCursor (его создаёт pc_seat)
 var booted := false
 var _icons: Control
@@ -117,7 +115,6 @@ func boot() -> void:
 	if cursor:
 		cursor.visible = true
 	await get_tree().create_timer(1.2).timeout
-	play("logon")
 	await get_tree().create_timer(1.6).timeout
 	_boot.show_mode("black")
 	await get_tree().create_timer(0.35).timeout
@@ -137,7 +134,6 @@ func shutdown(reboot := false) -> void:
 		w.queue_free()
 	_active = null
 	_boot.show_mode("welcome", "Завершение работы")
-	play("shutdown")
 	await get_tree().create_timer(2.6).timeout
 	_boot.show_mode("black")
 	await get_tree().create_timer(0.6).timeout
@@ -145,10 +141,6 @@ func shutdown(reboot := false) -> void:
 		boot()
 	else:
 		shut_down.emit()
-
-
-func play(name: String) -> void:
-	sound.emit(name)
 
 
 ## Курсор «занят» (стрелка с кольцом) на t секунд — как при запуске программ.
@@ -308,7 +300,6 @@ func launch(app: String, arg: Variant = null) -> W7Window:
 
 
 func _open_explorer(target: Dictionary) -> W7Window:
-	play("nav")
 	var ex := W7Explorer.new()
 	ex.setup(self, target)
 	var w := W7Window.new().setup(target["name"], target["icon"], Vector2(780, 540), ex)
@@ -361,9 +352,6 @@ func message(title: String, text: String, icon := "", buttons: Array = ["ОК"],
 	w.has_max = false
 	mb.window = w
 	add_window(w, parent.app_id if parent else "explorer", parent)
-	match icon:
-		"error": play("critical")
-		"warning": play("exclamation")
 
 
 func open_dialog(client: Control, title: String, sz: Vector2, parent: W7Window) -> void:
@@ -451,7 +439,6 @@ func _input(event: InputEvent) -> void:
 				if d.modal_for == w:
 					activate(w)
 					d.flash()
-					play("default")
 					get_viewport().set_input_as_handled()
 					return
 			if w != _active:
@@ -692,7 +679,6 @@ func _ask_empty_bin() -> void:
 	var cnt := (fs.recycle["children"] as Array).size()
 	var done := func(b: String) -> void:
 		if b == "Да":
-			play("recycle")
 			fs.empty_recycle()
 	message("Удаление нескольких элементов" if cnt > 1 else "Удаление файла",
 			"Вы действительно хотите безвозвратно удалить эти объекты (%d)?" % cnt if cnt > 1

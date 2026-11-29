@@ -160,10 +160,6 @@ size = Vector3(0.2, 2.2, 1.1)
 
 [node name="ApartmentLevel" type="Node3D" unique_id=698876280]
 script = ExtResource("lvl")
-ambience_sound = "amb_room"
-ambience_db = -16.0
-step_sound = "step_floor"
-step_variants = 3
 near_sight_energy = 0.17
 near_sight_range = 3.2
 allow_run = false

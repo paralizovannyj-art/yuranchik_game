@@ -164,7 +164,6 @@ func _dir(event: InputEvent, d: String) -> bool:
 
 func _move(d: Vector2i) -> void:
 	cursor = Vector2i(clampi(cursor.x + d.x, 0, Game.GRID.x - 1), clampi(cursor.y + d.y, 0, Game.GRID.y - 1))
-	Game.sfx("ui_move", null, -8.0)
 	_refresh()
 
 
@@ -180,15 +179,11 @@ func _accept() -> void:
 				Game.inventory.remove_at(i)
 				break
 		cursor = e["pos"]
-		Game.sfx("ui_select", null, -6.0)
 	elif Game.fits(Game.entry_size(held), cursor):
 		held["pos"] = cursor
 		Game.inventory.append(held)
 		held = {}
-		Game.sfx("pickup", null, -6.0)
 		Game.inventory_changed.emit()
-	else:
-		Game.sfx("ui_error", null, -6.0)
 	_refresh()
 
 
@@ -202,10 +197,8 @@ func _rotate() -> void:
 		e["rot"] = not e["rot"]
 		if not Game.fits(Game.entry_size(e), e["pos"], e):
 			e["rot"] = not e["rot"]
-			Game.sfx("ui_error", null, -6.0)
 			_note.text = "Нет места, чтобы повернуть. Возьми предмет (E) и поверни в руке."
 			return
-	Game.sfx("ui_move", null, -6.0)
 	_refresh()
 
 
@@ -224,12 +217,10 @@ func _drop() -> void:
 	var d: Dictionary = Game.ITEMS[e["id"]]
 	if d.has("fixed") or d.has("key"):
 		_note.text = "Это выбрасывать нельзя."
-		Game.sfx("ui_error", null, -6.0)
 		return
 	if held.is_empty():
 		Game.remove_entry(e)
 	held = {}                                    # предметов на земле больше нет — выброшенное просто пропадает
-	Game.sfx("pickup", null, -6.0, 0.2)
 	Game.inventory_changed.emit()
 	_refresh()
 

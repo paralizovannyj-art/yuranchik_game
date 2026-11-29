@@ -20,7 +20,6 @@ extends Interactable
 @export var handle_angle := 90.0                 ## поворот ручки: вниз → вбок
 @export var open_time := 1.6                     ## сколько секунд створка уходит в комнату
 @export var close_time := 0.9
-@export var street_db := -3.0                    ## громкость улицы в открытое окно
 @export var cold_radius := 3.2                   ## м — ближе к открытому окну пар изо рта виден
 @export var open_prompt := "Открыть окно"
 @export var close_prompt := "Закрыть окно"
@@ -44,7 +43,6 @@ var _handle: Node3D
 var _body: AnimatableBody3D
 var _busy := false
 var _opened_once := false
-var _street: AudioStreamPlayer3D
 var _snow: GPUParticles3D
 var _breath: Node
 var _breath_pauses: PackedFloat32Array
@@ -71,14 +69,6 @@ func _ready() -> void:
 	if _snow:
 		_snow.emitting = false
 	_make_body()
-	_street = AudioStreamPlayer3D.new()
-	_street.stream = Game.stream("amb_window")
-	_street.volume_db = -60.0
-	_street.unit_size = 3.0
-	_street.max_distance = 30.0
-	_street.attenuation_filter_cutoff_hz = 9000.0
-	_street.finished.connect(_street.play)          # петля, даже если в файле она не размечена
-	add_child(_street)
 	prompt = open_prompt
 	interacted.connect(_on_interacted)
 	_spot = get_node_or_null(spot_path) as Node3D
@@ -232,29 +222,20 @@ func _crossed(key: String, t: float, nt: float, dir: float) -> bool:
 	return m >= 0.0 and (m - t) * dir > 0.0 and (m - nt) * dir <= 0.0
 
 
-## Звуки и состояние на метках клипа. Открывает: ручка пошла — лязг, створка отлипла — «чпок», улица, снег.
-## Закрывает (назад): створка села на уплотнитель — глухой «пух», улица стихает; ручка пошла вниз — лязг.
+## Состояние на метках клипа: створка отлипла — окно открыто, идёт снег; села на место — закрыто.
 func _cues(t: float, nt: float, dir: float) -> void:
 	if dir > 0.0:
-		if _crossed("turn0", t, nt, dir):
-			Game.sfx("window_handle", global_position, -2.0, 0.04)
 		if _crossed("pop", t, nt, dir):
 			is_open = true
 			prompt = close_prompt
-			Game.sfx("window_open", global_position, 0.0, 0.03)
-			_street_fade(street_db, 2.2)
 			if _snow:
 				_snow.emitting = true
 	else:
 		if _crossed("pop", t, nt, dir):
 			is_open = false
 			prompt = open_prompt
-			Game.sfx("window_close", global_position, 0.0, 0.03)
-			_street_fade(-60.0, 0.35)
 			if _snow:
 				_snow.emitting = false
-		if _crossed("turn1", t, nt, dir):
-			Game.sfx("window_handle", global_position, -4.0, 0.04)
 
 
 ## Углы взгляда (поворот, наклон) из глаз игрока на точку в мире.
@@ -278,14 +259,11 @@ func _open(player: Player) -> void:
 	if player:
 		player.busy(0.6, "Interact")
 	# ручка: вниз → вбок, лязг цапф
-	Game.sfx("window_handle", global_position, -2.0, 0.04)
 	var tw := create_tween()
 	tw.tween_property(_handle, "rotation:x", deg_to_rad(handle_angle), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_interval(0.12)
 	# створка прилипла к резинке: короткий рывок — «чпок» — и тут же уходит в комнату, в конце чуть дышит на петлях
 	tw.tween_callback(func() -> void:
-		Game.sfx("window_open", global_position, 0.0, 0.03)
-		_street_fade(street_db, 2.2)
 		if _snow:
 			_snow.emitting = true)
 	tw.tween_property(_sash, "rotation:y", deg_to_rad(4.0), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -307,22 +285,11 @@ func _close(player: Player) -> void:
 	tw.tween_property(_sash, "rotation:y", 0.0, close_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	# створка села на уплотнитель: глухой «пух», улица отрезана; в звуке через 0.38 с — ручка вниз
 	tw.tween_callback(func() -> void:
-		Game.sfx("window_close", global_position, 0.0, 0.03)
-		_street_fade(-60.0, 0.35)
 		if _snow:
 			_snow.emitting = false)
 	tw.tween_interval(0.3)
 	tw.tween_property(_handle, "rotation:x", 0.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func() -> void: _busy = false)
-
-
-func _street_fade(db: float, time: float) -> void:
-	if db > -60.0 and not _street.playing:
-		_street.play()
-	var tw := create_tween()
-	tw.tween_property(_street, "volume_db", db, time)
-	if db <= -60.0:
-		tw.tween_callback(_street.stop)
 
 
 ## У открытого окна холодно: пар изо рта снова виден и идёт чаще. Отошёл или закрыл — снова тепло, как было.
@@ -358,7 +325,6 @@ func _exhale_soon() -> void:
 	b.call("_set_brightness")
 	b.restart()
 	b.emitting = true
-	Game.sfx_rand("player_breath", 3, null, float(b.get("sound_db")))
 	await get_tree().create_timer(float(b.get("exhale_duration"))).timeout
 	if is_instance_valid(b):
 		b.emitting = false

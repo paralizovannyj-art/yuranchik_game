@@ -5,7 +5,6 @@ extends GPUParticles3D
 
 @export var exhale_duration: float = 0.5
 @export var pause_choices: PackedFloat32Array = [10.0, 15.0, 20.0]  ## секунды между выдохами, берётся случайная
-@export var sound_db := -14.0          ## громкость выдоха (тихо — это фон, а не событие)
 @export var warm := false              ## в тепле (квартира): пара не видно, выдох не слышно
 ## Пар сам не светится: в темноте его почти не видно (как в жизни).
 ## Материал без освещения, поэтому яркость задаётся тут.
@@ -29,7 +28,6 @@ func breathe_loop() -> void:
 		_set_brightness()
 		restart()
 		emitting = true
-		Game.sfx_rand("player_breath", 3, null, sound_db)
 		await get_tree().create_timer(exhale_duration).timeout
 		emitting = false
 

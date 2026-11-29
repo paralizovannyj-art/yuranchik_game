@@ -88,7 +88,6 @@ static func _ray_box(o: Vector3, d: Vector3, bb: AABB) -> float:
 
 func interact(player: Player) -> void:
 	if need_item != "" and not Game.has_item(need_item):
-		Game.sfx("door_locked", global_position)
 		Game.say(locked_text)
 		locked.emit(player)
 		return

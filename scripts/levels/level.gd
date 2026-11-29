@@ -4,10 +4,6 @@ class_name Level
 extends Node3D
 
 @export_group("Уровень")
-@export var ambience_sound := "amb_wind"
-@export var ambience_db := -12.0
-@export var step_sound := "step_snow"   ## звук шагов Юрчика на этом уровне
-@export var step_variants := 4
 ## Темнота по всей игре как в жизни (правило автора, 2026-11-24): общий свет (ambient) почти ноль, поэтому
 ## вдали темно, а горящие лампы и окна и освещённое ими видно с любого расстояния (LightBudget, lit_fog).
 ## Физика света 1:1: все лампы затухают как 1/d² (attenuation 2.0), радиус с запасом — свет не обрывается краем.
@@ -33,14 +29,11 @@ func _ready() -> void:
 	hud.player = player
 	add_child(hud)
 	if player:
-		player.step_sound = step_sound
-		player.step_variants = step_variants
 		player.can_run = allow_run
 	hud.bag_enabled = allow_bag
 	Game.in_game = true
 	Game.save_checkpoint(scene_file_path)
 	Game.health_changed.emit()
-	Game.ambience(ambience_sound, ambience_db)
 	if near_sight_energy > 0.0:
 		set_near_sight(near_sight_energy)
 	if bake_navigation:

@@ -14,7 +14,6 @@ var _last_cam_pos := Vector3.INF
 
 
 func _start() -> void:
-	Game.music("mus_drone", -20.0)
 	Game.set_objective("Перейти пути по мосту и спуститься к полю")
 	await after(2.0)
 	Game.say("Восточный мост. Метёт так, что дальше пары пролётов ничего не видно.")

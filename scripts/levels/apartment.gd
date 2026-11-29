@@ -37,8 +37,6 @@ func _start() -> void:
 	_setup_room_light()
 	_setup_hall_light()
 	_set_warm()
-	Game.music("", 0.0, 0.5)
-	Game.ambience("amb_room", -14.0)
 	Game.set_objective("Включить комп")
 	pc_use.enabled = true
 	if Game.flags.get("start_in_room", false):  # отладка (F9 / пункт меню): сразу в комнате у стола
@@ -122,7 +120,6 @@ func _toggle_light(p: Player) -> void:
 	light_use.prompt = "Выключить свет" if _light_on else "Включить свет"
 	p.busy(0.35, "Interact")
 	await after(0.12)
-	Game.sfx("light_switch", light_use.global_position, -2.0, 0.05)
 	_set_key(_light_on, true)
 	if _light_on:
 		await _light_up()
@@ -141,7 +138,6 @@ func _light_up() -> void:
 	room_light.visible = true
 	await after(0.06)
 	if not _flickered or randf() < 0.35:
-		Game.sfx("bulb_flicker", room_light.global_position, -6.0, 0.03)
 		for step: Vector2 in [Vector2(0.75, 0.05), Vector2(0.0, 0.08), Vector2(0.4, 0.04), Vector2(0.0, 0.07),
 				Vector2(0.95, 0.03), Vector2(0.12, 0.09)]:
 			_set_bulbs(step.x)
@@ -206,7 +202,6 @@ func _toggle_hall(p: Player) -> void:
 	hall_use.prompt = "Выключить свет" if _hall_on else "Включить свет"
 	p.busy(0.35, "Interact")
 	await after(0.12)
-	Game.sfx("light_switch", hall_use.global_position, -2.0, 0.05)
 	if _hall_key:
 		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(_hall_key, "rotation:z", deg_to_rad(-8.0 if _hall_on else 8.0), 0.09)
 	if _hall_on:

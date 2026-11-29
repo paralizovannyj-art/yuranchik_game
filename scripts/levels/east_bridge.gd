@@ -19,7 +19,6 @@ func _start() -> void:
 		var env := we.environment.duplicate() as Environment
 		env.sky = sky_override
 		we.environment = env
-	Game.music("mus_drone", -18.0)
 	Game.set_objective("Перейти пути по мосту и спуститься к полю")
 	await after(2.0)
 	Game.say("Восточный мост. Внизу составы, гудят провода. За станцией — поле и огоньки села.")
