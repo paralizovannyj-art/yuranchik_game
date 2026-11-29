@@ -24,7 +24,7 @@ class_name CoFPlayer
 ##  • «пружинная» тряска камеры CoF (damping 9, spring 65): от каждого шага,
 ##    приземления, рывка, падения;
 ##  • шаги по таймеру CoF: 375 мс шаг, 300 спринт, 410 без сил, +100 присев;
-##    звук по поверхности, ползком — шорох одежды;
+##    звук по поверхности;
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
 ##  • наклон при стрейфе (rollangle 2);
 ##  • качание головы CoF (V_CalcBob: cl_bob 0.01, cl_bobcycle 0.8, cl_bobup 0.5);
@@ -234,7 +234,7 @@ func _make_player() -> AudioStreamPlayer:
 
 func _load_sounds() -> void:
 	var base := "res://sounds/player/"
-	for s: String in SURFACES + ["crawl"]:
+	for s: String in SURFACES:
 		_sounds[s] = _load_group(base + "footsteps/" + s + "%d.wav", 1, 4)
 	_sounds["sprint_breathe"] = _load_group(base + "sprint/sprint_breathe%d.wav", 1, 5)
 	_sounds["out_of_breath"] = [load(base + "vocal/player_out_of_breath.wav")]
@@ -904,8 +904,6 @@ func _play_step(fvol: float) -> void:
 		view_punch(-3.0 * step_punch_scale, 1.0 * step_punch_scale * side, roll, true)
 	else:
 		view_punch(-0.75 * step_punch_scale, 0.5 * step_punch_scale * side, roll, true)
-	if ducking:
-		play("crawl", 0.7)
 	play(_surface(), fvol, 100, "body")
 
 
