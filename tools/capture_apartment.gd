@@ -2,7 +2,7 @@
 ## Девять точек (прихожая от входной двери и к выходу, коридор, комната от двери, диван с Хьюгой, стол с компом,
 ## дверь комнаты, окно, игровое кресло),
 ## в двух режимах: «lit» — свет в прихожей и люстра в комнате включены, «dark» — свет квартиры выключен,
-## светит только фонарик (как у игрока: яркое пятно 16° + рассеянный ореол 42°).
+## светит только съёмочный фонарь у камеры (яркое пятно 16° + рассеянный ореол 42°).
 ## Запуск (окно нужно — снимки берутся с экрана):
 ##   Godot.exe --path . --resolution 1280x720 --script res://tools/capture_apartment.gd -- <папка> [префикс]
 ##   «Слабый ПК»: добавить --rendering-driver opengl3 --rendering-method gl_compatibility
@@ -64,14 +64,11 @@ func _run() -> void:
 	await _wait(10)
 	var pl := level.get_node_or_null("Player")
 	if pl:
-		var fl := pl.find_child("Flashlight", true, false) as Light3D
-		if fl:
-			fl.visible = false
 		pl.process_mode = Node.PROCESS_MODE_DISABLED
 	cam = Camera3D.new()
 	cam.fov = 75.0
 	level.add_child(cam)
-	torch = SpotLight3D.new()                      # как Flashlight в player.tscn
+	torch = SpotLight3D.new()                      # съёмочный фонарь (у Юрчика фонарика больше нет)
 	torch.light_color = Color(1, 0.93, 0.8)
 	torch.light_energy = 26.8
 	torch.shadow_enabled = true
@@ -81,8 +78,9 @@ func _run() -> void:
 	torch.spot_angle_attenuation = 1.0
 	torch.position = Vector3(0.18, -0.22, -0.05)
 	cam.add_child(torch)
-	var spill := SpotLight3D.new()                 # рассеянный ореол, как Spill в player.tscn
-	spill.set_script(load("res://scripts/player/flashlight_spill.gd"))
+	var spill := SpotLight3D.new()                 # рассеянный ореол
+	spill.light_color = torch.light_color
+	spill.light_energy = 5.9
 	spill.shadow_enabled = true
 	spill.spot_range = 28.8
 	spill.spot_attenuation = 2.0

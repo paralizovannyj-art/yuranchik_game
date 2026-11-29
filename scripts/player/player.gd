@@ -4,11 +4,7 @@
 ## - WASD / левый стик — шаг и стрейф относительно взгляда. Скорость идёт к цели по прямой,
 ##   без дуг и разворотов: вперёд → назад — просто остановился и пошёл назад.
 ## - Shift / B — бег вперёд (тратит выносливость), разгоняется до бега за долю секунды.
-## - ПКМ / LT — замах: камера приближается, медленная ходьба.
-## - ЛКМ / RT — удар молотком. С замахом (ПКМ) — сильный: целься выше — в голову, ниже — по ногам.
-## - Q / крестовина влево — убрать молоток в сумку или достать. Без молотка ЛКМ — удар кулаком (слабее).
-## - G / RB — бросить бутылку или кирпич. E / A — подобрать, открыть.
-## - F / Y — фонарик.
+## - ЛКМ / RT — удар кулаком (джеб, кросс по очереди). E / A — открыть, нажать.
 ## - Пробел / X — прыжок (немного выносливости). Ctrl — присесть, пока держишь; C / R3 — присесть/встать.
 ##   Вприсядку медленно и тихо: шаги не слышат враги. Под низким потолком не встанет.
 ## - V — полёт сквозь стены, как noclip в GMod (только при запуске из редактора / debug-сборке):
@@ -18,12 +14,12 @@ extends CharacterBody3D
 
 signal died
 
-enum State { NORMAL, AIM, ATTACK, HURT, THROW, BUSY, DEAD }
+enum State { NORMAL, ATTACK, HURT, BUSY, DEAD }
 
 @export_group("Движение")
 @export var walk_speed := 1.7         ## под клип ходьбы: быстрее — ноги начинают семенить/скользить
 @export var sprint_speed := 4.6
-@export var aim_walk_speed := 1.2
+@export var slow_walk_speed := 1.2    ## с телефоном в руке
 @export var back_factor := 0.75        ## назад медленнее
 @export var strafe_factor := 0.85      ## вбок чуть медленнее
 @export var move_response := 12.0      ## отклик шага: больше — резче разгон и смена направления
@@ -56,7 +52,6 @@ enum State { NORMAL, AIM, ATTACK, HURT, THROW, BUSY, DEAD }
 @export var eye_follow := 18.0         ## как быстро камера догоняет героя по высоте (ступеньки)
 @export var normal_fov := 72.0
 @export var sprint_fov_add := 5.0
-@export var aim_fov := 58.0
 @export var head_bob := 0.03
 @export var strafe_roll := 0.008       ## крен камеры при шаге вбок
 @export var head_forward := 0.14       ## м — камера чуть впереди кости головы, чтобы плечи и спина оставались сзади
@@ -68,8 +63,6 @@ enum State { NORMAL, AIM, ATTACK, HURT, THROW, BUSY, DEAD }
 @export_group("Выносливость")
 @export var max_stamina := 100.0
 @export var sprint_cost := 8.0         ## в секунду (полной полоски хватает на ~12 с бега)
-@export var attack_cost := 9.0
-@export var heavy_attack_cost := 16.0
 @export var stamina_regen := 30.0      ## в секунду
 @export var stamina_delay := 0.6       ## пауза перед восстановлением
 @export var recover_level := 25.0      ## выдохся — не побежит, пока не накопит столько
@@ -78,15 +71,11 @@ enum State { NORMAL, AIM, ATTACK, HURT, THROW, BUSY, DEAD }
 @export var attack_time := 0.83        ## берётся из длины клипа удара, если он есть
 @export var attack_lunge := 1.2
 @export var lunge_window := Vector2(0.5, 0.72)  ## доля удара, когда герой подаётся вперёд
-@export var hit_moment := 0.64         ## доля удара, когда молоток «прилетает»
-@export var attack_reach := 1.75       ## м
+@export var hit_moment := 0.64         ## доля удара, когда кулак «прилетает»
 @export var attack_arc := 62.0         ## градусов в каждую сторону
-@export var light_damage := 1.0
-@export var heavy_damage := 2.0
-@export var punch_damage := 0.4        ## кулаком, когда молоток в сумке
+@export var punch_damage := 0.4
 @export var punch_reach := 1.2         ## м
 @export var punch_cost := 5.0          ## выносливость за удар кулаком
-@export var throw_speed := 15.0
 
 @export_group("Звук")
 @export var step_sound := "step_snow"
@@ -102,7 +91,7 @@ var control := true                    ## false — игрок не управл
 var focus: Interactable                ## на что сейчас можно нажать E
 var noclip := false                    ## (отладка) летит сквозь стены — V
 var can_run := true                    ## уровень может запретить бег (пролог в квартире — Level.allow_run)
-var phone_up := false                  ## телефон в руке (phone.gd): только шаг, без ударов, бега и бросков
+var phone_up := false                  ## телефон в руке (phone.gd): только шаг, без ударов и бега
 ## Сидит в кресле (pc_seat.gd): не ходит, капсула выключена, позу ведёт клип посадки. Камера — из головы,
 ## а при seat_view_blend > 0 плавно уходит к seat_view (вид на монитор) с углом обзора seat_view_fov.
 ## Поворот тела на это время — seat_yaw (камера смотрит отдельно, её ведёт pc_seat.gd через look_at_angles),
@@ -113,7 +102,6 @@ var seat_walk := 0.0
 var seat_view := Transform3D.IDENTITY
 var seat_view_blend := 0.0
 var seat_view_fov := 40.0
-var _flash_before_seat := false
 ## Сидит и смотрит вокруг (pc_seat.gd, SEATED_LOOK): мышь и стик крутят голову в пределах от монитора,
 ## прицел и E работают — но только на то, до чего дотянется рука (seat_reach по лучу от глаз).
 var seat_look := false
@@ -125,10 +113,8 @@ var seat_reach := 1.1
 var _yaw_target := 0.0
 var _pitch_target := -0.12
 var _timer := 0.0
-var _aim_blend := 0.0
 var _sprint_blend := 0.0
 var _attack_buffer := 0.0
-var _throw_buffer := 0.0
 var _prev_yaw := 0.0
 var _yaw_rate := 0.0
 var _prev_speed := 0.0
@@ -143,21 +129,13 @@ var _glide_pending := false
 var _skel: Skeleton3D
 var _head_bone := -1
 var _stam_cd := 0.0
-var _attack_heavy := false
 var _hit_done := false
 var _invuln := 0.0
 var _knock := Vector3.ZERO
 var _shake := 0.0
-var _throw_id := ""
-var _thrown := false
 var _last_step := 0
 var _sprinting := false
 var _run := 0.0                        ## 0 — шаг, 1 — полный бег
-var armed := false                     ## молоток в руке (false — убран в сумку или ещё не найден)
-var _hammer: Node3D
-var _phone_up := false
-var _swap_at := -1.0                   ## когда в BUSY убрать/достать молоток (по _timer); < 0 — не трогаем
-var _punch := false                    ## текущий удар — кулаком
 var _punch_alt := false                ## следующий удар кулаком — второй рукой (Punch2)
 var crouching := false                 ## сидит (капсула низкая)
 var _crouch_toggle := false            ## присед по C / R3 (Ctrl — пока держишь)
@@ -182,19 +160,14 @@ var cam_clip_enabled := true          ## отладка: false — камера 
 @onready var model: Node3D = $Model
 @onready var cam_pivot: Node3D = $CamPivot
 @onready var camera: Camera3D = $CamPivot/Camera
-@onready var flashlight: SpotLight3D = $CamPivot/Camera/Flashlight
 @onready var collision: CollisionShape3D = $Collision
 
-## Слой отрисовки тела героя. Фонарик в голове не отбрасывает от него тень (shadow_caster_mask
-## в player.tscn), иначе тень от собственных плеч и рук падала бы прямо перед глазами.
+## Слой отрисовки тела героя.
 const BODY_LAYER := 1 << 19
-## Во что упирается камера: мир (статика, двери, ящики). Враги (4), брошенные предметы (32),
-## триггеры Area3D и само тело — нет: иначе камера дёргалась бы при броске.
+## Во что упирается камера: мир (статика, двери, ящики). Враги (4), триггеры Area3D и само тело — нет.
 const CAM_CLIP_MASK := 1
 ## Кости, которые камера не должна видеть: иначе голова изнутри закрывает обзор.
 const HIDDEN_BONES := ["ValveBiped.Bip01_Head1"]
-const DRAW_TIME := 0.35
-const ATTACK_CLIP := "Melee2Attack"      ## удар молотком (клип библиотеки GMod)
 
 
 func _ready() -> void:
@@ -224,9 +197,6 @@ func _ready() -> void:
 	if sk.size() > 0:
 		_skel = sk[0] as Skeleton3D
 		_head_bone = _skel.find_bone("ValveBiped.Bip01_Head1")
-		_setup_hammer()
-	Game.item_picked.connect(_on_item_picked)
-	refresh_tools()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -280,17 +250,12 @@ func is_dead() -> bool:
 	return state == State.DEAD
 
 
-func is_aiming() -> bool:
-	return state == State.AIM or (state == State.ATTACK and _attack_heavy)
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var s := mouse_sensitivity * (0.65 if state == State.AIM else 1.0)
-		_turn(-event.relative.x * s, -event.relative.y * s)
+		_turn(-event.relative.x * mouse_sensitivity, -event.relative.y * mouse_sensitivity)
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
 			and (event.physical_keycode == KEY_V or event.keycode == KEY_V) and state != State.DEAD:
 		set_noclip(not noclip)
@@ -302,27 +267,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not control or state == State.DEAD or phone_up:
 		return
-	if event.is_action_pressed("holster") and (state == State.NORMAL or state == State.AIM):
-		_toggle_hammer()
 	if event.is_action_pressed("attack"):
 		_attack_buffer = 0.2
-	if event.is_action_pressed("throw"):
-		_throw_buffer = 0.2
 	if event.is_action_pressed("jump"):
 		_jump_buffer = 0.15
 	if event.is_action_pressed("crouch_toggle"):
 		_crouch_toggle = not _crouch_toggle
-	if event.is_action_pressed("flashlight") and Game.has_item("flashlight"):
-		flashlight.visible = not flashlight.visible
-		Game.sfx("click", null, -6.0)
 	if event.is_action_pressed("interact"):
-		if focus and (state == State.NORMAL or state == State.AIM):
+		if focus and state == State.NORMAL:
 			focus.interact(self)
 
 
 func _physics_process(delta: float) -> void:
 	_attack_buffer = maxf(_attack_buffer - delta, 0.0)
-	_throw_buffer = maxf(_throw_buffer - delta, 0.0)
 	_invuln = maxf(_invuln - delta, 0.0)
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
 	_coyote = 0.12 if is_on_floor() else maxf(_coyote - delta, 0.0)
@@ -354,35 +311,18 @@ func _physics_process(delta: float) -> void:
 	_update_crouch(delta)
 	_sprinting = want_run and state == State.NORMAL and not exhausted and not crouching
 	_run = move_toward(_run, 1.0 if _sprinting else 0.0, delta * (run_ramp if _sprinting else run_ramp * 2.0))
-	var readied := control and armed and not phone_up and Input.is_action_pressed("ready_weapon")   # замах — только с молотком
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 
 	match state:
 		State.NORMAL:
 			if phone_up:
 				_attack_buffer = 0.0
-				_throw_buffer = 0.0
-				hv = _move(hv, input, aim_walk_speed, delta)
-			elif readied:
-				state = State.AIM
-			elif _attack_buffer > 0.0:
-				_attack_buffer = 0.0
-				_start_attack()
-			elif _throw_buffer > 0.0:
-				_throw_buffer = 0.0
-				_start_throw()
-			if not phone_up:
+				hv = _move(hv, input, slow_walk_speed, delta)
+			else:
+				if _attack_buffer > 0.0:
+					_attack_buffer = 0.0
+					_start_attack()
 				hv = _move(hv, input, walk_speed, delta)
-		State.AIM:
-			hv = _move(hv, input, aim_walk_speed, delta)
-			if not readied:
-				state = State.NORMAL
-			elif _attack_buffer > 0.0:
-				_attack_buffer = 0.0
-				_start_attack()
-			elif _throw_buffer > 0.0:
-				_throw_buffer = 0.0
-				_start_throw()
 		State.ATTACK:
 			_timer -= delta
 			var t := 1.0 - _timer / attack_time
@@ -393,7 +333,7 @@ func _physics_process(delta: float) -> void:
 				_hit_done = true
 				_do_hit()
 			if _timer <= 0.0:
-				state = State.AIM if readied else State.NORMAL
+				state = State.NORMAL
 		State.HURT:
 			_timer -= delta
 			_knock = _knock.move_toward(Vector3.ZERO, 9.0 * delta)
@@ -401,24 +341,10 @@ func _physics_process(delta: float) -> void:
 			move_speed = 0.0
 			if _timer <= 0.0:
 				state = State.NORMAL
-		State.THROW:
-			_timer -= delta
-			hv = _move(hv, input, aim_walk_speed * 0.6, delta)
-			if not _thrown and _timer <= 0.42:
-				_thrown = true
-				_release_throw()
-			if _timer <= 0.0:
-				state = State.NORMAL
 		State.BUSY:
 			_timer -= delta
-			if _swap_at >= 0.0:           # убрать/достать молоток: идти можно, но медленно
-				hv = _move(hv, input, aim_walk_speed, delta)
-				if _timer <= _swap_at:
-					_swap_at = -1.0
-					_place_hammer(not armed)
-			else:
-				hv = hv.move_toward(Vector3.ZERO, deceleration * 2.0 * delta)
-				move_speed = hv.length()
+			hv = hv.move_toward(Vector3.ZERO, deceleration * 2.0 * delta)
+			move_speed = hv.length()
 			if _timer <= 0.0:
 				state = State.NORMAL
 		State.DEAD:
@@ -468,8 +394,8 @@ func _physics_process(delta: float) -> void:
 
 # ----------------------------------------------------------------------------- кресло
 ## Сесть (true) / встать (false). Положение и поворот на это время задаёт pc_seat.gd.
-## Так же — любое действие, где тело и взгляд ведёт клип (окно — room_window.gd); keep_light — фонарик не гасить.
-func set_seated(on: bool, keep_light := false) -> void:
+## Так же — любое действие, где тело и взгляд ведёт клип (окно — room_window.gd).
+func set_seated(on: bool) -> void:
 	seated = on
 	control = not on
 	collision.disabled = on
@@ -477,24 +403,16 @@ func set_seated(on: bool, keep_light := false) -> void:
 	move_speed = 0.0
 	focus = null
 	seat_walk = 0.0
-	# молоток — в сумку, пока сидит: кресло берут пустой рукой, иначе молоток торчит из спинки и мелькает в кадре
-	if armed and _hammer:
-		Game.sfx("ui_open", null, -10.0, 0.12)       # шорох сумки
-	_show_hammer()
 	if on:
 		seat_yaw = rotation.y
 		state = State.NORMAL
 		_crouch_toggle = false
 		if crouching:
 			_set_crouch(false)
-		_flash_before_seat = flashlight.visible       # фонарик в лоб монитору — блик на весь экран; гасим
-		if not keep_light:
-			flashlight.visible = false
 	else:
 		seat_look = false
 		seat_view_blend = 0.0
 		model.set("seat_time", -1.0)
-		flashlight.visible = _flash_before_seat
 
 
 ## Сидя: смотреть вокруг (true) — голова крутится от center (поворот, наклон) не дальше yaw_limit вбок
@@ -635,7 +553,7 @@ func _move(hv: Vector3, input: Vector2, base: float, delta: float) -> Vector3:
 func _try_jump() -> void:
 	if _jump_buffer <= 0.0 or _coyote <= 0.0 or _windup >= 0.0 or _recover > land_recover * 0.5:
 		return
-	if not control or phone_up or not (state == State.NORMAL or state == State.AIM):
+	if not control or phone_up or state != State.NORMAL:
 		return
 	_jump_buffer = 0.0
 	if crouching:                    # из приседа прыжок сначала поднимает на ноги
@@ -650,7 +568,7 @@ func _try_jump() -> void:
 func _update_windup(delta: float) -> void:
 	if _windup < 0.0:
 		return
-	if not control or not (state == State.NORMAL or state == State.AIM) or (not is_on_floor() and _coyote <= 0.0):
+	if not control or state != State.NORMAL or (not is_on_floor() and _coyote <= 0.0):
 		_windup = -1.0               # ударили, схватили, сорвался с края — прыжка нет
 		return
 	_windup += delta
@@ -737,25 +655,19 @@ func _update_stamina(delta: float) -> void:
 		exhausted = false
 
 
-# ----------------------------------------------------------------------------- удар молотком
+# ----------------------------------------------------------------------------- удар кулаком
 func _start_attack() -> void:
 	if stamina < 5.0:
 		return
-	_punch = not armed
-	_attack_heavy = armed and Input.is_action_pressed("ready_weapon")
-	_spend(punch_cost if _punch else (heavy_attack_cost if _attack_heavy else attack_cost))
+	_spend(punch_cost)
 	state = State.ATTACK
 	_hit_done = false
-	var clip := ATTACK_CLIP
-	if _punch:                             # кулаком — по очереди: джеб, кросс, джеб…
-		clip = "PunchB" if _punch_alt else "PunchA"
-		_punch_alt = not _punch_alt
-	model.attack_rate = 1.3 if _punch else (1.0 if _attack_heavy else 1.2)
+	var clip := "PunchB" if _punch_alt else "PunchA"   # по очереди: джеб, кросс, джеб…
+	_punch_alt = not _punch_alt
+	model.attack_rate = 1.3
 	if model.has_method("attack_length"):
 		attack_time = model.attack_length(clip)
 	_timer = attack_time
-	if _attack_heavy:
-		rotation.y = cam_yaw
 	model.play_attack(clip)
 	get_tree().create_timer(attack_time * (hit_moment - 0.2)).timeout.connect(
 		func() -> void: Game.sfx("swing", global_position + Vector3.UP * 1.4, -6.0))
@@ -771,78 +683,25 @@ func _do_hit() -> void:
 		var to := e.global_position - global_position
 		to.y = 0.0
 		var d := to.length()
-		if d > (punch_reach if _punch else attack_reach) + 0.25 or absf(e.global_position.y - global_position.y) > 1.5:
+		if d > punch_reach + 0.25 or absf(e.global_position.y - global_position.y) > 1.5:
 			continue
 		if d > 0.5 and rad_to_deg(fwd.angle_to(to)) > attack_arc:
 			continue
 		if d < best_d:
 			best = e
 			best_d = d
-	Game.emit_noise(global_position, 4.0 if _punch else 7.0)
+	Game.emit_noise(global_position, 4.0)
 	if best == null:
 		return
-	if _punch:                             # кулаком: слабо, без зон и без оглушения
-		var at := best.global_position + Vector3.UP * 1.3
-		best.take_hit(punch_damage, "body", global_position, false)
-		Game.sfx("punch", at, 0.0)
-		Game.hitstop(0.03)
-		shake(0.25)
-		return
-	var zone := _aim_zone(best) if _attack_heavy else "body"
-	var hit_h: float = {"head": 1.6, "legs": 0.5}.get(zone, 1.15)
-	var hit_at := best.global_position + Vector3.UP * hit_h
-	best.take_hit(heavy_damage if _attack_heavy else light_damage, zone, global_position, _attack_heavy)
-	Game.sfx_rand("hit", 3, hit_at, 2.0)
-	Game.fx_burst(hit_at)
-	Game.hitstop(0.08 if _attack_heavy else 0.05)
-	shake(0.7 if _attack_heavy else 0.4)
-
-
-## Куда пришёлся сильный удар — по тому, на какую высоту врага смотрит камера.
-func _aim_zone(e: Node3D) -> String:
-	var o := camera.global_position
-	var d := -camera.global_basis.z
-	var den := d.x * d.x + d.z * d.z
-	if den < 0.001:
-		return "body"
-	var t := ((e.global_position.x - o.x) * d.x + (e.global_position.z - o.z) * d.z) / den
-	var s: float = e.get("model_scale") if e.get("model_scale") != null else 1.0
-	var h := (o.y + d.y * t - e.global_position.y) / s
-	if h > 1.43:
-		return "head"
-	if h < 0.85:
-		return "legs"
-	return "body"
+	var at := best.global_position + Vector3.UP * 1.3   # кулаком: слабо, без зон и без оглушения
+	best.take_hit(punch_damage, "body", global_position, false)
+	Game.sfx("punch", at, 0.0)
+	Game.hitstop(0.03)
+	shake(0.25)
 
 
 func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
-
-
-# ----------------------------------------------------------------------------- бросок
-func _start_throw() -> void:
-	_throw_id = Game.current_throwable()
-	if _throw_id == "":
-		Game.say("Бросать нечего.")
-		return
-	state = State.THROW
-	_timer = 0.8
-	_thrown = false
-	model.play_action("Throw", true, 1.6)
-
-
-func _release_throw() -> void:
-	if not Game.remove_item(_throw_id):
-		return
-	var p := Projectile.new()
-	p.setup(_throw_id)
-	get_parent().add_child(p)
-	p.global_position = global_position + Vector3.UP * 1.55 + global_basis * Vector3(0.28, 0.0, -0.45)
-	var dir := (-camera.global_basis.z + Vector3.UP * 0.10).normalized()
-	p.linear_velocity = dir * throw_speed + Vector3(velocity.x, 0.0, velocity.z) * 0.5
-	p.angular_velocity = Vector3(randf_range(-8, 8), randf_range(-3, 3), randf_range(-8, 8))
-	p.add_collision_exception_with(self)
-	Game.sfx("throw", global_position + Vector3.UP * 1.5, -4.0)
 
 
 # ----------------------------------------------------------------------------- урон, смерть
@@ -877,69 +736,10 @@ func _die() -> void:
 	died.emit()
 
 
-# ----------------------------------------------------------------------------- молоток: в руке / в сумке
-## Молоток — предмет item_hammer, его вешает на кость кисти yurchik_anim.gd; «в сумке» — просто скрыт (он и так лежит в инвентаре).
-func _setup_hammer() -> void:
-	var nodes := model.find_children("Hammer", "Node3D", true, false)
-	if not nodes.is_empty():
-		_hammer = nodes[0] as Node3D
-
-
-## Молоток и фонарик — по тому, что лежит в сумке: на старте сюжета их нет, их находят в гараже.
-## Зовётся при появлении героя (и уровнем — после того как он выдал вещи при запуске из редактора).
-func refresh_tools() -> void:
-	armed = Game.has_item("hammer")
-	_show_hammer()
-	flashlight.visible = Game.has_item("flashlight")
-
-
-func _on_item_picked(id: String) -> void:
-	match id:
-		"hammer":
-			_place_hammer(true)                    # подобрал — сразу в руке
-			if Game.hint("hammer_found"):
-				Game.say("Молоток. ЛКМ — удар, Q — убрать в сумку.")
-		"flashlight":
-			flashlight.visible = true
-			Game.sfx("click", null, -6.0)
-			if Game.hint("flashlight_found"):
-				Game.say("Фонарик. F — включить или выключить.")
-
-
-## Телефон в правой руке (phone.gd): пока он поднят, молотка в этой руке не видно.
-func phone_hand(up: bool) -> void:
-	_phone_up = up
-	_show_hammer()
-
-
-## Молоток виден, только если он в руке: не в сумке, рука не занята телефоном и не сидит за компом.
-func _show_hammer() -> void:
-	if _hammer:
-		_hammer.visible = armed and not _phone_up and not seated
-
-## Достать (true) или убрать в сумку (false).
-func _place_hammer(in_hand: bool) -> void:
-	armed = in_hand
-	_show_hammer()
-	Game.sfx("ui_open", null, -10.0, 0.12)       # шорох сумки
-
-
-## Убрать или достать молоток: короткая пауза, на её середине он исчезает в сумке или появляется в руке.
-func _toggle_hammer() -> void:
-	if _hammer == null or state == State.DEAD or not Game.has_item("hammer"):
-		return
-	state = State.BUSY
-	_timer = DRAW_TIME
-	_swap_at = DRAW_TIME * 0.5
-
-
 ## Занять героя на время (отпирает дверь, подбирает вещь) — он останавливается и не атакует.
 func busy(duration: float, anim := "") -> void:
 	if state == State.DEAD or seated:          # в кресле позу ведёт клип посадки — не встаём и не машем
 		return
-	if _swap_at >= 0.0:                    # не дотянулись до пояса — молоток перекладываем сразу
-		_swap_at = -1.0
-		_place_hammer(not armed)
 	state = State.BUSY
 	_timer = duration
 	if anim != "":
@@ -950,7 +750,7 @@ func busy(duration: float, anim := "") -> void:
 func _update_focus() -> void:
 	focus = null
 	var sit_look := seated and seat_look
-	if not sit_look and (not control or phone_up or not (state == State.NORMAL or state == State.AIM)):
+	if not sit_look and (not control or phone_up or state != State.NORMAL):
 		return
 	# фокус — только то, во что точно попадает луч взгляда (сама модель предмета, створка двери),
 	# в радиусе и не за стеной; если на луче несколько — ближайшее
@@ -1005,19 +805,14 @@ func _footsteps() -> void:
 
 func _anim_state() -> int:
 	match state:
-		State.AIM: return 1
 		State.ATTACK: return 2
 	return 0
 
 
 func _update_camera(delta: float) -> void:
-	var aiming := state == State.AIM or (state == State.ATTACK and _attack_heavy) or state == State.THROW
-	_aim_blend = move_toward(_aim_blend, 1.0 if aiming else 0.0, delta * 4.5)
-	var t := _aim_blend * _aim_blend * (3.0 - 2.0 * _aim_blend)
-
 	# покачивание от шагов
 	var phase: float = model.get("step_phase")
-	var bob_amt := clampf(move_speed / walk_speed, 0.0, 1.6) * head_bob * (1.0 - t * 0.7)
+	var bob_amt := clampf(move_speed / walk_speed, 0.0, 1.6) * head_bob
 	var bob := Vector3(cos(phase) * bob_amt * 0.5, -absf(sin(phase)) * bob_amt, 0.0)
 
 	# камера в голове: по горизонтали жёстко, по высоте сглаженно (ступеньки); после смерти — к полу
@@ -1051,7 +846,7 @@ func _update_camera(delta: float) -> void:
 	var down := clampf(-cam_pitch / 1.2, 0.0, 1.0)
 	var lean := Vector3(0.0, 0.0, -(_head_lead + maxf(head_forward, look_down_forward * down * down)))
 	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, _cam_roll)
-	camera.fov = lerpf(normal_fov + sprint_fov_add * _sprint_blend, aim_fov, t)
+	camera.fov = normal_fov + sprint_fov_add * _sprint_blend
 
 	# тряска от ударов — сдвиг в плоскости экрана, как h/v_offset, но входит в проверяемую позицию
 	_shake = move_toward(_shake, 0.0, delta * 2.6)

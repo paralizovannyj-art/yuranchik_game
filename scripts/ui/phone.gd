@@ -14,7 +14,7 @@ const SCALE := 1.92                              ## крупнее настоя�
 const HAND_SCALE := 1.6
 const OPEN_POS := Vector3(0.0, 0.0, -0.216)             ## телефон посередине экрана (дальше на столько же, на сколько крупнее)
 const CLOSED_POS := Vector3(0.05, -0.2, -0.12)
-## Отдельный слой: фонарик в голове (player.tscn) телефон не освещает, иначе экран засвечивается.
+## Отдельный слой телефона (свет экрана — только на руку).
 const LAYER := 1 << 18
 const OPEN_ROT := Vector3(deg_to_rad(12.0), deg_to_rad(0.0), deg_to_rad(0.0))   ## стоит ровно: только верх чуть от камеры, чтобы экран смотрел в лицо
 const CLOSED_ROT := Vector3(deg_to_rad(55.0), deg_to_rad(-8.0), deg_to_rad(-20.0))
@@ -47,7 +47,6 @@ func _ready() -> void:
 	for v: Node in find_children("*", "VisualInstance3D", true, false):
 		(v as VisualInstance3D).layers = LAYER
 	if player:
-		player.flashlight.light_cull_mask &= ~LAYER
 		var sk := player.model.find_children("*", "Skeleton3D", true, false)
 		if not sk.is_empty():
 			arm = PhoneArm.new()
@@ -106,7 +105,6 @@ func _build_model() -> void:
 				"PhBackPrint": mi.set_surface_override_material(i, bm)
 	# экран мир вокруг не освещает (голубой круг света на снегу и стенах убран по просьбе), светит только на руку
 	# руку в упор подсвечивает отдельный слабый свет экрана, иначе пальцы у экрана пересвечены
-	# (фонарик руку с телефоном тоже не освещает — см. open())
 	_hand_light = OmniLight3D.new()
 	_hand_light.light_color = Color("c8d8e8")
 	_hand_light.light_energy = 0.0
@@ -128,8 +126,6 @@ func open() -> void:
 	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if player:
 		player.phone_up = true
-		player.phone_hand(true)
-		player.flashlight.light_cull_mask &= ~Player.BODY_LAYER   # в упор пересвечивает руку
 	Game.sfx("ui_open", null, -12.0, 0.1)
 	_blur(true)
 	_animate(OPEN_POS, OPEN_ROT, true)
@@ -147,10 +143,7 @@ func close() -> void:
 	_animate(CLOSED_POS, CLOSED_ROT, false)
 	_tween.tween_callback(func() -> void:
 		visible = false
-		_screen_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		if player and is_instance_valid(player):
-			player.phone_hand(false)
-			player.flashlight.light_cull_mask |= Player.BODY_LAYER)
+		_screen_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED)
 
 
 func _animate(pos: Vector3, rot: Vector3, up: bool) -> void:

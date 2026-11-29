@@ -28,7 +28,7 @@ enum S { IDLE, WANDER, INVESTIGATE, CHASE, ATTACK, STAGGER, DOWN, GETUP, STUNNED
 @export var chase_anim_speed := 4.98    ## м/с, с которой «бегут» ноги в клипе при скорости ×1
 
 @export_group("Чувства")
-@export var sight_range := 15.0         ## если у Юрчика выключен фонарик — видит вдвое хуже
+@export var sight_range := 15.0         ## днём; в темноте (фонарика у Юрчика нет) — вдвое меньше
 @export var sight_fov := 115.0
 @export var hear_scale := 1.0
 @export var lose_time := 7.0            ## сколько секунд ищет, потеряв из виду
@@ -166,7 +166,7 @@ func _slow(delta: float) -> void:
 func _can_see(player: Player, use_fov: bool) -> bool:
 	var to := player.global_position - global_position
 	var d := to.length()
-	var rng := sight_range * (1.0 if player.flashlight.visible else 0.5)
+	var rng := sight_range * 0.5                                    # фонарика у Юрчика нет — в темноте его видно хуже
 	if not use_fov:
 		rng = sight_range * 1.6
 	if d > rng:
@@ -340,21 +340,6 @@ func take_hit(dmg: float, zone: String, from: Vector3, heavy: bool) -> void:
 		_:
 			_stagger(0.8 if heavy else 0.5, "HitChest")
 			velocity = away * (3.5 if heavy else 1.5)
-
-
-## Попадание брошенным предметом.
-func take_thrown(id: String, from: Vector3) -> void:
-	if state == S.DEAD:
-		return
-	if is_passive():                                                 # бросок издалека — без бонуса за внезапность
-		state = S.CHASE
-	if id == "brick":
-		take_hit(2.0, "head" if is_stalker else "legs", from, true)
-	else:
-		take_hit(1.0, "body", from, false)
-		if state == S.STAGGER:
-			_timer = 0.9 if is_stalker else 1.8
-			_play("HitHead", 0.1)
 
 
 func _stagger(time: float, clip: String) -> void:

@@ -2,7 +2,7 @@
 ## их можно перекладывать и поворачивать. Сетка проступает швами, только когда несёшь предмет;
 ## название и описание написаны на полоске малярного скотча под сумкой.
 ## Управление: стрелки / WASD / крестовина — курсор; E / Enter / ЛКМ — взять и положить; R / ПКМ — повернуть;
-## F — использовать (лечение, выбор предмета для броска); X — выбросить; I / Esc — закрыть.
+## F — использовать (лечение); X — выбросить; I / Esc — закрыть.
 ## На геймпаде: A — взять/положить, X — повернуть, Y — использовать, нажатие левого стика — выбросить.
 class_name InventoryUI
 extends Control
@@ -15,7 +15,6 @@ const KEYS_TIMES := 3                            ## сколько первых 
 const C_FABRIC := Color(0.10, 0.115, 0.10)
 const C_STITCH := Color(0.26, 0.29, 0.25)
 const C_ACCENT := Color(1.0, 0.62, 0.25)
-const C_THROW := Color(0.78, 0.2, 0.16)
 const C_INK := Color(0.16, 0.14, 0.10)
 
 var hud: HUD
@@ -229,13 +228,7 @@ func _drop() -> void:
 		return
 	if held.is_empty():
 		Game.remove_entry(e)
-	held = {}
-	var pl := hud.player
-	if pl:
-		var p := Pickup.new()
-		p.item_id = e["id"]
-		pl.get_parent().add_child(p)
-		p.global_position = pl.global_position + pl.global_basis * Vector3(0.0, 0.03, -0.7)
+	held = {}                                    # предметов на земле больше нет — выброшенное просто пропадает
 	Game.sfx("pickup", null, -6.0, 0.2)
 	Game.inventory_changed.emit()
 	_refresh()
@@ -277,10 +270,6 @@ func _draw_item(e: Dictionary, pos: Vector2i, alpha: float, lifted := false) -> 
 	draw_set_transform(r.get_center() - (Vector2(0, 6) if lifted else Vector2.ZERO), ang, Vector2.ONE)
 	draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false, Color(1.6, 1.6, 1.55, alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if Game.throw_item == e["id"] and Game.ITEMS[e["id"]].has("throw"):   # красная нитка: выбран для броска
-		var dot := r.position + Vector2(r.size.x - 10.5, 10.5)
-		draw_circle(dot, 7.5, Color(0, 0, 0, 0.6 * alpha))
-		draw_circle(dot, 5.25, Color(C_THROW, alpha))
 
 
 func _draw() -> void:

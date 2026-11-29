@@ -9,8 +9,6 @@ signal said(text: String)                       ## короткая реплик
 signal objective_changed(text: String)          ## новое задание: приходит в телефон закреплённой СМС
 signal message_received(msg: Dictionary)         ## новая СМС в телефоне
 signal noise(pos: Vector3, radius: float)       ## шум, который слышат враги
-@warning_ignore("unused_signal")              # шлёт pickup.gd, слушают уровни
-signal item_picked(id: String)
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const ROOM_LEVEL := "res://scenes/levels/apartment.tscn"   ## квартира 47 с комнатой Юрчика
@@ -19,27 +17,9 @@ const GRID := Vector2i(8, 5)                    ## размер сетки ин�
 const MAX_HP := 100.0
 const CLOCK_START := 2 * 60 + 41                ## во сколько начинается ночь на часах телефона, мин
 
-## База предметов. size — сколько клеток занимает (ширина, высота).
-const ITEMS := {
-	"hammer": {"name": "Молоток", "size": Vector2i(1, 3), "fixed": true,
-		"desc": "Обычный молоток. Другого оружия нет.\nЛКМ — удар. ПКМ + ЛКМ — сильный удар: целься в голову или по ногам."},
-	"flashlight": {"name": "Фонарик", "size": Vector2i(1, 2), "fixed": true, "light": true,
-		"desc": "Старый фонарик на батарейках. F — включить или выключить."},
-	"bottle": {"name": "Бутылка", "size": Vector2i(1, 2), "throw": true,
-		"desc": "Бросить (G): оглушает. Звон стекла отвлекает тех, кто тебя ещё не заметил."},
-	"brick": {"name": "Кирпич", "size": Vector2i(2, 1), "throw": true,
-		"desc": "Бросить (G): сбивает с ног. Можно подобрать снова."},
-	"bandage": {"name": "Бинт", "size": Vector2i(1, 1), "heal": 25.0,
-		"desc": "Немного восстанавливает здоровье."},
-	"shawarma": {"name": "Шаурма", "size": Vector2i(1, 2), "heal": 45.0,
-		"desc": "Ещё тёплая. Хорошо восстанавливает здоровье."},
-	"medkit": {"name": "Аптечка", "size": Vector2i(2, 2), "heal": 100.0,
-		"desc": "Полностью восстанавливает здоровье."},
-	"key_garage": {"name": "Ключ от гаража", "size": Vector2i(1, 1), "key": true,
-		"desc": "Ключ с красной биркой. От навесного замка на гараже."},
-	"key_home": {"name": "Ключи от дома", "size": Vector2i(1, 1), "key": true,
-		"desc": "От подъезда и от квартиры 47."},
-}
+## База предметов: id -> {name, size: Vector2i (клеток в сумке), desc, heal / key}.
+## Пока пусто — все предметы удалены из игры 2026-11-29, сумка (I) осталась и ждёт новых.
+const ITEMS := {}
 
 var inventory: Array[Dictionary] = []           ## [{id, pos: Vector2i, rot: bool}]
 var hp := MAX_HP
@@ -49,7 +29,6 @@ var objective := ""                             ## текущее задание
 var objective_read := true
 var messages: Array[Dictionary] = []            ## СМС в телефоне, новые первыми: [{from, text, time, read}]
 var hints := {}                                 ## сколько раз уже показана каждая подсказка (на всю сессию)
-var throw_item := ""                            ## выбранный для броска предмет
 var checkpoint := {}
 var in_game := false
 var god := false                                ## отладка: Юрчик не получает урона
@@ -147,29 +126,12 @@ func use_entry(e: Dictionary) -> String:
 		if hp >= MAX_HP:
 			return "Здоровье и так в порядке."
 		heal(d["heal"])
-		sfx("eat" if e["id"] == "shawarma" else "heal")
+		sfx("heal")
 		remove_entry(e)
 		return ""
-	if d.has("throw"):
-		throw_item = e["id"]
-		inventory_changed.emit()
-		sfx("ui_select")
-		return "Для броска выбрано: %s (G)." % d["name"]
 	if d.has("key"):
 		return "Ключ сработает сам — подойди к нужной двери."
-	if d.has("light"):
-		return "Фонарик включается клавишей F."
-	return "Это и так в руке."
-
-
-## Что полетит при броске: выбранный предмет, а если его нет — любой бросаемый.
-func current_throwable() -> String:
-	if throw_item != "" and has_item(throw_item):
-		return throw_item
-	for id: String in ["bottle", "brick"]:
-		if has_item(id):
-			return id
-	return ""
+	return "Это нельзя использовать."
 
 
 func heal(amount: float) -> void:
@@ -336,21 +298,12 @@ func new_game(level := FIRST_LEVEL) -> void:
 	inventory.clear()
 	flags.clear()
 	hp = MAX_HP
-	throw_item = ""
 	stats = {"kills": 0, "time": 0.0, "deaths": 0, "steps": 0}
 	objective = ""
 	objective_read = true
 	messages.clear()
 	checkpoint = {}
-	give_tools()                                 # гаража со двора больше нет — молоток и фонарик с собой с самого начала
 	goto_level(level)
-
-
-## Молоток и фонарик — для уровней, куда попадаешь не по сюжету (отладка, полигон, запуск из редактора).
-func give_tools() -> void:
-	for id: String in ["hammer", "flashlight"]:
-		if not has_item(id):
-			add_item(id)
 
 
 ## Отладка: новая игра сразу в комнате Юрчика (пункт меню и клавиша Home в игре — только при запуске из редактора).
@@ -378,7 +331,7 @@ func goto_level(path: String) -> void:
 ## Запомнить состояние на входе в уровень: после смерти начнём отсюда.
 func save_checkpoint(level_path: String) -> void:
 	checkpoint = {"level": level_path, "inventory": inventory.duplicate(true), "hp": maxf(hp, 40.0),
-		"flags": flags.duplicate(true), "throw": throw_item, "messages": messages.duplicate(true)}
+		"flags": flags.duplicate(true), "messages": messages.duplicate(true)}
 
 
 func restart_from_checkpoint() -> void:
@@ -388,7 +341,6 @@ func restart_from_checkpoint() -> void:
 	inventory.assign(checkpoint["inventory"].duplicate(true))
 	flags = checkpoint["flags"].duplicate(true)
 	hp = checkpoint["hp"]
-	throw_item = checkpoint["throw"]
 	messages.assign(checkpoint["messages"].duplicate(true))
 	inventory_changed.emit()
 	goto_level(checkpoint["level"])

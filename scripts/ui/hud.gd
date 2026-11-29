@@ -164,7 +164,7 @@ func _process(delta: float) -> void:
 	# в кресле прицел — только пока смотрит вокруг (SEATED_LOOK); у монитора его нет — там курсор
 	var free := playing and not phone.is_open and (not player.seated or player.seat_look)
 	_cross.alpha = move_toward(_cross.alpha, ((0.35 if player.move_speed > player.walk_speed * 1.3 else 1.0) if free else 0.0), delta * 5.0)
-	_cross.step(delta, player.focus != null, player.is_aiming())
+	_cross.step(delta, player.focus != null, false)
 	# сердцебиение при малом здоровье, тяжёлое дыхание, когда выдохся
 	if playing and low > 0.0:
 		_beat -= delta
@@ -238,11 +238,11 @@ func _phone_input(event: InputEvent) -> void:
 			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B):
 		_phone_back()
 	elif event.is_action("move_forward") or event.is_action("move_back") or event.is_action("move_left") \
-			or event.is_action("move_right") or event.is_action("flashlight") or event.is_action("look_left") \
+			or event.is_action("move_right") or event.is_action("look_left") \
 			or event.is_action("look_right") or event.is_action("look_up") or event.is_action("look_down"):
-		used = false                         # идти и светить фонариком с телефоном можно
+		used = false                         # идти и оглядываться с телефоном можно
 	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton:
-		pass                                 # остальное (удар, бросок, бег, молоток) с телефоном в руке не работает
+		pass                                 # остальное (удар, бег) с телефоном в руке не работает
 	else:
 		used = false
 	if used:
