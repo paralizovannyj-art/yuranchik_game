@@ -1,6 +1,5 @@
 # Godot
 .godot/
-/android/
 *.translation
 export_presets.cfg
 /build/
@@ -24,9 +23,3 @@ __pycache__/
 *mcp*/
 *_mcp*
 CLAUDE.md
-
-# Исходники анимаций GMod (лежат только локально; у Юрчика анимаций больше нет)
-/tools/blender/gmod-animations/
-
-# Браузер gdcef (Chromium, ~360 МБ): в git не кладём, лежит только локально
-/cef_artifacts/
