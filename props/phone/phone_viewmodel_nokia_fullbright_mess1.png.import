@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3sx5d54snyrj"
-path.s3tc="res://.godot/imported/phone_viewmodel_phone_off.png-cffbb3bf3d1d7928982898f78d9d7cf9.s3tc.ctex"
+uid="uid://cdqqbep33wlok"
+path.s3tc="res://.godot/imported/phone_viewmodel_nokia_fullbright_mess1.png-a3146413f67c69cb4cac6aa78104d8bf.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "199c68e627747f3561d2739ceb9e412e"
+"md5": "ab906fac395bb5a030fa0908dda67bcc"
 }
 
 [deps]
 
-source_file="res://props/phone/phone_viewmodel_phone_off.png"
-dest_files=["res://.godot/imported/phone_viewmodel_phone_off.png-cffbb3bf3d1d7928982898f78d9d7cf9.s3tc.ctex"]
+source_file="res://props/phone/phone_viewmodel_nokia_fullbright_mess1.png"
+dest_files=["res://.godot/imported/phone_viewmodel_nokia_fullbright_mess1.png-a3146413f67c69cb4cac6aa78104d8bf.s3tc.ctex"]
 
 [params]
 
