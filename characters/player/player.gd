@@ -14,8 +14,7 @@ class_name CoFPlayer
 ##    потолок sv_maxspeed 300): шаг 75% ≈ 5.7 м/с, спринт 125% → потолок 7.6 м/с
 ##    (всё умножается на speed_scale — по умолчанию 0.6, медленнее CoF),
 ##    лестница 50%, без сил 45%, присев ещё ×0.333;
-##  • разгон/трение HL (accelerate 10, friction 4, stopspeed 100, edgefriction 2);
-##  • при спринте нельзя идти боком, по диагонали скорость вперёд делится пополам;
+##  • по диагонали при ходьбе скорость вперёд делится пополам;
 ##  • выносливость 0–100: старт спринта −5, бег −2 каждые 0.1 с, отдых +1 / 0.25 с
 ##    (присев +2), на нуле — одышка, 5 с без восстановления и медленный шаг;
 ##  • рывок: −15 выносливости, 600 u/s в сторону, перезарядка 1 с;
@@ -26,15 +25,24 @@ class_name CoFPlayer
 ##    приземления, рывка, падения;
 ##  • шаги по таймеру CoF: 375 мс шаг, 300 спринт, 410 без сил, +100 присев;
 ##    звук по поверхности, шорох рюкзака, ползком — шорох одежды;
-##  • тяжёлое дыхание на спринте (BreatheThink);
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
 ##  • наклон при стрейфе (rollangle 2);
 ##  • качание головы CoF (V_CalcBob: cl_bob 0.01, cl_bobcycle 0.8, cl_bobup 0.5);
 ##  • ступеньки CoF: камера догоняет тело со скоростью 150 u/s, отстаёт не больше 18 u;
 ##  • камера считается каждый кадр между тиками физики (не из CoF),
 ##    толчки от шагов слабее (step_punch_scale) и чередуются по ногам;
-##    с выключенным cof_camera — прежнее мягкое покачивание и пружина на ступеньках;
 ##  • при спринте угол обзора чуть шире (CoF: 90 → 95).
+##
+## Своё поверх CoF (группа «Тело и усталость»):
+##  • разгон и торможение плавные (тело с весом), бег набирается дольше шага;
+##  • бег только вперёд (Shift без W не работает), но A/D на бегу уводят в сторону по диагонали;
+##  • резкий поворот мышью на бегу гасит скорость, камера наклоняется в поворот;
+##  • в прыжке почти не рулишь; прыжок стоит выносливости, присев/без сил — не прыгнуть;
+##  • приземление гасит скорость, с высоты — ещё и тяжело идти пару мгновений;
+##  • в горку медленнее; когда выдыхаешься (мало сил) — бег сам замедляется;
+##  • шаги реже, пока разгоняешься или тормозишь;
+##  • одышка по усталости: свежий бежит тихо, устал — громче и чаще,
+##    после остановки ещё отдыхивается и затихает (в CoF — сразу на всю и обрывается).
 
 const U := 0.0254 # метров в одной единице Half-Life
 
@@ -55,11 +63,8 @@ const U := 0.0254 # метров в одной единице Half-Life
 # --- физика HL (movevars) ---
 @export_group("Физика HL")
 @export var gravity_u := 800.0
-@export var accelerate := 10.0
 @export var air_accelerate := 10.0
 @export var friction := 4.0
-@export var edge_friction := 2.0
-@export var stop_speed := 100.0
 @export var step_size := 18.0
 @export var jump_height := 45.0
 @export var roll_angle := 2.0
@@ -79,9 +84,6 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var double_tap_dodge := true # cl_nodoubletapdodge 0
 
 @export_group("Камера CoF (view.cpp)")
-## Включено — качание головы и ступеньки как в CoF (V_CalcBob и «smooth out stair step ups»).
-## Выключено — прежнее мягкое покачивание в ритм шагов и пружина на ступеньках (не из CoF).
-@export var cof_camera := true
 ## cl_bob: сила качания — доля от скорости (0.01 → при 300 u/s качание 3 u ≈ 7.6 см)
 @export var cl_bob := 0.01
 ## cl_bobcycle: длина одного качания, секунды (не зависит от ритма шагов — как в CoF)
@@ -98,17 +100,36 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_group("Плавность камеры")
 ## Сила толчков камеры от шагов (1 = как в CoF, меньше — мягче)
 @export var step_punch_scale := 0.35
-## (только при выключенном cof_camera)
-## Покачивание в ритм шагов: вверх-вниз и вбок, метры (шаг / спринт)
-@export var sway_up_walk := 0.018
-@export var sway_side_walk := 0.012
-@export var sway_up_sprint := 0.035
-@export var sway_side_sprint := 0.022
-## Наклон головы в ритм шагов, градусы (шаг / спринт)
-@export var sway_roll_walk := 0.35
-@export var sway_roll_sprint := 0.7
-## Как быстро камера догоняет тело на ступеньках (больше — резче; только при выключенном cof_camera)
-@export var stair_smooth := 16.0
+
+@export_group("Тело и усталость")
+## Насколько сильно A/D уводят в сторону на бегу (0 — никак; 1 — как при ходьбе)
+@export_range(0.0, 1.0, 0.05) var sprint_strafe := 0.7
+## Разгон шагом, м/с² (больше — резче трогаешься; 10 ≈ 0.35 с до полного шага)
+@export var walk_accel := 10.0
+## Разгон от шага до бега, м/с² (бег набирается дольше — около секунды)
+@export var sprint_accel := 2.5
+## Торможение, м/с² (отпустил клавиши — сколько ещё проходишь)
+@export var brake := 13.0
+## Насколько сильно можно рулить в прыжке (0 — никак, 1 — полностью)
+@export_range(0.0, 1.0, 0.05) var air_control := 0.15
+## С какой скорости поворота мышью на бегу начинаешь терять скорость, градусы/с
+@export var sprint_turn_rate := 150.0
+## Сколько скорости теряется за секунду при очень резком повороте на бегу (0..1)
+@export_range(0.0, 1.0, 0.05) var sprint_turn_slowdown := 0.6
+## Наклон камеры в поворот на бегу, градусы
+@export var sprint_turn_lean := 2.0
+## Сколько выносливости стоит прыжок (без сил прыгнуть нельзя)
+@export var jump_stamina := 8.0
+## Приземление после прыжка: доля скорости, что остаётся (жёсткое падение — ещё меньше)
+@export_range(0.3, 1.0, 0.05) var land_keep := 0.75
+## Замедление в горку: на склоне 45° скорость меньше на эту долю
+@export_range(0.0, 0.9, 0.05) var slope_slowdown := 0.4
+## Ниже этой выносливости бег сам замедляется (выдыхаешься)
+@export var tired_stamina := 30.0
+## Одышка в полную силу, когда потрачено столько выносливости (свежий — дыхания не слышно)
+@export var breath_full_at := 70.0
+## За сколько секунд одышка проходит после остановки (с полной силы до тишины)
+@export var breath_recover_time := 6.0
 
 @export_group("Здоровье")
 @export var max_health := 100.0
@@ -164,13 +185,10 @@ var _duck_from_eye := STAND_EYE
 var _eye := STAND_EYE
 var _frozen_until := 0.0 # споткнулся — лежим
 var _getting_up := false
-var _sway_phase := 0.0
-var _sway_amount := 0.0 # 0 — стоим, 1 — шаг, 2 — спринт (плавно)
 var _roll_smooth := 0.0
 var _bob_time := 0.0 # V_CalcBob: bobtime
 var _bob := 0.0 # V_CalcBob: последнее значение, u
 var _step_offset := 0.0 # насколько камера отстаёт по высоте от тела после ступеньки, м
-var _step_offset_vel := 0.0
 var _tick_step_dy := 0.0 # сколько тело прыгнуло по ступенькам за этот тик физики
 var _prev_origin := Vector3.ZERO # для интерполяции между тиками физики
 var _cur_origin := Vector3.ZERO
@@ -178,6 +196,11 @@ var _base_fov := 70.0
 var _heartbeat_time := 0.0
 var _tap_time := {} # двойное нажатие для рывка
 var _last_dir_keys := {}
+var _yaw_accum := 0.0 # сколько повернули мышью с прошлого тика физики, радианы
+var _yaw_rate := 0.0 # скорость поворота, градусы/с (плавно)
+var _turn_lean := 0.0
+var _land_slow_until := 0.0 # после жёсткого приземления — пару мгновений тяжело идти
+var _breath := 0.0 # одышка 0..1: копится на бегу, проходит после остановки
 
 var _snd_body: AudioStreamPlayer
 var _snd_voice: AudioStreamPlayer
@@ -258,6 +281,7 @@ func play(group: String, vol: float, pitch := 100, channel := "auto") -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
+		_yaw_accum += -event.relative.x * mouse_sensitivity
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89), deg_to_rad(89))
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -315,12 +339,18 @@ func _physics_process(delta: float) -> void:
 		elif _key(KEY_D): dodge(4)
 		elif _key(KEY_A): dodge(3)
 
+	# скорость поворота мышью за этот тик (для торможения и наклона на бегу)
+	var yaw_rate_now := rad_to_deg(_yaw_accum) / maxf(delta, 0.0001)
+	_yaw_accum = 0.0
+	_yaw_rate = lerpf(_yaw_rate, yaw_rate_now, 1.0 - exp(-12.0 * delta))
+
 	_detect_stairs()
-	_stamina_think(run_btn, back_btn, duck_btn)
+	_stamina_think(run_btn, back_btn, duck_btn, fmove > 0.0)
 
 	# --- PM_CheckParamters ---
 	if run_btn and sprinting:
-		smove = 0.0
+		# A/D на бегу уводят в сторону (по диагонали)
+		smove *= sprint_strafe
 	elif smove != 0.0 and fmove != 0.0:
 		fmove /= 2.0
 	var spd := sqrt(fmove * fmove + smove * smove)
@@ -342,7 +372,11 @@ func _physics_process(delta: float) -> void:
 	# --- прыжок / трение / ходьба ---
 	var on_ground := is_on_floor()
 	if jump_btn:
-		if not _jump_held and on_ground:
+		var can_jump := on_ground
+		if (ducking or _in_duck or exhausted or stamina < jump_stamina):
+			can_jump = false # присев или без сил — не прыгнуть
+		if not _jump_held and can_jump:
+			stamina = maxf(stamina - jump_stamina, 0.0)
 			_jump()
 			on_ground = false
 		_jump_held = true
@@ -364,18 +398,17 @@ func _physics_process(delta: float) -> void:
 	if wishspeed > top:
 		wishspeed = top
 
+	if not fallen:
+		wishspeed *= _realism_speed_mult(wishdir)
+
 	if on_ground:
 		_vel_u.y = 0.0
-		_friction(delta)
 		if not fallen:
-			# CoF: хромота при здоровье < 25
 			if is_low_health() and not sprinting:
 				wishspeed *= 0.75
 				if _step_left:
 					wishspeed *= 0.75
-			if wishspeed < 30.0 * speed_scale:
-				wishspeed = 30.0 * speed_scale
-			_accelerate(wishdir, wishspeed, accelerate, delta)
+			_ground_move_real(wishdir, wishspeed, delta)
 		else:
 			_vel_u.x = 0.0
 			_vel_u.z = 0.0
@@ -411,6 +444,7 @@ func _physics_process(delta: float) -> void:
 
 	# --- PM_CheckFalling ---
 	if is_on_floor() and not was_on_ground:
+		_land_real()
 		_check_falling()
 	if is_on_floor():
 		_fall_speed = 0.0
@@ -419,18 +453,17 @@ func _physics_process(delta: float) -> void:
 	_update_step_sound()
 
 	_low_health_think()
-	_breathe_think()
+	_breathe_think(delta)
 	_update_eye(delta)
 	_prev_origin = _cur_origin
 	_cur_origin = global_position
 	if _prev_origin.distance_to(_cur_origin) > 2.0: # телепорт — не тянуть камеру через карту
 		_prev_origin = _cur_origin
 		_step_offset = 0.0
-		_step_offset_vel = 0.0
 	elif _tick_step_dy != 0.0:
 		# ступенька: убираем скачок из интерполяции, камера догонит плавно
 		_prev_origin.y += _tick_step_dy
-		var max_lag := step_view_max_lag * U if cof_camera else 0.4
+		var max_lag := step_view_max_lag * U
 		_step_offset = clampf(_step_offset - _tick_step_dy, -max_lag, max_lag)
 
 
@@ -439,15 +472,6 @@ func _is_fallen() -> bool:
 
 
 # ---------------------------------------------------------------- HL-физика
-
-func _accelerate(wishdir: Vector3, wishspeed: float, accel: float, delta: float) -> void:
-	var current := _vel_u.dot(wishdir)
-	var add := wishspeed - current
-	if add <= 0.0:
-		return
-	var accel_speed := minf(accel * delta * wishspeed, add)
-	_vel_u += wishdir * accel_speed
-
 
 func _air_accelerate(wishdir: Vector3, wishspeed: float, delta: float) -> void:
 	if wishspeed == 0.0:
@@ -458,24 +482,69 @@ func _air_accelerate(wishdir: Vector3, wishspeed: float, delta: float) -> void:
 	if add <= 0.0:
 		return
 	var accel_speed := minf(air_accelerate * wishspeed * delta, add)
+	accel_speed *= air_control
 	_vel_u += wishdir * accel_speed
 
 
-func _friction(delta: float) -> void:
-	var speed := _vel_u.length()
-	if speed < 0.1:
-		return
-	var f := friction
-	# edgefriction: если в 16 u впереди под ногами пропасть глубже 34 u — тормозим сильнее
-	var ahead := global_position + Vector3(_vel_u.x, 0, _vel_u.z) / speed * 16.0 * U
-	var q := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * 0.05, ahead - Vector3.UP * 34.0 * U)
-	q.exclude = [get_rid()]
-	if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
-		f *= edge_friction
-	var stop := stop_speed * speed_scale # иначе на малой скорости трение «съедает» разгон
-	var control := stop if speed < stop else speed
-	var newspeed := maxf(speed - control * f * delta, 0.0) / speed
-	_vel_u *= newspeed
+# ---------------------------------------------------------------- тело и усталость (не из CoF)
+
+## Множитель желаемой скорости: в горку тяжелее, выдохся — бег медленнее,
+## после жёсткого приземления — пару мгновений еле идёшь
+func _realism_speed_mult(wishdir: Vector3) -> float:
+	var k := 1.0
+	if is_on_floor() and wishdir != Vector3.ZERO:
+		var n := get_floor_normal()
+		var uphill := -wishdir.dot(Vector3(n.x, 0.0, n.z)) # sin угла склона по ходу движения
+		if uphill > 0.0:
+			k *= 1.0 - slope_slowdown * clampf(uphill / 0.707, 0.0, 1.0)
+	if sprinting and stamina < tired_stamina:
+		k *= lerpf(0.8, 1.0, stamina / tired_stamina)
+	if _time < _land_slow_until:
+		k *= 0.6
+	return k
+
+
+## Ходьба с весом: скорость плавно тянется к желаемой (разгон, торможение, разворот),
+## бег набирается медленнее шага, резкий поворот на бегу гасит скорость
+func _ground_move_real(wishdir: Vector3, wishspeed: float, delta: float) -> void:
+	var h := Vector3(_vel_u.x, 0.0, _vel_u.z)
+	var target := wishdir * wishspeed
+	var speed := h.length()
+	var rate: float
+	if target.length() > speed and h.dot(target) >= 0.0:
+		# разгон: до скорости шага — быстро, выше (бег) — медленно
+		var walk_top := sv_maxspeed * speed_scale * primary_speed / 100.0
+		rate = (sprint_accel if speed > walk_top * 0.9 else walk_accel) / U
+	else:
+		rate = brake / U
+		# сверх нормы (рывок, приземление на скорости) — ещё и трение, как в HL
+		var top := sv_maxspeed * speed_scale
+		if speed > top:
+			rate = maxf(rate, speed * friction)
+	h = h.move_toward(target, rate * delta)
+	# резкий поворот мышью на бегу — теряешь скорость, как живой человек
+	if sprinting:
+		var over := (absf(_yaw_rate) - sprint_turn_rate) / sprint_turn_rate
+		if over > 0.0:
+			h *= 1.0 - clampf(sprint_turn_slowdown * clampf(over, 0.0, 1.0) * delta * 3.0, 0.0, 0.5)
+	if h.length() < 1.0 and target == Vector3.ZERO:
+		h = Vector3.ZERO
+	_vel_u.x = h.x
+	_vel_u.z = h.z
+
+
+## Приземление гасит часть скорости; с высоты — ещё и тяжело пару мгновений
+func _land_real() -> void:
+	var hard := clampf((_fall_speed - 300.0) / (MAX_SAFE_FALL_SPEED - 300.0), 0.0, 1.0)
+	var keep := lerpf(land_keep, land_keep * 0.4, hard)
+	_vel_u.x *= keep
+	_vel_u.z *= keep
+	velocity.x = _vel_u.x * U
+	velocity.z = _vel_u.z * U
+	if hard > 0.0:
+		_land_slow_until = _time + 0.25 + 0.35 * hard
+	if sprinting and hard > 0.5:
+		sprinting = false # жёстко приземлился — бег сбился
 
 
 func _jump() -> void:
@@ -618,8 +687,13 @@ func _floor_node() -> Node:
 	return hit.get("collider") as Node if hit else null
 
 
-func _stamina_think(run_btn: bool, back_btn: bool, duck_btn: bool) -> void:
+func _stamina_think(run_btn: bool, back_btn: bool, duck_btn: bool, fwd_btn := true) -> void:
 	var speed := Vector2(_vel_u.x, _vel_u.z).length()
+	# бежать можно только вперёд (W), начать бег — только стоя на земле
+	if not fwd_btn:
+		run_btn = false
+	if not sprinting and not is_on_floor():
+		run_btn = false
 
 	if is_on_floor() and on_stairs and sprinting and not _is_fallen():
 		trip_over()
@@ -730,18 +804,37 @@ func is_low_health() -> bool:
 ## вдох-выдох по кругу, пауза до следующего = длина звука из CoF.
 const BREATHE_PAUSE := [1.4, 1.5, 1.15, 1.5, 1.27]
 
-func _breathe_think() -> void:
+func _breathe_think(delta: float) -> void:
 	var speed := Vector2(_vel_u.x, _vel_u.z).length()
-	if stamina >= 1.0 and sprinting and speed != 0.0 and _breathe_cycle < _time:
-		var list: Array = _sounds.get("sprint_breathe", [])
-		if list.is_empty():
-			return
-		var i := randi() % list.size()
-		_snd_voice.stream = list[i]
-		_snd_voice.volume_db = 0.0
-		_snd_voice.pitch_scale = 1.0
-		_snd_voice.play()
-		_breathe_cycle = _time + BREATHE_PAUSE[i % BREATHE_PAUSE.size()]
+	var running := sprinting and speed != 0.0
+	# одышка копится по мере усталости и проходит не сразу после остановки
+	if running:
+		var target := clampf((100.0 - stamina) / breath_full_at, 0.0, 1.0)
+		_breath = move_toward(_breath, target, delta / 2.0)
+	elif exhausted:
+		_breath = 1.0
+	else:
+		_breath = move_toward(_breath, 0.0, delta / breath_recover_time)
+	if _breath < 0.15 or _breathe_cycle >= _time:
+		return
+	# не перебивать «выдохся» и крики боли
+	if _snd_voice.playing and not (_snd_voice.stream in _sounds.get("sprint_breathe", [])):
+		return
+	var k := (_breath - 0.15) / 0.85
+	# сильнее устал — громче и чаще; отдыхиваешься — тише и реже
+	_play_breath(lerpf(0.2, 1.0, k), lerpf(1.8, 1.0, k))
+
+
+func _play_breath(vol: float, pause_mult: float) -> void:
+	var list: Array = _sounds.get("sprint_breathe", [])
+	if list.is_empty():
+		return
+	var i := randi() % list.size()
+	_snd_voice.stream = list[i]
+	_snd_voice.volume_db = linear_to_db(vol)
+	_snd_voice.pitch_scale = 1.0
+	_snd_voice.play()
+	_breathe_cycle = _time + BREATHE_PAUSE[i % BREATHE_PAUSE.size()] * pause_mult
 
 
 func _low_health_think() -> void:
@@ -789,6 +882,14 @@ func _update_step_sound() -> void:
 	if ducking:
 		t += 100.0
 		fvol *= 0.35
+	# только тронулся или тормозишь — шаги реже, еле ползёшь — шагов нет
+	var expect := minf(sv_maxspeed * speed_scale * speed_factor / 100.0, sv_maxspeed * speed_scale)
+	if ducking:
+		expect *= 0.333
+	var hs := Vector2(_vel_u.x, _vel_u.z).length()
+	if hs < expect * 0.15:
+		return
+	t *= clampf(expect / hs, 1.0, 1.6)
 	_step_timer_ms = t / _cadence()
 	_play_step(fvol)
 
@@ -877,56 +978,30 @@ func _process(delta: float) -> void:
 	var origin := _prev_origin.lerp(_cur_origin, f)
 
 	# 2) ступеньки: тело прыгает на ступеньку разом, камера догоняет плавно
-	if cof_camera:
-		# CoF V_CalcNormalRefdef: камера догоняет тело с постоянной скоростью 150 u/s
-		# (в CoF только вверх; здесь так же и вниз, иначе спуск по лестнице дёргается)
-		_step_offset = move_toward(_step_offset, 0.0, step_view_speed * U * delta)
-		_step_offset_vel = 0.0
-	else:
-		# пружина с критическим затуханием: камера плавно набирает и сбрасывает скорость, без излома
-		var w := stair_smooth
-		var steps := maxi(1, ceili(delta / 0.004))
-		var h := delta / steps
-		for i in steps:
-			_step_offset_vel += (-w * w * _step_offset - 2.0 * w * _step_offset_vel) * h
-			_step_offset += _step_offset_vel * h
+	# CoF V_CalcNormalRefdef: камера догоняет тело с постоянной скоростью 150 u/s
+	# (в CoF только вверх; здесь так же и вниз, иначе спуск по лестнице дёргается)
+	_step_offset = move_toward(_step_offset, 0.0, step_view_speed * U * delta)
 	var view_y := origin.y + head.position.y + _step_offset
 
+	# 3) качание головы CoF
 	var hspeed := Vector2(_vel_u.x, _vel_u.z).length()
-	if cof_camera:
-		view_y += _calc_bob(delta, hspeed) * bob_scale * U
-
-	# 3) покачивание в ритм шагов: фаза идёт со скоростью шагов (2 шага = период)
-	var moving := is_on_floor() and hspeed > 10.0 and not _is_fallen() and not cof_camera
-	var step_s := (sprint_step_ms if sprinting else (exhausted_step_ms if exhausted else walk_step_ms)) / 1000.0 / _cadence()
-	if ducking:
-		step_s += 0.1
-	var target_amount := 0.0
-	if moving:
-		target_amount = 2.0 if sprinting else 1.0
-		if ducking:
-			target_amount = 0.6
-		_sway_phase += delta * PI / step_s
-	_sway_amount = lerpf(_sway_amount, target_amount, 1.0 - exp(-6.0 * delta))
-	var k_up := lerpf(sway_up_walk, sway_up_sprint, clampf(_sway_amount - 1.0, 0.0, 1.0)) * minf(_sway_amount, 1.0)
-	var k_side := lerpf(sway_side_walk, sway_side_sprint, clampf(_sway_amount - 1.0, 0.0, 1.0)) * minf(_sway_amount, 1.0)
-	var k_roll := lerpf(sway_roll_walk, sway_roll_sprint, clampf(_sway_amount - 1.0, 0.0, 1.0)) * minf(_sway_amount, 1.0)
-	# вниз-вверх по разу на каждую ногу, вбок — на опорную ногу (гладкие синусоиды)
-	var up := cos(2.0 * _sway_phase) * k_up * 0.5
-	var side := cos(_sway_phase) * k_side
-	var sway_roll := cos(_sway_phase) * k_roll
+	view_y += _calc_bob(delta, hspeed) * bob_scale * U
 
 	# 4) крен при стрейфе — плавно
 	_roll_smooth = lerpf(_roll_smooth, _calc_roll(), 1.0 - exp(-8.0 * delta))
+	# на бегу корпус наклоняется в поворот (влево повернул — влево наклон)
+	var lean_target := 0.0
+	if sprinting and is_on_floor():
+		lean_target = -clampf(_yaw_rate / 240.0, -1.0, 1.0) * sprint_turn_lean
+	_turn_lean = lerpf(_turn_lean, lean_target, 1.0 - exp(-6.0 * delta))
 
 	var look := head.global_transform.basis
-	var right := Vector3(look.x.x, 0, look.x.z).normalized()
-	var pos := Vector3(origin.x, view_y, origin.z) + Vector3.UP * up + right * side
+	var pos := Vector3(origin.x, view_y, origin.z)
 	# HL: тангаж + вниз, крен + вправо; в Godot наоборот
 	var punch_basis := Basis.from_euler(Vector3(
 		deg_to_rad(-_punch.x),
 		deg_to_rad(_punch.y),
-		deg_to_rad(-(_punch.z + _roll_smooth + sway_roll))))
+		deg_to_rad(-(_punch.z + _roll_smooth + _turn_lean))))
 	camera.global_transform = Transform3D(look * punch_basis, pos)
 
 	var fov_target := _base_fov + (sprint_fov_add if sprinting else 0.0)
