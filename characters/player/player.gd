@@ -24,7 +24,7 @@ class_name CoFPlayer
 ##  • «пружинная» тряска камеры CoF (damping 9, spring 65): от каждого шага,
 ##    приземления, рывка, падения;
 ##  • шаги по таймеру CoF: 375 мс шаг, 300 спринт, 410 без сил, +100 присев;
-##    звук по поверхности, шорох рюкзака, ползком — шорох одежды;
+##    звук по поверхности, ползком — шорох одежды;
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
 ##  • наклон при стрейфе (rollangle 2);
 ##  • качание головы CoF (V_CalcBob: cl_bob 0.01, cl_bobcycle 0.8, cl_bobup 0.5);
@@ -205,10 +205,6 @@ var _breath := 0.0 # одышка 0..1: копится на бегу, прохо
 var _snd_body: AudioStreamPlayer
 var _snd_voice: AudioStreamPlayer
 var _snd_auto: Array[AudioStreamPlayer] = []
-var _snd_bag: Array[AudioStreamPlayer] = [] # два канала сумки: новый шорох вступает, старый затихает
-var _bag_i := 0
-var _bag_tw: Array = [null, null]
-var _bag_part := 0 # чередуем начало клипа, чтобы шорох не повторялся одинаково
 var _sounds := {}
 
 
@@ -221,8 +217,6 @@ func _ready() -> void:
 	_snd_voice = _make_player()
 	for i in 4:
 		_snd_auto.append(_make_player())
-	for i in 2:
-		_snd_bag.append(_make_player())
 	_load_sounds()
 	_set_hull(STAND_HEIGHT)
 	head.position.y = STAND_EYE
@@ -242,7 +236,6 @@ func _load_sounds() -> void:
 	var base := "res://sounds/player/"
 	for s: String in SURFACES + ["crawl"]:
 		_sounds[s] = _load_group(base + "footsteps/" + s + "%d.wav", 1, 4)
-	_sounds["bag"] = [load(base + "sprint/bag_movement.wav")]
 	_sounds["sprint_breathe"] = _load_group(base + "sprint/sprint_breathe%d.wav", 1, 5)
 	_sounds["out_of_breath"] = [load(base + "vocal/player_out_of_breath.wav")]
 	_sounds["fallpain"] = [load(base + "vocal/pl_fallpain.wav")]
@@ -280,37 +273,6 @@ func play(group: String, vol: float, pitch := 100, channel := "auto") -> void:
 	p.volume_db = linear_to_db(vol)
 	p.pitch_scale = pitch / 100.0
 	p.play()
-
-
-## Шорох сумки без рваных стыков: свой канал, прошлый шорох плавно гаснет,
-## новый плавно вступает, начало клипа и высота немного меняются от шага к шагу.
-func play_bag(vol: float) -> void:
-	var list: Array = _sounds.get("bag", [])
-	if list.is_empty() or vol <= 0.0:
-		return
-	var old := _snd_bag[_bag_i]
-	if old.playing:
-		_bag_fade(_bag_i, -60.0, 0.15, true)
-	_bag_i = (_bag_i + 1) % _snd_bag.size()
-	var p := _snd_bag[_bag_i]
-	var target := linear_to_db(vol * randf_range(0.85, 1.0))
-	p.stream = list[randi() % list.size()]
-	p.pitch_scale = randf_range(0.92, 1.08)
-	p.volume_db = target - 18.0
-	# через шаг начинаем со второго «взмаха» сумки — меньше ощущения одного и того же звука
-	_bag_part = 1 - _bag_part
-	p.play(0.18 * _bag_part + randf_range(0.0, 0.03))
-	_bag_fade(_bag_i, target, 0.04, false)
-
-
-func _bag_fade(i: int, db: float, time: float, stop_after: bool) -> void:
-	if _bag_tw[i] and _bag_tw[i].is_valid():
-		_bag_tw[i].kill()
-	var tw := create_tween()
-	tw.tween_property(_snd_bag[i], "volume_db", db, time)
-	if stop_after:
-		tw.tween_callback(_snd_bag[i].stop)
-	_bag_tw[i] = tw
 
 
 # ---------------------------------------------------------------- ввод
@@ -586,7 +548,6 @@ func _land_real() -> void:
 
 func _jump() -> void:
 	play(_surface(), 1.0, 100, "body")
-	play_bag(1.0)
 	_vel_u.y = sqrt(2.0 * gravity_u * jump_height)
 	# PM_PreventMegaBunnyJumping: не быстрее 1.7 × maxspeed
 	var h := Vector2(_vel_u.x, _vel_u.z)
@@ -612,7 +573,6 @@ func _check_falling() -> void:
 		fvol = 0.0
 	if fvol > 0.0:
 		_step_timer_ms = 0.0
-		play_bag(0.7)
 		play(_surface(), fvol, 100, "body")
 		var punch := minf(_fall_speed, 700.0) * 0.42
 		_punch_vel.x += punch
@@ -933,8 +893,6 @@ func _update_step_sound() -> void:
 
 func _play_step(fvol: float) -> void:
 	_step_left = not _step_left
-	# шорох рюкзака
-	play_bag(0.6 if sprinting else 0.1)
 	# покачивание от шага (PM_PlayStepSound)
 	# CoF толкает камеру на каждом шаге (-0.75/0.5, спринт -3/1) всегда в одну сторону;
 	# здесь толчок мягче и рысканье чередуется по ногам, чтобы не было рывков
