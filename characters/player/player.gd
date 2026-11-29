@@ -26,7 +26,10 @@ class_name CoFPlayer
 ##  • шаги по таймеру CoF: 375 мс шаг, 300 спринт, 410 без сил, +100 присев;
 ##    звук по поверхности, шорох рюкзака, ползком — шорох одежды;
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
-##  • покачивание камеры (cl_bob 0.01) и наклон при стрейфе (rollangle 2);
+##  • наклон при стрейфе (rollangle 2);
+##  • камера сглажена (не из CoF): считается каждый кадр между тиками физики,
+##    плавно догоняет тело на ступеньках, мягкое покачивание в ритм шагов,
+##    толчки от шагов слабее (step_punch_scale) и чередуются по ногам;
 ##  • при спринте угол обзора чуть шире (CoF: 90 → 95).
 
 const U := 0.0254 # метров в одной единице Half-Life
@@ -66,10 +69,21 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_group("Обзор")
 @export var mouse_sensitivity := 0.0025
 @export var sprint_fov_add := 4.0
-@export var bob_scale := 0.01 # cl_bob
-@export var bob_cycle := 0.8 # cl_bobcycle
-@export var bob_up := 0.5 # cl_bobup
 @export var double_tap_dodge := true # cl_nodoubletapdodge 0
+
+@export_group("Плавность камеры")
+## Сила толчков камеры от шагов (1 = как в CoF, меньше — мягче)
+@export var step_punch_scale := 0.35
+## Покачивание в ритм шагов: вверх-вниз и вбок, метры (шаг / спринт)
+@export var sway_up_walk := 0.018
+@export var sway_side_walk := 0.012
+@export var sway_up_sprint := 0.035
+@export var sway_side_sprint := 0.022
+## Наклон головы в ритм шагов, градусы (шаг / спринт)
+@export var sway_roll_walk := 0.35
+@export var sway_roll_sprint := 0.7
+## Как быстро камера догоняет тело на ступеньках (больше — резче)
+@export var stair_smooth := 16.0
 
 @export_group("Здоровье")
 @export var max_health := 100.0
@@ -109,6 +123,7 @@ var speed_factor := 75.0 # pev->maxspeed CoF = clientmaxspeed, процент
 var _vel_u := Vector3.ZERO # скорость в u/s (HL-оси: x/z горизонталь, y вверх — как в Godot)
 var _punch := Vector3.ZERO # угол тряски: x — тангаж (вниз +), y — рысканье (влево +), z — крен (вправо +), градусы
 var _punch_vel := Vector3.ZERO
+var _punch_pending := Vector3.ZERO # мягкие толчки (шаги): подмешиваются в скорость за ~0.1 с
 var _time := 0.0
 var _stamina_cycle := 0.0
 var _out_of_breath_block := 0.0
@@ -123,8 +138,14 @@ var _duck_from_eye := STAND_EYE
 var _eye := STAND_EYE
 var _frozen_until := 0.0 # споткнулся — лежим
 var _getting_up := false
-var _bob_time := 0.0
-var _bob := 0.0
+var _sway_phase := 0.0
+var _sway_amount := 0.0 # 0 — стоим, 1 — шаг, 2 — спринт (плавно)
+var _roll_smooth := 0.0
+var _step_offset := 0.0 # насколько камера отстаёт по высоте от тела после ступеньки, м
+var _step_offset_vel := 0.0
+var _tick_step_dy := 0.0 # сколько тело прыгнуло по ступенькам за этот тик физики
+var _prev_origin := Vector3.ZERO # для интерполяции между тиками физики
+var _cur_origin := Vector3.ZERO
 var _base_fov := 70.0
 var _heartbeat_time := 0.0
 var _tap_time := {} # двойное нажатие для рывка
@@ -148,6 +169,10 @@ func _ready() -> void:
 	_load_sounds()
 	_set_hull(STAND_HEIGHT)
 	head.position.y = STAND_EYE
+	# камера сама считает своё положение каждый кадр — плавно при любом FPS
+	camera.top_level = true
+	_prev_origin = global_position
+	_cur_origin = global_position
 
 
 func _make_player() -> AudioStreamPlayer:
@@ -275,7 +300,6 @@ func _physics_process(delta: float) -> void:
 		var ratio := sv_maxspeed / spd
 		fmove *= ratio
 		smove *= ratio
-	_drop_punch(delta)
 
 	# --- таймеры (PM_ReduceTimers) ---
 	_step_timer_ms = maxf(_step_timer_ms - msec, 0.0)
@@ -337,9 +361,19 @@ func _physics_process(delta: float) -> void:
 		_vel_u.z = 0.0
 
 	velocity = _vel_u * U
-	_step_up(delta)
+	_tick_step_dy = 0.0
+	var y_start := global_position.y
+	var stepped := _step_up(delta)
 	var was_on_ground := on_ground
+	var y_before := global_position.y
 	move_and_slide()
+	# ступенька вверх — весь подъём за тик; спуск (притяжка к полу) — ровный пол и скачок вниз > 3 см
+	if stepped:
+		_tick_step_dy = global_position.y - y_start
+	elif was_on_ground and is_on_floor() and get_floor_normal().y > 0.98:
+		var dy := global_position.y - y_before
+		if dy < -0.03:
+			_tick_step_dy = dy
 	_vel_u = velocity / U
 	if not is_on_floor():
 		_vel_u.y -= gravity_u * delta * 0.5
@@ -356,7 +390,17 @@ func _physics_process(delta: float) -> void:
 	_update_step_sound()
 
 	_low_health_think()
-	_update_view(delta)
+	_update_eye(delta)
+	_prev_origin = _cur_origin
+	_cur_origin = global_position
+	if _prev_origin.distance_to(_cur_origin) > 2.0: # телепорт — не тянуть камеру через карту
+		_prev_origin = _cur_origin
+		_step_offset = 0.0
+		_step_offset_vel = 0.0
+	elif _tick_step_dy != 0.0:
+		# ступенька: убираем скачок из интерполяции, камера догонит плавно
+		_prev_origin.y += _tick_step_dy
+		_step_offset = clampf(_step_offset - _tick_step_dy, -0.4, 0.4)
 
 
 func _is_fallen() -> bool:
@@ -438,48 +482,52 @@ func _check_falling() -> void:
 		_punch_vel.z += randf_range(-punch / 10.0, punch / 10.0)
 
 
-## Подъём на ступеньку высотой до step_size (18 u ≈ 0.46 м), как PM_WalkMove.
-func _step_up(delta: float) -> void:
+## Подъём на ступеньку высотой до step_size (18 u ≈ 0.46 м), как PM_WalkMove:
+## поднимаемся на высоту ступеньки, шагаем вперёд, опускаемся — встаём ровно на верх ступеньки.
+func _step_up(delta: float) -> bool:
 	if not is_on_floor():
-		return
+		return false
 	var motion := Vector3(velocity.x, 0, velocity.z) * delta
 	if motion.length() < 0.0001:
-		return
+		return false
 	var from := global_transform
 	if not test_move(from, motion):
-		return
+		return false # впереди ничего нет — ступенька не нужна
 	var up := Vector3(0, step_size * U, 0)
 	if test_move(from, up):
-		return
+		return false # над головой потолок
 	var raised := from.translated(up)
 	if test_move(raised, motion):
-		return
-	var ahead := global_position + motion.normalized() * 0.35
-	var q := PhysicsRayQueryParameters3D.create(ahead + up + Vector3(0, 0.05, 0), ahead)
-	q.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit and hit.normal.y > 0.7:
-		var h: float = hit.position.y - global_position.y
-		if h > 0.01 and h <= step_size * U:
-			global_position.y += h + 0.01
+		return false # впереди стена, а не ступенька
+	var res := PhysicsTestMotionResult3D.new()
+	var params := PhysicsTestMotionParameters3D.new()
+	params.from = raised.translated(motion)
+	params.motion = -up
+	if not PhysicsServer3D.body_test_motion(get_rid(), params, res):
+		return false
+	if res.get_collision_normal().y < 0.7:
+		return false
+	var h := step_size * U + res.get_travel().y
+	if h <= 0.005:
+		return false
+	global_position.y += h
+	return true
 
 
 # ---------------------------------------------------------------- приседание (PM_Duck)
 
+## Хитбокс — цилиндр с плоским низом (в HL — коробка): ровно встаёт на край ступеньки
 func _set_hull(h: float) -> void:
-	var capsule := shape.shape as CapsuleShape3D
-	capsule.height = h
+	shape.shape.set("height", h)
 	shape.position.y = h * 0.5
 
 
 func _can_stand() -> bool:
 	var params := PhysicsShapeQueryParameters3D.new()
-	var cap := CapsuleShape3D.new()
-	var capsule := shape.shape as CapsuleShape3D
-	cap.radius = capsule.radius
-	cap.height = STAND_HEIGHT
-	params.shape = cap
-	params.transform = Transform3D(Basis(), global_position + Vector3(0, STAND_HEIGHT * 0.5 + 0.01, 0))
+	var probe := shape.shape.duplicate() as Shape3D
+	probe.set("height", STAND_HEIGHT - 0.02)
+	params.shape = probe
+	params.transform = Transform3D(Basis(), global_position + Vector3(0, STAND_HEIGHT * 0.5 + 0.02, 0))
 	params.exclude = [get_rid()]
 	return get_world_3d().direct_space_state.intersect_shape(params, 1).is_empty()
 
@@ -695,13 +743,16 @@ func _play_step(fvol: float) -> void:
 	# шорох рюкзака
 	play("bag", 0.7 if sprinting else 0.1, 100 + randi_range(-30, 30))
 	# покачивание от шага (PM_PlayStepSound)
+	# CoF толкает камеру на каждом шаге (-0.75/0.5, спринт -3/1) всегда в одну сторону;
+	# здесь толчок мягче и рысканье чередуется по ногам, чтобы не было рывков
+	var side := -1.0 if _step_left else 1.0
 	var roll := 0.0
 	if is_low_health():
 		roll = -2.0 if _step_left else 1.0
 	if sprinting:
-		view_punch(-3, 1, roll)
+		view_punch(-3.0 * step_punch_scale, 1.0 * step_punch_scale * side, roll, true)
 	else:
-		view_punch(-0.75, 0.5, roll)
+		view_punch(-0.75 * step_punch_scale, 0.5 * step_punch_scale * side, roll, true)
 	if ducking:
 		play("crawl", 0.7)
 	play(_surface(), fvol, 100, "body")
@@ -710,13 +761,20 @@ func _play_step(fvol: float) -> void:
 # ---------------------------------------------------------------- камера
 
 ## PM_ViewPunch: p — тангаж, y — рысканье, r — крен (градусы, как в HL)
-func view_punch(p: float, y: float, r: float) -> void:
-	_punch_vel.x -= p * 20.0
-	_punch_vel.y += y * 20.0
-	_punch_vel.z += r * 20.0
+## soft = true — толчок не мгновенный, а нарастает (для шагов, без рывков)
+func view_punch(p: float, y: float, r: float, soft := false) -> void:
+	var kick := Vector3(-p * 20.0, y * 20.0, r * 20.0)
+	if soft:
+		_punch_pending += kick
+	else:
+		_punch_vel += kick
 
 
 func _drop_punch(delta: float) -> void:
+	if _punch_pending.length() > 0.001:
+		var part := _punch_pending * (1.0 - exp(-delta / 0.05))
+		_punch_vel += part
+		_punch_pending -= part
 	if _punch.length() > 0.001 or _punch_vel.length() > 0.001:
 		_punch += _punch_vel * delta
 		var damping := maxf(1.0 - PUNCH_DAMPING * delta, 0.0)
@@ -728,22 +786,6 @@ func _drop_punch(delta: float) -> void:
 		_punch.z = clampf(_punch.z, -89, 89)
 
 
-## V_CalcBob
-func _calc_bob(delta: float) -> float:
-	if not is_on_floor():
-		return _bob
-	_bob_time += delta
-	var cycle := fmod(_bob_time, bob_cycle) / bob_cycle
-	if cycle < bob_up:
-		cycle = PI * cycle / bob_up
-	else:
-		cycle = PI + PI * (cycle - bob_up) / (1.0 - bob_up)
-	var b := Vector2(_vel_u.x, _vel_u.z).length() * bob_scale
-	b = b * 0.3 + b * 0.7 * sin(cycle)
-	_bob = clampf(b, -7.0, 4.0)
-	return _bob
-
-
 ## V_CalcRoll: крен при движении вбок
 func _calc_roll() -> float:
 	var side := _vel_u.dot(global_transform.basis.x)
@@ -753,21 +795,75 @@ func _calc_roll() -> float:
 	return side * sgn
 
 
-func _update_view(delta: float) -> void:
-	# высота глаз: упал — опускаемся к полу, потом встаём
+## Высота глаз (приседание, падение) — в тике физики
+func _update_eye(delta: float) -> void:
 	var target_eye := _eye
 	if _is_fallen():
 		target_eye = DUCK_EYE * 0.6
-	head.position.y = move_toward(head.position.y, target_eye, delta * (6.0 if _is_fallen() else 2.5)) if (_is_fallen() or _getting_up) else target_eye
-	if _getting_up and not _is_fallen() and is_equal_approx(head.position.y, target_eye):
+	if _is_fallen() or _getting_up:
+		head.position.y = move_toward(head.position.y, target_eye, delta * (6.0 if _is_fallen() else 2.5))
+	elif head.position.y > target_eye:
+		head.position.y = target_eye # присели — сплайн уже плавный
+	else:
+		# встали — HL делает это мгновенно, здесь плавно
+		head.position.y = lerpf(head.position.y, target_eye, 1.0 - exp(-14.0 * delta))
+		if target_eye - head.position.y < 0.002:
+			head.position.y = target_eye
+	if _getting_up and not _is_fallen() and absf(head.position.y - target_eye) < 0.002:
 		_getting_up = false
 
-	var bob := _calc_bob(delta)
-	camera.position.y = bob * U
+
+## Камера — каждый кадр отрисовки, а не только в тике физики
+func _process(delta: float) -> void:
+	_drop_punch(delta)
+
+	# 1) положение тела между двумя тиками физики (иначе на 120+ Гц видно «ступеньки»)
+	var f := Engine.get_physics_interpolation_fraction()
+	var origin := _prev_origin.lerp(_cur_origin, f)
+
+	# 2) ступеньки: тело прыгает на ступеньку разом, камера догоняет плавно
+	# пружина с критическим затуханием: камера плавно набирает и сбрасывает скорость, без излома
+	var w := stair_smooth
+	var steps := maxi(1, ceili(delta / 0.004))
+	var h := delta / steps
+	for i in steps:
+		_step_offset_vel += (-w * w * _step_offset - 2.0 * w * _step_offset_vel) * h
+		_step_offset += _step_offset_vel * h
+	var view_y := origin.y + head.position.y + _step_offset
+
+	# 3) покачивание в ритм шагов: фаза идёт со скоростью шагов (2 шага = период)
+	var hspeed := Vector2(_vel_u.x, _vel_u.z).length()
+	var moving := is_on_floor() and hspeed > 10.0 and not _is_fallen()
+	var step_s := (sprint_step_ms if sprinting else (exhausted_step_ms if exhausted else walk_step_ms)) / 1000.0
+	if ducking:
+		step_s += 0.1
+	var target_amount := 0.0
+	if moving:
+		target_amount = 2.0 if sprinting else 1.0
+		if ducking:
+			target_amount = 0.6
+		_sway_phase += delta * PI / step_s
+	_sway_amount = lerpf(_sway_amount, target_amount, 1.0 - exp(-6.0 * delta))
+	var k_up := lerpf(sway_up_walk, sway_up_sprint, clampf(_sway_amount - 1.0, 0.0, 1.0)) * minf(_sway_amount, 1.0)
+	var k_side := lerpf(sway_side_walk, sway_side_sprint, clampf(_sway_amount - 1.0, 0.0, 1.0)) * minf(_sway_amount, 1.0)
+	var k_roll := lerpf(sway_roll_walk, sway_roll_sprint, clampf(_sway_amount - 1.0, 0.0, 1.0)) * minf(_sway_amount, 1.0)
+	# вниз-вверх по разу на каждую ногу, вбок — на опорную ногу (гладкие синусоиды)
+	var up := cos(2.0 * _sway_phase) * k_up * 0.5
+	var side := cos(_sway_phase) * k_side
+	var sway_roll := cos(_sway_phase) * k_roll
+
+	# 4) крен при стрейфе — плавно
+	_roll_smooth = lerpf(_roll_smooth, _calc_roll(), 1.0 - exp(-8.0 * delta))
+
+	var look := head.global_transform.basis
+	var right := Vector3(look.x.x, 0, look.x.z).normalized()
+	var pos := Vector3(origin.x, view_y, origin.z) + Vector3.UP * up + right * side
 	# HL: тангаж + вниз, крен + вправо; в Godot наоборот
-	camera.rotation = Vector3(
+	var punch_basis := Basis.from_euler(Vector3(
 		deg_to_rad(-_punch.x),
 		deg_to_rad(_punch.y),
-		deg_to_rad(-(_punch.z + _calc_roll())))
+		deg_to_rad(-(_punch.z + _roll_smooth + sway_roll))))
+	camera.global_transform = Transform3D(look * punch_basis, pos)
+
 	var fov_target := _base_fov + (sprint_fov_add if sprinting else 0.0)
-	camera.fov = move_toward(camera.fov, fov_target, delta * 20.0)
+	camera.fov = lerpf(camera.fov, fov_target, 1.0 - exp(-5.0 * delta))
