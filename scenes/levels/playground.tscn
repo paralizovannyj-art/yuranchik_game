@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/characters/sergey.tscn" id="sergey"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/yurchik.gltf" id="m_yur"]
-[ext_resource type="AnimationLibrary" path="res://assets/animations/gmod/yurchik_gmod.glb" id="lib_yur"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/sergey.gltf" id="m_sergey"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/monkey.gltf" id="m_monkey"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/hyuga.gltf" id="m_hyuga"]
@@ -71,7 +70,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)
 script = ExtResource("show")
 model = ExtResource("m_yur")
 title = "Юрчик"
-animation_library = ExtResource("lib_yur")
 
 [node name="Sergey" type="Node3D" parent="Showcase"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)

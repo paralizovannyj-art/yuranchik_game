@@ -17,7 +17,7 @@ signal died
 enum State { NORMAL, ATTACK, HURT, BUSY, DEAD }
 
 @export_group("Движение")
-@export var walk_speed := 1.7         ## под клип ходьбы: быстрее — ноги начинают семенить/скользить
+@export var walk_speed := 1.7
 @export var sprint_speed := 4.6
 @export var slow_walk_speed := 1.2    ## с телефоном в руке
 @export var back_factor := 0.75        ## назад медленнее
@@ -54,7 +54,7 @@ enum State { NORMAL, ATTACK, HURT, BUSY, DEAD }
 @export var sprint_fov_add := 5.0
 @export var head_bob := 0.03
 @export var strafe_roll := 0.008       ## крен камеры при шаге вбок
-@export var head_forward := 0.14       ## м — камера чуть впереди кости головы, чтобы плечи и спина оставались сзади
+@export var head_forward := 0.14       ## м — камера чуть впереди середины головы, чтобы плечи и спина оставались сзади
 @export var look_down_forward := 0.3   ## м — глядя вниз, камера выносится вперёд, чтобы видеть ноги, а не грудь
 @export var cam_clip_margin := 0.03    ## м — запас сферы камеры сверх углов ближней плоскости (не видно сквозь стену)
 @export var cam_clip_return := 10.0    ## 1/с — как быстро камера возвращается на место, отойдя от стены
@@ -68,7 +68,7 @@ enum State { NORMAL, ATTACK, HURT, BUSY, DEAD }
 @export var recover_level := 25.0      ## выдохся — не побежит, пока не накопит столько
 
 @export_group("Бой")
-@export var attack_time := 0.83        ## берётся из длины клипа удара, если он есть
+@export var attack_time := 0.83        ## с — длительность удара кулаком
 @export var attack_lunge := 1.2
 @export var lunge_window := Vector2(0.5, 0.72)  ## доля удара, когда герой подаётся вперёд
 @export var hit_moment := 0.64         ## доля удара, когда кулак «прилетает»
@@ -80,6 +80,8 @@ enum State { NORMAL, ATTACK, HURT, BUSY, DEAD }
 @export_group("Звук")
 @export var step_sound := "step_snow"
 @export var step_variants := 4
+@export var step_length := 0.75        ## м — длина шага: по ней звучат шаги и качается камера
+@export var run_step_length := 1.4     ## м — то же на бегу
 
 var state := State.NORMAL
 var cam_yaw := 0.0
@@ -92,13 +94,16 @@ var focus: Interactable                ## на что сейчас можно н
 var noclip := false                    ## (отладка) летит сквозь стены — V
 var can_run := true                    ## уровень может запретить бег (пролог в квартире — Level.allow_run)
 var phone_up := false                  ## телефон в руке (phone.gd): только шаг, без ударов и бега
-## Сидит в кресле (pc_seat.gd): не ходит, капсула выключена, позу ведёт клип посадки. Камера — из головы,
-## а при seat_view_blend > 0 плавно уходит к seat_view (вид на монитор) с углом обзора seat_view_fov.
+## Сидит в кресле (pc_seat.gd): не ходит, капсула выключена, его ведёт скрипт. Камера — на высоте глаз стоя,
+## при seat_eye_blend > 0 плавно переходит к seat_eye (глаза сидя, мир), а при seat_view_blend > 0 —
+## к seat_view (вид на монитор) с углом обзора seat_view_fov.
 ## Поворот тела на это время — seat_yaw (камера смотрит отдельно, её ведёт pc_seat.gd через look_at_angles),
-## seat_walk — скорость шага, пока pc_seat.gd подводит его к креслу (ноги шагают, а не скользят).
+## seat_walk — скорость шага, пока pc_seat.gd подводит его к креслу (по ней звучат шаги и качается камера).
 var seated := false
 var seat_yaw := 0.0
 var seat_walk := 0.0
+var seat_eye := Vector3.ZERO
+var seat_eye_blend := 0.0
 var seat_view := Transform3D.IDENTITY
 var seat_view_blend := 0.0
 var seat_view_fov := 40.0
@@ -113,21 +118,15 @@ var seat_reach := 1.1
 var _yaw_target := 0.0
 var _pitch_target := -0.12
 var _timer := 0.0
-var _sprint_blend := 0.0
 var _attack_buffer := 0.0
-var _prev_yaw := 0.0
-var _yaw_rate := 0.0
-var _prev_speed := 0.0
+var _step_phase := 0.0                 ## растёт на π за шаг: шаги и покачивание камеры
 var _cam_pos := Vector3.ZERO
 var _cam_roll := 0.0
-var _head_lead := 0.0
 var _glide_from := Vector3.ZERO   ## glide_camera: откуда камера доезжает после переноса игрока
 var _glide_off := Vector3.ZERO
 var _glide_t := -1.0              ## < 0 — не доезжает; иначе секунды с начала
 var _glide_dur := 0.3
 var _glide_pending := false
-var _skel: Skeleton3D
-var _head_bone := -1
 var _stam_cd := 0.0
 var _hit_done := false
 var _invuln := 0.0
@@ -146,7 +145,6 @@ var _jumped := false                   ## в воздухе после прыж�
 var _land := 0.0                       ## «присел» от приземления, 0..1
 var _windup := -1.0                    ## с с начала замаха прыжка; < 0 — не замахивается
 var _windup_len := 0.17
-var _jump_v0 := 0.0                    ## скорость отрыва текущего прыжка, м/с
 var _recover := 0.0                    ## с — отходит от жёсткого приземления
 var _shape: CapsuleShape3D
 var _stand_height := 1.8
@@ -166,8 +164,8 @@ var cam_clip_enabled := true          ## отладка: false — камера 
 const BODY_LAYER := 1 << 19
 ## Во что упирается камера: мир (статика, двери, ящики). Враги (4), триггеры Area3D и само тело — нет.
 const CAM_CLIP_MASK := 1
-## Кости, которые камера не должна видеть: иначе голова изнутри закрывает обзор.
-const HIDDEN_BONES := ["ValveBiped.Bip01_Head1"]
+## Голова модели (отдельный меш): камера её не видит, иначе голова изнутри закрывает обзор.
+const HEAD_MESH := "YurchikHead"
 
 
 func _ready() -> void:
@@ -175,7 +173,6 @@ func _ready() -> void:
 	cam_pivot.top_level = true
 	cam_yaw = rotation.y
 	_yaw_target = cam_yaw
-	_prev_yaw = rotation.y
 	_cam_pos = global_position + Vector3.UP * eye_height
 	cam_pivot.global_position = _cam_pos
 	_shape = collision.shape.duplicate() as CapsuleShape3D   # своя копия: высоту меняем при приседе
@@ -193,56 +190,22 @@ func _ready() -> void:
 	for v: Node in model.find_children("*", "VisualInstance3D", true, false):
 		(v as VisualInstance3D).layers = BODY_LAYER
 	_make_first_person_body()
-	var sk := model.find_children("*", "Skeleton3D", true, false)
-	if sk.size() > 0:
-		_skel = sk[0] as Skeleton3D
-		_head_bone = _skel.find_bone("ValveBiped.Bip01_Head1")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Тело от первого лица: у каждого меша со скелетом делаем копию для камеры, в которой вершины
-## головы стянуты в точку шеи (через bind pose копии Skin). Оригинал остаётся только для теней —
+## Тело от первого лица: голову (меш HEAD_MESH) камера не видит — она остаётся только для тени,
 ## поэтому тень у Юрчика с головой, а камера не упирается в затылок изнутри.
 func _make_first_person_body() -> void:
 	for m: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		if mi.skin == null:
-			continue
-		var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D
-		var skin := mi.skin.duplicate() as Skin
-		for i in skin.get_bind_count():
-			var bone := skin.get_bind_name(i)
-			if bone == &"" and sk and skin.get_bind_bone(i) >= 0:
-				bone = sk.get_bone_name(skin.get_bind_bone(i))
-			if bone in HIDDEN_BONES:
-				skin.set_bind_pose(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO) * skin.get_bind_pose(i))
-		var view := mi.duplicate() as MeshInstance3D
-		view.name = mi.name + "FirstPerson"
-		view.skin = skin
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# Без блика: у камеры кисть в полуметре от лампочки, и стандартный specular 0.5 делает чёрную
-		# вязаную перчатку серой (references/hands/hold_fingerless_mitten.png — она матовая).
-		for s in view.mesh.get_surface_count():
-			var mat := view.get_active_material(s) as BaseMaterial3D
-			if mat:
-				mat = mat.duplicate() as BaseMaterial3D
-				mat.metallic_specular = 0.0
-				view.set_surface_override_material(s, mat)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		mi.add_sibling(view)
+		if m.name == HEAD_MESH:
+			(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
-## Вид со стороны (полигон, клавиша V): показать тело целиком, с головой и тенью, вместо копии
-## для первого лица. false — вернуть как было.
+## Вид со стороны (полигон, клавиша V): показать тело целиком, с головой. false — вернуть как было.
 func set_body_visible(on: bool) -> void:
 	for m: Node in model.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		if mi.skin == null:
-			continue
-		if mi.name.ends_with("FirstPerson"):
-			mi.visible = not on
-		else:
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on \
+		if m.name == HEAD_MESH:
+			(m as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on \
 					else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
@@ -373,28 +336,14 @@ func _physics_process(delta: float) -> void:
 	_update_stamina(delta)
 	_update_focus()
 
-	# параметры для анимации: угловая скорость и ускорение
-	_yaw_rate = lerpf(_yaw_rate, wrapf(rotation.y - _prev_yaw, -PI, PI) / delta, 1.0 - exp(-10.0 * delta))
-	_prev_yaw = rotation.y
-	var accel := (move_speed - _prev_speed) / delta
-	_prev_speed = move_speed
-	var planar := Vector3(velocity.x, 0.0, velocity.z)
-	var signed := planar.length() * (-1.0 if planar.dot(-global_basis.z) < -0.3 * planar.length() else 1.0)
-	_sprint_blend = _run
-	var local := global_basis.inverse() * planar
-	var move_angle := atan2(-local.x, -local.z) if planar.length() > 0.2 else 0.0
-	model.set("jump_windup", _windup / _windup_len if _windup >= 0.0 else -1.0)
-	model.set("jump_v0", _jump_v0 if _jumped and not is_on_floor() else 0.0)
-	model.set("land_eta", _ground_eta())
-	model.update_anim(delta, signed, _sprint_blend, _anim_state(), _yaw_rate, accel, move_angle,
-			crouching, not is_on_floor(), velocity.y)
+	if is_on_floor():
+		_advance_steps(Vector3(velocity.x, 0.0, velocity.z).length(), delta)
 	_footsteps()
 	_update_camera(delta)
 
 
 # ----------------------------------------------------------------------------- кресло
 ## Сесть (true) / встать (false). Положение и поворот на это время задаёт pc_seat.gd.
-## Так же — любое действие, где тело и взгляд ведёт клип (окно — room_window.gd).
 func set_seated(on: bool) -> void:
 	seated = on
 	control = not on
@@ -412,7 +361,7 @@ func set_seated(on: bool) -> void:
 	else:
 		seat_look = false
 		seat_view_blend = 0.0
-		model.set("seat_time", -1.0)
+		seat_eye_blend = 0.0
 
 
 ## Сидя: смотреть вокруг (true) — голова крутится от center (поворот, наклон) не дальше yaw_limit вбок
@@ -445,12 +394,10 @@ func _turn(dyaw: float, dpitch: float) -> void:
 	_pitch_target = clampf(_pitch_target + dpitch, lo, hi)
 
 
-## Точка глаз от кости головы (без выноса камеры вперёд): отсюда pc_seat.gd считает, куда смотреть.
+## Точка глаз (без выноса камеры вперёд): отсюда pc_seat.gd считает, куда смотреть.
 ## От самой камеры нельзя — при взгляде вниз она выносится вперёд, и угол убегает сам за собой.
 func eye_point() -> Vector3:
-	if _skel and _head_bone >= 0:
-		return _skel.global_transform * _skel.get_bone_global_pose(_head_bone).origin + Vector3.UP * 0.15
-	return camera.global_position
+	return _cam_pos
 
 
 ## Игрока сейчас перенесут (кресло: в начало клипа и обратно) — камера не прыгает, а за dur секунд
@@ -484,10 +431,9 @@ func look_at_angles(yaw: float, pitch: float) -> void:
 
 func _seated_process(delta: float) -> void:
 	rotation.y = seat_yaw
-	_yaw_rate = 0.0
-	_prev_yaw = rotation.y
 	move_speed = seat_walk
-	model.update_anim(delta, seat_walk, 0.0, 0, 0.0, 0.0)
+	_advance_steps(seat_walk, delta)
+	_footsteps()
 	_update_camera(delta)
 	if seat_look:
 		_update_focus()
@@ -579,8 +525,7 @@ func _update_windup(delta: float) -> void:
 	_coyote = 0.0
 	_jumped = true
 	var tired := lerpf(tired_jump, 1.0, clampf(stamina / max_stamina * 2.0, 0.0, 1.0))
-	_jump_v0 = sqrt(2.0 * gravity * jump_height * tired)
-	velocity.y = _jump_v0
+	velocity.y = sqrt(2.0 * gravity * jump_height * tired)
 	_spend(jump_cost)
 	Game.sfx_rand(step_sound, step_variants, null, -8.0)
 	Game.emit_noise(global_position, 3.0)
@@ -599,20 +544,6 @@ func _landed(fall: float, hv: Vector3) -> void:
 		Game.emit_noise(global_position, 5.0)
 		shake(clampf((fall - 4.0) * 0.1, 0.0, 0.5))
 	_jumped = false
-
-
-## Сколько секунд до касания земли при падении (9 — земли под ногами нет или не падает).
-func _ground_eta() -> float:
-	if is_on_floor() or velocity.y >= 0.0:
-		return 9.0
-	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.1,
-			global_position + Vector3.DOWN * 4.0, collision_mask, [get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if hit.is_empty():
-		return 9.0
-	var d := maxf(global_position.y - (hit.position as Vector3).y, 0.0)
-	var v := -velocity.y           # d = v·t + g·t²/2
-	return (-v + sqrt(v * v + 2.0 * gravity * d)) / gravity
 
 
 func _update_crouch(delta: float) -> void:
@@ -662,13 +593,7 @@ func _start_attack() -> void:
 	_spend(punch_cost)
 	state = State.ATTACK
 	_hit_done = false
-	var clip := "PunchB" if _punch_alt else "PunchA"   # по очереди: джеб, кросс, джеб…
-	_punch_alt = not _punch_alt
-	model.attack_rate = 1.3
-	if model.has_method("attack_length"):
-		attack_time = model.attack_length(clip)
 	_timer = attack_time
-	model.play_attack(clip)
 	get_tree().create_timer(attack_time * (hit_moment - 0.2)).timeout.connect(
 		func() -> void: Game.sfx("swing", global_position + Vector3.UP * 1.4, -6.0))
 
@@ -725,25 +650,21 @@ func take_damage(amount: float, from: Vector3, heavy := false) -> void:
 	var away := global_position - from
 	away.y = 0.0
 	_knock = away.normalized() * (4.5 if heavy else 1.8)
-	model.play_action("FlinchHead" if heavy else "FlinchStomach")
 
 
 func _die() -> void:
 	state = State.DEAD
 	Game.stats["deaths"] += 1
 	Game.sfx("player_die", null, -2.0)
-	model.play_death()
 	died.emit()
 
 
 ## Занять героя на время (отпирает дверь, подбирает вещь) — он останавливается и не атакует.
-func busy(duration: float, anim := "") -> void:
-	if state == State.DEAD or seated:          # в кресле позу ведёт клип посадки — не встаём и не машем
+func busy(duration: float) -> void:
+	if state == State.DEAD or seated:          # в кресле — не встаём
 		return
 	state = State.BUSY
 	_timer = duration
-	if anim != "":
-		model.play_action(anim, true)
 
 
 # ----------------------------------------------------------------------------- взаимодействие
@@ -784,13 +705,17 @@ func _aim_blocked(eye: Vector3, look: Vector3, t: float) -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## Фаза шагов идёт по пройденному пути: π — один шаг.
+func _advance_steps(speed: float, delta: float) -> void:
+	_step_phase += delta * PI * speed / lerpf(step_length, run_step_length, _run)
+
+
 func _footsteps() -> void:
-	var phase: float = model.get("step_phase")
-	var n := int(phase / PI)
+	var n := int(_step_phase / PI)
 	if n == _last_step:
 		return
 	_last_step = n
-	if not is_on_floor() or move_speed < 0.5:
+	if not (is_on_floor() or seated) or move_speed < 0.5:
 		return
 	Game.stats["steps"] = Game.stats.get("steps", 0) + 1
 	if crouching:                    # вприсядку — еле слышно, враги не замечают
@@ -803,50 +728,31 @@ func _footsteps() -> void:
 		Game.emit_noise(global_position, 2.5)
 
 
-func _anim_state() -> int:
-	match state:
-		State.ATTACK: return 2
-	return 0
-
-
 func _update_camera(delta: float) -> void:
 	# покачивание от шагов
-	var phase: float = model.get("step_phase")
+	var phase := _step_phase
 	var bob_amt := clampf(move_speed / walk_speed, 0.0, 1.6) * head_bob
 	var bob := Vector3(cos(phase) * bob_amt * 0.5, -absf(sin(phase)) * bob_amt, 0.0)
 
 	# камера в голове: по горизонтали жёстко, по высоте сглаженно (ступеньки); после смерти — к полу
 	var dead := state == State.DEAD
-	var eye := eye_height
-	if _skel and _head_bone >= 0:
-		var head_y := (_skel.global_transform * _skel.get_bone_global_pose(_head_bone).origin).y - global_position.y
-		eye = minf(eye_height, head_y + 0.17)   # голова наклонилась (бег, удар) — глаза ниже
-	eye = minf(eye, eye_height - crouch_eye_drop * _crouch - 0.12 * _land)
+	var eye := eye_height - crouch_eye_drop * _crouch - 0.12 * _land
 	var goal := global_position + Vector3.UP * (0.35 if dead else eye)
+	if seated and seat_eye_blend > 0.0:      # садится в кресло — глаза уходят к seat_eye
+		goal = goal.lerp(seat_eye, smoothstep(0.0, 1.0, seat_eye_blend))
 	_cam_pos.x = goal.x
 	_cam_pos.z = goal.z
 	var follow := 3.0 if dead else (eye_follow if is_on_floor() else 45.0)   # в прыжке камера не отстаёт
 	_cam_pos.y = lerpf(_cam_pos.y, goal.y, 1.0 - exp(-follow * delta))
 	var side := velocity.dot(global_basis.x)
 	_cam_roll = lerpf(_cam_roll, 0.6 if dead else -side * strafe_roll, 1.0 - exp(-(2.0 if dead else 8.0) * delta))
-	# камера держится впереди головы: на бегу и шагом анимация наклоняет корпус — камера уходит вместе с головой.
-	# Вынос при взгляде вниз тоже считается от головы, а не от ног: иначе на бегу голова уже впереди,
-	# вынос «съедается» и камера оказывается прямо над срезом шеи — виден воротник изнутри.
-	var ahead := 0.0
-	if _skel and _head_bone >= 0:
-		var head := _skel.global_transform * _skel.get_bone_global_pose(_head_bone).origin
-		# от начала модели, а не капсулы: модель сдвигается, когда камеру прижало к стене (см. ниже)
-		ahead = (head - model.global_position).dot(Basis(Vector3.UP, cam_yaw) * Vector3.FORWARD)
-		if seated:
-			# в кресле тело ведёт клип посадки (шаги, повороты, кресло едет) — камера идёт за головой целиком
-			_cam_pos.x = head.x
-			_cam_pos.z = head.z
-			ahead = 0.0
-	_head_lead = lerpf(_head_lead, ahead, 1.0 - exp(-12.0 * delta))
+	if seated:
+		_cam_pos.y = goal.y                  # в кресле высоту ведёт pc_seat.gd — без отставания
+	# камера чуть впереди головы, а глядя вниз — ещё дальше, чтобы видеть ноги, а не грудь изнутри
 	var down := clampf(-cam_pitch / 1.2, 0.0, 1.0)
-	var lean := Vector3(0.0, 0.0, -(_head_lead + maxf(head_forward, look_down_forward * down * down)))
+	var lean := Vector3(0.0, 0.0, -maxf(head_forward, look_down_forward * down * down))
 	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, _cam_roll)
-	camera.fov = normal_fov + sprint_fov_add * _sprint_blend
+	camera.fov = normal_fov + sprint_fov_add * _run
 
 	# тряска от ударов — сдвиг в плоскости экрана, как h/v_offset, но входит в проверяемую позицию
 	_shake = move_toward(_shake, 0.0, delta * 2.6)

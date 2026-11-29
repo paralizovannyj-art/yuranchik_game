@@ -6,11 +6,10 @@
 #   2. Развёртка — прямоугольные островки, автоматически упакованные в один атлас 512x512 (бюджет PS2).
 #   3. Текстура — запекается проекцией концепт-листа на модель (спереди/сзади/сбоку) + дорисовка процедурно
 #      (волосы с альфой, кисти, сумка, ремень). Свет «запечён» в текстуру, как в играх той эпохи.
-#   4. Скелет — Garry's Mod (ValveBiped, 56 костей, имена как в GMod) в пропорциях Юрчика, см. gmod_bones().
-#      Поза покоя — A-поза. Перевести уже собранную модель на скелет GMod без пересборки — rig_yurchik_gmod.py.
-#   5. Анимаций в модели нет: они лежат отдельно, в assets/animations/gmod/yurchik_gmod.glb. После пересборки
-#      модели сохраните сцену в tools/blender/yurchik_v3.blend и запустите tools/blender/retarget_gmod_yurchik.py —
-#      он перенесёт анимации GMod на новый скелет (docs/GMOD_ANIMATIONS.md).
+#   4. Скелета и анимаций у Юрчика нет (убраны 2026-11-29): модель статичная, в A-позе. Голова — отдельный
+#      объект YurchikHead, чтобы игра прятала её от камеры от первого лица.
+#      Веса вершин по простому скелету BONES остаются: по ним отделяется голова, и их берут другие персонажи
+#      (build_enemies.py и др.).
 #
 # Запуск в Blender (Scripting):
 #   YUR_ROOT = r"C:\путь\к\проекту"   # необязательно
@@ -21,7 +20,7 @@ import numpy as np
 from mathutils import Vector
 
 ROOT = globals().get("YUR_ROOT", r"C:\Users\mrs\Documents\yuranchik_game")
-STAGE = globals().get("YUR_STAGE", "full")          # "geo" — только сетка, "tex" — + текстура, "full" — + скелет и экспорт
+STAGE = globals().get("YUR_STAGE", "full")          # "geo" — только сетка, "tex" — + текстура, "full" — + голова отдельно и экспорт
 TEX_DIR = os.path.join(ROOT, "assets", "textures")
 OUT_DIR = os.path.join(ROOT, "assets", "models", "characters")
 REF_PATH = os.path.join(ROOT, "docs", "references", "yurchik_concept_sheet.png")
@@ -191,7 +190,7 @@ def dark_cap(mb, ring, center, shrink, shift, direction):
 
 
 # =====================================================================================
-#  Скелет (имена — как в scripts/player/yurchik_anim.gd)
+#  Кости для весов вершин (сам Юрчик без скелета; веса нужны для головы и другим персонажам)
 # =====================================================================================
 JS = Vector((0.171, 0.010, 1.396))                 # плечевой сустав (левый)
 AD = Vector((0.457, 0.0, -0.890)).normalized()     # ось руки в A-позе
@@ -877,8 +876,8 @@ def build_hood(mb):
 #  Сумка и ремень
 # =====================================================================================
 # Сумка висит сзади справа, на скруглении между боком и спиной: развёрнута на 80° от бока к спине, задняя
-# стенка — вертикальная плоскость, касается куртки в середине (зазор ~4 мм). Так правая рука в стойке, ходьбе
-# и беге (и процедурных, и GMod) машет перед сумкой и не проходит сквозь неё.
+# стенка — вертикальная плоскость, касается куртки в середине (зазор ~4 мм), чтобы опущенная правая рука
+# не проходила сквозь неё.
 # BAG_SIZE — масштаб высоты сумки (верх остаётся на месте, сумка висит на том же ремне), BAG_WIDTH — ширины,
 # BAG_THICK — толщина (насколько сумка выпирает от тела)
 BAG_SIZE, BAG_WIDTH, BAG_THICK = 0.82, 0.94, 0.75
@@ -992,7 +991,7 @@ def build_all():
     build_boot(mb, 1); build_boot(mb, -1)
     build_head(mb); build_neck(mb); build_hair(mb); build_beanie(mb); build_hood(mb)
     build_strap_bag(mb)
-    return mb       # молотка в модели нет: в руку его вешает игра (scripts/player/yurchik_anim.gd, item_hammer.gltf)
+    return mb
 
 
 # =====================================================================================
@@ -1604,7 +1603,7 @@ def make_material(name, img, alpha):
 
 
 # =====================================================================================
-#  Скелет и веса
+#  Сцена Blender
 # =====================================================================================
 def scene_ctx(sc):
     """Операторы работают в сцене окна Blender — main() заранее переключает окно на нашу сцену."""
@@ -1624,179 +1623,25 @@ def select_only(sc, obs, active):
     vl.objects.active = active
 
 
-FINGER_NAMES = ("Index", "Middle", "Ring", "Pinky", "Thumb")
-
-
-# =====================================================================================
-#  Скелет Garry's Mod (ValveBiped) — с 2026-11-28 у Юрчика именно он
-# =====================================================================================
-# Иерархия и имена — как в GMod/reference.smd (gmod-animations): 56 костей. Пропорции — Юрчика.
-# Строители сетки (и враги из build_enemies.py, которые их берут) по-прежнему пишут веса под простой
-# 15-костный скелет BONES; для Юрчика rig() переводит их в кости ValveBiped функцией gmod_weights().
-# Кости, которые были и раньше, стоят там же и смотрят туда же, что и старые (таз, нижний позвонок Spine,
-# голова, руки, ноги, пальцы). Новые кости продолжают старые: позвоночник Spine…Spine4 лежит на линии
-# старого Spine, шея Neck1 — между ним и головой, ступня Foot кончается у подушечки, дальше Toe0 до носка.
-# Поэтому старые клипы переносятся на новый скелет один в один (tools/blender/convert_clips_to_gmod.py).
-# YUR_RIG = "legacy" — собрать прежний 15/45-костный скелет (на нём собираются свои клипы, см. GMOD_ANIMATIONS.md).
-RIG = globals().get("YUR_RIG", "gmod")
-VB = "ValveBiped.Bip01_"
-VB_FINGER = {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
-SPINE_Z = (1.04, 1.121, 1.192, 1.374, 1.42)        # Spine, Spine1, Spine2, Spine4, Neck1 — доли GMod от таза до шеи
-CLAV_HEAD = (0.035, -0.006, 1.405)                 # ключица: от шеи к плечевому суставу (левая)
-TOE_AT = 0.70                                      # подушечка стопы — доля длины старой кости Foot
-
-
-def vb_name(n):
-    """Имя старой кости → имя кости ValveBiped."""
-    if n in ("Pelvis", "Spine"):
-        return VB + n
-    if n == "Head":
-        return VB + "Head1"
-    base, s = n.rstrip("0123456789"), n[len(n.rstrip("0123456789")):]
-    side, base = base[-1], base[:-1]
-    if base in VB_FINGER:
-        return VB + side + "_Finger" + VB_FINGER[base] + ("" if s == "1" else str(int(s) - 1))
-    return VB + side + "_" + {"Shin": "Calf"}.get(base, base)
-
-
-def gmod_bones():
-    """(имя, head, tail, родитель, deform, старое имя для roll) — скелет ValveBiped в пропорциях Юрчика."""
-    old = {n: (Vector(h), Vector(t), p) for n, h, t, p in BONES}
-    ph, _, _ = old["Pelvis"]; sh, st, _ = old["Spine"]; hh, ht, _ = old["Head"]
-    up = (st - sh).normalized()
-    spine_pt = [sh + up * (z - sh.z) / up.z for z in SPINE_Z]
-    out = [(VB + "Pelvis", old["Pelvis"][0], old["Pelvis"][1], None, True, "Pelvis")]
-    names = ["Spine", "Spine1", "Spine2", "Spine4", "Neck1"]
-    for i, n in enumerate(names):
-        tail = spine_pt[i + 1] if i + 1 < len(spine_pt) else hh
-        out.append((VB + n, spine_pt[i], tail, VB + (names[i - 1] if i else "Pelvis"), True, "Spine" if i < 4 else None))
-    out.append((VB + "Head1", hh, ht, VB + "Neck1", True, "Head"))
-    face = Vector((0, hh.y - 0.085, hh.z + 0.13))
-    out.append(("ValveBiped.forward", face, face + Vector((0, -0.03, 0)), VB + "Head1", False, None))
-    for s, sx in (("R", -1), ("L", 1)):                  # порядок как в reference.smd: сначала правая сторона
-        ua_h = old["UpperArm" + s][0]
-        out.append((VB + s + "_Clavicle", mx(CLAV_HEAD, sx), ua_h, VB + "Spine4", True, None))
-        for b in ("UpperArm", "Forearm", "Hand"):
-            h, t, p = old[b + s]
-            out.append((vb_name(b + s), h, t, VB + s + "_Clavicle" if b == "UpperArm" else vb_name(p), True, b + s))
-        h, t, _ = old["Hand" + s]
-        d = (t - h).normalized()
-        at = h + (t - h) * 0.6                           # Anim_Attachment — точка хвата в ладони, как у GMod
-        out.append(("ValveBiped.Anim_Attachment_" + s + "H", at, at + d * 0.03, vb_name("Hand" + s), False, "Hand" + s))
-    for s in ("R", "L"):
-        for b in ("Thigh", "Shin"):
-            h, t, p = old[b + s]
-            out.append((vb_name(b + s), h, t, vb_name(p), True, b + s))
-        h, t, p = old["Foot" + s]
-        ball = h.lerp(t, TOE_AT)
-        out.append((vb_name("Foot" + s), h, ball, vb_name(p), True, "Foot" + s))
-        out.append((VB + s + "_Toe0", ball, t, vb_name("Foot" + s), True, "Foot" + s))
-    for s in ("L", "R"):                                 # пальцы: Finger4 (мизинец) … Finger0 (большой), как в reference.smd
-        for f in ("Pinky", "Ring", "Middle", "Index", "Thumb"):
-            for k in (1, 2, 3):
-                n = f + s + str(k)
-                if n in old:
-                    h, t, p = old[n]
-                    out.append((vb_name(n), h, t, vb_name(p), True, n))
-    return out
-
-
-def gmod_weights(p, w):
-    """Веса вершины под простой скелет → веса под ValveBiped (не больше 4 костей)."""
-    p = Vector(p)
-    out = {}
-
-    def add(b, x):
-        if x > 1e-5:
-            out[b] = out.get(b, 0.0) + x
-
-    ax = abs(p.x)
-    for b, x in w.items():
-        if b == "Spine":
-            # позвонки: «шатёр» по серединам костей Spine…Spine4, ключица забирает плечо, шея — верх ворота
-            mids = [(SPINE_Z[i] + SPINE_Z[i + 1]) * 0.5 for i in range(4)]
-            names = ["Spine", "Spine1", "Spine2", "Spine4"]
-            if p.z <= mids[0]:
-                parts = {names[0]: 1.0}
-            elif p.z >= mids[-1]:
-                parts = {names[-1]: 1.0}
-            else:
-                i = max(j for j in range(4) if mids[j] <= p.z)
-                t = (p.z - mids[i]) / (mids[i + 1] - mids[i])
-                parts = {names[i]: 1 - t, names[i + 1]: t}
-            clav = smooth((ax - 0.05) / 0.09) * smooth((p.z - 1.29) / 0.09)
-            neck = smooth((p.z - 1.41) / 0.05) * (1 - smooth((ax - 0.08) / 0.04))
-            side = "L" if p.x > 0 else "R"
-            add(VB + side + "_Clavicle", x * clav)
-            add(VB + "Neck1", x * (1 - clav) * neck)
-            for n, k in parts.items():
-                add(VB + n, x * (1 - clav) * (1 - neck) * k)
-        elif b == "Head":
-            k = 1 - smooth((p.z - 1.455) / 0.05)         # низ головы и шея — частично на Neck1
-            add(VB + "Neck1", x * k * 0.7)
-            add(VB + "Head1", x * (1 - k * 0.7))
-        elif b in ("FootL", "FootR"):
-            h, t = Vector(BONE_POS[b][0]), Vector(BONE_POS[b][1])
-            s = (p - h).dot(t - h) / (t - h).length_squared
-            k = smooth((s - (TOE_AT - 0.1)) / 0.2)
-            add(VB + b[-1] + "_Toe0", x * k)
-            add(vb_name(b), x * (1 - k))
-        else:
-            add(vb_name(b), x)
-    top = sorted(out.items(), key=lambda kv: -kv[1])[:4]
-    tot = sum(x for _, x in top)
-    return {b: x / tot for b, x in top}
-
-
-BONE_POS = {n: (h, t) for n, h, t, p in BONES}
-
-
-def make_armature(coll, sc, name="Yurchik3"):
-    """Пустой скелет (RIG: gmod или legacy) — возвращает объект и список костей."""
-    arm_data = bpy.data.armatures.new("Yurchik3Rig")
-    arm = bpy.data.objects.new(name, arm_data)
-    coll.objects.link(arm)
-    select_only(sc, [arm], arm)
-    if RIG == "gmod":
-        bones = gmod_bones()
-    else:
-        bones = [(n, Vector(h), Vector(t), p, True, n) for n, h, t, p in BONES]
-    with scene_ctx(sc):
-        bpy.ops.object.mode_set(mode='EDIT')
-        for n, h, t, p, deform, src in bones:
-            b = arm_data.edit_bones.new(n)
-            b.head = h; b.tail = t; b.roll = 0.0
-            b.use_deform = deform
-            if p:
-                b.parent = arm_data.edit_bones[p]
-            if src and src[:-2] in FINGER_NAMES and src[-2] in "LR":
-                b.align_roll(mx(HAND_PN, 1 if src[-2] == "L" else -1))    # Z кости — к ладони, сгиб — вокруг X
-        bpy.ops.object.mode_set(mode='OBJECT')
-    return arm, bones
-
-
-def rig(ob, used, mb, coll, sc):
-    arm, bones = make_armature(coll, sc)
-    groups = {n: ob.vertex_groups.new(name=n) for n, h, t, p, deform, src in bones if deform}
-    for k, vid in enumerate(used):
-        w = {b: x for b, x in mb.w[vid].items() if x > 1e-4}
-        assert len(w) <= 4, "у вершины больше 4 костей — glTF их обрежет"
-        if RIG == "gmod":
-            w = gmod_weights(mb.co[vid], w)
-        tot = sum(w.values())
-        for b, x in w.items():
-            groups[b].add([k], x / tot, 'REPLACE')
-    ob.parent = arm
-    mod = ob.modifiers.new("Armature", 'ARMATURE'); mod.object = arm
-    return arm
-
-
-def attach_to_bone(ob, arm, bone, sc):
-    ob.parent = arm; ob.parent_type = 'BONE'; ob.parent_bone = bone
-    bpy.context.view_layer.update()
-    pb = arm.pose.bones[bone]
-    from mathutils import Matrix
-    ob.matrix_parent_inverse = (arm.matrix_world @ Matrix.Translation(pb.tail - pb.head) @ pb.matrix).inverted()
+def split_head(body, used, mb):
+    """Голову — отдельным объектом YurchikHead: игра прячет её от камеры от первого лица (тень остаётся).
+    Голова — вершины, у которых больше всего веса у кости Head (веса строителей сетки, скелета у Юрчика нет)."""
+    import bmesh
+    head = {k for k, vid in enumerate(used) if mb.w[vid] and max(mb.w[vid].items(), key=lambda kv: kv[1])[0] == "Head"}
+    me = body.data
+    me.normals_split_custom_set([c.vector[:] for c in me.corner_normals])   # разрез по шее не меняет затенение
+    bm = bmesh.new(); bm.from_mesh(me); hd = bm.copy()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in head for v in f.verts)], context='FACES_ONLY')
+    bmesh.ops.delete(hd, geom=[f for f in hd.faces if not all(v.index in head for v in f.verts)], context='FACES_ONLY')
+    for b in (bm, hd):
+        bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context='VERTS')
+    hme = me.copy(); hme.name = "Yurchik3HeadMesh"
+    bm.to_mesh(me); hd.to_mesh(hme); bm.free(); hd.free()
+    ob = bpy.data.objects.new("Yurchik3Head", hme)
+    for c in body.users_collection:
+        c.objects.link(ob)
+    ob.matrix_world = body.matrix_world
+    return ob
 
 
 # =====================================================================================
@@ -1808,7 +1653,7 @@ def main():
             with scene_ctx(sc):
                 bpy.ops.object.mode_set(mode='OBJECT')
         bpy.data.objects.remove(ob, do_unlink=True)
-    for coll_ in (bpy.data.meshes, bpy.data.armatures):
+    for coll_ in (bpy.data.meshes,):
         for d in list(coll_):
             if d.users == 0 and d.name.startswith("Yurchik3"):
                 coll_.remove(d)
@@ -1838,12 +1683,12 @@ def main():
     if STAGE == "tex":
         return info
 
-    arm = rig(body, used_b, mb, coll, sc)
+    head = split_head(body, used_b, mb)
     info["objects"] = [o.name for o in sc.objects]
     if globals().get("YUR_EXPORT", True):
-        export_gltf(sc, arm, body)
+        export_gltf(sc, head, body)
     scene_extras(sc)
-    select_only(sc, [arm], arm)
+    select_only(sc, [body, head], body)
     return info
 
 
@@ -1872,9 +1717,9 @@ def scene_extras(sc):
     sc.view_settings.view_transform = 'Standard'
 
 
-def export_gltf(sc, arm, body):
+def export_gltf(sc, head, body):
     """Экспорт в assets/models/characters/yurchik.gltf. Игра ищет узлы по именам, поэтому в файле они без номера версии."""
-    names = {arm: "Yurchik", body: "YurchikMesh"}
+    names = {head: "YurchikHead", body: "YurchikMesh"}
     taken = {}
     for ob, n in names.items():                                       # временно освобождаем имена, занятые старыми сценами
         other = bpy.data.objects.get(n)
@@ -1884,11 +1729,11 @@ def export_gltf(sc, arm, body):
     for ob, n in names.items():
         ob.name = n
     try:
-        select_only(sc, list(names), arm)
+        select_only(sc, list(names), body)
         with scene_ctx(sc):
             bpy.ops.export_scene.gltf(filepath=os.path.join(OUT_DIR, "yurchik.gltf"), use_selection=True,
                                       use_active_scene=True, export_keep_originals=True, export_format='GLTF_SEPARATE',
-                                      export_apply=False, export_skins=True, export_animations=False)
+                                      export_apply=False, export_skins=False, export_animations=False)
     finally:
         for ob, n in keep.items():
             ob.name = n

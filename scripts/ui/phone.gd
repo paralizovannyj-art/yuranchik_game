@@ -9,9 +9,6 @@ extends Node3D
 const MODEL := preload("res://assets/models/props/phone.gltf")
 const LAYOUT := preload("res://assets/models/props/phone_layout.json")
 const SCALE := 1.92                              ## крупнее настоящего, чтобы экран читался на экране
-## Кисть, которая держит телефон, увеличена меньше: телефон в ладони чуть крупнее настоящего (×1.2),
-## иначе рядом с вязаной перчаткой он выглядит мелким. Поза кисти считается под это отношение (pose_phone_hold.py).
-const HAND_SCALE := 1.6
 const OPEN_POS := Vector3(0.0, 0.0, -0.216)             ## телефон посередине экрана (дальше на столько же, на сколько крупнее)
 const CLOSED_POS := Vector3(0.05, -0.2, -0.12)
 ## Отдельный слой телефона (свет экрана — только на руку).
@@ -30,8 +27,6 @@ var player: Player
 var _screen_vp: SubViewport
 var _print_vp: SubViewport
 var _hand_light: OmniLight3D
-## Держит телефон правая рука самого Юрчика (кости его модели) — scripts/player/phone_arm.gd.
-var arm: PhoneArm
 var _tween: Tween
 var _attrs: CameraAttributesPractical
 var _cam_old_attrs: CameraAttributes
@@ -46,13 +41,6 @@ func _ready() -> void:
 	_build_model()
 	for v: Node in find_children("*", "VisualInstance3D", true, false):
 		(v as VisualInstance3D).layers = LAYER
-	if player:
-		var sk := player.model.find_children("*", "Skeleton3D", true, false)
-		if not sk.is_empty():
-			arm = PhoneArm.new()
-			arm.name = "PhoneArm"
-			arm.target = self
-			(sk[0] as Skeleton3D).add_child.call_deferred(arm)   # после остальных модификаторов (наклоны корпуса)
 	Game.objective_changed.connect(func(_t: String) -> void: _buzz())
 	Game.message_received.connect(func(_m: Dictionary) -> void: _buzz())
 
@@ -153,8 +141,6 @@ func _animate(pos: Vector3, rot: Vector3, up: bool) -> void:
 	_tween.tween_property(self, "position", pos, ANIM)
 	_tween.tween_property(self, "rotation", rot, ANIM)
 	_tween.tween_property(_hand_light, "light_energy", HAND_LIGHT_ENERGY if up else 0.0, ANIM)
-	if arm:
-		_tween.tween_property(arm, "weight", 1.0 if up else 0.0, ANIM)
 	_tween.chain()
 
 

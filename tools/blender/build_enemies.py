@@ -24,12 +24,12 @@ PREVIEW = ARGS[1] if len(ARGS) > 1 else None
 def load(name, cut):
     src = open(os.path.join(HERE, name), encoding="utf-8").read()
     ns = {"YUR_ROOT": ROOT, "__file__": os.path.join(HERE, name), "YUR_DETAILED_HANDS": False}   # у врагов — простые кисти
-    exec(compile(src[:src.rindex(cut)], name, "exec"), ns)
+    exec(compile(src[:src.rindex(cut)] if cut else src, name, "exec"), ns)
     return ns
 
 
 Y = load("build_yurchik_v3.py", "\nresult = main()")
-R = load("retarget_ual_yurchik.py", "\nstats = main()")
+R = load("retarget_ual_yurchik.py", None)
 vnoise, fbm, col, smooth, clamp, rad = Y["vnoise"], Y["fbm"], Y["col"], Y["smooth"], Y["clamp"], Y["rad"]
 MB, loft, dark_cap, T_COLS, T_IDX = Y["MB"], Y["loft"], Y["dark_cap"], Y["T_COLS"], Y["T_IDX"]
 JS = np.array(Y["JS"], np.float32); AD = np.array(Y["AD"], np.float32); AN = np.array(Y["AN"], np.float32)

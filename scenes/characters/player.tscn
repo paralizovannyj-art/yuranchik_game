@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://l6yy2wslyolu"]
 
 [ext_resource type="Script" uid="uid://biu7nmbtfy7hv" path="res://scripts/player/player.gd" id="1"]
-[ext_resource type="Script" uid="uid://ckgje07njha0j" path="res://scripts/player/yurchik_anim.gd" id="2"]
 [ext_resource type="PackedScene" uid="uid://4f8gmarv2h0" path="res://assets/models/characters/yurchik.gltf" id="3"]
 [ext_resource type="Script" uid="uid://cw16t6nceymo5" path="res://scenes/characters/breath_particles.gd" id="4_dyp2m"]
 
@@ -77,7 +76,6 @@ shape = SubResource("capsule")
 
 [node name="Model" type="Node3D" parent="." unique_id=1505965801]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
-script = ExtResource("2")
 
 [node name="Yurchik" parent="Model" unique_id=957845369 instance=ExtResource("3")]
 

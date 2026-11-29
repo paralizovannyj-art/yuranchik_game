@@ -2,7 +2,7 @@
 #
 # Источник: tools/blender/ual/UAL1_Standard.glb (без root motion), лицензия CC0 —
 #   https://quaternius.itch.io/universal-animation-library
-# Цель:     скелет «Yurchik3» из tools/blender/yurchik_v3.blend (15 костей, A-поза).
+# Цель:     15-костный скелет в A-позе (кости BONES из build_yurchik_v3.py) — скелеты врагов.
 #
 # Как переносим: для каждой нашей кости берём кость-источник и её поворот относительно
 # собственной rest-позы в мировых осях (delta). Rest-позы у скелетов разные (у них T-поза,
@@ -13,15 +13,8 @@
 # Стойка, ходьба, ходьба назад и бег (Idle, Walk, WalkBack, Run) не переносятся, а строятся
 # процедурно — make_cycle() и таблица LOCOMOTION ниже. Остальные клипы (удары, броски, смерть) — из UAL.
 #
-# Юрчик анимируется клипами Garry's Mod (retarget_gmod_yurchik.py, docs/GMOD_ANIMATIONS.md).
-# Отсюда в yurchik.gltf идут только два клипа — YURCHIK_KEEP (Interact, Throw); остальные
-# переносятся и сразу удаляются. Ещё файл — библиотека переноса для врагов: build_enemies.py
-# читает его функции до строки «stats = main()».
-#
-# Запуск (из корня проекта, Blender 5.2+):
-#   blender -b tools/blender/yurchik_v3.blend --python tools/blender/retarget_ual_yurchik.py
-# Скрипт перезаписывает клипы в yurchik_v3.blend и экспортирует assets/models/characters/yurchik.gltf
-# (модель + три клипа). Если пересобрать модель build_yurchik_v3.py — запустить этот скрипт снова.
+# У самого Юрчика скелета и анимаций нет (убраны 2026-11-29). Файл — библиотека переноса для врагов:
+# build_enemies.py читает его функции (MAP, rot_between, bake_clip) и переносит клипы на свои скелеты.
 import bpy, os, sys, json, math
 from mathutils import Matrix, Vector, Quaternion
 
@@ -30,8 +23,6 @@ SRCS = {
     "UAL1": os.path.join(ROOT, "tools", "blender", "ual", "UAL1_Standard.glb"),
     "UAL2": os.path.join(ROOT, "tools", "blender", "ual", "UAL2_Standard.glb"),
 }
-OUT = os.path.join(ROOT, "assets", "models", "characters", "yurchik.gltf")
-YURCHIK_KEEP = ["Interact", "Throw"]   ## какие клипы остаются в yurchik.gltf (остальное у Юрчика — из GMod)
 FPS = 30
 
 # наша кость → кость-источник
@@ -371,107 +362,3 @@ def bake_clip(sc, src, dst, sac, name, reverse, q0, src_rest, dst_rest, hip_scal
             "foot_speed": round(speeds[len(speeds) // 2], 3) if speeds else 0.0}
 
 
-def main():
-    sc = bpy.context.scene
-    sc.render.fps = FPS
-    sc.render.fps_base = 1.0
-    dst = bpy.data.objects["Yurchik3"]
-
-    # старые анимации Юрчика — убрать (скрипт можно запускать повторно)
-    dad = dst.animation_data or dst.animation_data_create()
-    for tr in list(dad.nla_tracks):
-        dad.nla_tracks.remove(tr)
-    dad.action = None
-    for ac in list(bpy.data.actions):
-        if ac.name.startswith("Yur_"):
-            bpy.data.actions.remove(ac)
-
-    order = [b.name for b in dst.data.bones if b.name in MAP]  # родители раньше детей
-    dw = dst.matrix_world
-    dst_rest = {n: (dw @ dst.data.bones[n].matrix_local) for n in MAP}
-    stats = {}
-
-    for key, path in SRCS.items():
-        clips = [c for c in CLIPS if c[1] == key]
-        if not clips:
-            continue
-        before = set(bpy.data.objects)
-        before_actions = set(bpy.data.actions)
-        bpy.ops.import_scene.gltf(filepath=path)
-        imported = [o for o in bpy.data.objects if o not in before]
-        src = [o for o in imported if o.type == 'ARMATURE'][0]
-        src_actions = {a.name: a for a in bpy.data.actions if a not in before_actions}
-        sad = src.animation_data or src.animation_data_create()
-        for tr in list(sad.nla_tracks):
-            sad.nla_tracks.remove(tr)
-
-        sw = src.matrix_world
-        src_rest = {n: (sw @ src.data.bones[n].matrix_local) for n in MAP.values()}
-
-        def bdir(m):  # направление кости (ось Y) в мире
-            return (m.to_3x3() @ Vector((0, 1, 0))).normalized()
-
-        q0 = {n: (Quaternion() if n in NO_ALIGN else rot_between(bdir(dst_rest[n]), bdir(src_rest[s])))
-              for n, s in MAP.items()}
-        hip_scale = dst.data.bones["Pelvis"].head_local.z / src.data.bones["pelvis"].head_local.z
-
-        for name, _, sname, reverse, *rest in clips:
-            sac = src_actions.get(sname) or next(a for n, a in src_actions.items() if n.split(".")[0] == sname)
-            stats[name] = bake_clip(sc, src, dst, sac, name, reverse, q0, src_rest, dst_rest, hip_scale, order,
-                                    rest[0] if rest else None)
-
-        # источник больше не нужен
-        for o in imported:
-            bpy.data.objects.remove(o, do_unlink=True)
-        for a in src_actions.values():
-            bpy.data.actions.remove(a)
-        for blk in (bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.images):
-            for d in list(blk):
-                if d.users == 0:
-                    blk.remove(d)
-    for name, spec in LOCOMOTION.items():
-        stats[name] = make_cycle(dst, order, name, spec)
-    stats["WalkBack"] = make_cycle(dst, order, "WalkBack", LOCOMOTION["Walk"], reverse=True)
-    return stats
-
-
-def keep_only(names):
-    """Убирает из сцены перенесённые клипы Юрчика, кроме names."""
-    dad = bpy.data.objects["Yurchik3"].animation_data
-    for tr in list(dad.nla_tracks):
-        if tr.name not in names:
-            dad.nla_tracks.remove(tr)
-    for ac in list(bpy.data.actions):
-        if ac.name.startswith("Yur_") and ac.name[4:] not in names:
-            bpy.data.actions.remove(ac)
-
-
-def export():
-    sc = bpy.context.scene
-    arm = bpy.data.objects["Yurchik3"]
-    body = bpy.data.objects["Yurchik3Mesh"]
-    for o in sc.objects:
-        o.select_set(o in (arm, body))
-    bpy.context.view_layer.objects.active = arm
-    ren = [(arm, "Yurchik"), (body, "YurchikMesh")]
-    old = [(o, o.name) for o, _ in ren]
-    try:
-        for o, n in ren:
-            o.name = n
-        bpy.ops.export_scene.gltf(
-            filepath=OUT, use_selection=True, use_active_scene=True, export_format='GLTF_SEPARATE',
-            export_keep_originals=True, export_apply=False, export_skins=True,
-            export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
-            export_frame_step=1, export_optimize_animation_size=True, export_anim_single_armature=True,
-            export_def_bones=False, export_reset_pose_bones=True, export_bake_animation=False)
-    finally:
-        for o, n in old:
-            o.name = n
-
-
-stats = main()
-keep_only(YURCHIK_KEEP)
-stats = {k: v for k, v in stats.items() if k in YURCHIK_KEEP}
-bpy.ops.wm.save_mainfile()
-export()
-print("RETARGET" + json.dumps(stats))

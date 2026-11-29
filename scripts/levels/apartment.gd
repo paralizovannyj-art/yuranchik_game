@@ -120,7 +120,7 @@ func _toggle_light(p: Player) -> void:
 	_light_busy = true
 	_light_on = not _light_on
 	light_use.prompt = "Выключить свет" if _light_on else "Включить свет"
-	p.busy(0.35, "Interact")
+	p.busy(0.35)
 	await after(0.12)
 	Game.sfx("light_switch", light_use.global_position, -2.0, 0.05)
 	_set_key(_light_on, true)
@@ -204,7 +204,7 @@ func _set_hall(f: float) -> void:
 func _toggle_hall(p: Player) -> void:
 	_hall_on = not _hall_on
 	hall_use.prompt = "Выключить свет" if _hall_on else "Включить свет"
-	p.busy(0.35, "Interact")
+	p.busy(0.35)
 	await after(0.12)
 	Game.sfx("light_switch", hall_use.global_position, -2.0, 0.05)
 	if _hall_key:
