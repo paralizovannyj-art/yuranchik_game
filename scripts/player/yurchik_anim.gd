@@ -37,16 +37,6 @@ const FINGERS_R := [VB + "R_Finger0", VB + "R_Finger01", VB + "R_Finger02", VB +
 		VB + "R_Finger12", VB + "R_Finger2", VB + "R_Finger21", VB + "R_Finger22", VB + "R_Finger3", VB + "R_Finger31",
 		VB + "R_Finger32", VB + "R_Finger4", VB + "R_Finger41", VB + "R_Finger42"]
 const ARM_R := [VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_R
-## Хват молотка (как оружие в GMod: хват задаёт предмет, а не клип): пока молоток в руке, пальцы правой
-## кисти стоят в позе HammerGrip — клип библиотеки yurchik_gmod.glb (старая поза хвата, перенесённая на нынешние кости), пальцы
-## обхватывают рукоять. Кисть и пальцы у Юрчика — как у модели GMod, в покое пальцы чуть согнуты.
-const GRIP_CLIP := "HammerGrip"
-const HAMMER_SCENE := preload("res://assets/models/items/item_hammer.gltf")
-## Молоток в кисти, в осях кости R_Hand (там, где раньше стоял молоток модели). С 2026-11-29 оси R_Hand —
-## оси Source (gmod_skeleton_1to1.py): место пересчитано по ладони, молоток лежит в ладони как раньше.
-const HAMMER_IN_HAND := Transform3D(
-		Basis(Vector3(-0.95450, -0.05183, -0.29366), Vector3(0.29368, 0.00735, -0.95587), Vector3(0.05170, -0.99862, 0.00820)),
-		Vector3(0.04992, -0.03290, 0.07365))
 ## пальцы клавиш (DESK_TAPS) → номер пальца ValveBiped
 const FINGER_NO := {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
 ## зацикленные клипы библиотеки (флаг loop в assets/animations/gmod/clips.json)
@@ -137,7 +127,7 @@ var desk_click := false
 var desk_keys: Array[bool] = [false, false, false, false]
 var desk_w := 0.0                    ## вес живых рук сейчас (по нему pc_seat.gd двигает мышку на столе)
 
-## верх тела: позвоночник, шея, голова, ключицы, руки и пальцы (правую кисть с молотком держит хват — _grip)
+## верх тела: позвоночник, шея, голова, ключицы, руки и пальцы
 const UPPER := [VB + "Spine", VB + "Spine1", VB + "Spine2", VB + "Spine4", VB + "Neck1", VB + "Head1",
 		VB + "L_Clavicle", VB + "L_UpperArm", VB + "L_Forearm", VB + "L_Hand",
 		VB + "R_Clavicle", VB + "R_UpperArm", VB + "R_Forearm", VB + "R_Hand"] + FINGERS_L + FINGERS_R
@@ -166,8 +156,6 @@ var _seat := 0.0
 var _desk_mouse := Vector2.ZERO
 var _click := 0.0
 var _taps: Array[float] = [0.0, 0.0, 0.0, 0.0]
-var _grip := 0.0
-var _hammer: Node3D
 
 
 func _ready() -> void:
@@ -208,7 +196,6 @@ func _ready() -> void:
 					all.add_animation(n, ml.get_animation(n))
 			_anim.remove_animation_library(ln)
 	_anim.add_animation_library("", all)
-	_hammer = _attach_hammer(root)
 	_walk_len = _anim.get_animation("Walk").length
 	_jog_len = _anim.get_animation("Run").length
 
@@ -238,25 +225,6 @@ func _ready() -> void:
 		var helpers := YurchikHelpers.new()   # все 28 костей-помощников, как в GMod — последним
 		helpers.name = "ArmHelpers"
 		(sk[0] as Skeleton3D).add_child(helpers)
-
-
-## Молоток — не часть модели: в правую кисть вешается тот же предмет, что лежит на полу
-## (item_hammer.gltf), на место старого молотка модели (рукоять в ладони, под хват HammerGrip).
-## Узел называется "Hammer" — по нему его находит player.gd. Видимость ведёт player.gd.
-func _attach_hammer(root: Node) -> Node3D:
-	var sk := root.find_children("*", "Skeleton3D", true, false)
-	if sk.is_empty():
-		return null
-	var att := BoneAttachment3D.new()
-	att.name = "HammerHand"
-	att.bone_name = "ValveBiped.Bip01_R_Hand"
-	(sk[0] as Skeleton3D).add_child(att)
-	var ham := (HAMMER_SCENE.instantiate() as Node3D)
-	ham.name = "Hammer"
-	ham.transform = HAMMER_IN_HAND
-	ham.visible = false
-	att.add_child(ham)
-	return ham
 
 
 func _filter(node: AnimationNode, bones: Array, ref_clip := "Idle") -> void:
@@ -408,14 +376,6 @@ func _build_tree() -> AnimationNodeBlendTree:
 	bt.connect_node("act_upper", 0, "attack")
 	bt.connect_node("act_full", 0, "act_upper")
 	var top := "act_full"
-	if _anim.has_animation(GRIP_CLIP):
-		var grip := AnimationNodeBlend2.new()
-		_filter(grip, FINGERS_R)
-		bt.add_node("grip", grip)
-		bt.add_node("grip_pose", _clip(GRIP_CLIP))
-		bt.connect_node("grip", 0, "act_full")
-		bt.connect_node("grip", 1, "grip_pose")
-		top = "grip"
 
 	# посадка за комп: кадр клипа ChairSit задаёт seat_time (pc_seat.gd ведёт его вперёд — садится,
 	# назад — встаёт), всё тело. Вес ветки — _seat: на краях клипа поза — обычная стойка, поэтому
@@ -511,7 +471,7 @@ func play_death() -> void:
 	_anim.play(death_clip, 0.15)
 
 
-## clip — удар молотком или кулаком (имена клипов задаёт player.gd).
+## clip — удар кулаком (имена клипов задаёт player.gd).
 func play_attack(clip: String) -> void:
 	if _tree:
 		if _anim.has_animation(clip):
@@ -579,11 +539,6 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 		br += sin(_time * 1.3) * desk_breath * desk_w   # за компом — еле заметно (руки на клаве и мышке почти не сдвигаются)
 		_lean_mod.spine = Vector3(_lean.x + br, 0.0, _lean.y)
 		_lean_mod.hips_yaw = _hips
-
-	# хват молотка: пока молоток виден в руке (не в сумке, рука не с телефоном, не за компом)
-	var holding := _hammer != null and _hammer.is_visible_in_tree()
-	_grip = move_toward(_grip, 1.0 if holding else 0.0, delta * 8.0)
-	_tree.set("parameters/grip/blend_amount", _grip)
 
 	# кресло: клип стоит на кадре seat_time; вес быстро набирается в начале и уходит, когда встал
 	_seat = move_toward(_seat, 1.0 if seat_time >= 0.0 else 0.0, delta * 6.0)

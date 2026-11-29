@@ -7,10 +7,9 @@ extends GPUParticles3D
 @export var pause_choices: PackedFloat32Array = [10.0, 15.0, 20.0]  ## секунды между выдохами, берётся случайная
 @export var sound_db := -14.0          ## громкость выдоха (тихо — это фон, а не событие)
 @export var warm := false              ## в тепле (квартира): пара не видно, выдох не слышно
-## Пар сам не светится: в темноте его почти не видно, ярко — только в луче фонарика (как в жизни).
-## Материал без освещения (освещённый пар в 0.2 м от фонарика просто белел бы), поэтому яркость задаётся тут.
-@export var lit_brightness := 1.0      ## фонарик горит — пар прямо в луче
-@export var dark_brightness := 0.14    ## фонарика нет — чуть заметная дымка от «привыкших глаз» и зарева
+## Пар сам не светится: в темноте его почти не видно (как в жизни).
+## Материал без освещения, поэтому яркость задаётся тут.
+@export var dark_brightness := 0.14    ## чуть заметная дымка от «привыкших глаз» и зарева
 
 
 func _ready() -> void:
@@ -45,6 +44,5 @@ func _set_brightness() -> void:
 	var m := (draw_pass_1.material if draw_pass_1 else null) as StandardMaterial3D
 	if m == null:
 		return
-	var fl := owner.get("flashlight") as Light3D if owner else null
-	var k := lit_brightness if fl and fl.is_visible_in_tree() and fl.light_energy > 0.0 else dark_brightness
+	var k := dark_brightness
 	m.albedo_color = Color(k, k, k, 1.0)

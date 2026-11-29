@@ -130,7 +130,7 @@ func _on_interacted(player: Player) -> void:
 ## Открыть (open) или закрыть окно руками: подойти к месту у окна, клип вперёд или задом наперёд.
 func _by_hand(p: Player, open: bool) -> void:
 	_busy = true
-	p.set_seated(true, true)                 # тело и взгляд ведёт клип; фонарик остаётся как был
+	p.set_seated(true)                       # тело и взгляд ведёт клип
 	var length: float = p.model.call("window_length")
 	var t0 := 0.0 if open else length
 	await _walk_to(p, _look_at_t(t0))

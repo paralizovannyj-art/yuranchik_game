@@ -8,18 +8,15 @@ extends Node3D
 @export var ambience_db := -12.0
 @export var step_sound := "step_snow"   ## звук шагов Юрчика на этом уровне
 @export var step_variants := 4
-@export var flashlight_energy := 26.8   ## яркость фонарика (главный свет в темноте): в тесных помещениях нужна меньше
 ## Темнота по всей игре как в жизни (правило автора, 2026-11-24): общий свет (ambient) почти ноль, поэтому
 ## вдали темно, а горящие лампы и окна и освещённое ими видно с любого расстояния (LightBudget, lit_fog).
 ## Физика света 1:1: все лампы затухают как 1/d² (attenuation 2.0), радиус с запасом — свет не обрывается краем.
 ## Рядом с Юрчиком чуть светлее — «глаза привыкли к темноте». Днём (east_bridge_day) выключено.
 @export var near_sight_energy := 0.2   ## яркость «привыкших глаз»: слабый свет вокруг Юрчика (0 — выключен)
-@export var near_sight_range := 4.0    ## на сколько метров видно в темноте без фонарика (в помещениях меньше)
-@export var tools_on_direct_start := true   ## запуск уровня из редактора (F6) — сразу с молотком и фонариком
-## Пролог (квартира Юрчика): без бега, без сумки, без молотка и фонарика — Юрчик просто дома.
+@export var near_sight_range := 4.0    ## на сколько метров видно в темноте (в помещениях меньше)
+## Пролог (квартира Юрчика): без бега и без сумки — Юрчик просто дома.
 @export var allow_run := true          ## можно ли бежать (Shift)
 @export var allow_bag := true          ## можно ли открыть сумку (I)
-@export var no_tools := false          ## забрать молоток и фонарик при входе (появляется с пустыми руками)
 @export_group("Навигация врагов")
 @export var bake_navigation := true     ## строить ли сетку при запуске (для большого района без врагов — выключено)
 @export var nav_agent_radius := 0.5     ## насколько далеко враги обходят стены
@@ -38,19 +35,8 @@ func _ready() -> void:
 	if player:
 		player.step_sound = step_sound
 		player.step_variants = step_variants
-		player.flashlight.light_energy = flashlight_energy
 		player.can_run = allow_run
 	hud.bag_enabled = allow_bag
-	if no_tools:
-		for id: String in ["hammer", "flashlight"]:
-			while Game.has_item(id):
-				Game.remove_item(id)
-		if player:
-			player.refresh_tools()
-	elif not Game.in_game and tools_on_direct_start:   # уровень запущен напрямую из редактора (F6), а не из меню
-		Game.give_tools()
-		if player:
-			player.refresh_tools()
 	Game.in_game = true
 	Game.save_checkpoint(scene_file_path)
 	Game.health_changed.emit()
