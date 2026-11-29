@@ -27800,7 +27800,7 @@ mesh = SubResource("BoxMesh_x6stj")
 [node name="Collision" type="CollisionShape3D" parent="Walls/Wall_East" unique_id=1455775918]
 shape = SubResource("BoxShape3D_i871t")
 
-[node name="Stairs" type="Node3D" parent="." unique_id=1286450382]
+[node name="Stairs" type="Node3D" parent="." unique_id=1286450382 groups=["stairs"]]
 
 [node name="Stairs_15cm" type="Node3D" parent="Stairs" unique_id=1436683056]
 
