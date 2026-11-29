@@ -139,18 +139,15 @@ def text_mask(s, z, text, s0, ztop, step, lw, lh):
 
 
 def window_view(u, v, curtain):
-    """Окно кабины изнутри: шторки по бокам и сверху, между ними тёмный салон; поверх — стекло.
-    u — 0..1 поперёк стекла, v — 0..1 сверху вниз."""
-    out = np.full(u.shape + (3,), 0.055, np.float32)
-    out *= (0.8 + 0.4 * v)[..., None]
-    gather = 0.25 + 0.04 * v + 0.015 * np.sin(v * 9.0)                    # шторки раздвинуты, висят почти прямо
-    left = u < gather
-    right = u > 1 - gather
-    cl = samp(curtain, u / np.maximum(gather, 0.05) * 0.9, v * 0.9) * (0.95 - 0.35 * smooth(0.6, 1.0, u / gather))[..., None]
-    cr = samp(curtain, (1 - u) / np.maximum(gather, 0.05) * 0.9 + 0.37, v * 0.9) * \
-        (0.95 - 0.35 * smooth(0.6, 1.0, (1 - u) / gather))[..., None]
-    out = np.where(left[..., None], cl, out)
-    out = np.where(right[..., None], cr, out)
+    """Окно кабины изнутри: шторки задёрнуты (две половинки сходятся посередине), сверху ламбрекен;
+    поверх — стекло. u — 0..1 поперёк стекла, v — 0..1 сверху вниз."""
+    folds = 0.78 + 0.22 * np.sin(u * np.pi * 2 * 5.5 + 0.4 * np.sin(v * 5.0))      # вертикальные складки
+    out = samp(curtain, u * 0.9, v * 0.9) * folds[..., None]
+    gap = np.abs(u - 0.5 - 0.01 * np.sin(v * 7.0)) < (0.006 + 0.018 * v)          # щель, внизу чуть шире
+    out = np.where(gap[..., None], np.float32(0.04), out)
+    edge = np.abs(np.abs(u - 0.5) - (0.006 + 0.018 * v) - 0.015) < 0.015           # тень у края половинок
+    out[edge] *= 0.75
+    out *= (0.95 - 0.12 * v)[..., None]
     val = v < 0.13                                                          # ламбрекен сверху
     cv = samp(curtain, u * 2.5, v * 0.5 + 0.2) * (0.9 - 0.3 * smooth(0.08, 0.13, v))[..., None]
     out = np.where(val[..., None], cv, out)
