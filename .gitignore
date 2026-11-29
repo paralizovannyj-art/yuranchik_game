@@ -17,7 +17,13 @@ __pycache__/
 
 # Личные настройки: у каждого свои пути и разрешения, в git не нужны
 .claude/settings.local.json
+
+# MCP (Godot, Blender и любые другие) — только на локальном компе, в git никогда
 .mcp.json
+.mcp.*.json
+*mcp*/
+*_mcp*
+CLAUDE.md
 
 # Исходники анимаций GMod (лежат только локально; у Юрчика анимаций больше нет)
 /tools/blender/gmod-animations/
