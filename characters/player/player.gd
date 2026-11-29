@@ -43,7 +43,9 @@ class_name CoFPlayer
 ##  • в прыжке почти не рулишь; прыжок стоит выносливости, присев/без сил — не прыгнуть;
 ##  • приземление гасит скорость, с высоты — ещё и тяжело идти пару мгновений;
 ##  • в горку медленнее; когда выдыхаешься (мало сил) — бег сам замедляется;
-##  • шаги реже, пока разгоняешься или тормозишь.
+##  • шаги реже, пока разгоняешься или тормозишь;
+##  • одышка по усталости: свежий бежит тихо, устал — громче и чаще,
+##    после остановки ещё отдыхивается и затихает (в CoF — сразу на всю и обрывается).
 
 const U := 0.0254 # метров в одной единице Half-Life
 
@@ -148,6 +150,10 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_range(0.0, 0.9, 0.05) var slope_slowdown := 0.4
 ## Ниже этой выносливости бег сам замедляется (выдыхаешься)
 @export var tired_stamina := 30.0
+## Одышка в полную силу, когда потрачено столько выносливости (свежий — дыхания не слышно)
+@export var breath_full_at := 70.0
+## За сколько секунд одышка проходит после остановки (с полной силы до тишины)
+@export var breath_recover_time := 6.0
 
 @export_group("Здоровье")
 @export var max_health := 100.0
@@ -221,6 +227,7 @@ var _yaw_accum := 0.0 # сколько повернули мышью с прош
 var _yaw_rate := 0.0 # скорость поворота, градусы/с (плавно)
 var _turn_lean := 0.0
 var _land_slow_until := 0.0 # после жёсткого приземления — пару мгновений тяжело идти
+var _breath := 0.0 # одышка 0..1: копится на бегу, проходит после остановки
 
 var _snd_body: AudioStreamPlayer
 var _snd_voice: AudioStreamPlayer
@@ -490,7 +497,7 @@ func _physics_process(delta: float) -> void:
 	_update_step_sound()
 
 	_low_health_think()
-	_breathe_think()
+	_breathe_think(delta)
 	_update_eye(delta)
 	_prev_origin = _cur_origin
 	_cur_origin = global_position
@@ -870,18 +877,41 @@ func is_low_health() -> bool:
 ## вдох-выдох по кругу, пауза до следующего = длина звука из CoF.
 const BREATHE_PAUSE := [1.4, 1.5, 1.15, 1.5, 1.27]
 
-func _breathe_think() -> void:
+func _breathe_think(delta: float) -> void:
 	var speed := Vector2(_vel_u.x, _vel_u.z).length()
-	if stamina >= 1.0 and sprinting and speed != 0.0 and _breathe_cycle < _time:
-		var list: Array = _sounds.get("sprint_breathe", [])
-		if list.is_empty():
-			return
-		var i := randi() % list.size()
-		_snd_voice.stream = list[i]
-		_snd_voice.volume_db = 0.0
-		_snd_voice.pitch_scale = 1.0
-		_snd_voice.play()
-		_breathe_cycle = _time + BREATHE_PAUSE[i % BREATHE_PAUSE.size()]
+	var running := sprinting and speed != 0.0
+	if not realistic:
+		if stamina >= 1.0 and running and _breathe_cycle < _time:
+			_play_breath(1.0, 1.0)
+		return
+	# реализм: одышка копится по мере усталости и проходит не сразу после остановки
+	if running:
+		var target := clampf((100.0 - stamina) / breath_full_at, 0.0, 1.0)
+		_breath = move_toward(_breath, target, delta / 2.0)
+	elif exhausted:
+		_breath = 1.0
+	else:
+		_breath = move_toward(_breath, 0.0, delta / breath_recover_time)
+	if _breath < 0.15 or _breathe_cycle >= _time:
+		return
+	# не перебивать «выдохся» и крики боли
+	if _snd_voice.playing and not (_snd_voice.stream in _sounds.get("sprint_breathe", [])):
+		return
+	var k := (_breath - 0.15) / 0.85
+	# сильнее устал — громче и чаще; отдыхиваешься — тише и реже
+	_play_breath(lerpf(0.2, 1.0, k), lerpf(1.8, 1.0, k))
+
+
+func _play_breath(vol: float, pause_mult: float) -> void:
+	var list: Array = _sounds.get("sprint_breathe", [])
+	if list.is_empty():
+		return
+	var i := randi() % list.size()
+	_snd_voice.stream = list[i]
+	_snd_voice.volume_db = linear_to_db(vol)
+	_snd_voice.pitch_scale = 1.0
+	_snd_voice.play()
+	_breathe_cycle = _time + BREATHE_PAUSE[i % BREATHE_PAUSE.size()] * pause_mult
 
 
 func _low_health_think() -> void:
