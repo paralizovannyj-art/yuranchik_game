@@ -29,6 +29,7 @@ var _chains: Array = []              ## [ [кость1 всех пальцев],
 var _len1 := 0.0
 var _len2 := 0.0
 var _bones: Array[int] = []
+var _axis := {}                      ## кость → направление на следующий сустав в её осях (оси Source: не Y)
 
 
 func _ready() -> void:
@@ -58,6 +59,8 @@ func _ready() -> void:
 				level.append(b)
 		_chains.append(level)
 		_bones.append_array(level)
+	_axis[_upper] = sk.get_bone_rest(_fore).origin.normalized()
+	_axis[_fore] = sk.get_bone_rest(_hand).origin.normalized()
 	_len1 = sk.get_bone_global_rest(_fore).origin.distance_to(sk.get_bone_global_rest(_upper).origin)
 	_len2 = sk.get_bone_global_rest(_hand).origin.distance_to(sk.get_bone_global_rest(_fore).origin)
 
@@ -107,7 +110,7 @@ func _aim(sk: Skeleton3D, bone: int, dir: Vector3) -> void:
 	if dir.length_squared() < 1e-10:
 		return
 	var g := sk.get_bone_global_pose(bone).basis
-	var cur := (g * Vector3.UP).normalized()
+	var cur := (g * (_axis.get(bone, Vector3.UP) as Vector3)).normalized()
 	var q := Quaternion(cur, dir.normalized())
 	_set_global_basis(sk, bone, Basis(q) * g)
 

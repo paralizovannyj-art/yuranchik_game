@@ -58,6 +58,19 @@ def frame(d, n):
     return Matrix((x, z.cross(x), z)).transposed()
 
 
+def dst_dir(head, n):
+    """Направление кости кисти/пальца на скелете GMod по началам костей (оси костей — оси Source, хвост кости
+    Blender вдоль кости не смотрит, см. gmod_skeleton_1to1.py)."""
+    side = n[len(VB)]
+    if n.endswith("_Hand"):
+        return head(VB + side + "_Finger2") - head(n)
+    if n[-2] == "r":                                   # FingerN — основная фаланга
+        return head(n + "1") - head(n)
+    if n[-1] == "1":
+        return head(n[:-1] + "2") - head(n)
+    return head(n) - head(n[:-1] + "1")              # кончик — как средняя фаланга
+
+
 def hand_q0(src, dst, mapped):
     """С 2026-11-28 кисти и пальцы — как у модели GMod (gmod_hands_yurchik.py): кости пальцев стоят и смотрят
     иначе, чем старые. Кость кисти/пальца повторяет не поворот старой кости, а её оси: направление кости и
@@ -72,7 +85,7 @@ def hand_q0(src, dst, mapped):
         side = n[len(VB)]
         o = mapped[n]
         fs = frame(sb[o].tail_local - sb[o].head_local, palm_normal(sh, side))
-        fd = frame(db[n].tail_local - db[n].head_local, palm_normal(dh, side))
+        fd = frame(dst_dir(dh, n), palm_normal(dh, side))
         q0[n] = fs @ fd.inverted()
     return q0
 

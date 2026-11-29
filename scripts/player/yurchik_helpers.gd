@@ -1,39 +1,43 @@
-## Кости-помощники рук, как в Garry's Mod ($proceduralbones из ValveBiped.vrd / kleiner.vrd).
-## Сами по себе в клипах не двигаются — их поворот считается из соседних костей каждый кадр:
-##   Wrist (запястье, дочь Forearm) — весь поворот кисти вокруг оси предплечья (кожа запястья
-##     крутится вместе с кистью, а не перекручивается в жгут);
-##   Ulna  (середина предплечья, дочь Forearm) — половина этого поворота;
-##   Elbow (локоть, дочь UpperArm) — половина сгиба локтя (локоть не «ломается» острым углом).
-## Кости и веса — tools/blender/gmod_arms_yurchik.py.
+## Кости-помощники Юрчика — все 28 помощников модели GMod Kleiner (плечо, бицепс, локоть, предплечье,
+## запястье, трапеция, грудь, широчайшая, бедро, портняжная, квадрицепс, колено, голень, лодыжка).
+## Правила — из kleiner.vrd ($proceduralbones), их переводит tools/blender/gmod_skeleton_1to1.py
+## в assets/animations/gmod/helpers.json. Считаются так же, как в движке Source (DoQuatInterpBone):
+##   поворот кости control относительно её родителя сравнивается с поворотами-триггерами;
+##   вес триггера = 1 − 2·угол / допуск (не меньше 0); поворот и смещение помощника — смесь
+##   поворотов и смещений триггеров по этим весам. Если ни один триггер не близко — первый триггер.
+## Оси костей Юрчика — оси Source, поэтому числа из VRD подходят как есть.
 ## Работает последним из модификаторов скелета (после наклонов корпуса и руки с телефоном).
 class_name YurchikHelpers
 extends SkeletonModifier3D
 
-const VB := "ValveBiped.Bip01_"
+const RULES_PATH := "res://assets/animations/gmod/helpers.json"
 
-## [кость-помощник, кость-источник, доля, только поворот вокруг оси родителя]
-const RULES := [
-	["Wrist", "Hand", 1.0, true],
-	["Ulna", "Hand", 0.5, true],
-	["Elbow", "Forearm", 0.5, false],
-]
-
-var _items: Array = []   # [помощник, источник, доля, twist, покой помощника, покой источника]
+var _items: Array = []   # [помощник, control, [[inv_tol, ctrl, rot, pos], ...]]
 
 
 func _ready() -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	for side: String in ["L_", "R_"]:
-		for r: Array in RULES:
-			var h := sk.find_bone(VB + side + str(r[0]))
-			var s := sk.find_bone(VB + side + str(r[1]))
-			if h < 0 or s < 0:
-				continue
-			_items.append([h, s, float(r[2]), bool(r[3]),
-				sk.get_bone_rest(h), sk.get_bone_rest(s).basis.get_rotation_quaternion()])
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH))
+	if typeof(data) != TYPE_DICTIONARY:
+		push_warning("YurchikHelpers: нет %s" % RULES_PATH)
+		return
+	for r: Dictionary in data["helpers"]:
+		var h := sk.find_bone(r["helper"])
+		var c := sk.find_bone(r["control"])
+		if h < 0 or c < 0:
+			continue
+		var trig: Array = []
+		for t: Dictionary in r["triggers"]:
+			trig.append([float(t["inv_tol"]), _q(t["ctrl"]), _q(t["rot"]),
+				Vector3(t["pos"][0], t["pos"][1], t["pos"][2])])
+		_items.append([h, c, trig])
 	sk.child_entered_tree.connect(_on_sibling_added)
+
+
+func _q(a: Array) -> Quaternion:
+	return Quaternion(a[0], a[1], a[2], a[3]).normalized()
 
 
 func _on_sibling_added(node: Node) -> void:
@@ -53,13 +57,31 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if sk == null:
 		return
 	for it: Array in _items:
-		var rest: Transform3D = it[4]
-		# поворот источника относительно покоя, в осях общего родителя (предплечья / плеча)
-		var d: Quaternion = sk.get_bone_pose_rotation(it[1]) * (it[5] as Quaternion).inverse()
-		if it[3]:
-			# скрутка вокруг оси кости-родителя (Y): проекция кватерниона на ось
-			var t := Quaternion(0.0, d.y, 0.0, d.w)
-			d = t.normalized() if t.length_squared() > 1e-8 else Quaternion.IDENTITY
-		var q := Quaternion.IDENTITY.slerp(d, it[2])
-		sk.set_bone_pose_position(it[0], rest.origin)
-		sk.set_bone_pose_rotation(it[0], q * rest.basis.get_rotation_quaternion())
+		var src: Quaternion = sk.get_bone_pose_rotation(it[1]).normalized()
+		var trig: Array = it[2]
+		var w := PackedFloat32Array()
+		w.resize(trig.size())
+		var total := 0.0
+		for i in trig.size():
+			var t: Array = trig[i]
+			var d := clampf(absf((t[1] as Quaternion).dot(src)), -1.0, 1.0)
+			w[i] = maxf(0.0, 1.0 - 2.0 * acos(d) * float(t[0]))
+			total += w[i]
+		var q := Quaternion(0, 0, 0, 0)
+		var pos := Vector3.ZERO
+		if total <= 0.001:
+			q = trig[0][2]
+			pos = trig[0][3]
+		else:
+			for i in trig.size():
+				if w[i] <= 0.0:
+					continue
+				var s := w[i] / total
+				var tq: Quaternion = trig[i][2]
+				if q.dot(tq) < 0.0:          # QuaternionAlign
+					q = -q
+				q = Quaternion(q.x + s * tq.x, q.y + s * tq.y, q.z + s * tq.z, q.w + s * tq.w)
+				pos += s * (trig[i][3] as Vector3)
+			q = q.normalized()
+		sk.set_bone_pose_position(it[0], pos)
+		sk.set_bone_pose_rotation(it[0], q)

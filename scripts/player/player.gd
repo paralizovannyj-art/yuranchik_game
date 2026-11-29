@@ -194,7 +194,7 @@ const CAM_CLIP_MASK := 1
 ## Кости, которые камера не должна видеть: иначе голова изнутри закрывает обзор.
 const HIDDEN_BONES := ["ValveBiped.Bip01_Head1"]
 const DRAW_TIME := 0.35
-const ATTACK_CLIP := "Melee2Attack"      ## удар молотком (клип библиотеки GMod)
+const ATTACK_CLIP := "GestureMelee"      ## удар молотком — жест GMod range_melee (одноручное ближнего боя)
 
 
 func _ready() -> void:
@@ -460,6 +460,7 @@ func _physics_process(delta: float) -> void:
 	model.set("jump_windup", _windup / _windup_len if _windup >= 0.0 else -1.0)
 	model.set("jump_v0", _jump_v0 if _jumped and not is_on_floor() else 0.0)
 	model.set("land_eta", _ground_eta())
+	model.set("aim_pitch", -rad_to_deg(cam_pitch))   # Source: > 0 — вниз
 	model.update_anim(delta, signed, _sprint_blend, _anim_state(), _yaw_rate, accel, move_angle,
 			crouching, not is_on_floor(), velocity.y)
 	_footsteps()
@@ -748,7 +749,7 @@ func _start_attack() -> void:
 	_hit_done = false
 	var clip := ATTACK_CLIP
 	if _punch:                             # кулаком — по очереди: джеб, кросс, джеб…
-		clip = "PunchB" if _punch_alt else "PunchA"
+		clip = "GestureFistL" if _punch_alt else "GestureFistR"   # range_fists_l / range_fists_r GMod
 		_punch_alt = not _punch_alt
 	model.attack_rate = 1.3 if _punch else (1.0 if _attack_heavy else 1.2)
 	if model.has_method("attack_length"):
