@@ -35,6 +35,15 @@ class_name CoFPlayer
 ##    толчки от шагов слабее (step_punch_scale) и чередуются по ногам;
 ##    с выключенным cof_camera — прежнее мягкое покачивание и пружина на ступеньках;
 ##  • при спринте угол обзора чуть шире (CoF: 90 → 95).
+##
+## Реализм поверх CoF (группа «Реализм», выключается флажком realistic):
+##  • разгон и торможение плавные (тело с весом), бег набирается дольше шага;
+##  • бежать можно только вперёд — Shift без W не работает, вбок на бегу не шагнуть;
+##  • резкий поворот мышью на бегу гасит скорость, камера наклоняется в поворот;
+##  • в прыжке почти не рулишь; прыжок стоит выносливости, присев/без сил — не прыгнуть;
+##  • приземление гасит скорость, с высоты — ещё и тяжело идти пару мгновений;
+##  • в горку медленнее; когда выдыхаешься (мало сил) — бег сам замедляется;
+##  • шаги реже, пока разгоняешься или тормозишь.
 
 const U := 0.0254 # метров в одной единице Half-Life
 
@@ -110,6 +119,34 @@ const U := 0.0254 # метров в одной единице Half-Life
 ## Как быстро камера догоняет тело на ступеньках (больше — резче; только при выключенном cof_camera)
 @export var stair_smooth := 16.0
 
+@export_group("Реализм (не из CoF)")
+## Включено — тело с весом: разгон и торможение не мгновенные, бежать можно только вперёд,
+## резкий поворот на бегу гасит скорость, в воздухе почти не рулишь, приземление тормозит,
+## в горку медленнее, прыжок стоит сил. Выключено — резкое управление CoF/Half-Life один в один.
+@export var realistic := true
+## Разгон шагом, м/с² (больше — резче трогаешься; 10 ≈ 0.35 с до полного шага)
+@export var walk_accel := 10.0
+## Разгон от шага до бега, м/с² (бег набирается дольше — около секунды)
+@export var sprint_accel := 2.5
+## Торможение, м/с² (отпустил клавиши — сколько ещё проходишь)
+@export var brake := 13.0
+## Насколько сильно можно рулить в прыжке (0 — никак, 1 — как в CoF)
+@export_range(0.0, 1.0, 0.05) var air_control := 0.15
+## С какой скорости поворота мышью на бегу начинаешь терять скорость, градусы/с
+@export var sprint_turn_rate := 150.0
+## Сколько скорости теряется за секунду при очень резком повороте на бегу (0..1)
+@export_range(0.0, 1.0, 0.05) var sprint_turn_slowdown := 0.6
+## Наклон камеры в поворот на бегу, градусы
+@export var sprint_turn_lean := 2.0
+## Сколько выносливости стоит прыжок (без сил прыгнуть нельзя)
+@export var jump_stamina := 8.0
+## Приземление после прыжка: доля скорости, что остаётся (жёсткое падение — ещё меньше)
+@export_range(0.3, 1.0, 0.05) var land_keep := 0.75
+## Замедление в горку: на склоне 45° скорость меньше на эту долю
+@export_range(0.0, 0.9, 0.05) var slope_slowdown := 0.4
+## Ниже этой выносливости бег сам замедляется (выдыхаешься)
+@export var tired_stamina := 30.0
+
 @export_group("Здоровье")
 @export var max_health := 100.0
 
@@ -178,6 +215,10 @@ var _base_fov := 70.0
 var _heartbeat_time := 0.0
 var _tap_time := {} # двойное нажатие для рывка
 var _last_dir_keys := {}
+var _yaw_accum := 0.0 # сколько повернули мышью с прошлого тика физики, радианы
+var _yaw_rate := 0.0 # скорость поворота, градусы/с (плавно)
+var _turn_lean := 0.0
+var _land_slow_until := 0.0 # после жёсткого приземления — пару мгновений тяжело идти
 
 var _snd_body: AudioStreamPlayer
 var _snd_voice: AudioStreamPlayer
@@ -258,6 +299,7 @@ func play(group: String, vol: float, pitch := 100, channel := "auto") -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
+		_yaw_accum += -event.relative.x * mouse_sensitivity
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89), deg_to_rad(89))
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -315,8 +357,13 @@ func _physics_process(delta: float) -> void:
 		elif _key(KEY_D): dodge(4)
 		elif _key(KEY_A): dodge(3)
 
+	# скорость поворота мышью за этот тик (для торможения и наклона на бегу)
+	var yaw_rate_now := rad_to_deg(_yaw_accum) / maxf(delta, 0.0001)
+	_yaw_accum = 0.0
+	_yaw_rate = lerpf(_yaw_rate, yaw_rate_now, 1.0 - exp(-12.0 * delta))
+
 	_detect_stairs()
-	_stamina_think(run_btn, back_btn, duck_btn)
+	_stamina_think(run_btn, back_btn, duck_btn, fmove > 0.0)
 
 	# --- PM_CheckParamters ---
 	if run_btn and sprinting:
@@ -342,7 +389,12 @@ func _physics_process(delta: float) -> void:
 	# --- прыжок / трение / ходьба ---
 	var on_ground := is_on_floor()
 	if jump_btn:
-		if not _jump_held and on_ground:
+		var can_jump := on_ground
+		if realistic and (ducking or _in_duck or exhausted or stamina < jump_stamina):
+			can_jump = false # присев или без сил — не прыгнуть
+		if not _jump_held and can_jump:
+			if realistic:
+				stamina = maxf(stamina - jump_stamina, 0.0)
 			_jump()
 			on_ground = false
 		_jump_held = true
@@ -364,7 +416,21 @@ func _physics_process(delta: float) -> void:
 	if wishspeed > top:
 		wishspeed = top
 
-	if on_ground:
+	if realistic and not fallen:
+		wishspeed *= _realism_speed_mult(wishdir)
+
+	if on_ground and realistic:
+		_vel_u.y = 0.0
+		if not fallen:
+			if is_low_health() and not sprinting:
+				wishspeed *= 0.75
+				if _step_left:
+					wishspeed *= 0.75
+			_ground_move_real(wishdir, wishspeed, delta)
+		else:
+			_vel_u.x = 0.0
+			_vel_u.z = 0.0
+	elif on_ground:
 		_vel_u.y = 0.0
 		_friction(delta)
 		if not fallen:
@@ -411,6 +477,8 @@ func _physics_process(delta: float) -> void:
 
 	# --- PM_CheckFalling ---
 	if is_on_floor() and not was_on_ground:
+		if realistic:
+			_land_real()
 		_check_falling()
 	if is_on_floor():
 		_fall_speed = 0.0
@@ -458,7 +526,70 @@ func _air_accelerate(wishdir: Vector3, wishspeed: float, delta: float) -> void:
 	if add <= 0.0:
 		return
 	var accel_speed := minf(air_accelerate * wishspeed * delta, add)
+	if realistic:
+		accel_speed *= air_control
 	_vel_u += wishdir * accel_speed
+
+
+# ---------------------------------------------------------------- реализм (не из CoF)
+
+## Множитель желаемой скорости: в горку тяжелее, выдохся — бег медленнее,
+## после жёсткого приземления — пару мгновений еле идёшь
+func _realism_speed_mult(wishdir: Vector3) -> float:
+	var k := 1.0
+	if is_on_floor() and wishdir != Vector3.ZERO:
+		var n := get_floor_normal()
+		var uphill := -wishdir.dot(Vector3(n.x, 0.0, n.z)) # sin угла склона по ходу движения
+		if uphill > 0.0:
+			k *= 1.0 - slope_slowdown * clampf(uphill / 0.707, 0.0, 1.0)
+	if sprinting and stamina < tired_stamina:
+		k *= lerpf(0.8, 1.0, stamina / tired_stamina)
+	if _time < _land_slow_until:
+		k *= 0.6
+	return k
+
+
+## Ходьба с весом: скорость плавно тянется к желаемой (разгон, торможение, разворот),
+## бег набирается медленнее шага, резкий поворот на бегу гасит скорость
+func _ground_move_real(wishdir: Vector3, wishspeed: float, delta: float) -> void:
+	var h := Vector3(_vel_u.x, 0.0, _vel_u.z)
+	var target := wishdir * wishspeed
+	var speed := h.length()
+	var rate: float
+	if target.length() > speed and h.dot(target) >= 0.0:
+		# разгон: до скорости шага — быстро, выше (бег) — медленно
+		var walk_top := sv_maxspeed * speed_scale * primary_speed / 100.0
+		rate = (sprint_accel if speed > walk_top * 0.9 else walk_accel) / U
+	else:
+		rate = brake / U
+		# сверх нормы (рывок, приземление на скорости) — ещё и трение, как в HL
+		var top := sv_maxspeed * speed_scale
+		if speed > top:
+			rate = maxf(rate, speed * friction)
+	h = h.move_toward(target, rate * delta)
+	# резкий поворот мышью на бегу — теряешь скорость, как живой человек
+	if sprinting:
+		var over := (absf(_yaw_rate) - sprint_turn_rate) / sprint_turn_rate
+		if over > 0.0:
+			h *= 1.0 - clampf(sprint_turn_slowdown * clampf(over, 0.0, 1.0) * delta * 3.0, 0.0, 0.5)
+	if h.length() < 1.0 and target == Vector3.ZERO:
+		h = Vector3.ZERO
+	_vel_u.x = h.x
+	_vel_u.z = h.z
+
+
+## Приземление гасит часть скорости; с высоты — ещё и тяжело пару мгновений
+func _land_real() -> void:
+	var hard := clampf((_fall_speed - 300.0) / (MAX_SAFE_FALL_SPEED - 300.0), 0.0, 1.0)
+	var keep := lerpf(land_keep, land_keep * 0.4, hard)
+	_vel_u.x *= keep
+	_vel_u.z *= keep
+	velocity.x = _vel_u.x * U
+	velocity.z = _vel_u.z * U
+	if hard > 0.0:
+		_land_slow_until = _time + 0.25 + 0.35 * hard
+	if sprinting and hard > 0.5:
+		sprinting = false # жёстко приземлился — бег сбился
 
 
 func _friction(delta: float) -> void:
@@ -618,8 +749,14 @@ func _floor_node() -> Node:
 	return hit.get("collider") as Node if hit else null
 
 
-func _stamina_think(run_btn: bool, back_btn: bool, duck_btn: bool) -> void:
+func _stamina_think(run_btn: bool, back_btn: bool, duck_btn: bool, fwd_btn := true) -> void:
 	var speed := Vector2(_vel_u.x, _vel_u.z).length()
+	# реализм: бежать можно только вперёд (W), начать бег — только стоя на земле
+	if realistic:
+		if not fwd_btn:
+			run_btn = false
+		if not sprinting and not is_on_floor():
+			run_btn = false
 
 	if is_on_floor() and on_stairs and sprinting and not _is_fallen():
 		trip_over()
@@ -789,6 +926,15 @@ func _update_step_sound() -> void:
 	if ducking:
 		t += 100.0
 		fvol *= 0.35
+	if realistic:
+		# только тронулся или тормозишь — шаги реже, еле ползёшь — шагов нет
+		var expect := minf(sv_maxspeed * speed_scale * speed_factor / 100.0, sv_maxspeed * speed_scale)
+		if ducking:
+			expect *= 0.333
+		var hs := Vector2(_vel_u.x, _vel_u.z).length()
+		if hs < expect * 0.15:
+			return
+		t *= clampf(expect / hs, 1.0, 1.6)
 	_step_timer_ms = t / _cadence()
 	_play_step(fvol)
 
@@ -918,6 +1064,11 @@ func _process(delta: float) -> void:
 
 	# 4) крен при стрейфе — плавно
 	_roll_smooth = lerpf(_roll_smooth, _calc_roll(), 1.0 - exp(-8.0 * delta))
+	# реализм: на бегу корпус наклоняется в поворот (влево повернул — влево наклон)
+	var lean_target := 0.0
+	if realistic and sprinting and is_on_floor():
+		lean_target = -clampf(_yaw_rate / 240.0, -1.0, 1.0) * sprint_turn_lean
+	_turn_lean = lerpf(_turn_lean, lean_target, 1.0 - exp(-6.0 * delta))
 
 	var look := head.global_transform.basis
 	var right := Vector3(look.x.x, 0, look.x.z).normalized()
@@ -926,7 +1077,7 @@ func _process(delta: float) -> void:
 	var punch_basis := Basis.from_euler(Vector3(
 		deg_to_rad(-_punch.x),
 		deg_to_rad(_punch.y),
-		deg_to_rad(-(_punch.z + _roll_smooth + sway_roll))))
+		deg_to_rad(-(_punch.z + _roll_smooth + sway_roll + _turn_lean))))
 	camera.global_transform = Transform3D(look * punch_basis, pos)
 
 	var fov_target := _base_fov + (sprint_fov_add if sprinting else 0.0)
