@@ -12,6 +12,7 @@
 """
 import bpy
 import os
+import subprocess
 import sys
 from mathutils import Matrix, Euler, Vector
 
@@ -136,19 +137,34 @@ bpy.ops.object.mode_set(mode="OBJECT")
 
 # ---------------------------------------------------------------- materials
 _mats = {}
+# Руки и рукава Саймона -> руки и куртка Юрчика (текстуры делает phone_yurchik_textures.py)
+YURCHIK_TEX = {"hand", "glove", "sleeve"}
+
+
+def bmp_to_png(tex):
+    png = os.path.join(TEX_DIR, os.path.splitext(tex)[0] + ".png")
+    img = bpy.data.images.load(os.path.join(SRC, tex))
+    _ = img.pixels[0]  # заставить Blender прочитать BMP до сохранения в PNG
+    img.filepath_raw = png
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+
+
+os.makedirs(TEX_DIR, exist_ok=True)
+for f in os.listdir(SRC):
+    if f.lower().endswith(".bmp"):
+        bmp_to_png(f)
+subprocess.run(["python", os.path.join(ROOT, "blender", "phone_yurchik_textures.py"), SRC], check=True)
 
 
 def material(tex):
     if tex in _mats:
         return _mats[tex]
     base = os.path.splitext(tex)[0]
-    png = os.path.join(TEX_DIR, base + ".png")
-    img = bpy.data.images.load(os.path.join(SRC, tex))
-    _ = img.pixels[0]  # заставить Blender прочитать BMP до сохранения в PNG
-    img.filepath_raw = png
-    img.file_format = "PNG"
-    img.save()
-    img.filepath = png
+    name = ("yurchik_" + base) if base in YURCHIK_TEX else base
+    img = bpy.data.images.load(os.path.join(TEX_DIR, name + ".png"))
+    img.name = name
     mat = bpy.data.materials.new(base)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
