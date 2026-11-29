@@ -185,7 +185,7 @@ Godot переимпортирует GLB сам. Если редактор от�
 **Удары** — ЛКМ. ПКМ пока ничего не делает: замах и сильный удар молотком выключены.
 - молоток — жест-добавка `GestureMelee` (`range_melee` из `HL2DM_MeleeAttack`), ноги продолжают идти;
 - кулаки — по решению автора старые `PunchA` / `PunchB` по очереди, на всё тело. Жесты кулаков GMod
-  (`GestureFistL_*`, `GestureFistR_*`) собраны, но не используются.
+  (`range_fists_r` / `_l`) не собираются.
 
 **Смерть** — сразу рэгдолл (`PhysicalBoneSimulator3D`), без анимации, как у игрока GMod.
 
@@ -194,9 +194,9 @@ Godot переимпортирует GLB сам. Если редактор от�
 - **Бросок и взаимодействие:** свои `Throw` / `Interact`, только верх тела.
 - **Компьютер и окно:** `ChairSit`, `DeskMouse*`, `DeskClick`, `DeskTap*`, `PowerReach`, `WindowOpen` — кадр клипа
   задают `pc_seat.gd` и `room_window.gd`.
-- **Любой другой клип библиотеки** можно сыграть разово:
-  - `model.play_action("Wave")` — на всё тело;
-  - `model.play_action("GrenadeThrow", true)` — только верх тела.
+- **Любой клип библиотеки** можно сыграть разово: `model.play_action("FlinchHead")` — на всё тело,
+  `model.play_action("Throw", true)` — только верх тела. Чтобы сыграть клип GMod, которого нет в библиотеке,
+  его сначала нужно добавить в сборку (см. в конце).
 
 **Скорость шага по диагонали.** `move_x` / `move_y` подбираются так, чтобы сетка шла ровно со скоростью
 героя, а скорость проигрывания растёт только у края сетки. В Source делят на скорость сетки в единичном
@@ -215,19 +215,22 @@ Godot переимпортирует GLB сам. Если редактор от�
 - удары кулаками — `PunchA` / `PunchB`, ПКМ выключена;
 - свои клипы: компьютер, окно, `Interact`, `Throw`.
 
-## Что собрано (200 клипов)
+## Что собрано (144 клипа)
+
+В библиотеке только клипы, которые игра использует. Остальные 56 (жесты и таунты, другие стойки, плавание,
+сидения, переходы, другие удары, предметы, другие варианты «получил удар», `Death1–4`, `JumpLand`, жесты кулаков)
+удалены 2026-11-29 по решению автора.
 
 | Группа | Клипы |
 |---|---|
 | Сетки движения | `Walk_*`, `Run_*`, `CWalk_*`, `WalkMelee_*`, `RunMelee_*`, `CWalkMelee_*`, `WalkFist_*`, `RunFist_*`, `CWalkFist_*` (по 9 направлений) |
-| Стойки на месте, прыжок | Idle, CrouchIdle, IdleMelee, CIdleMelee, IdleFist, CIdleFist, Jump, JumpMelee, JumpFist, GestureLand, JumpLand |
+| Стойки на месте, прыжок | Idle, CrouchIdle, IdleMelee, CIdleMelee, IdleFist, CIdleFist, Jump, JumpMelee, JumpFist, GestureLand |
 | Слои | AimMelee_0–8, AimDual_0–8, AimDualCrouch_0–8, AimSlamCrouch_0–8, BodyRotZ_L/R, HeadRotZ_L/R, HeadRotY_Up/Dn, LayerBreath, LayerIdle, LayerIdleAlt, LayerFistRt, LayerFistWeak, HoldMelee |
-| Удары | GestureMelee, GestureFistL/R_Up/Mid/Lo, PunchA, PunchB, FistsAttack, FistBlock, MeleeHit1–3, Melee2Attack, Shove |
-| Другие стойки | IdleAngry, IdleScared, IdleSubtle, FistsIdle, Cower, RunPanicked, Swim, SwimIdle, Sit, SitZen, StandToCrouch, CrouchToStand |
-| Предметы | GrenadeThrow, ItemDrop, ItemPlace, ItemGive |
-| Получил удар | FlinchHead, FlinchHead2, FlinchStomach, FlinchStomach2, FlinchBack, FlinchShoulderL/R, Flinch1, Flinch2 |
-| Смерть | Death1–4 (в игре не используются: смерть — рэгдолл) |
-| Жесты | Wave, Agree, Disagree, Bow, Beckon, Salute, SignalForward, SignalHalt, SignalGroup, Cheer, Dance, Laugh, Muscle, Robot, Persistence |
+| Удары | GestureMelee, PunchA, PunchB |
+| Получил удар | FlinchHead, FlinchStomach |
+
+Ещё 19 своих клипов: `Interact`, `Throw` (в модели), `ChairSit`, `DeskMouse*` (9), `DeskClick`, `DeskTap*` (4),
+`PowerReach`, `WindowOpen`.
 
 ## Что не перенесено и почему
 
@@ -244,6 +247,7 @@ Godot переимпортирует GLB сам. Если редактор от�
   9-направленные прыжки `jump_n…jump_sw` (у `jump_n` в последнем кадре сломан таз)
   и 8 направлений плавания, кроме `swim_n`.
 
-Новый разовый клип добавляется строкой в таблицу `CLIPS` в `retarget_gmod_yurchik.py`
-с файлом, fps из QC и флагами (`loop`, `inplace`, `ground`). Флаг `loop` попадает в `clips.json`, и
+Новый разовый клип (в том числе удалённый — их файлы и fps видны в истории git `retarget_gmod_yurchik.py`)
+добавляется строкой в таблицу `CLIPS` в `retarget_gmod_yurchik.py` с файлом, fps из QC и флагами
+(`loop`, `inplace`, `ground`), потом библиотека пересобирается. Флаг `loop` попадает в `clips.json`, и
 `yurchik_anim.gd` сам делает клип зацикленным.

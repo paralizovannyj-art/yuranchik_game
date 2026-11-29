@@ -1,8 +1,8 @@
 ## Анимации Юрчика — анимации игрока Garry's Mod (assets/animations/gmod/yurchik_gmod.glb,
-## собирает tools/blender/retarget_gmod_yurchik.py). В самой модели yurchik.gltf — только три старых клипа
+## собирает tools/blender/retarget_gmod_yurchik.py). В самой модели yurchik.gltf — только два старых клипа
 ## (Interact, Throw, из Quaternius UAL). Здесь клипы модели и GMod собираются в одну библиотеку без имени —
 ## они зовутся просто «Idle», «PunchA», «Throw».
-## Любой клип библиотеки можно сыграть разово: play_action("Wave"), play_action("GrenadeThrow", true).
+## Любой клип библиотеки можно сыграть разово: play_action("FlinchHead"), play_action("Throw", true).
 ## Смешивание — AnimationTree, собирается здесь в коде так же, как анимации игрока складывает GMod
 ## (QC gmod-animations и движок Source; клипы собирает tools/blender/gmod_qc.py):
 ##   стойка (holdtype): пустые руки, молоток (melee), кулаки (fist); в каждой — последовательности, как activity GMod:
@@ -82,8 +82,6 @@ const LAYER_CLIPS := {"breath": "LayerBreath", "idle": "LayerIdle", "idle_alt": 
 const IDENT := "AimMelee_4"          ## добавка «ничего»: нейтральный кадр слоя прицела минус он сам
 const UNIT := 0.0254 * 0.8957        ## юнит Source в метрах у Юрчика (дюйм × масштаб роста)
 const LEGS := [VB + "L_Thigh", VB + "L_Calf", VB + "L_Foot", VB + "L_Toe0",
-		VB + "R_Thigh", VB + "R_Calf", VB + "R_Foot", VB + "R_Toe0"]
-const LOWER := [VB + "Pelvis", VB + "L_Thigh", VB + "L_Calf", VB + "L_Foot", VB + "L_Toe0",
 		VB + "R_Thigh", VB + "R_Calf", VB + "R_Foot", VB + "R_Toe0"]
 ## таз, корпус и руки — без шеи и головы (камера от первого лица)
 const BODY := [VB + "Pelvis", VB + "Spine", VB + "Spine1", VB + "Spine2", VB + "Spine4",
@@ -480,14 +478,9 @@ func _build_tree() -> AnimationNodeBlendTree:
 	var land := AnimationNodeOneShot.new()
 	land.fadein_time = 0.0
 	land.fadeout_time = 0.0
-	var land_clip := "GestureLand"
-	if _anim.has_animation(land_clip):     # jump_land — добавка (gm_sequences.qci), на всё тело
-		land.mix_mode = AnimationNodeOneShot.MIX_MODE_ADD
-	else:
-		land_clip = "JumpLand"
-		_filter(land, LOWER)
+	land.mix_mode = AnimationNodeOneShot.MIX_MODE_ADD   # jump_land — добавка (gm_sequences.qci), на всё тело
 	bt.add_node("land", land)
-	bt.add_node("land_clip", _clip(land_clip))
+	bt.add_node("land_clip", _clip("GestureLand"))
 	bt.add_node("land_ts", AnimationNodeTimeScale.new())
 	bt.connect_node("land_ts", 0, "land_clip")
 	bt.connect_node("land", 0, base)
@@ -644,7 +637,7 @@ func _build_desk(bt: AnimationNodeBlendTree, base: String) -> String:
 	return base
 
 
-## Разовое действие: имя клипа (свои — Interact, Throw; GMod — FlinchStomach, FlinchHead, Wave, Laugh…);
+## Разовое действие: имя клипа (свои — Interact, Throw; GMod — FlinchStomach, FlinchHead);
 ## upper — только верх тела (жесты с предметами в GMod играются только на верх).
 func play_action(clip: String, upper := false, rate := 1.0) -> void:
 	if _tree == null or _dead or not _anim.has_animation(clip):
