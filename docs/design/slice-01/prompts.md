@@ -1,7 +1,8 @@
 # Кусок 1 · промпты для нейронки
 
 > Промпты на английском: так нейронки понимают точнее. Перед каждым промптом по-русски написано, что он даёт.
-> Слова в `[квадратных скобках]` поменяй, когда ответишь на вопросы в [README.md](README.md). Сейчас там стоят предположения: 9-этажка, низ стен зелёный.
+> Слова в `[квадратных скобках]` поменяй, когда ответишь на вопросы в [README.md](README.md). Дом уже известен: 10-этажный, с лифтом, Юрчик на 9-м этаже. Цвет низа стен пока предположение (зелёный).
+> Нейронки знают «хрущёвку» как 5-этажный дом без лифта, поэтому в промптах написано «10-storey Soviet apartment building with a lift», без слова «khrushchyovka».
 > Каждый промпт сгенерируй 3–4 раза и оставь 1–2 лучших картинки в [`references/`](references/).
 
 Какие бывают промпты:
@@ -17,12 +18,12 @@
 
 **A1. Площадка у квартиры ночью.** Главная картинка: то, что Юрчик видит, когда выходит из квартиры.
 ```
-Amateur photo, 2005, inside a Soviet [9-storey panel] apartment building stairwell at night, Odesa, Ukraine. Landing on the 4th floor with three worn apartment doors (brown leatherette padded door, grey steel door, old painted wooden door), door numbers, doormats. Walls painted [dark green] oil paint on the lower half, peeling whitewash on the upper half, a single bare incandescent bulb on the ceiling giving weak warm yellow light, deep shadows, dirty tiled floor, scribbles on the walls. Cold winter night, quiet, nobody around. Shot on a cheap digital camera with flash off, noisy, slightly blurry.
+Amateur photo, 2005, inside the stairwell of a 10-storey Soviet apartment building with a lift, at night, Odesa, Ukraine. Landing on the 9th floor with three worn apartment doors (brown leatherette padded door, grey steel door, old painted wooden door), door numbers, doormats. Walls painted [dark green] oil paint on the lower half, peeling whitewash on the upper half, a single bare incandescent bulb on the ceiling giving weak warm yellow light, deep shadows, dirty tiled floor, scribbles on the walls. Cold winter night, quiet, nobody around. Shot on a cheap digital camera with flash off, noisy, slightly blurry.
 ```
 
 **A2. Лестница вниз.** Длинный тёмный пролёт, свет только с площадки.
 ```
-Amateur photo, 2005, looking down the staircase of a Soviet [9-storey panel] apartment building at night, Odesa. Concrete stairs with worn edges, metal railing with a brown wooden handrail, walls [dark green] below and dirty white above, the lower landing is almost completely dark, only a faint warm bulb light from above. Cigarette butts on the steps, a dusty window between floors showing a black winter night. Eerie, empty, cheap digital camera, high ISO noise.
+Amateur photo, 2005, looking down the staircase of a 10-storey Soviet apartment building with a lift at night, Odesa. Concrete stairs with worn edges, metal railing with a brown wooden handrail, walls [dark green] below and dirty white above, the lower landing is almost completely dark, only a faint warm bulb light from above. Cigarette butts on the steps, a dusty window between floors showing a black winter night. Eerie, empty, cheap digital camera, high ISO noise.
 ```
 
 **A3. Окно между этажами.** Подоконник, батарея, банка-пепельница; за окном — двор в снегу.
@@ -32,7 +33,7 @@ Amateur photo, 2005, a window between floors in a Soviet apartment building stai
 
 **A4. Первый этаж и выход.** Почтовые ящики и дверь на улицу.
 ```
-Amateur photo, 2005, ground floor entrance hall of a Soviet [9-storey panel] apartment building at night, Odesa. Rows of dented metal mailboxes, [a heavy steel entrance door with an intercom panel], an electrical cabinet, ads glued on the wall, a broken [lift door]. Dim bulb, wet dirty floor from snow brought in on boots. Winter night, cheap digital camera, noisy.
+Amateur photo, 2005, ground floor entrance hall of a 10-storey Soviet apartment building with a lift at night, Odesa. Rows of dented metal mailboxes, [a heavy steel entrance door with an intercom panel], an electrical cabinet, ads glued on the wall, a broken lift door. Dim bulb, wet dirty floor from snow brought in on boots. Winter night, cheap digital camera, noisy.
 ```
 
 **A5. Крупно: стена и дверь.** Для текстур: краска, побелка, дерматин.
