@@ -1,5 +1,9 @@
 """Телефон в руках (viewmodel) из Cry of Fear -> props/phone/phone_viewmodel.glb
 
+Руки и 17 анимаций — из Cry of Fear, сам телефон — наша Nokia X2 (blender/nokia_x2.py) на кости
+"phone" вместо Sony Ericsson из CoF. Надписи корпуса — blender/nokia_print/nokia_print.png,
+на экране в игре — живой интерфейс телефона (props/phone/ui/phone_screen.gd).
+
 Источник: models/weapons/mobile/v_mobile.mdl из Cry of Fear, распакованный Crowbar 0.74
 в SMD (меш, скелет, 17 анимаций) и BMP (текстуры 512x512).
 
@@ -11,10 +15,11 @@
 чтобы «вперёд» смотрело в -Z камеры.
 """
 import bpy
+import math
 import os
 import subprocess
 import sys
-from mathutils import Matrix, Euler, Vector
+from mathutils import Matrix, Euler, Vector, Quaternion
 
 UNIT = 0.0254
 BLEND_FPS = 30
@@ -40,20 +45,25 @@ ANIM_FPS = {
     "lower_flash": 30,
 }
 LOOPING = {"idle_sms", "idle_flash"}
+# Средний палец правой руки: две верхние фаланги чуть разогнуты во всех клипах (градусы вокруг оси Z
+# кости). В CoF кончик загнут под узкий экран Sony Ericsson и на широком экране Нокии лёг бы на экран;
+# с поправкой кончик лежит на рамке. Основание пальца и остальная рука не тронуты.
+FINGER_FIX = {"r_mi2": -8.0, "r_mi3": -22.0}
 
-# Части модели: SMD -> имя объекта в Godot
+# Части модели: SMD -> имя объекта в Godot. Корпус, кнопки и экраны телефона CoF не берём:
+# вместо них в руке Nokia X2 (blender/nokia_x2.py), см. add_nokia() ниже.
 PARTS = {
     "fuck_butt": None,  # основной меш: делится по материалам (руки, рукава, телефон)
-    "mobile_buttons": "PhoneButtonsGlow",
-    "screen1": "Screen_Msg1", "screen2": "Screen_Msg2", "screen3": "Screen_Msg3",
-    "screen4": "Screen_Msg4", "screen5": "Screen_Msg5", "screen6": "Screen_Msg6",
-    "screen7": "Screen_Msg7", "screen_off": "Screen_Off", "screen_lowbat": "Screen_LowBattery",
 }
 MAT_OBJ_NAME = {
     "hand.bmp": "Hands", "glove.bmp": "Glove", "sleeve.bmp": "Sleeves",
-    "tex1.bmp": "PhoneBody", "tex2.bmp": "PhoneBody2",
 }
+SKIP_TEX = {"tex1.bmp", "tex2.bmp"}  # корпус телефона CoF
 
+# Nokia в кости "phone": масштаб под хват рук CoF (корпус CoF ~115×211 мм, Нокия 56×111 мм)
+# и сдвиг к ладони. Лицо Нокии смотрит туда же, куда экран CoF (+Y кости).
+NOKIA_SCALE = 1.805  # 1.9 по размеру CoF, уменьшено на 5% — средний палец меньше заходит на экран
+NOKIA_SHIFT_Y = -0.0008
 
 # ---------------------------------------------------------------- SMD reader
 def read_smd(path):
@@ -105,7 +115,10 @@ def local_matrix(v):
 
 
 # ---------------------------------------------------------------- scene
-bpy.ops.wm.read_factory_settings(use_empty=True)
+# В живом Blender (через Blender MCP) сброс делается отдельным вызовом до запуска скрипта:
+# после read_factory_settings в том же вызове у контекста нет активного объекта.
+if not globals().get("SKIP_RESET"):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.fps = BLEND_FPS
 os.makedirs(TEX_DIR, exist_ok=True)
@@ -224,11 +237,99 @@ for smd, obj_name in PARTS.items():
     for t in tris:
         by_mat.setdefault(t[0], []).append(t)
     for tex, ts in by_mat.items():
+        if tex in SKIP_TEX:
+            continue
         nm = obj_name or MAT_OBJ_NAME.get(tex, os.path.splitext(tex)[0])
         if obj_name and len(by_mat) > 1:
             nm = obj_name + "_" + os.path.splitext(tex)[0]
         build_mesh(nm, ts, tex)
         total += len(ts)
+
+
+# ---------------------------------------------------------------- Nokia X2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nokia_x2  # noqa: E402
+
+
+def flat_material(name, img=None, col=(1, 1, 1, 1)):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 1.0
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Specular IOR Level"].default_value = 0.0
+    bsdf.inputs["Base Color"].default_value = col
+    mat.diffuse_color = col
+    if img:
+        node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        node.image = img
+        node.interpolation = "Linear"
+        mat.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
+    return mat
+
+
+NOKIA_COLORS = {
+    "PhRed": (0.42, 0.012, 0.016, 1), "PhBack": (0.014, 0.015, 0.017, 1),
+    "PhScreen": (0.0, 0.0, 0.0, 1), "PhChrome": (0.32, 0.33, 0.35, 1), "PhHole": (0.002, 0.002, 0.002, 1),
+}
+
+
+def add_nokia():
+    print_img = bpy.data.images.load(os.path.join(nokia_x2.PRINT_DIR, "nokia_print.png"))
+    print_img.name = "nokia_print"
+
+    def mat(name):
+        if name in ("PhPrint", "PhBackPrint"):
+            return flat_material(name, print_img)
+        return flat_material(name, col=NOKIA_COLORS[name])
+
+    me, layout, scr = nokia_x2.build(mat)
+    nokia_x2.save_layout(layout)
+    bone = rest_world["phone"]
+
+    def to_rig(co):  # Нокия (u, -w, v) -> кость phone, лицо к +Y
+        return bone @ Vector((-co.x * NOKIA_SCALE, -co.y * NOKIA_SCALE + NOKIA_SHIFT_Y, co.z * NOKIA_SCALE))
+
+    # своё стекло экрана не нужно: поверх лежат экраны Screen_*
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    scr_idx = nokia_x2.MATS.index("PhScreen")
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == scr_idx], context="FACES")
+    for v in bm.verts:
+        v.co = to_rig(v.co)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.set_sharp_from_angle(angle=math.radians(35))
+    parts = [(skin(bpy.data.objects.new("PhoneBody", me)), len(me.polygons))]
+
+    # экран: одна плоскость над экраном Нокии; картинку на неё в игре кладёт phone_viewmodel.gd
+    # (живой интерфейс телефона props/phone/ui/phone_screen.gd в SubViewport 320×240)
+    u0, v0, u1, v1 = scr
+    w = (nokia_x2.FRONT + 0.06) * nokia_x2.MM
+    quad = [Vector((u * nokia_x2.MM, -w, v * nokia_x2.MM)) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
+    sm = bpy.data.meshes.new("Screen")
+    sm.from_pydata([to_rig(c) for c in quad], [], [(0, 1, 2, 3)])
+    uvl = sm.uv_layers.new(name="UVMap")
+    for li, uv in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uvl.data[li].uv = uv
+    sm.materials.append(flat_material("Screen", col=(0, 0, 0, 1)))
+    parts.append((skin(bpy.data.objects.new("Screen", sm)), 1))
+    return sum(n for _, n in parts)
+
+
+def skin(ob):
+    """Весь объект — на кость phone, как был телефон CoF."""
+    scene.collection.objects.link(ob)
+    ob.parent = arm
+    mod = ob.modifiers.new("Armature", "ARMATURE")
+    mod.object = arm
+    ob.vertex_groups.new(name="phone").add(list(range(len(ob.data.vertices))), 1.0, "REPLACE")
+    return ob
+
+
+total += add_nokia()
 print("PHONE TRIS", total)
 
 
@@ -250,6 +351,8 @@ for anim, fps in ANIM_FPS.items():
             n = a_names[i]
             basis = rest_local[n].inverted() @ local_matrix(v)
             loc, rot, _ = basis.decompose()
+            if n in FINGER_FIX:
+                rot = rot @ Quaternion(Vector((0, 0, 1)), math.radians(FINGER_FIX[n]))
             pb[n].location = loc
             pb[n].rotation_quaternion = rot
             pb[n].keyframe_insert("location", frame=frame, group=n)

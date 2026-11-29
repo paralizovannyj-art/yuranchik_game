@@ -30091,14 +30091,6 @@ fov = 70.0
 
 [node name="Phone" parent="Player/Head/Camera3D" instance=ExtResource("19_phone")]
 
-[node name="Flashlight" type="SpotLight3D" parent="Player/Head" unique_id=217729057]
-visible = false
-light_energy = 3.0
-shadow_enabled = true
-spot_range = 25.0
-spot_angle = 20.0
-spot_angle_attenuation = 0.3
-
 [node name="HUD" type="CanvasLayer" parent="Player" unique_id=352284527]
 
 [node name="Info" type="Label" parent="Player/HUD" unique_id=702845267]
