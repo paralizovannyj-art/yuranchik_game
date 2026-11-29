@@ -19,7 +19,7 @@ import math
 import os
 import subprocess
 import sys
-from mathutils import Matrix, Euler, Vector
+from mathutils import Matrix, Euler, Vector, Quaternion
 
 UNIT = 0.0254
 BLEND_FPS = 30
@@ -45,6 +45,10 @@ ANIM_FPS = {
     "lower_flash": 30,
 }
 LOOPING = {"idle_sms", "idle_flash"}
+# Средний палец правой руки чуть разогнут во всех клипах (градусы вокруг оси Z кости): в CoF он
+# загнут под узкий экран Sony Ericsson, а на Нокии кончик ложился на экран и уходил в корпус.
+# С поправкой кончик лежит на ребре телефона (проверено в idle_sms, sms_looksms, idle_flash, draw, smstoflash).
+FINGER_FIX = {"r_mi1": -8.0, "r_mi2": -13.0, "r_mi3": -13.0}
 
 # Части модели: SMD -> имя объекта в Godot. Корпус, кнопки и экраны телефона CoF не берём:
 # вместо них в руке Nokia X2 (blender/nokia_x2.py), см. add_nokia() ниже.
@@ -347,6 +351,8 @@ for anim, fps in ANIM_FPS.items():
             n = a_names[i]
             basis = rest_local[n].inverted() @ local_matrix(v)
             loc, rot, _ = basis.decompose()
+            if n in FINGER_FIX:
+                rot = rot @ Quaternion(Vector((0, 0, 1)), math.radians(FINGER_FIX[n]))
             pb[n].location = loc
             pb[n].rotation_quaternion = rot
             pb[n].keyframe_insert("location", frame=frame, group=n)
