@@ -26,6 +26,7 @@ class_name CoFPlayer
 ##    приземления, рывка, падения;
 ##  • шаги по таймеру CoF: 375 мс шаг, 300 спринт, 410 без сил, +100 присев;
 ##    звук по поверхности, шорох рюкзака, ползком — шорох одежды;
+##  • тяжёлое дыхание на спринте (BreatheThink);
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
 ##  • наклон при стрейфе (rollangle 2);
 ##  • камера сглажена (не из CoF): считается каждый кадр между тиками физики,
@@ -130,6 +131,7 @@ var _punch_vel := Vector3.ZERO
 var _punch_pending := Vector3.ZERO # мягкие толчки (шаги): подмешиваются в скорость за ~0.1 с
 var _time := 0.0
 var _stamina_cycle := 0.0
+var _breathe_cycle := 0.0
 var _out_of_breath_block := 0.0
 var _dodge_time := 0.0
 var _step_timer_ms := 0.0
@@ -395,6 +397,7 @@ func _physics_process(delta: float) -> void:
 	_update_step_sound()
 
 	_low_health_think()
+	_breathe_think()
 	_update_eye(delta)
 	_prev_origin = _cur_origin
 	_cur_origin = global_position
@@ -698,6 +701,24 @@ func _on_died() -> void:
 
 func is_low_health() -> bool:
 	return health < 25.0
+
+
+## Тяжёлое дыхание на спринте (CBasePlayer::BreatheThink): пока бежим и есть силы —
+## вдох-выдох по кругу, пауза до следующего = длина звука из CoF.
+const BREATHE_PAUSE := [1.4, 1.5, 1.15, 1.5, 1.27]
+
+func _breathe_think() -> void:
+	var speed := Vector2(_vel_u.x, _vel_u.z).length()
+	if stamina >= 1.0 and sprinting and speed != 0.0 and _breathe_cycle < _time:
+		var list: Array = _sounds.get("sprint_breathe", [])
+		if list.is_empty():
+			return
+		var i := randi() % list.size()
+		_snd_voice.stream = list[i]
+		_snd_voice.volume_db = 0.0
+		_snd_voice.pitch_scale = 1.0
+		_snd_voice.play()
+		_breathe_cycle = _time + BREATHE_PAUSE[i % BREATHE_PAUSE.size()]
 
 
 func _low_health_think() -> void:

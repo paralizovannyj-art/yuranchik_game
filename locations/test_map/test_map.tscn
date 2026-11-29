@@ -27733,6 +27733,91 @@ size = Vector3(3, 0.02, 0.08)
 radius = 0.3
 height = 1.8
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_pad"]
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_snow"]
+albedo_color = Color(0.9, 0.92, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_snow"]
+material = SubResource("Mat_pad_snow")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_gravel"]
+albedo_color = Color(0.42, 0.42, 0.4, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_gravel"]
+material = SubResource("Mat_pad_gravel")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_grass"]
+albedo_color = Color(0.24, 0.38, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_grass"]
+material = SubResource("Mat_pad_grass")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_dirt"]
+albedo_color = Color(0.4, 0.29, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_dirt"]
+material = SubResource("Mat_pad_dirt")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_mud"]
+albedo_color = Color(0.23, 0.17, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_mud"]
+material = SubResource("Mat_pad_mud")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_sand"]
+albedo_color = Color(0.78, 0.7, 0.48, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_sand"]
+material = SubResource("Mat_pad_sand")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_carpet"]
+albedo_color = Color(0.48, 0.14, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_carpet"]
+material = SubResource("Mat_pad_carpet")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_glass"]
+albedo_color = Color(0.6, 0.8, 0.86, 0.55)
+transparency = 1
+roughness = 0.05
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_glass"]
+material = SubResource("Mat_pad_glass")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_metal"]
+albedo_color = Color(0.52, 0.54, 0.58, 1)
+metallic = 0.8
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_metal"]
+material = SubResource("Mat_pad_metal")
+size = Vector3(2.8, 0.04, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_wood"]
+albedo_color = Color(0.5, 0.33, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad_wood"]
+material = SubResource("Mat_pad_wood")
+size = Vector3(2.8, 0.04, 2.8)
+
 [node name="TestMap" type="Node3D" unique_id=496981287]
 
 [node name="Environment" type="Node3D" parent="." unique_id=449340951]
@@ -27750,6 +27835,7 @@ shadow_enabled = true
 
 [node name="Ground" type="StaticBody3D" parent="Floors" unique_id=1316252194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+metadata/surface = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Floors/Ground" unique_id=2070444538]
 material_override = SubResource("StandardMaterial3D_yqyyv")
@@ -27800,7 +27886,7 @@ mesh = SubResource("BoxMesh_x6stj")
 [node name="Collision" type="CollisionShape3D" parent="Walls/Wall_East" unique_id=1455775918]
 shape = SubResource("BoxShape3D_i871t")
 
-[node name="Stairs" type="Node3D" parent="." unique_id=1286450382 groups=["stairs"]]
+[node name="Stairs" type="Node3D" parent="." unique_id=1286450382 groups=["stairs", "wood"]]
 
 [node name="Stairs_15cm" type="Node3D" parent="Stairs" unique_id=1436683056]
 
@@ -28219,7 +28305,7 @@ billboard = 2
 text = "Ступень 30 см"
 font_size = 48
 
-[node name="Ramps" type="Node3D" parent="." unique_id=1784056494]
+[node name="Ramps" type="Node3D" parent="." unique_id=1784056494 groups=["metal"]]
 
 [node name="Ramp_15deg" type="Node3D" parent="Ramps" unique_id=372818078]
 
@@ -30027,3 +30113,165 @@ theme_override_font_sizes/font_size = 14
 [editable path="ScaleModels/Hyuga"]
 [editable path="ScaleModels/Vaz2109"]
 [editable path="ScaleModels/Kamaz"]
+
+[node name="Surfaces" type="Node3D" parent="." unique_id=820798666]
+
+[node name="Pad_snow" type="StaticBody3D" parent="Surfaces" unique_id=1137534437 groups=["snow"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0.02, -28.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_snow" unique_id=1585188326]
+mesh = SubResource("BoxMesh_pad_snow")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_snow" unique_id=684848953]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_snow" unique_id=1603670425]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Снег"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_gravel" type="StaticBody3D" parent="Surfaces" unique_id=1037894089 groups=["gravel"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.02, -28.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_gravel" unique_id=1656645874]
+mesh = SubResource("BoxMesh_pad_gravel")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_gravel" unique_id=844811060]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_gravel" unique_id=285354439]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Гравий"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_grass" type="StaticBody3D" parent="Surfaces" unique_id=1168683993 groups=["grass"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 0.02, -28.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_grass" unique_id=1541114217]
+mesh = SubResource("BoxMesh_pad_grass")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_grass" unique_id=123626259]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_grass" unique_id=1833436395]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Трава"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_dirt" type="StaticBody3D" parent="Surfaces" unique_id=1048905461 groups=["dirt"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.4, 0.02, -28.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_dirt" unique_id=637287513]
+mesh = SubResource("BoxMesh_pad_dirt")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_dirt" unique_id=271229684]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_dirt" unique_id=1821158445]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Земля"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_mud" type="StaticBody3D" parent="Surfaces" unique_id=101433684 groups=["mud"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.6, 0.02, -28.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_mud" unique_id=1841920152]
+mesh = SubResource("BoxMesh_pad_mud")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_mud" unique_id=1050668584]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_mud" unique_id=1425713709]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Грязь"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_sand" type="StaticBody3D" parent="Surfaces" unique_id=618197242 groups=["sand"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0.02, -25.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_sand" unique_id=1960755277]
+mesh = SubResource("BoxMesh_pad_sand")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_sand" unique_id=1102133519]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_sand" unique_id=714990107]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Песок"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_carpet" type="StaticBody3D" parent="Surfaces" unique_id=592550506 groups=["carpet"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.02, -25.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_carpet" unique_id=1801835744]
+mesh = SubResource("BoxMesh_pad_carpet")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_carpet" unique_id=1464451293]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_carpet" unique_id=350329265]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Ковёр"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_glass" type="StaticBody3D" parent="Surfaces" unique_id=296868229 groups=["glass"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 0.02, -25.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_glass" unique_id=1303117554]
+mesh = SubResource("BoxMesh_pad_glass")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_glass" unique_id=763382418]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_glass" unique_id=880835045]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Стекло"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_metal" type="StaticBody3D" parent="Surfaces" unique_id=1757991898 groups=["metal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.4, 0.02, -25.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_metal" unique_id=1404212944]
+mesh = SubResource("BoxMesh_pad_metal")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_metal" unique_id=139513524]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_metal" unique_id=1158961065]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Металл"
+font_size = 64
+outline_size = 12
+
+[node name="Pad_wood" type="StaticBody3D" parent="Surfaces" unique_id=433764463 groups=["wood"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.6, 0.02, -25.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Surfaces/Pad_wood" unique_id=1003229848]
+mesh = SubResource("BoxMesh_pad_wood")
+
+[node name="Collision" type="CollisionShape3D" parent="Surfaces/Pad_wood" unique_id=957848911]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Label" type="Label3D" parent="Surfaces/Pad_wood" unique_id=662329817]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.022, 0)
+pixel_size = 0.006
+text = "Дерево"
+font_size = 64
+outline_size = 12
