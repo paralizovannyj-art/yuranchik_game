@@ -7,18 +7,18 @@
 # Результат: assets/animations/gmod/yurchik_gmod.glb — модель + только эти анимации; Godot импортирует
 #   файл как AnimationLibrary «gmod» (см. yurchik_gmod.glb.import), yurchik_anim.gd подключает её к модели.
 #
-# Как переносим (тот же приём, что в retarget_ual_yurchik.py): SMD читается прямо здесь (формат текстовый,
-# Blender Source Tools не нужен), для каждого кадра считаются мировые матрицы костей ValveBiped.
-# Для нашей кости берём кость-источник и её поворот относительно rest-позы источника (reference.smd)
-# в мировых осях — delta. Rest-позы разные, поэтому сначала доворачиваем нашу кость так, чтобы в rest
-# она смотрела туда же, куда кость-источник (q0):  world = delta · q0 · rest_our.
-# Ступни и голова — без q0 (сохраняем наш разворот носков и посадку головы).
-# Оси совпадают: у ValveBiped и у Юрчика Z вверх, вперёд -Y, левый бок +X; единицы — дюймы,
+# Как переносим: SMD читается прямо здесь (формат текстовый, Blender Source Tools не нужен), для каждого кадра
+# считаются мировые матрицы костей ValveBiped. Скелет Юрчика — скелет GMod 1 в 1 (gmod_skeleton_1to1.py: те же
+# имена, иерархия и оси костей, длины Kleiner × рост), поэтому мировой поворот каждой нашей кости — мировой
+# поворот кости ValveBiped с тем же именем, без поправок. Начала костей — по цепочке костей Юрчика от родителя;
+# помощники и кости без ключей стоят в покое относительно родителя.
+# У ValveBiped и у Юрчика Z вверх, вперёд -Y, левый бок +X; единицы SMD — дюймы,
 # смещение таза масштабируется по высоте таза.
+# Ходьба, бег, присед, прыжок, стойки, слои и жесты собираются как в QC GMod (gmod_qc.py, build_qc() ниже).
 # Root motion (LX LY в QC) у циклов вырезается: таз остаётся на месте, а скорость, с которой должен
 # идти герой, чтобы опорная стопа не скользила, печатается в отчёте (foot_speed) и сохраняется
 # в assets/animations/gmod/clips.json — её читает yurchik_anim.gd.
-# Пальцы рук переносятся как в GMod; хват молотка правой кистью накладывает игра (yurchik_anim.gd, hammer_grip).
+# Пальцы рук переносятся как в GMod; хват молотка правой кистью накладывает игра (yurchik_anim.gd, клип HoldMelee).
 # Скрипт переименовывает объекты сцены для экспорта и не возвращает имена — в живом Blender после него File → Revert.
 #
 # Запуск (из корня проекта, Blender 5.2+):
@@ -42,7 +42,7 @@ VB = "ValveBiped.Bip01_"
 # поэтому мировой поворот каждой кости берётся из SMD без поправок.
 FOOT = {"L": VB + "L_Foot", "R": VB + "R_Foot"}
 TOE = {"L": VB + "L_Toe0", "R": VB + "R_Toe0"}
-# Хват молотка правой кистью накладывает игра поверх (yurchik_anim.gd, hammer_grip) — как оружие в GMod.
+# Хват молотка правой кистью накладывает игра поверх (yurchik_anim.gd, клип HoldMelee) — как оружие в GMod.
 # Ключи покоя кости Anim_Attachment_* и forward — их двигает родитель.
 
 # имя в игре ← (файл SMD, fps источника, флаги). Флаги:
@@ -51,73 +51,20 @@ TOE = {"L": VB + "L_Toe0", "R": VB + "R_Toe0"}
 #   frames=(a, b) — вырезка кадров источника.
 # fps и вырезки — из gm_base_m.qci / gm_sequences.qci.
 CLIPS = [
-    # ---- базовый набор: стойка, присед, приземление. Ходьба, бег, присед на ходу, прыжок и стойки с молотком
+    # Только клипы, которые игра использует (неиспользуемые удалены 2026-11-29 по решению автора).
+    # ---- стойка и присед. Ходьба, бег, присед на ходу, прыжок, приземление и стойки с молотком
     #      и кулаками собираются как в QC GMod — gmod_qc.py, build_qc() ниже
     ("Idle", "base_m/Idle02.smd", 30, {"loop", "ground"}),
     ("CrouchIdle", "base_m/crouch_idle.smd", 20, {"loop", "ground"}),
-    ("JumpLand", "GMod/jump_land.smd", 60, {"inplace", "ground"}, (0, 40)),
-    # ---- стойки
-    ("IdleAngry", "base_m/Idle_Angry.smd", 25, {"loop", "ground"}),
-    ("IdleScared", "base_m/Idle_scared.smd", 25, {"loop", "ground"}),
-    ("IdleSubtle", "base_m/Idle_subtle.smd", 30, {"loop", "ground"}),
-    ("FistsIdle", "GMod/fists_idle.smd", 30, {"loop", "ground"}),
     # поза одноручного оружия ближнего боя (монтировка в GMod, holdtype "melee"): из неё игра берёт хват
     # пальцев правой руки, пока в руке молоток (yurchik_anim.gd, GRIP_CLIP)
     ("HoldMelee", "9way_central/melee.smd", 30, {"ground"}, (0, 1)),
-    ("Cower", "base_m/Cower.smd", 30, {"ground"}),
-    ("RunPanicked", "base_m/Run_panicked.smd", 30, {"loop", "inplace", "ground"}),
-    ("Swim", "GMod/swim_n.smd", 50, {"loop", "inplace"}),
-    ("SwimIdle", "GMod/swim_c.smd", 40, {"loop"}),
-    ("Sit", "GMod/sit_generic.smd", 30, {"loop"}),
-    ("SitZen", "GMod/sit_zen.smd", 30, {"loop"}),
-    # ---- удары и бросок
-    ("FistsAttack", "GMod/fists_attack_01.smd", 30, {"ground"}),
-    ("MeleeHit1", "GMod/meleeweapon_hit1.smd", 30, {"ground"}),
-    ("MeleeHit2", "GMod/meleeweapon_hit2.smd", 30, {"ground"}),
-    ("MeleeHit3", "GMod/meleeweapon_hit3.smd", 30, {"ground"}),
-    ("Melee2Attack", "GMod/melee2_attack_01.smd", 45, {"ground"}),
-    ("Shove", "GMod/MeleeAttack01.smd", 36, {"ground"}),
+    # ---- удары кулаками (по решению автора — старые, на всё тело)
     ("PunchA", "GMod/FightPose_PunchA.smd", 30, {"ground"}),
     ("PunchB", "GMod/FightPose_PunchB.smd", 30, {"ground"}),
-    ("FistBlock", "GMod/FightPose_block.smd", 30, {"ground"}),
-    ("GrenadeThrow", "GMod/grenThrow.smd", 30, {"ground"}),
-    ("ItemDrop", "GMod/grenDrop.smd", 30, {"ground"}),
-    ("ItemPlace", "GMod/grenPlace.smd", 30, {"ground"}),
-    ("ItemGive", "GMod/Heal.smd", 30, {"ground"}),
-    # ---- получил удар (flinching)
+    # ---- получил удар / сильный удар
     ("FlinchHead", "flinching/head_01.smd", 30, {"ground"}),
-    ("FlinchHead2", "flinching/head_02.smd", 30, {"ground"}),
     ("FlinchStomach", "flinching/stomach_01.smd", 30, {"ground"}),
-    ("FlinchStomach2", "flinching/stomach_02.smd", 30, {"ground"}),
-    ("FlinchBack", "flinching/back_01.smd", 30, {"ground"}),
-    ("FlinchShoulderL", "flinching/shoulder_left.smd", 30, {"ground"}),
-    ("FlinchShoulderR", "flinching/shoulder_right.smd", 30, {"ground"}),
-    ("Flinch1", "flinching/flinch_01.smd", 30, {"ground"}),
-    ("Flinch2", "flinching/flinch_02.smd", 30, {"ground"}),
-    # ---- смерть
-    ("Death1", "GMod/death_01.smd", 30, set()),
-    ("Death2", "GMod/death_02.smd", 30, set()),
-    ("Death3", "GMod/death_03.smd", 30, set()),
-    ("Death4", "GMod/death_04.smd", 34, set()),
-    # ---- жесты и «таунты»
-    ("Wave", "GMod/gesture_wave.smd", 32, {"ground"}),
-    ("Agree", "GMod/gesture_agree.smd", 36, {"ground"}),
-    ("Disagree", "GMod/gesture_disagree.smd", 30, {"ground"}),
-    ("Bow", "GMod/gesture_bow.smd", 32, {"ground"}),
-    ("Beckon", "GMod/gesture_comeon.smd", 30, {"ground"}),
-    ("Salute", "GMod/gesture_salute.smd", 30, {"ground"}),
-    ("SignalForward", "GMod/signal_forward.smd", 30, {"ground"}),
-    ("SignalHalt", "GMod/signal_halt.smd", 25, {"ground"}),
-    ("SignalGroup", "GMod/signal_group.smd", 30, {"ground"}),
-    ("Cheer", "base_m/Cheer1.smd", 20, {"ground"}),
-    ("Dance", "GMod/taunt_dance.smd", 32, {"ground"}),
-    ("Laugh", "GMod/taunt_laugh.smd", 35, {"ground"}),
-    ("Muscle", "GMod/taunt_muscle.smd", 35, {"ground"}),
-    ("Robot", "GMod/taunt_robot.smd", 35, {"ground"}),
-    ("Persistence", "GMod/taunt_persistence.smd", 30, {"ground"}),
-    # ---- переходы
-    ("StandToCrouch", "transitions/Stand_to_crouch.smd", 30, {"inplace", "ground"}),
-    ("CrouchToStand", "transitions/Crouch_to_stand.smd", 30, {"inplace", "ground"}),
 ]
 
 
@@ -537,13 +484,10 @@ def build_qc(dst, order, src_rest, hip_scale, ground_z, stats):
     fr, _ = ns["anim"]("GMod/fists_idle.smd")
     delta("LayerFistRt", fr, fr[0], "AimlayerWorldSpaceBlend", True)
     delta("LayerFistWeak", fr, fr[0], "50percent", True)
-    # жесты удара: range_melee ($MakeRange, NoFeet) и range_fists_r / _l (три высоты по aim_pitch −45…45)
+    # жест удара молотком: range_melee ($MakeRange, NoFeet). Жесты кулаков range_fists_r / _l не собираются:
+    # кулаки бьют старыми PunchA / PunchB
     fr, _ = ns["anim"]("Player/HL2DM_MeleeAttack.smd", 36)
     delta("GestureMelee", fr, fr[0], "NoFeet")
-    for side, base, fps in (("R", "FightPose_PunchA", 50), ("L", "FightPose_PunchB", 60)):
-        for sfx, h in (("_Upper", "Up"), ("", "Mid"), ("_Lower", "Lo")):
-            fr, _ = ns["anim"]("GMod/%s%s.smd" % (base, sfx), fps)
-            delta("GestureFist%s_%s" % (side, h), fr, fr[0], "UpperBodyBlend")
     # приземление: jump_land — тоже добавка (gm_sequences.qci: subtract a_jump_land 40, fps 60, ACT_LAND)
     fr, _ = ns["anim"]("GMod/jump_land.smd", 60)
     delta("GestureLand", fr, fr[min(round(40 * FPS / 60), len(fr) - 1)], "AllBones")   # кадр 40 при 60 к/с

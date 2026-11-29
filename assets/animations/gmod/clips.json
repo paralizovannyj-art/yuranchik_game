@@ -1,14 +1,4 @@
 {
- "Agree": {
-  "foot_speed": 0.0,
-  "frames": 84,
-  "len_s": 2.767,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/gesture_agree.smd"
- },
  "AimDualCrouch_0": {
   "delta": true,
   "frames": 2,
@@ -225,16 +215,6 @@
   "len_s": 0.033,
   "loop": false
  },
- "Beckon": {
-  "foot_speed": 0.0,
-  "frames": 111,
-  "len_s": 3.667,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/gesture_comeon.smd"
- },
  "BodyRotZ_L": {
   "delta": true,
   "frames": 2,
@@ -246,16 +226,6 @@
   "frames": 2,
   "len_s": 0.033,
   "loop": false
- },
- "Bow": {
-  "foot_speed": 0.0,
-  "frames": 95,
-  "len_s": 3.133,
-  "lift": 0.043,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/gesture_bow.smd"
  },
  "CIdleFist": {
   "foot_speed": 0.0,
@@ -545,26 +515,6 @@
   "root_speed": 1.365,
   "slide_cm": 5.8
  },
- "Cheer": {
-  "foot_speed": 0.005,
-  "frames": 85,
-  "len_s": 2.8,
-  "lift": 0.056,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "base_m/Cheer1.smd"
- },
- "Cower": {
-  "foot_speed": 0.0,
-  "frames": 31,
-  "len_s": 1.0,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "base_m/Cower.smd"
- },
  "CrouchIdle": {
   "foot_speed": 0.0,
   "frames": 181,
@@ -574,136 +524,6 @@
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "base_m/crouch_idle.smd"
- },
- "CrouchToStand": {
-  "foot_speed": 0.108,
-  "frames": 22,
-  "len_s": 0.7,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.001,
-  "slide_cm": 0.0,
-  "src": "transitions/Crouch_to_stand.smd"
- },
- "Dance": {
-  "foot_speed": 0.02,
-  "frames": 273,
-  "len_s": 9.067,
-  "lift": 0.052,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/taunt_dance.smd"
- },
- "Death1": {
-  "foot_speed": 0.102,
-  "frames": 49,
-  "len_s": 1.6,
-  "lift": 0.0,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/death_01.smd"
- },
- "Death2": {
-  "foot_speed": 0.124,
-  "frames": 31,
-  "len_s": 1.0,
-  "lift": 0.0,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/death_02.smd"
- },
- "Death3": {
-  "foot_speed": 0.0,
-  "frames": 26,
-  "len_s": 0.833,
-  "lift": 0.0,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/death_03.smd"
- },
- "Death4": {
-  "foot_speed": 0.0,
-  "frames": 89,
-  "len_s": 2.933,
-  "lift": 0.0,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/death_04.smd"
- },
- "Disagree": {
-  "foot_speed": 0.0,
-  "frames": 81,
-  "len_s": 2.667,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/gesture_disagree.smd"
- },
- "FistBlock": {
-  "foot_speed": 0.0,
-  "frames": 2,
-  "len_s": 0.033,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/FightPose_block.smd"
- },
- "FistsAttack": {
-  "foot_speed": 0.0,
-  "frames": 61,
-  "len_s": 2.0,
-  "lift": 0.034,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/fists_attack_01.smd"
- },
- "FistsIdle": {
-  "foot_speed": 0.0,
-  "frames": 128,
-  "len_s": 4.233,
-  "lift": 0.034,
-  "loop": true,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/fists_idle.smd"
- },
- "Flinch1": {
-  "foot_speed": 0.0,
-  "frames": 9,
-  "len_s": 0.267,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "flinching/flinch_01.smd"
- },
- "Flinch2": {
-  "foot_speed": 0.0,
-  "frames": 11,
-  "len_s": 0.333,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "flinching/flinch_02.smd"
- },
- "FlinchBack": {
-  "foot_speed": 0.0,
-  "frames": 16,
-  "len_s": 0.5,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "flinching/back_01.smd"
  },
  "FlinchHead": {
   "foot_speed": 0.0,
@@ -715,36 +535,6 @@
   "slide_cm": 0.0,
   "src": "flinching/head_01.smd"
  },
- "FlinchHead2": {
-  "foot_speed": 0.0,
-  "frames": 16,
-  "len_s": 0.5,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "flinching/head_02.smd"
- },
- "FlinchShoulderL": {
-  "foot_speed": 0.0,
-  "frames": 19,
-  "len_s": 0.6,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "flinching/shoulder_left.smd"
- },
- "FlinchShoulderR": {
-  "foot_speed": 0.0,
-  "frames": 19,
-  "len_s": 0.6,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "flinching/shoulder_right.smd"
- },
  "FlinchStomach": {
   "foot_speed": 0.0,
   "frames": 19,
@@ -754,52 +544,6 @@
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "flinching/stomach_01.smd"
- },
- "FlinchStomach2": {
-  "foot_speed": 0.0,
-  "frames": 19,
-  "len_s": 0.6,
-  "lift": 0.044,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "flinching/stomach_02.smd"
- },
- "GestureFistL_Lo": {
-  "delta": true,
-  "frames": 13,
-  "len_s": 0.4,
-  "loop": false
- },
- "GestureFistL_Mid": {
-  "delta": true,
-  "frames": 13,
-  "len_s": 0.4,
-  "loop": false
- },
- "GestureFistL_Up": {
-  "delta": true,
-  "frames": 13,
-  "len_s": 0.4,
-  "loop": false
- },
- "GestureFistR_Lo": {
-  "delta": true,
-  "frames": 16,
-  "len_s": 0.5,
-  "loop": false
- },
- "GestureFistR_Mid": {
-  "delta": true,
-  "frames": 16,
-  "len_s": 0.5,
-  "loop": false
- },
- "GestureFistR_Up": {
-  "delta": true,
-  "frames": 16,
-  "len_s": 0.5,
-  "loop": false
  },
  "GestureLand": {
   "delta": true,
@@ -812,16 +556,6 @@
   "frames": 16,
   "len_s": 0.5,
   "loop": false
- },
- "GrenadeThrow": {
-  "foot_speed": 0.584,
-  "frames": 53,
-  "len_s": 1.733,
-  "lift": 0.187,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/grenThrow.smd"
  },
  "HeadRotY_Dn": {
   "delta": true,
@@ -867,16 +601,6 @@
   "slide_cm": 0.0,
   "src": "base_m/Idle02.smd"
  },
- "IdleAngry": {
-  "foot_speed": 0.0,
-  "frames": 73,
-  "len_s": 2.4,
-  "lift": 0.042,
-  "loop": true,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "base_m/Idle_Angry.smd"
- },
  "IdleFist": {
   "foot_speed": 0.0,
   "frames": 128,
@@ -894,56 +618,6 @@
   "loop": true,
   "root_speed": 0.0,
   "slide_cm": 0.0
- },
- "IdleScared": {
-  "foot_speed": 0.001,
-  "frames": 97,
-  "len_s": 3.2,
-  "lift": 0.047,
-  "loop": true,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "base_m/Idle_scared.smd"
- },
- "IdleSubtle": {
-  "foot_speed": 0.0,
-  "frames": 151,
-  "len_s": 5.0,
-  "lift": 0.044,
-  "loop": true,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "base_m/Idle_subtle.smd"
- },
- "ItemDrop": {
-  "foot_speed": 0.204,
-  "frames": 46,
-  "len_s": 1.5,
-  "lift": 0.184,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/grenDrop.smd"
- },
- "ItemGive": {
-  "foot_speed": 0.121,
-  "frames": 53,
-  "len_s": 1.733,
-  "lift": 0.168,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/Heal.smd"
- },
- "ItemPlace": {
-  "foot_speed": 0.267,
-  "frames": 48,
-  "len_s": 1.567,
-  "lift": 0.195,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/grenPlace.smd"
  },
  "Jump": {
   "foot_speed": 0.962,
@@ -963,16 +637,6 @@
   "root_speed": 0.0,
   "slide_cm": 0.0
  },
- "JumpLand": {
-  "foot_speed": 0.0,
-  "frames": 21,
-  "len_s": 0.667,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/jump_land.smd"
- },
  "JumpMelee": {
   "foot_speed": 0.962,
   "frames": 56,
@@ -981,16 +645,6 @@
   "loop": false,
   "root_speed": 0.0,
   "slide_cm": 0.0
- },
- "Laugh": {
-  "foot_speed": 0.001,
-  "frames": 198,
-  "len_s": 6.567,
-  "lift": 0.049,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/taunt_laugh.smd"
  },
  "LayerBreath": {
   "delta": true,
@@ -1022,66 +676,6 @@
   "len_s": 5.0,
   "loop": true
  },
- "Melee2Attack": {
-  "foot_speed": 0.399,
-  "frames": 22,
-  "len_s": 0.7,
-  "lift": 0.052,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/melee2_attack_01.smd"
- },
- "MeleeHit1": {
-  "foot_speed": 0.0,
-  "frames": 16,
-  "len_s": 0.5,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/meleeweapon_hit1.smd"
- },
- "MeleeHit2": {
-  "foot_speed": 0.0,
-  "frames": 15,
-  "len_s": 0.467,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/meleeweapon_hit2.smd"
- },
- "MeleeHit3": {
-  "foot_speed": 0.0,
-  "frames": 16,
-  "len_s": 0.5,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/meleeweapon_hit3.smd"
- },
- "Muscle": {
-  "foot_speed": 0.007,
-  "frames": 387,
-  "len_s": 12.867,
-  "lift": 0.004,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/taunt_muscle.smd"
- },
- "Persistence": {
-  "foot_speed": 0.0,
-  "frames": 101,
-  "len_s": 3.333,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/taunt_persistence.smd"
- },
  "PunchA": {
   "foot_speed": 0.0,
   "frames": 26,
@@ -1101,16 +695,6 @@
   "root_speed": 0.0,
   "slide_cm": 0.0,
   "src": "GMod/FightPose_PunchB.smd"
- },
- "Robot": {
-  "foot_speed": 0.015,
-  "frames": 344,
-  "len_s": 11.433,
-  "lift": 0.037,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/taunt_robot.smd"
  },
  "RunFist_C": {
   "cycle_s": 1.0,
@@ -1292,16 +876,6 @@
   "root_speed": 3.409,
   "slide_cm": 13.3
  },
- "RunPanicked": {
-  "foot_speed": 5.44,
-  "frames": 21,
-  "len_s": 0.667,
-  "lift": -0.014,
-  "loop": true,
-  "root_speed": 5.074,
-  "slide_cm": 4.7,
-  "src": "base_m/Run_panicked.smd"
- },
  "Run_C": {
   "cycle_s": 9.3,
   "foot_speed": 0.0,
@@ -1391,106 +965,6 @@
   "loop": true,
   "root_speed": 3.409,
   "slide_cm": 11.0
- },
- "Salute": {
-  "foot_speed": 0.0,
-  "frames": 101,
-  "len_s": 3.333,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/gesture_salute.smd"
- },
- "Shove": {
-  "foot_speed": 1.063,
-  "frames": 29,
-  "len_s": 0.933,
-  "lift": 0.196,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/MeleeAttack01.smd"
- },
- "SignalForward": {
-  "foot_speed": 0.003,
-  "frames": 39,
-  "len_s": 1.267,
-  "lift": 0.069,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/signal_forward.smd"
- },
- "SignalGroup": {
-  "foot_speed": 0.002,
-  "frames": 46,
-  "len_s": 1.5,
-  "lift": 0.069,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/signal_group.smd"
- },
- "SignalHalt": {
-  "foot_speed": 0.003,
-  "frames": 59,
-  "len_s": 1.933,
-  "lift": 0.069,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/signal_halt.smd"
- },
- "Sit": {
-  "foot_speed": 0.0,
-  "frames": 2,
-  "len_s": 0.033,
-  "lift": 0.0,
-  "loop": true,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/sit_generic.smd"
- },
- "SitZen": {
-  "foot_speed": 0.0,
-  "frames": 6,
-  "len_s": 0.167,
-  "lift": 0.0,
-  "loop": true,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/sit_zen.smd"
- },
- "StandToCrouch": {
-  "foot_speed": 0.029,
-  "frames": 22,
-  "len_s": 0.7,
-  "lift": 0.046,
-  "loop": false,
-  "root_speed": 0.002,
-  "slide_cm": 0.0,
-  "src": "transitions/Stand_to_crouch.smd"
- },
- "Swim": {
-  "foot_speed": 0.0,
-  "frames": 37,
-  "len_s": 1.2,
-  "lift": 0.0,
-  "loop": true,
-  "root_speed": 3.792,
-  "slide_cm": 0.0,
-  "src": "GMod/swim_n.smd"
- },
- "SwimIdle": {
-  "foot_speed": 0.0,
-  "frames": 91,
-  "len_s": 3.0,
-  "lift": 0.0,
-  "loop": true,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/swim_c.smd"
  },
  "WalkFist_C": {
   "cycle_s": 0.9667,
@@ -1761,16 +1235,6 @@
   "loop": true,
   "root_speed": 1.18,
   "slide_cm": 4.0
- },
- "Wave": {
-  "foot_speed": 0.0,
-  "frames": 104,
-  "len_s": 3.433,
-  "lift": 0.042,
-  "loop": false,
-  "root_speed": 0.0,
-  "slide_cm": 0.0,
-  "src": "GMod/gesture_wave.smd"
  },
  "_meta": {
   "aim": {
