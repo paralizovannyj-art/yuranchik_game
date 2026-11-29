@@ -67,9 +67,9 @@ func toggle() -> void:
 		_set_light(false)
 		out = false
 	else:
-		model.visible = true
 		out = true
 		_play("draw_flash" if flash_mode else "draw_sms")
+		model.visible = true
 		_busy_until = _now() + 0.5
 		if flash_mode:
 			_set_light(true)
@@ -138,9 +138,12 @@ func _on_anim_finished(name: StringName) -> void:
 		_play("idle_flash" if flash_mode else "idle_sms")
 
 
+## Без anim.stop(): stop() на один кадр откатывает кости к началу старой анимации,
+## и рука дёргается. Новый клип сразу применяем (seek с update), чтобы первый кадр
+## был уже его, а не прошлой позы.
 func _play(a: String) -> void:
-	anim.stop()
 	anim.play(a)
+	anim.seek(0.0, true)
 
 
 func _sound(s: String) -> void:
