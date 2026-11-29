@@ -102,6 +102,7 @@ const RAGDOLL := {"Pelvis": ["Spine1", 0.12], "Spine2": ["Neck1", 0.13], "Head1"
 @export var walk_from_units := 0.5
 @export var seq_fade := 0.3          ## fadein последовательностей в QC
 @export var attack_rate := 1.0
+@export var fist_keep := 2.5         ## с — сколько кулаки держатся поднятыми после удара
 @export var jump_fade := 0.2         ## fadein/fadeout прыжка ($MakeJump: fadeout 0.2, fadein по умолчанию 0.2)
 
 @export_group("Наклоны")
@@ -172,6 +173,7 @@ var _grip := 0.0
 var _hammer: Node3D
 var _tree2: AnimationTree              ## то же дерево без слоёв-добавок — для iklock стоп (YurchikFootLock)
 var _foot_lock: YurchikFootLock
+var _fist_left := 0.0
 var _base_skeleton: Skeleton3D
 
 
@@ -782,6 +784,12 @@ func update_anim(delta: float, speed: float, _sprint: float, state: int, yaw_rat
 	# стойка: молоток в руке — melee; ПКМ или удар без молотка — кулаки; иначе пустые руки
 	var holding := _hammer != null and _hammer.is_visible_in_tree()
 	var hold := 1 if holding else (2 if state != 0 else 0)
+	# после удара кулаком (или ПКМ) руки ещё fist_keep с держатся в боевой стойке, потом опускаются
+	if hold == 2:
+		_fist_left = fist_keep
+	elif hold == 0 and _fist_left > 0.0:
+		_fist_left -= delta
+		hold = 2
 	# последовательность — CalcMainActivity (base/gamemode/animations.lua)
 	var seq := 0
 	if _jumping:
