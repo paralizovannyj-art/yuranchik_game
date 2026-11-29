@@ -3,12 +3,15 @@ extends "res://characters/player/player.gd"
 ## WASD — ходьба, Shift — спринт, Ctrl/C — присесть, Пробел — прыжок,
 ## Alt + направление (или двойное нажатие) — рывок,
 ## F — фонарик, L — день/ночь, R — вернуться на старт, Esc — отпустить мышь.
+## Телефон (как в Cry of Fear): Q — достать/убрать, ЛКМ — SMS/фонарик, ПКМ — удар,
+## T — прислать тестовое SMS.
 
 @export var day_ambient := 0.45
 @export var night_ambient := 0.02
 
 @onready var flashlight: SpotLight3D = $Head/Flashlight
 @onready var hud: Label = $HUD/Info
+@onready var phone: Node3D = $Head/Camera3D/Phone
 
 var _spawn: Transform3D
 var _night := false
@@ -24,7 +27,12 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
 	if event is InputEventMouseButton and event.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			phone.primary()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			phone.secondary()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_ESCAPE:
@@ -36,6 +44,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_apply_day_night()
 			KEY_R:
 				_respawn()
+			KEY_Q:
+				phone.toggle()
+			KEY_T:
+				phone.receive_sms(phone.message % 7 + 1)
 
 
 func _physics_process(delta: float) -> void:
@@ -48,6 +60,7 @@ func _physics_process(delta: float) -> void:
 	if _is_fallen():
 		state = "упал"
 	hud.text = "Тестовая карта   WASD ходьба · Shift спринт · Ctrl/C присесть · Пробел прыжок · Alt+направление рывок · F фонарик · L день/ночь · R старт\n" \
+		+ "Телефон: Q достать/убрать · ЛКМ SMS/фонарик · ПКМ удар · T новое SMS\n" \
 		+ "x %.1f  y %.2f  z %.1f   скорость %.2f м/с   %s%s   пол: %s\n" % [p.x, p.y, p.z, Vector2(velocity.x, velocity.z).length(), state, "  · лестница" if on_stairs else "", _surface()] \
 		+ "выносливость %d   здоровье %d%s   %s" % [int(stamina), int(health), "  · хромает" if is_low_health() else "", "ночь" if _night else "сумерки"]
 
