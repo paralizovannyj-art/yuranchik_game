@@ -120,10 +120,6 @@ func _create(url: String) -> void:
 		_fail("Не удаётся открыть страницу.")
 		return
 	browser.call("set_zoom_level", log(_k) / log(1.2))
-	# звук страницы — не в колонки игрока, а в колонки на столе Юрчика (PcSpeakers)
-	var sp: Node = chrome.desktop.get("speakers") if chrome.desktop else null
-	if sp and sp.has_method("browser_playback") and sp.call("browser_playback"):
-		browser.call("set_audio_stream", sp.call("browser_playback"))
 	browser.connect("on_page_start_loading", func(_b: Node) -> void: _on_start())
 	browser.connect("on_page_loaded", func(_code: int, _b: Node) -> void: _on_loaded())
 	browser.connect("on_page_failed_loading", func(code: int, msg: String, _b: Node) -> void:

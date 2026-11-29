@@ -11,8 +11,6 @@ func _ready() -> void:
 	Game.in_game = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Game.ambience("amb_wind", -12.0)
-	Game.music("mus_drone", -9.0)
 
 	var layer := CanvasLayer.new()
 	layer.layer = 20

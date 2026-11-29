@@ -159,7 +159,6 @@ size = Vector2(9, 6)
 
 [node name="EastBridgeDay" type="Node3D"]
 script = ExtResource("lvl")
-ambience_db = -3.0
 bake_navigation = false
 near_sight_energy = 0.0
 

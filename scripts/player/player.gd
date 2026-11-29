@@ -78,8 +78,6 @@ enum State { NORMAL, ATTACK, HURT, BUSY, DEAD }
 @export var punch_cost := 5.0          ## выносливость за удар кулаком
 
 @export_group("Звук")
-@export var step_sound := "step_snow"
-@export var step_variants := 4
 
 var state := State.NORMAL
 var cam_yaw := 0.0
@@ -507,7 +505,6 @@ func set_noclip(on: bool) -> void:
 		_crouch_toggle = false
 		if crouching:
 			_set_crouch(false)
-	Game.sfx("click", null, -6.0)
 
 
 func _fly(delta: float) -> void:
@@ -582,7 +579,6 @@ func _update_windup(delta: float) -> void:
 	_jump_v0 = sqrt(2.0 * gravity * jump_height * tired)
 	velocity.y = _jump_v0
 	_spend(jump_cost)
-	Game.sfx_rand(step_sound, step_variants, null, -8.0)
 	Game.emit_noise(global_position, 3.0)
 
 
@@ -595,7 +591,6 @@ func _landed(fall: float, hv: Vector3) -> void:
 		velocity.z = hv.z * keep
 		move_speed = hv.length() * keep
 		_recover = land_recover * _land
-		Game.sfx_rand(step_sound, step_variants, null, -6.0)
 		Game.emit_noise(global_position, 5.0)
 		shake(clampf((fall - 4.0) * 0.1, 0.0, 0.5))
 	_jumped = false
@@ -669,8 +664,6 @@ func _start_attack() -> void:
 		attack_time = model.attack_length(clip)
 	_timer = attack_time
 	model.play_attack(clip)
-	get_tree().create_timer(attack_time * (hit_moment - 0.2)).timeout.connect(
-		func() -> void: Game.sfx("swing", global_position + Vector3.UP * 1.4, -6.0))
 
 
 func _do_hit() -> void:
@@ -695,7 +688,6 @@ func _do_hit() -> void:
 		return
 	var at := best.global_position + Vector3.UP * 1.3   # кулаком: слабо, без зон и без оглушения
 	best.take_hit(punch_damage, "body", global_position, false)
-	Game.sfx("punch", at, 0.0)
 	Game.hitstop(0.03)
 	shake(0.25)
 
@@ -717,7 +709,6 @@ func take_damage(amount: float, from: Vector3, heavy := false) -> void:
 	if Game.hp <= 0.0:
 		_die()
 		return
-	Game.sfx_rand("player_hurt", 2, null, -2.0)
 	if state == State.ATTACK and not heavy and _timer < attack_time * 0.7:
 		return                                                       # замах уже пошёл — слабый удар его не сбивает
 	state = State.HURT
@@ -731,7 +722,6 @@ func take_damage(amount: float, from: Vector3, heavy := false) -> void:
 func _die() -> void:
 	state = State.DEAD
 	Game.stats["deaths"] += 1
-	Game.sfx("player_die", null, -2.0)
 	model.play_death()
 	died.emit()
 
@@ -794,9 +784,7 @@ func _footsteps() -> void:
 		return
 	Game.stats["steps"] = Game.stats.get("steps", 0) + 1
 	if crouching:                    # вприсядку — еле слышно, враги не замечают
-		Game.sfx_rand(step_sound, step_variants, null, -20.0)
 		return
-	Game.sfx_rand(step_sound, step_variants, null, -11.0 if not _sprinting else -7.0)
 	if _sprinting:
 		Game.emit_noise(global_position, 9.0)
 	elif move_speed > 1.3:

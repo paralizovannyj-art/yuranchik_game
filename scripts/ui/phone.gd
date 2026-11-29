@@ -126,7 +126,6 @@ func open() -> void:
 	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if player:
 		player.phone_up = true
-	Game.sfx("ui_open", null, -12.0, 0.1)
 	_blur(true)
 	_animate(OPEN_POS, OPEN_ROT, true)
 
@@ -138,7 +137,6 @@ func close() -> void:
 	screen.active = false
 	if player and is_instance_valid(player):
 		player.phone_up = false
-	Game.sfx("ui_open", null, -14.0, 0.1)
 	_blur(false)
 	_animate(CLOSED_POS, CLOSED_ROT, false)
 	_tween.tween_callback(func() -> void:
@@ -185,10 +183,8 @@ func _blur(on: bool) -> void:
 ## Новая СМС или задание: вибрация (звук и отдача на геймпаде), на экране ничего.
 func _buzz() -> void:
 	if PhoneScreen.cfg["vibra"]:                    # вибрацию можно выключить в «Настройках»
-		Game.sfx("phone_vibrate", null, -6.0, 0.0)
 		Input.start_joy_vibration(0, 0.25, 0.0, 0.5)
 	if is_open:
-		Game.sfx("phone_sms", null, -10.0, 0.0)
 		screen.queue_redraw()
 
 

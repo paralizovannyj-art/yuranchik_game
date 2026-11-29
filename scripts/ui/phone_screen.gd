@@ -1,5 +1,5 @@
 ## Экран телефона Юрчика (Nokia, 320×240) в духе Series 40: рабочий стол с панелью ярлыков, меню,
-## «Сообщения» по контактам, плеер «Музыка», «Игры» (Змейка, Battle City, Pac-Man), «Интернет» без сети,
+## «Сообщения» по контактам, «Музыка» (без песен — звуков в игре нет), «Игры» (Змейка, Battle City, Pac-Man), «Интернет» без сети,
 ## «Настройки». Живёт внутри SubViewport телефона (phone.gd) и рисуется целиком
 ## в _draw — как экран кнопочного телефона. Управление приходит от телефона: move(), ok(), back().
 class_name PhoneScreen
@@ -43,15 +43,11 @@ const CONTACTS := [
 		["пн", "Ваш баланс: 3,40 грн. Пополните счёт, чтобы оставаться на связи.", false],
 		["вт", "Услуга «Интернет» недоступна: недостаточно средств.", false]]},
 ]
-## Песни в памяти телефона: файл в assets/audio/phone_music/ и название в плеере.
-const MUSIC_DIR := "res://assets/audio/phone_music/"
-const TRACKS := [["pyatietazhki", "Гудрон — Пятиэтажки"], ["posledniaia_elektrichka", "ДК Энергетик — Последняя электричка"],
-	["sneg_na_provodakh", "Лампа — Снег на проводах"], ["kvartal", "Гудрон — Квартал"]]
 const GAME_NAMES := ["Змейка", "Battle City", "Pac-Man"]
-const SETTINGS := [["Громкость плеера", "volume"], ["Звук клавиш", "keys"], ["Вибрация", "vibra"], ["Яркость экрана", "bright"]]
+const SETTINGS := [["Вибрация", "vibra"], ["Яркость экрана", "bright"]]
 
 ## Настройки телефона — общие на всю игру (телефон пересоздаётся на каждом уровне).
-static var cfg := {"volume": 6, "keys": true, "vibra": true, "bright": 5}
+static var cfg := {"vibra": true, "bright": 5}
 
 var screen := Screen.HOME
 var signal_bars := 4                             ## 1..4, телефон выставляет по расстоянию до Сергея
@@ -68,22 +64,11 @@ var _scroll_max := 0.0
 var _game: PhoneGame
 var _web_t := 0.0
 var _font: Font
-var _music: AudioStreamPlayer
-var _tracks: Array[Dictionary] = []
-var _track := -1                                 ## что играет (индекс в _tracks), -1 — ничего
 
 
 func _ready() -> void:
 	size = Vector2(W, H)
 	_font = ThemeDB.fallback_font
-	for t: Array in TRACKS:
-		var path: String = MUSIC_DIR + t[0] + ".wav"
-		if ResourceLoader.exists(path):
-			_tracks.append({"title": t[1], "path": path})
-	_music = AudioStreamPlayer.new()
-	_music.finished.connect(func() -> void: _play((_track + 1) % _tracks.size()))
-	add_child(_music)
-	_apply_volume()
 
 
 func reset() -> void:
@@ -106,7 +91,6 @@ func scroll(step: int) -> void:
 		_:
 			move(Vector2i(0, step))
 			return
-	_click()
 	queue_redraw()
 
 
@@ -129,11 +113,6 @@ func move(d: Vector2i) -> void:
 			_row = clampi(_row + d.y + d.x, 0, maxi(_contacts().size() - 1, 0))
 		Screen.CHAT, Screen.TASK:
 			_scroll = clampf(_scroll - d.y * 30.0, 0.0, _scroll_max)
-		Screen.MUSIC:
-			if d.x != 0:
-				_change("volume", d.x)
-			else:
-				_row = clampi(_row + d.y, 0, maxi(_tracks.size() - 1, 0))
 		Screen.GAMES:
 			_row = clampi(_row + d.y + d.x, 0, GAME_NAMES.size() - 1)
 		Screen.GAME:
@@ -146,7 +125,6 @@ func move(d: Vector2i) -> void:
 				_change(SETTINGS[_row][1], d.x)
 		_:
 			return
-	_click()
 	queue_redraw()
 
 
@@ -171,27 +149,16 @@ func ok() -> void:
 				if m["from"] == _chat:
 					m["read"] = true
 			_go(Screen.CHAT)
-		Screen.MUSIC:
-			if _tracks.is_empty():
-				return
-			if _row == _track:
-				_music.stream_paused = not _music.stream_paused
-			else:
-				_play(_row)
-			_click()
-			queue_redraw()
 		Screen.GAMES:
 			_start_game(_row)
 		Screen.GAME:
 			_game.action()
 		Screen.WEB:
 			_web_t = 0.0                              # «Повторить» — снова грузится и снова нет сети
-			_click()
 		Screen.SETTINGS:
 			var key: String = SETTINGS[_row][1]
 			if cfg[key] is bool:
 				_change(key, 1)
-			_click()
 			queue_redraw()
 
 
@@ -222,48 +189,22 @@ func _open(s: Screen) -> void:
 	if s != Screen.MENU:
 		_from = screen
 	_row = 0
-	if s == Screen.MUSIC:
-		_row = maxi(_track, 0)
-	elif s == Screen.WEB:
+	if s == Screen.WEB:
 		_web_t = 0.0
 	_go(s)
 
 
 func _go(s: Screen) -> void:
 	screen = s
-	_click()
 	queue_redraw()
-
-
-func _click() -> void:
-	if cfg["keys"]:
-		Game.sfx("phone_key", null, -12.0, 0.02)
 
 
 func _change(key: String, d: int) -> void:
 	match key:
-		"volume":
-			cfg["volume"] = clampi(cfg["volume"] + d, 0, 10)
-			_apply_volume()
 		"bright":
 			cfg["bright"] = clampi(cfg["bright"] + d, 1, 5)
 		_:
 			cfg[key] = not cfg[key]
-
-
-func _apply_volume() -> void:
-	if _music:
-		_music.volume_db = linear_to_db(maxf(cfg["volume"] / 10.0, 0.0001)) - 6.0
-
-
-func _play(i: int) -> void:
-	if _tracks.is_empty():
-		return
-	_track = i
-	_music.stream = load(_tracks[i]["path"])
-	_music.stream_paused = false
-	_music.play()
-	queue_redraw()
 
 
 func _start_game(i: int) -> void:
@@ -416,9 +357,6 @@ func _draw_home() -> void:
 		var blink := int(Time.get_ticks_msec() / 600.0) % 2 == 0
 		_shadow_text("Новых сообщений: %d" % n, Vector2(info.position.x + 12, y), 16, C_ACCENT if blink else C_TEXT)
 		y += 24.0
-	if _track >= 0:
-		_play_mark(Vector2(info.position.x + 18, y - 5), _music.stream_paused, C_TEXT)
-		_shadow_text(_short(_tracks[_track]["title"], 26), Vector2(info.position.x + 30, y), 15, C_TEXT)
 	# нижняя панель — пять ярлыков
 	var bar := Rect2(80, 155, 237, 53)
 	var cw := bar.size.x / SHORTCUTS.size()
@@ -514,44 +452,8 @@ func _draw_task() -> void:
 
 func _draw_music() -> void:
 	_status("Музыка")
-	if _tracks.is_empty():
-		_text("Нет песен в памяти", Vector2(0, 120), 15, C_DIM, HORIZONTAL_ALIGNMENT_CENTER, W)
-		_soft("", "Назад")
-		return
-	var rh := 30.0
-	for i in _tracks.size():
-		var y := BAR + 4 + i * rh
-		if i == _row:
-			draw_rect(Rect2(0, y, W, rh - 1), C_SEL)
-		var playing := i == _track
-		if playing:
-			_play_mark(Vector2(16, y + 15), _music.stream_paused, C_ACCENT)
-		_text(_short(_tracks[i]["title"], 34), Vector2(30, y + 21), 15, C_ACCENT if playing else C_TEXT)
-	# сейчас играет: полоска и время, громкость
-	var py := H - BAR - 46.0
-	draw_line(Vector2(0, py - 6), Vector2(W, py - 6), Color("18303a"))
-	if _track >= 0 and _music.stream:
-		var len_s := _music.stream.get_length()
-		var pos := _music.get_playback_position()
-		var bar := Rect2(12, py + 4, W - 24, 6)
-		draw_rect(bar, Color("18303a"))
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(pos / maxf(len_s, 0.01), 0.0, 1.0), bar.size.y)), C_ACCENT)
-		_text(_mmss(pos) + " / " + _mmss(len_s), Vector2(12, py + 30), 13, C_LCD)
-	_text("Громкость %d/10" % cfg["volume"], Vector2(0, py + 30), 13, C_LCD, HORIZONTAL_ALIGNMENT_RIGHT, W - 12)
-	_soft("Пауза" if _row == _track and not _music.stream_paused else "Играть", "Назад")
-
-
-## Значок «играет» (треугольник) или «пауза» (две палочки).
-func _play_mark(c: Vector2, paused: bool, col: Color) -> void:
-	if paused:
-		draw_rect(Rect2(c + Vector2(-5, -6), Vector2(3.5, 12)), col)
-		draw_rect(Rect2(c + Vector2(1.5, -6), Vector2(3.5, 12)), col)
-	else:
-		draw_colored_polygon(PackedVector2Array([c + Vector2(-5, -6), c + Vector2(6, 0), c + Vector2(-5, 6)]), col)
-
-
-func _mmss(sec: float) -> String:
-	return "%d:%02d" % [floori(sec / 60.0), int(sec) % 60]
+	_text("Нет песен в памяти", Vector2(0, 120), 15, C_DIM, HORIZONTAL_ALIGNMENT_CENTER, W)
+	_soft("", "Назад")
 
 
 func _draw_games() -> void:
@@ -642,7 +544,7 @@ func _draw_settings() -> void:
 		if v is bool:
 			_text("Вкл." if v else "Выкл.", Vector2(0, y + 23), 16, C_ACCENT if v else C_DIM, HORIZONTAL_ALIGNMENT_RIGHT, W - 12)
 		else:
-			var steps := 10 if key == "volume" else 5
+			var steps := 5
 			for s in steps:
 				var bw := 70.0 / steps
 				draw_rect(Rect2(W - 82 + s * bw, y + 12, bw - 2, 12), C_ACCENT if s < int(v) else Color("18303a"))

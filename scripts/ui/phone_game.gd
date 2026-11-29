@@ -59,12 +59,6 @@ func held() -> Vector2i:
 func finish() -> void:
 	over = true
 	best[title()] = maxi(best.get(title(), 0), score)
-	Game.sfx("phone_sms", null, -16.0, 0.0)
-
-
-## Короткий писк телефона: съел, попал.
-func blip(volume_db := -22.0) -> void:
-	Game.sfx("phone_key", null, volume_db, 0.05)
 
 
 ## Табличка поверх поля после проигрыша.

@@ -71,7 +71,6 @@ func _move() -> void:
 	if eat:
 		score += 7
 		tick = maxf(0.06, tick - 0.003)
-		blip()
 		_place_food()
 	else:
 		body.pop_back()

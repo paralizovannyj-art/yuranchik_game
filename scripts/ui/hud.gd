@@ -26,8 +26,6 @@ var _menu_box: VBoxContainer
 var _menu_kind := ""
 var _flash := 0.0
 var _last_hp := 100.0
-var _beat := 0.0
-var _breath := 0.0
 
 
 func _ready() -> void:
@@ -165,19 +163,6 @@ func _process(delta: float) -> void:
 	var free := playing and not phone.is_open and (not player.seated or player.seat_look)
 	_cross.alpha = move_toward(_cross.alpha, ((0.35 if player.move_speed > player.walk_speed * 1.3 else 1.0) if free else 0.0), delta * 5.0)
 	_cross.step(delta, player.focus != null, false)
-	# сердцебиение при малом здоровье, тяжёлое дыхание, когда выдохся
-	if playing and low > 0.0:
-		_beat -= delta
-		if _beat <= 0.0:
-			_beat = 1.0
-			Game.sfx("heartbeat", null, -8.0 + low * 6.0, 0.0)
-	if playing and player.exhausted:
-		_breath -= delta
-		if _breath <= 0.0:
-			_breath = 0.85
-			Game.sfx_rand("player_breath", 3, null, -4.0)
-	else:
-		_breath = 0.0
 
 
 func _input(event: InputEvent) -> void:
@@ -285,14 +270,12 @@ func open_inventory() -> void:
 		return
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Game.sfx("ui_open", null, -4.0)
 	_look_into_bag(true)
 	inventory.open()
 
 
 func close_inventory() -> void:
 	inventory.close()
-	Game.sfx("ui_open", null, -8.0, 0.12)
 	await _look_into_bag(false)
 	if not inventory.visible:
 		get_tree().paused = false
@@ -359,9 +342,7 @@ func _open_pause() -> void:
 func _on_died() -> void:
 	if inventory.visible:
 		close_inventory()
-	Game.music("", 0.0, 1.0)
 	await get_tree().create_timer(1.8).timeout
-	Game.sfx("death_sting", null, -2.0, 0.0)
 	await fade_out(1.6, Color(0.12, 0.0, 0.0), 0.86).finished
 	_title.text = "ТЫ ПОГИБ"
 	_title.label_settings.font_color = Color(0.85, 0.1, 0.08)

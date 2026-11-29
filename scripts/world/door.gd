@@ -18,8 +18,6 @@ signal closed
 @export var reach := 2.2                ## с какого расстояния от глаз (по прицелу до створки) можно открыть, м
 @export var open_prompt := "Открыть дверь"
 @export var close_prompt := "Закрыть дверь"
-@export var open_sound := "door_open"
-@export var close_sound := "door_close"
 
 var is_open := false
 var _hinge: Node3D
@@ -113,12 +111,10 @@ func set_open(value: bool, animate := true, dir := 0) -> void:
 		_hinge.rotation.y = target
 		return
 	if value:
-		Game.sfx(open_sound, global_position)
 		_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		_tween.tween_property(_hinge, "rotation:y", target, open_time)
 		opened.emit()
 	else:
 		_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		_tween.tween_property(_hinge, "rotation:y", target, close_time)
-		_tween.tween_callback(func() -> void: Game.sfx(close_sound, global_position))
 		_tween.tween_callback(closed.emit)

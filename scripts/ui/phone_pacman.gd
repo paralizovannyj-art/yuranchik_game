@@ -155,11 +155,8 @@ func _arrive() -> void:
 		if dots[c] == 2:
 			score += 50
 			scared_t = maxf(6.5 - level * 0.5, 2.5)
-			blip(-16.0)
 		else:
 			score += 10
-			if dots.size() % 3 == 0:
-				blip(-26.0)
 		dots.erase(c)
 		if dots.is_empty():
 			level += 1
@@ -215,13 +212,11 @@ func _collide() -> void:
 			continue
 		if scared_t > 0.0:
 			score += 200
-			blip(-14.0)
 			f["cell"] = HOME[f["id"]]
 			f["dir"] = Vector2i.ZERO
 			f["wait"] = 3.0
 			continue
 		lives -= 1
-		Game.sfx("phone_vibrate", null, -18.0, 0.0)
 		if lives <= 0:
 			finish()
 		else:

@@ -60,8 +60,6 @@ var _struck := false
 var _path := PackedVector3Array()
 var _path_i := 0
 var _path_cd := 0.0
-var _voice_cd := 0.0
-var _step_cd := 0.0
 var _sees := false
 var _stuck := 0.0
 
@@ -74,7 +72,6 @@ func _ready() -> void:
 	hp = max_hp
 	_home = global_position
 	_think = randf() * 0.3
-	_voice_cd = randf_range(3.0, 10.0)
 	_timer = randf_range(1.0, 4.0)
 	var players := find_children("*", "AnimationPlayer", true, false)
 	if players.size() > 0:
@@ -146,7 +143,6 @@ func _physics_process(delta: float) -> void:
 				state = S.GETUP
 				_timer = 1.0
 				_play("Idle", 0.5)
-				Game.sfx("sergey_roar", global_position + Vector3.UP * 1.6, 2.0)
 		S.DEAD:
 			_slow(delta)
 	if not is_on_floor():
@@ -154,7 +150,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.5
 	move_and_slide()
-	_voice(delta)
 
 
 func _slow(delta: float) -> void:
@@ -199,7 +194,6 @@ func alert(silent := false) -> void:
 		_last_seen = p.global_position
 	if silent:
 		return
-	Game.sfx_rand("enemy_alert", 2, global_position + Vector3.UP * 1.5, 1.0)
 	for e: Node in get_tree().get_nodes_in_group("enemy"):          # крик слышат соседи
 		var o := e as Enemy
 		if o and o != self and o.global_position.distance_to(global_position) < 9.0:
@@ -274,7 +268,6 @@ func _begin_attack(player: Player) -> void:
 	_timer = 0.0
 	_struck = false
 	_play(attack_anim, 0.1, attack_anim_rate)
-	Game.sfx("enemy_attack", global_position + Vector3.UP * 1.5, -2.0)
 
 
 func _attack(delta: float, player: Player) -> void:
@@ -291,7 +284,6 @@ func _attack(delta: float, player: Player) -> void:
 			to.y = 0.0
 			if to.length() < (attack_range + 0.45) * model_scale and rad_to_deg((-global_basis.z).angle_to(to)) < 65.0:
 				player.take_damage(attack_damage, global_position, heavy_hits)
-				Game.sfx("punch", player.global_position + Vector3.UP * 1.3, 2.0)
 	if _timer >= attack_total:
 		state = S.CHASE
 		_attack_cd = attack_cooldown
@@ -322,14 +314,12 @@ func take_hit(dmg: float, zone: String, from: Vector3, heavy: bool) -> void:
 			_stun()
 		elif zone == "head" or heavy:
 			_stagger(0.45, "HitHead")
-			Game.sfx("sergey_breath", global_position + Vector3.UP * 1.7, 0.0)
 		elif is_passive():
 			state = S.CHASE
 		return
 	if hp <= 0.0:
 		_die(away)
 		return
-	Game.sfx_rand("enemy_hurt", 2, global_position + Vector3.UP * 1.5)
 	match zone:
 		"head":
 			_stagger(1.25, "HitHead")
@@ -354,14 +344,12 @@ func _knockdown() -> void:
 	state = S.DOWN
 	_timer = 3.4
 	_play("Death", 0.1, 1.4)
-	get_tree().create_timer(0.7).timeout.connect(func() -> void: Game.sfx("body_fall", global_position, -2.0))
 
 
 func _stun() -> void:
 	state = S.STUNNED
 	_timer = stun_time
 	_play("Crouch", 0.35)
-	Game.sfx("sergey_roar", global_position + Vector3.UP * 1.6, 3.0)
 	Game.say("%s оглушён. Это ненадолго — беги." % display_name)
 
 
@@ -369,8 +357,6 @@ func _die(away: Vector3) -> void:
 	state = S.DEAD
 	velocity = away * 2.0
 	_play("Death", 0.1, 1.2)
-	Game.sfx("enemy_die", global_position + Vector3.UP * 1.4)
-	get_tree().create_timer(0.8).timeout.connect(func() -> void: Game.sfx("body_fall", global_position, -2.0))
 	remove_from_group("enemy")
 	collision_layer = 0
 	collision_mask = 1
@@ -444,20 +430,3 @@ func _play(clip: String, blend := 0.2, speed := 1.0) -> void:
 			_anim.play(clip, blend, speed)
 
 
-# ----------------------------------------------------------------------------- звуки
-func _voice(delta: float) -> void:
-	if state == S.DEAD:
-		return
-	_voice_cd -= delta
-	if _voice_cd <= 0.0:
-		_voice_cd = randf_range(5.0, 11.0)
-		if is_stalker:
-			if state == S.CHASE:
-				Game.sfx("sergey_breath", global_position + Vector3.UP * 1.7, 2.0)
-		elif is_passive():
-			Game.sfx("enemy_idle", global_position + Vector3.UP * 1.5, -4.0)
-	if is_stalker and state == S.CHASE and Vector2(velocity.x, velocity.z).length() > 0.8:
-		_step_cd -= delta
-		if _step_cd <= 0.0:
-			_step_cd = 0.42
-			Game.sfx("step_heavy", global_position, 0.0)

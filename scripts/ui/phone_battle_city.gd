@@ -210,8 +210,6 @@ func _fire(t: Dictionary) -> void:
 			return                                   # у каждого танка — один снаряд в полёте
 	var d: Vector2i = t["dir"]
 	bullets.append({"pos": t["pos"] + Vector2(TILE, TILE) / 2.0 + Vector2(d) * 8.0, "dir": d, "enemy": t["enemy"], "owner": t})
-	if not t["enemy"]:
-		blip(-24.0)
 
 
 func _fly(delta: float) -> void:
@@ -263,7 +261,6 @@ func _hit(t: Dictionary) -> void:
 	if t["enemy"]:
 		tanks.erase(t)
 		score += 100
-		blip(-18.0)
 		return
 	lives -= 1
 	if lives <= 0:

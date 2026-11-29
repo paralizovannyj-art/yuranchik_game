@@ -1,6 +1,6 @@
 ## Game — общий менеджер игры (автозагрузка, доступен отовсюду как Game).
 ## Хранит то, что переживает смену уровня: инвентарь, здоровье, флаги сюжета, статистику, чекпойнт.
-## Здесь же — база предметов, проигрывание звуков и переходы между уровнями.
+## Здесь же — база предметов и переходы между уровнями. Звуков в игре нет (все удалены 2026-11-29).
 extends Node
 
 signal inventory_changed
@@ -33,20 +33,9 @@ var checkpoint := {}
 var in_game := false
 var god := false                                ## отладка: Юрчик не получает урона
 
-var _streams := {}
-var _music: AudioStreamPlayer
-var _amb: AudioStreamPlayer
-var _music_name := ""
-var _amb_name := ""
-
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_music = AudioStreamPlayer.new()
-	_amb = AudioStreamPlayer.new()
-	for p: AudioStreamPlayer in [_music, _amb]:
-		add_child(p)
-		p.finished.connect(p.play)              # петля, даже если в файле она не размечена
 
 
 func _process(delta: float) -> void:
@@ -126,7 +115,6 @@ func use_entry(e: Dictionary) -> String:
 		if hp >= MAX_HP:
 			return "Здоровье и так в порядке."
 		heal(d["heal"])
-		sfx("heal")
 		remove_entry(e)
 		return ""
 	if d.has("key"):
@@ -185,73 +173,6 @@ func hint(key: String, times := 1) -> bool:
 
 func emit_noise(pos: Vector3, radius: float) -> void:
 	noise.emit(pos, radius)
-
-
-# ----------------------------------------------------------------------------- звук
-func stream(sound: String) -> AudioStream:
-	if not _streams.has(sound):
-		var path := "res://assets/audio/sfx/%s.wav" % sound
-		_streams[sound] = load(path) if ResourceLoader.exists(path) else null
-	return _streams[sound]
-
-
-## Проиграть звук. at — точка в мире (звук будет объёмным); без неё — «в голове» игрока.
-func sfx(sound: String, at: Variant = null, volume_db := 0.0, pitch_var := 0.07) -> void:
-	var s := stream(sound)
-	if s == null:
-		return
-	var pitch := 1.0 + randf_range(-pitch_var, pitch_var)
-	if at is Vector3 and get_tree().current_scene:
-		var p := AudioStreamPlayer3D.new()
-		p.stream = s
-		p.volume_db = volume_db
-		p.pitch_scale = pitch
-		p.unit_size = 5.0
-		p.max_distance = 45.0
-		p.attenuation_filter_cutoff_hz = 12000.0
-		get_tree().current_scene.add_child(p)
-		p.global_position = at
-		p.finished.connect(p.queue_free)
-		p.play()
-	else:
-		var p2 := AudioStreamPlayer.new()
-		p2.stream = s
-		p2.volume_db = volume_db
-		p2.pitch_scale = pitch
-		add_child(p2)
-		p2.finished.connect(p2.queue_free)
-		p2.play()
-
-
-## Случайный вариант из серии: sfx_rand("step_snow", 4) → step_snow_1..4.
-func sfx_rand(base: String, n: int, at: Variant = null, volume_db := 0.0) -> void:
-	sfx("%s_%d" % [base, randi_range(1, n)], at, volume_db)
-
-
-func music(sound: String, volume_db := -8.0, fade := 1.5) -> void:
-	_music_name = _swap(_music, _music_name, sound, volume_db, fade)
-
-
-func ambience(sound: String, volume_db := -10.0, fade := 1.5) -> void:
-	_amb_name = _swap(_amb, _amb_name, sound, volume_db, fade)
-
-
-func _swap(p: AudioStreamPlayer, current: String, sound: String, volume_db: float, fade: float) -> String:
-	if sound == current:
-		create_tween().tween_property(p, "volume_db", volume_db, fade)
-		return current
-	var tw := create_tween()
-	if p.playing:
-		tw.tween_property(p, "volume_db", -60.0, fade * 0.5)
-	tw.tween_callback(func() -> void:
-		p.stop()
-		p.stream = stream(sound) if sound != "" else null
-		if p.stream:
-			p.volume_db = -40.0
-			p.play())
-	if sound != "":
-		tw.tween_property(p, "volume_db", volume_db, fade)
-	return sound
 
 
 # ----------------------------------------------------------------------------- эффекты
@@ -350,6 +271,4 @@ func to_menu() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	in_game = false
-	music("")
-	ambience("")
 	get_tree().change_scene_to_file(MENU_SCENE)

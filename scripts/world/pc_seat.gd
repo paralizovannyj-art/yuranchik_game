@@ -33,7 +33,6 @@ signal powered_off         ## Windows завершила работу, экра�
 @export var chair: Node3D                            ## игровое кресло — едет вместе с клипом посадки
 @export_file("*.json") var chair_path := "res://assets/animations/sit/chair_sit.json"   ## путь кресла и взгляд
 @export var screen_mesh := "PCScreen_nocol"          ## плоскость экрана в модели монитора (UV 0..1 на весь экран)
-@export var speaker_nodes: PackedStringArray = ["SpeakerLeft", "SpeakerRight"]   ## колонки на столе (левая, правая)
 @export var glow_meshes: PackedStringArray = ["PcTowerGlow_nocol", "MonitorLed_nocol"]   ## светятся, только пока комп включён: окно и кнопка системника, диод монитора
 @export var mouse_mesh := "Mouse_nocol"              ## мышка на столе — ездит вместе с рукой
 @export var mouse_travel := Vector2(0.045, 0.03)      ## м — сколько ездит мышка по коврику от середины (= MOUSE_TRAVEL в seat_poses.py)
@@ -70,9 +69,6 @@ var _player: Player
 var _mat: ShaderMaterial
 var _desktop: Control
 var _pointer: Control
-var _speaker_pos := Vector3.ZERO   ## откуда звучит Windows (колонки у монитора)
-var _keys_pos := Vector3.ZERO      ## клавиатура и мышь
-var speakers: PcSpeakers           ## весь звук компа — из колонок на столе
 var _glow: Array[Node3D] = []      ## подсветка системника и диод монитора
 var chair_out := false             ## кресло откачено от стола (Юрчик вставал) — садится без откатывания
 var _fps := 30.0
@@ -94,13 +90,6 @@ const SETTLE_TIME := 0.35
 ## куда отходит, когда встал: за откаченное кресло, лицом в комнату (x, y, z, поворот; пространство SitSpot).
 ## Между креслом, столом и кроватью капсуле игрока места нет — там его выталкивало бы на кровать.
 const EXIT_SPOT := [-0.2, 0.0, 1.4, PI]
-## звуки клипа: метка (marks в chair_sit.json), сдвиг в кадрах, звук, громкость,
-## в какую сторону клипа (1 — садится, −1 — встаёт, 0 — оба)
-const CUES := [
-	["pull", 0, "chair_roll", -7.0, 1], ["spin", 0, "chair_spin", -6.0, 1], ["land", -2, "chair_sit", -4.0, 1],
-	["seated", 2, "chair_spin", -10.0, 1], ["pull0", 0, "chair_roll", -8.0, 1],
-	["pull1", -1, "chair_roll", -8.0, -1], ["swivel", -2, "chair_spin", -10.0, -1], ["land", -14, "chair_sit", -7.0, -1],
-]
 
 
 func _ready() -> void:
@@ -226,11 +215,6 @@ func _play(t0: float, t1: float) -> void:
 		_settle = minf(_settle + dt / SETTLE_TIME, 1.0)
 		var nt := t + dt * (hurry_rate if _hurry else clip_rate) * dir
 		nt = minf(nt, t1) if dir > 0.0 else maxf(nt, t1)
-		for cue: Array in CUES:
-			var ct := _mark(cue[0]) + float(cue[1]) / _fps
-			if (cue[4] == 0 or cue[4] == int(dir)) and (ct - t) * dir > 0.0 and (ct - nt) * dir <= 0.0:
-				var at := chair.global_position + Vector3.UP * 0.3 if chair else global_position
-				Game.sfx(cue[2], at, cue[3], 0.08)
 		t = nt
 		_apply(t)
 
@@ -272,7 +256,6 @@ func _walk_to(p: Player, spot_pt: Array, look_pt: Variant = null) -> void:
 func _press_power(p: Player) -> void:
 	var length: float = p.model.call("power_length")
 	if length <= 0.0:
-		Game.sfx("click", global_position)
 		power_on()
 		return
 	var btn: Vector3 = _glow[0].global_position if not _glow.is_empty() else global_position
@@ -291,7 +274,6 @@ func _press_power(p: Player) -> void:
 			p.look_at_angles(lerp_angle(back.x, a.x, w), lerpf(back.y, a.y, w))
 		if not pressed and t >= _power_press:
 			pressed = true
-			Game.sfx("click", btn)
 			power_on()
 	p.model.set("power_time", -1.0)
 
@@ -356,8 +338,6 @@ func _build_screen() -> void:
 		viewport.add_child(_desktop)
 		if "cursor" in _desktop:
 			_desktop.set("cursor", _pointer)
-		if _desktop.has_signal("sound"):
-			_desktop.connect("sound", _on_pc_sound)
 		if _desktop.has_signal("shut_down"):
 			_desktop.connect("shut_down", power_off)
 	viewport.add_child(_pointer)
@@ -373,21 +353,9 @@ func _build_screen() -> void:
 	if mi == null:
 		push_warning("pc_seat: нет экрана %s" % screen_mesh)
 		return
-	_speaker_pos = mi.global_position
-	var kb := root.find_child("Keyboard_nocol", true, false) as Node3D
-	_keys_pos = kb.global_position if kb else _speaker_pos
 	_mouse = root.find_child(mouse_mesh, true, false) as Node3D
 	if _mouse:
 		_mouse_home = _mouse.global_position
-	var sl := root.find_child(speaker_nodes[0], true, false) as Node3D
-	var sr := root.find_child(speaker_nodes[1], true, false) as Node3D
-	speakers = PcSpeakers.new()
-	speakers.name = "Speakers"
-	add_child(speakers)
-	speakers.setup(_center(sl) if sl else _speaker_pos + Vector3.LEFT * 0.35,
-			_center(sr) if sr else _speaker_pos + Vector3.RIGHT * 0.35)
-	if _desktop and "speakers" in _desktop:
-		_desktop.set("speakers", speakers)
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://shaders/pc_screen.gdshader")
 	_mat.set_shader_parameter("screen_tex", viewport.get_texture())
@@ -431,13 +399,6 @@ func power_off(dur := 0.6) -> void:
 func _set_glow(on: bool) -> void:
 	for gn: Node3D in _glow:
 		gn.visible = on
-
-
-func _on_pc_sound(sound_name: String) -> void:
-	if speakers:
-		speakers.play(Game.stream("win7_" + sound_name), -3.0)
-	else:
-		Game.sfx("win7_" + sound_name, _speaker_pos, -7.0, 0.0)
 
 
 ## Середина модели (где динамик), а не её начало координат на столе.
@@ -660,14 +621,10 @@ func _input(event: InputEvent) -> void:
 		mb.double_click = event.double_click
 		mb.button_mask = event.button_mask
 		mb.factor = event.factor
-		if event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-			Game.sfx("pc_mouse", _keys_pos, -20.0, 0.1)
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_player.model.set("desk_click", event.pressed)
 		viewport.push_input(mb, true)
 	elif event is InputEventKey:
-		if event.pressed and not event.echo:
-			Game.sfx("pc_key_%d" % randi_range(1, 3), _keys_pos, -18.0, 0.08)
 		var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 		if event.pressed and not event.echo:
 			_keys_held[code] = _finger_for(code)
