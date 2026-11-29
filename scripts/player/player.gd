@@ -4,8 +4,8 @@
 ## - WASD / левый стик — шаг и стрейф относительно взгляда. Скорость идёт к цели по прямой,
 ##   без дуг и разворотов: вперёд → назад — просто остановился и пошёл назад.
 ## - Shift / B — бег вперёд (тратит выносливость), разгоняется до бега за долю секунды.
-## - ПКМ / LT — пока ничего (замах и сильный удар выключены, автор придумает новое).
-## - ЛКМ / RT — удар молотком, без молотка — кулаками.
+## - ПКМ / LT — замах: камера приближается, медленная ходьба.
+## - ЛКМ / RT — удар молотком. С замахом (ПКМ) — сильный: целься выше — в голову, ниже — по ногам.
 ## - Q / крестовина влево — убрать молоток в сумку или достать. Без молотка ЛКМ — удар кулаком (слабее).
 ## - G / RB — бросить бутылку или кирпич. E / A — подобрать, открыть.
 ## - F / Y — фонарик.
@@ -34,8 +34,8 @@ enum State { NORMAL, AIM, ATTACK, HURT, THROW, BUSY, DEAD }
 @export var jump_height := 0.45        ## м — высота прыжка (взрослый в зимней одежде)
 @export var jump_cost := 10.0          ## выносливость за прыжок
 @export var air_control := 0.15        ## доля отклика шага в воздухе: направление прыжка почти не меняется
-@export var jump_windup_stand := 0.0   ## с — присед-замах перед отрывом с места
-@export var jump_windup_run := 0.0     ## с — то же на бегу (толчок прямо из шага)
+@export var jump_windup_stand := 0.17  ## с — присед-замах перед отрывом с места
+@export var jump_windup_run := 0.07    ## с — то же на бегу (толчок прямо из шага)
 @export var tired_jump := 0.7          ## доля высоты прыжка при почти пустой выносливости (с половины полоски — ниже)
 @export var land_brake := 0.3          ## доля горизонтальной скорости, которую гасит жёсткое приземление
 @export var land_recover := 0.35       ## с — после жёсткого приземления шаг медленнее и прыгнуть нельзя
@@ -194,7 +194,7 @@ const CAM_CLIP_MASK := 1
 ## Кости, которые камера не должна видеть: иначе голова изнутри закрывает обзор.
 const HIDDEN_BONES := ["ValveBiped.Bip01_Head1"]
 const DRAW_TIME := 0.35
-const ATTACK_CLIP := "GestureMelee"      ## удар молотком — жест GMod range_melee (одноручное ближнего боя)
+const ATTACK_CLIP := "Melee2Attack"      ## удар молотком (клип библиотеки GMod)
 
 
 func _ready() -> void:
@@ -354,7 +354,7 @@ func _physics_process(delta: float) -> void:
 	_update_crouch(delta)
 	_sprinting = want_run and state == State.NORMAL and not exhausted and not crouching
 	_run = move_toward(_run, 1.0 if _sprinting else 0.0, delta * (run_ramp if _sprinting else run_ramp * 2.0))
-	var readied := false   # ПКМ (ready_weapon) пока ничего не делает — автор придумает, что на ней будет
+	var readied := control and armed and not phone_up and Input.is_action_pressed("ready_weapon")   # замах — только с молотком
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
 
 	match state:
@@ -457,10 +457,9 @@ func _physics_process(delta: float) -> void:
 	_sprint_blend = _run
 	var local := global_basis.inverse() * planar
 	var move_angle := atan2(-local.x, -local.z) if planar.length() > 0.2 else 0.0
-	model.set("jump_windup", _windup / maxf(_windup_len, 0.001) if _windup >= 0.0 else -1.0)
+	model.set("jump_windup", _windup / _windup_len if _windup >= 0.0 else -1.0)
 	model.set("jump_v0", _jump_v0 if _jumped and not is_on_floor() else 0.0)
 	model.set("land_eta", _ground_eta())
-	model.set("aim_pitch", -rad_to_deg(cam_pitch))   # Source: > 0 — вниз
 	model.update_anim(delta, signed, _sprint_blend, _anim_state(), _yaw_rate, accel, move_angle,
 			crouching, not is_on_floor(), velocity.y)
 	_footsteps()
@@ -743,7 +742,7 @@ func _start_attack() -> void:
 	if stamina < 5.0:
 		return
 	_punch = not armed
-	_attack_heavy = false   # сильный удар был на ПКМ — пока выключен
+	_attack_heavy = armed and Input.is_action_pressed("ready_weapon")
 	_spend(punch_cost if _punch else (heavy_attack_cost if _attack_heavy else attack_cost))
 	state = State.ATTACK
 	_hit_done = false
