@@ -25,11 +25,21 @@ LOCATIONS = ["apartment", "east_bridge"]
 
 # Не трогаем: светящееся, стекло, экраны, лампы, чистый чёрный
 SKIP = ("glow", "glass", "emission", "lamp_", "screen", "gc_black", "eb_white")
-# Матовое: рельеф есть, блеска нет (трава, деревья, ткань, ковёр)
-MATTE = ("grass", "field", "poplar", "tree", "towel", "runner", "seat", "fabric",
-         "blanket", "armchair", "ballast")
-# Слабый блеск
-GLOSS_SCALE = {"snow": 0.5, "eb_ice": 1.3, "wood": 0.6, "yr_writing": 0.5}
+# Блестит только то, что блестит в жизни: металл, пластик, краска, лак, лёд, мокрый асфальт.
+# В самой CoF карта блеска есть лишь у ~1/5 текстур (197 из 1021) — у металла, плитки,
+# асфальта. Обои, штукатурка, бетон, ткань, дерево, трава — матовые (только рельеф).
+# Решение автора 2026-11-30: блеск на обоях выглядел «как будто стены маслом обмазали».
+# Число — сила блеска (1 — как в картах CoF).
+GLOSSY = {
+	# квартира
+	"rd_metal": 1.0, "radiator": 0.6, "gc_plastic": 0.7, "rw_pvc": 0.5, "rd_paint": 0.4,
+	"ap_door_white": 0.4, "ap_trim": 0.3, "ap_laminate": 0.3, "yr_laminate": 0.3,
+	# восточный мост
+	"metal": 1.0, "eb_container": 0.6, "eb_tank": 0.6, "eb_coach": 0.6, "eb_gondola": 0.5,
+	"eb_cabinet": 0.5, "eb_booth": 0.5, "garage_doors": 0.5, "door": 0.5, "kiosk": 0.4,
+	"eb_corrugated": 0.6, "eb_girder": 0.5, "eb_lattice": 0.5, "eb_mesh": 0.5,
+	"eb_blue_paint": 0.5, "eb_ice": 1.3, "eb_road": 0.4, "snow": 0.3,
+}
 
 TARGET_TILT = 0.22   # 90-й процентиль наклона нормали, как у стен CoF (c2_baswall1 — 0.22)
 GLOSS_MEAN = 140.0   # средний блеск, как у CoF
@@ -75,19 +85,16 @@ def make(path: str) -> str:
 	base = os.path.splitext(path)[0]
 	Image.fromarray(rgb, "RGB").save(base + "_n.png")
 	name = os.path.basename(base)
-	if any(m in name for m in MATTE):
-		gpath = base + "_g.png"
-		if os.path.exists(gpath):
-			os.remove(gpath)
+	if name not in GLOSSY:
+		for gpath in (base + "_g.png", base + "_g.png.import"):
+			if os.path.exists(gpath):
+				os.remove(gpath)
 		return "рельеф (матовая)"
 	# блеск: светлое блестит, тёмные щели и грязь — нет
 	lo, hi = np.percentile(lum, 5), np.percentile(lum, 97)
 	s = np.clip((lum - lo) / max(hi - lo, 1e-6), 0.0, 1.0)
 	s = s ** 1.3
-	scale = GLOSS_SCALE.get(name, 1.0)
-	for key, v in GLOSS_SCALE.items():
-		if key in name:
-			scale = v
+	scale = GLOSSY[name]
 	gl = s * (GLOSS_MEAN / max(float(s.mean()) * 255.0, 1.0)) * 255.0 * scale
 	# прозрачное (вырезки) не блестит
 	gl *= a[..., 3]
