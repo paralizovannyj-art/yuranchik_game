@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://locations/apartment/apartment.tscn" id="1_apt"]
+[ext_resource type="Environment" path="res://graphics/cof/cof_environment.tres" id="2_env"]
+[ext_resource type="PackedScene" path="res://graphics/cof/cof_post.tscn" id="3_post"]
+[ext_resource type="PackedScene" path="res://graphics/cof/cof_flashlight.tscn" id="4_fl"]
+[ext_resource type="Script" path="res://graphics/cof/cof_test_camera.gd" id="5_cam"]
+[ext_resource type="Script" path="res://graphics/cof/cof_light.gd" id="6_light"]
+[ext_resource type="Script" path="res://graphics/cof/cof_glow.gd" id="7_glow"]
+[ext_resource type="Material" path="res://graphics/cof/cof_water.tres" id="8_water"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_puddle"]
+size = Vector2(0.9, 0.6)
+
+[node name="CofTest" type="Node3D"]
+
+[node name="Apartment" parent="." instance=ExtResource("1_apt")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_env")
+
+[node name="CofPost" parent="." instance=ExtResource("3_post")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(-0.554700, -0.237010, 0.797580, 0.000000, 0.958572, 0.284850, -0.832050, 0.158006, -0.531720, -7.9, 9.95, 1.8)
+fov = 75.0
+script = ExtResource("5_cam")
+post_path = NodePath("../CofPost")
+
+[node name="Flashlight" parent="Camera" instance=ExtResource("4_fl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.2, 0)
+
+[node name="ChandelierLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 10.8, 3.6)
+script = ExtResource("6_light")
+renderamt = 20
+rendercolor = Color(0.43137255, 0.36078432, 0.25882354, 1)
+
+[node name="ChandelierGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 10.8, 3.6)
+script = ExtResource("7_glow")
+rendercolor = Color(1, 0.85, 0.6, 1)
+renderamt = 200
+sprite_scale = 0.25
+
+[node name="CorridorSpot" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -3.315, 10.6, -1.25)
+script = ExtResource("6_light")
+renderamt = 40
+cone = 70.0
+spot_texture = 3
+
+[node name="Puddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.64, 8.43, 2.06)
+mesh = SubResource("PlaneMesh_puddle")
+surface_material_override/0 = ExtResource("8_water")

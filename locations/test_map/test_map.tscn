@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://d3r238rplw34j" path="res://props/kamaz/kamaz_container_in.png" id="17_luxfq"]
 [ext_resource type="Script" uid="uid://bnpg3mn8ox65b" path="res://locations/test_map/test_player.gd" id="18_2d1oc"]
 [ext_resource type="PackedScene" path="res://props/phone/phone_viewmodel.tscn" id="19_phone"]
+[ext_resource type="PackedScene" path="res://graphics/cof/cof_post.tscn" id="90_cofpost"]
 
 [sub_resource type="Environment" id="Environment_yv76w"]
 background_mode = 1
@@ -30270,3 +30271,5 @@ pixel_size = 0.006
 text = "Дерево"
 font_size = 64
 outline_size = 12
+
+[node name="CofPost" parent="." unique_id=1907316245 instance=ExtResource("90_cofpost")]
