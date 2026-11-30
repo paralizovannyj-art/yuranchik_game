@@ -12,7 +12,7 @@ class_name CoFPlayer
 ## Что перенесено:
 ##  • скорости из skill.cfg CoF — это проценты от команды движения (cl_forwardspeed 300,
 ##    потолок sv_maxspeed 300): шаг 75% ≈ 5.7 м/с, спринт 125% → потолок 7.6 м/с
-##    (всё умножается на speed_scale — по умолчанию 0.6, медленнее CoF),
+##    (всё умножается на speed_scale — по умолчанию 0.65, чуть медленнее CoF),
 ##    лестница 50%, без сил 45%, присев ещё ×0.333;
 ##  • по диагонали при ходьбе скорость вперёд делится пополам;
 ##  • выносливость 0–100: старт спринта −5, бег −2 каждые 0.1 с, отдых +1 / 0.25 с
@@ -50,7 +50,7 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_group("Скорости CoF (% от команды движения, как pev->maxspeed в CoF)")
 ## Общий множитель скорости: 1 = как в CoF (шаг 5.7 м/с), меньше — медленнее всё:
 ## шаг, спринт, присед, рывок. Ритм шагов замедляется вместе со скоростью.
-@export_range(0.3, 1.0, 0.05) var speed_scale := 0.6
+@export_range(0.3, 1.0, 0.05) var speed_scale := 0.65
 @export var sv_maxspeed := 300.0 # потолок скорости, u/s (config.cfg CoF)
 @export var primary_speed := 75.0
 @export var sprint_speed := 125.0
@@ -87,11 +87,11 @@ const U := 0.0254 # метров в одной единице Half-Life
 ## cl_bob: сила качания — доля от скорости (0.01 → при 300 u/s качание 3 u ≈ 7.6 см)
 @export var cl_bob := 0.01
 ## cl_bobcycle: длина одного качания, секунды (не зависит от ритма шагов — как в CoF)
-@export var cl_bobcycle := 0.8
+@export var cl_bobcycle := 0.65
 ## cl_bobup: какая доля цикла уходит на подъём (0.5 — поровну)
 @export var cl_bobup := 0.5
 ## Множитель качания поверх CoF (1 = один в один)
-@export var bob_scale := 1.0
+@export var bob_scale := 0.7
 ## Скорость, с которой камера догоняет тело на ступеньке, u/s (CoF: 150 ≈ 3.8 м/с)
 @export var step_view_speed := 150.0
 ## Максимальное отставание камеры от тела на ступеньках, u (CoF: 18 ≈ 46 см)
@@ -99,31 +99,31 @@ const U := 0.0254 # метров в одной единице Half-Life
 
 @export_group("Плавность камеры")
 ## Сила толчков камеры от шагов (1 = как в CoF, меньше — мягче)
-@export var step_punch_scale := 0.35
+@export var step_punch_scale := 0.2
 
 @export_group("Тело и усталость")
 ## Насколько сильно A/D уводят в сторону на бегу (0 — никак; 1 — как при ходьбе)
-@export_range(0.0, 1.0, 0.05) var sprint_strafe := 0.7
-## Разгон шагом, м/с² (больше — резче трогаешься; 10 ≈ 0.35 с до полного шага)
-@export var walk_accel := 10.0
-## Разгон от шага до бега, м/с² (бег набирается дольше — около секунды)
-@export var sprint_accel := 2.5
+@export_range(0.0, 1.0, 0.05) var sprint_strafe := 0.9
+## Разгон шагом, м/с² (больше — резче трогаешься; 24 ≈ 0.15 с до полного шага — Юрчик лёгкий)
+@export var walk_accel := 24.0
+## Разгон от шага до бега, м/с² (7 ≈ 0.3 с, лёгкий худой парень)
+@export var sprint_accel := 7.0
 ## Торможение, м/с² (отпустил клавиши — сколько ещё проходишь)
-@export var brake := 13.0
+@export var brake := 24.0
 ## Насколько сильно можно рулить в прыжке (0 — никак, 1 — полностью)
-@export_range(0.0, 1.0, 0.05) var air_control := 0.15
+@export_range(0.0, 1.0, 0.05) var air_control := 0.35
 ## С какой скорости поворота мышью на бегу начинаешь терять скорость, градусы/с
-@export var sprint_turn_rate := 150.0
+@export var sprint_turn_rate := 320.0
 ## Сколько скорости теряется за секунду при очень резком повороте на бегу (0..1)
-@export_range(0.0, 1.0, 0.05) var sprint_turn_slowdown := 0.6
+@export_range(0.0, 1.0, 0.05) var sprint_turn_slowdown := 0.2
 ## Наклон камеры в поворот на бегу, градусы
-@export var sprint_turn_lean := 2.0
+@export var sprint_turn_lean := 1.0
 ## Сколько выносливости стоит прыжок (без сил прыгнуть нельзя)
-@export var jump_stamina := 8.0
+@export var jump_stamina := 5.0
 ## Приземление после прыжка: доля скорости, что остаётся (жёсткое падение — ещё меньше)
-@export_range(0.3, 1.0, 0.05) var land_keep := 0.75
+@export_range(0.3, 1.0, 0.05) var land_keep := 0.92
 ## Замедление в горку: на склоне 45° скорость меньше на эту долю
-@export_range(0.0, 0.9, 0.05) var slope_slowdown := 0.4
+@export_range(0.0, 0.9, 0.05) var slope_slowdown := 0.2
 ## Ниже этой выносливости бег сам замедляется (выдыхаешься)
 @export var tired_stamina := 30.0
 ## Одышка в полную силу, когда потрачено столько выносливости (свежий — дыхания не слышно)
@@ -499,7 +499,7 @@ func _realism_speed_mult(wishdir: Vector3) -> float:
 	if sprinting and stamina < tired_stamina:
 		k *= lerpf(0.8, 1.0, stamina / tired_stamina)
 	if _time < _land_slow_until:
-		k *= 0.6
+		k *= 0.85
 	return k
 
 
@@ -541,7 +541,7 @@ func _land_real() -> void:
 	velocity.x = _vel_u.x * U
 	velocity.z = _vel_u.z * U
 	if hard > 0.0:
-		_land_slow_until = _time + 0.25 + 0.35 * hard
+		_land_slow_until = _time + 0.1 + 0.2 * hard
 	if sprinting and hard > 0.5:
 		sprinting = false # жёстко приземлился — бег сбился
 
