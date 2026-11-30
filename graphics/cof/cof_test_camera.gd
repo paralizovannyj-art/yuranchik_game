@@ -3,7 +3,8 @@ extends Camera3D
 ## WASD — ходить, мышь — смотреть, Shift — быстрее, Q/E — вниз/вверх.
 ## F — фонарик, H — ранение («туннель»), G — уход в ч/б и обратно,
 ## N — шум вкл/выкл, R — снег/дождь (если есть погода), K — небо (чёрное / sorgard / blue22),
-## Esc — отпустить мышь.
+## V — выстрел (след пули), B — кровь на стене за «раненым» перед камерой,
+## J — лужа крови под камерой, C — стереть декали, Esc — отпустить мышь.
 
 @export var post_path: NodePath
 @export var weather_path: NodePath
@@ -54,6 +55,19 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						env.sky = load(SKIES[_sky])
 						env.background_mode = Environment.BG_SKY
+			KEY_V, KEY_B, KEY_J, KEY_C:
+				var dec := CofDecals.find(self)
+				if dec:
+					var fwd := -global_basis.z
+					if event.keycode == KEY_V:
+						dec.paste_ray(global_position, global_position + fwd * 50.0, "shot")
+					elif event.keycode == KEY_B:
+						# «раненый» в метре перед камерой, урон 30 — 4 брызги
+						dec.bleed(global_position + fwd, fwd, 30.0)
+					elif event.keycode == KEY_J:
+						dec.paste_ray(global_position, global_position + Vector3.DOWN * 5.0, "bloodofdead")
+					else:
+						dec.clear()
 			KEY_R:
 				var w := get_node_or_null(weather_path) as CofWeather
 				if w:

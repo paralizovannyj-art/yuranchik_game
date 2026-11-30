@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://locations/east_bridge/models/eb_field.gltf" id="eb_field"]
 [ext_resource type="PackedScene" path="res://locations/east_bridge/models/eb_backdrop.gltf" id="eb_backdrop"]
 [ext_resource type="Script" uid="uid://bkthdou1vjct3" path="res://graphics/cof/cof_surfaces.gd" id="cof_surfaces"]
+[ext_resource type="Script" uid="uid://rutciyh86dvv" path="res://graphics/cof/cof_decals.gd" id="cof_decals"]
 
 [node name="EastBridge" type="Node3D"]
 
@@ -30,3 +31,6 @@
 
 [node name="CofSurfaces" type="Node" parent="."]
 script = ExtResource("cof_surfaces")
+
+[node name="CofDecals" type="Node3D" parent="."]
+script = ExtResource("cof_decals")

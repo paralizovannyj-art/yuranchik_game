@@ -59,6 +59,7 @@
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
 [ext_resource type="Script" uid="uid://bkthdou1vjct3" path="res://graphics/cof/cof_surfaces.gd" id="cof_surfaces"]
+[ext_resource type="Script" uid="uid://rutciyh86dvv" path="res://graphics/cof/cof_decals.gd" id="cof_decals"]
 
 [node name="Apartment" type="Node3D"]
 
@@ -246,3 +247,6 @@ transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565
 
 [node name="CofSurfaces" type="Node" parent="."]
 script = ExtResource("cof_surfaces")
+
+[node name="CofDecals" type="Node3D" parent="."]
+script = ExtResource("cof_decals")
