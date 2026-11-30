@@ -1,28 +1,16 @@
-[gd_resource type="Environment" format=3]
-
-; Общее окружение в духе Cry of Fear.
-; - фон и туман почти чёрные; рассеянного света почти нет (свет — только от ламп и фонаря);
-; - тонмаппер линейный, экспозиция 1.4 = gl_contrast 1.4 из config.cfg игры
-;   (в игре весь свет умножается на 1.4: ApplyGamma в gl_lightmap.cpp);
-; - туман линейный по расстоянию (gl_fog 1), стена 3–22 м по правилу PS2-стиля;
-; - без bloom, SSAO, SSIL — в Cry of Fear их нет.
+[gd_resource type="Environment" format=3 uid="uid://c0enwtpu583ns"]
 
 [resource]
 background_mode = 1
-background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.22, 0.24, 0.3, 1)
 ambient_light_energy = 0.03
 reflected_light_source = 1
-tonemap_mode = 0
 tonemap_exposure = 1.4
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.012, 0.013, 0.016, 1)
-fog_light_energy = 1.0
-fog_sun_scatter = 0.0
 fog_density = 1.0
 fog_sky_affect = 0.0
-fog_depth_curve = 1.0
 fog_depth_begin = 3.0
 fog_depth_end = 22.0
