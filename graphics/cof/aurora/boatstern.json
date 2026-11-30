@@ -1,0 +1,4 @@
+{
+ "source": "aurora/boatstern.aur",
+ "text": "\"particles\" \"256\"\n\"maintype\" \"splash\"\n\n{\n  \"name\" \"splash\"\n  \"spraytype\" \"spray\"\n  \"sprayrate\" \"128\"\n  \"sprayforce\" \"120..240\"\n  \"sprayyaw\" \"0..360\"\n  \"spraypitch\" \"10..-1\"\n}\n\n{\n  \"name\" \"spray\"\n  \"gravity\" \"-10..10\"\n  \"sprite\" \"sprites/xspark3.spr\"\n  \"startalpha\" \"0.4..0.6\"\n  \"endalpha\" \"0\"\n  \"lifetime\" \"0.5..1.5\"\n  \"startsize\" \"20..60\"\n  \"endsize\" \"60..80\"\n  \"startangle\" \"0\"\n  \"angledelta\" \"16..-16\"\n}\n"
+}

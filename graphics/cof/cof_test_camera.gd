@@ -2,14 +2,18 @@ extends Camera3D
 ## Камера для проверки графики Cry of Fear в тестовой сцене.
 ## WASD — ходить, мышь — смотреть, Shift — быстрее, Q/E — вниз/вверх.
 ## F — фонарик, H — ранение («туннель»), G — уход в ч/б и обратно,
-## N — шум вкл/выкл, Esc — отпустить мышь.
+## N — шум вкл/выкл, R — снег/дождь (если есть погода), K — небо (чёрное / sorgard / blue22),
+## Esc — отпустить мышь.
 
 @export var post_path: NodePath
+@export var weather_path: NodePath
 @export var speed := 2.0
 
 var _yaw := 0.0
 var _pitch := 0.0
 var _grey := false
+var _sky := 0
+const SKIES := ["", "res://graphics/cof/sky/cof_sky_sorgard.tres", "res://graphics/cof/sky/cof_sky_blue22.tres"]
 
 
 func _ready() -> void:
@@ -41,6 +45,31 @@ func _unhandled_input(event: InputEvent) -> void:
 					else: post.grey_fade_out()
 			KEY_N:
 				if post: post.noise_amount = 0.0 if post.noise_amount > 0.0 else 0.6
+			KEY_K:
+				var env := get_world_3d().environment
+				if env:
+					_sky = (_sky + 1) % SKIES.size()
+					if SKIES[_sky] == "":
+						env.background_mode = Environment.BG_COLOR
+					else:
+						env.sky = load(SKIES[_sky])
+						env.background_mode = Environment.BG_SKY
+			KEY_R:
+				var w := get_node_or_null(weather_path) as CofWeather
+				if w:
+					if w.mode == CofWeather.Mode.SNOW:
+						# дождь карт CoF: 10000 капель/с, ±800 юнитов, ветер 20
+						w.drips_per_second = 10000.0
+						w.distance = 800.0
+						w.wind = Vector2(20, 0)
+						w.wind_random = Vector2.ZERO
+						w.mode = CofWeather.Mode.RAIN
+					else:
+						w.drips_per_second = 1300.0
+						w.distance = 1500.0
+						w.wind = Vector2(80, 80)
+						w.wind_random = Vector2(80, 80)
+						w.mode = CofWeather.Mode.SNOW
 
 
 func _process(delta: float) -> void:

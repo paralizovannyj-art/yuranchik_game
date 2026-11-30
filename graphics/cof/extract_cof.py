@@ -7,12 +7,17 @@
 Что берётся:
   gfx/flashlight*.tga, gfx/spotlight*.tga  -> рисунок пятна фонарика и прожекторов
   textures/noise.tga                       -> карта искажения (эффект «вода»)
-  sprites/*.spr                            -> шум, полосы ТВ, свечения ламп, блики
+  sprites/*.spr                            -> шум, полосы ТВ, свечения ламп, блики,
+                                              погода, трава, частицы
+  gfx/env/*.tga                            -> небо (graphics/cof/sky)
+  aurora/*.aur                             -> описания частиц (graphics/cof/aurora/*.json)
 Спрайт GoldSrc (.spr) — палитра 256 цветов + кадры. Несколько кадров
 складываются в одну картинку-сетку (кадры слева направо, сверху вниз),
 размер сетки пишется в имени: name_4x5.png = 4 столбца, 5 строк.
 """
+import json
 import os
+import shutil
 import struct
 import sys
 
@@ -36,7 +41,23 @@ SPRITES = [
     "glow04", "glow05", "animglow01", "flare1", "flare2", "flare3", "flare4",
     "flare5", "lensflare", "sun_flare", "blueflare1", "redflare1", "yelflare1",
     "cof_flashspot", "flashlight_beam",
+    # погода (rain.cpp, tri.cpp): капля, снежинка, круг на воде, брызги
+    "hi_rain", "snowflake", "waterring", "wsplash_x",
+    # трава (grass.cpp, env_grass_sprite)
+    "cof_grass", "ruMpel/c2_ris", "ruMpel/c2_grankvist",
+    # частицы (aurora/*.aur, particlesys.cpp)
+    "ballsmoke", "blacksmoke", "bloodspray", "bubble", "cexplo", "cof_bloodgore",
+    "cof_lov", "fexplo", "fire", "firesprite", "fittsprite", "flier_spit", "fog2",
+    "muz8", "muzzleflash", "rjet1", "sparks", "splash_main", "tile", "tinyspit",
+    "vomit", "xfireball3", "xflare3", "xspark3", "yelflare2",
 ]
+
+# небо (gfx/env/<имя><сторона>.tga): rt bk lf ft up dn
+SKIES = ["sorgard", "blue22", "black"]
+SKY_SIDES = ["rt", "bk", "lf", "ft", "up", "dn"]
+
+# сведения о спрайтах (сколько кадров, размер) — нужны частицам и траве
+MANIFEST = {}
 
 SPR_NORMAL, SPR_ADDITIVE, SPR_INDEXALPHA, SPR_ALPHTEST = 0, 1, 2, 3
 
@@ -99,12 +120,15 @@ def convert_spr(src, name):
     sheet = Image.new("RGBA", (w * cols, h * rows), (0, 0, 0, 0))
     for i, (fw, fh, idx) in enumerate(frames):
         sheet.paste(frame_image(tex_format, palette, fw, fh, idx), ((i % cols) * w, (i // cols) * h))
+    name = os.path.basename(name)
     out = f"{name}.png" if n == 1 else f"{name}_{cols}x{rows}.png"
     # аддитивные спрайты не нуждаются в альфе: чёрное = прозрачное при сложении
     if tex_format == SPR_ADDITIVE:
         sheet = sheet.convert("RGB")
     sheet.save(os.path.join(OUT, out))
     kind = {0: "normal", 1: "additive", 2: "indexalpha", 3: "alphatest"}.get(tex_format, "?")
+    MANIFEST[name] = {"file": out, "frames": n, "cols": cols, "rows": rows,
+                      "width": w, "height": h, "format": kind}
     print(f"  {name}.spr -> {out}  ({n} кадр., {w}x{h}, {kind})")
 
 
@@ -121,7 +145,39 @@ def main():
         print(f"  {rel} -> {out}  {img.size}")
     print("SPR:")
     for name in SPRITES:
-        convert_spr(os.path.join(mod, "sprites", name + ".spr"), name)
+        # чего нет в моде, берётся из Half-Life (папка valve рядом)
+        for base in (mod, os.path.join(game, "valve")):
+            src = os.path.join(base, "sprites", name + ".spr")
+            if os.path.isfile(src):
+                convert_spr(src, name)
+                break
+        else:
+            print(f"  {name}.spr — нет в игре, пропущен")
+    with open(os.path.join(OUT, "sprites.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(MANIFEST, f, indent=1, sort_keys=True)
+    print("Небо:")
+    sky_out = os.path.join(os.path.dirname(OUT), "sky")
+    os.makedirs(sky_out, exist_ok=True)
+    env = os.path.join(mod, "gfx", "env")
+    files = {f.lower(): f for f in os.listdir(env)}
+    for sky in SKIES:
+        for side in SKY_SIDES:
+            src = os.path.join(env, files[f"{sky}{side}.tga"])
+            Image.open(src).convert("RGB").save(os.path.join(sky_out, f"{sky}{side}.png"))
+        print(f"  {sky}: 6 сторон")
+    print("Частицы (aurora/*.aur):")
+    aur_out = os.path.join(os.path.dirname(OUT), "aurora")
+    os.makedirs(aur_out, exist_ok=True)
+    n = 0
+    for f in sorted(os.listdir(os.path.join(mod, "aurora"))):
+        if f.lower().endswith(".aur"):
+            # текст .aur внутри .json: Godot сам кладёт .json в собранную игру
+            with open(os.path.join(mod, "aurora", f), encoding="latin-1") as src:
+                text = src.read()
+            with open(os.path.join(aur_out, f[:-4] + ".json"), "w", encoding="utf-8", newline="\n") as dst:
+                json.dump({"source": "aurora/" + f, "text": text}, dst, ensure_ascii=False, indent=1)
+            n += 1
+    print(f"  скопировано {n}")
 
 
 if __name__ == "__main__":

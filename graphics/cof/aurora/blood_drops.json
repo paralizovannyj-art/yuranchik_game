@@ -1,0 +1,4 @@
+{
+ "source": "aurora/blood_drops.aur",
+ "text": "\"particles\" \"70\"\n\"maintype\" \"sparker\"\n\n{\n  \"name\" \"sparker\"\n  \"spraytype\" \"sparks\"\n  \"sprayrate\" \"40\"\n  \"sprayforce\" \"90\"\n  \"spraypitch\" \"0\"\n  \"sprayyaw\" \"0\"\n}\n\n{\n  \"name\" \"sparks\"\n  \"gravity\" \"-90\"\n  \"sprite\" \"sprites/bloodspray.spr\"\n  \"startalpha\" \"0.2\"\n  \"endalpha\" \"0\"\n  \"lifetime\" \"0.2\"\n  \"startsize\" 5\"\n  \"endsize\" \"2\"\n  \"drag\" \"0.1\"\n  \"startframe\" \"0..10\"\n  \"framerate\" \"20\"\n  \"startangle\" \"0..360\"\n  \"angledelta\" \"-50..50\"\n  \"startred\" \"4\"\n  \"endred\" \"4\"\n  \"startgreen\" \"0\"\n  \"endgreen\" \"0\"\n  \"startblue\" \"0\"\n  \"endblue\" \"0\"\n  \"collision\" \"bounce\"\n  \"bounce\" \"0.5\"\n}\n"
+}

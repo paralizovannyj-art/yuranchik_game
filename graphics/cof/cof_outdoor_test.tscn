@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://graphics/cof/cof_environment.tres" id="1_env"]
+[ext_resource type="PackedScene" path="res://graphics/cof/cof_post.tscn" id="2_post"]
+[ext_resource type="PackedScene" path="res://graphics/cof/cof_flashlight.tscn" id="3_fl"]
+[ext_resource type="Script" path="res://graphics/cof/cof_test_camera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://graphics/cof/cof_light.gd" id="5_light"]
+[ext_resource type="Script" path="res://graphics/cof/cof_glow.gd" id="6_glow"]
+[ext_resource type="Material" path="res://graphics/cof/cof_water.tres" id="7_water"]
+[ext_resource type="Script" path="res://graphics/cof/cof_weather.gd" id="8_weather"]
+[ext_resource type="Script" path="res://graphics/cof/cof_grass.gd" id="9_grass"]
+[ext_resource type="Script" path="res://graphics/cof/cof_particles.gd" id="10_part"]
+[ext_resource type="PackedScene" path="res://characters/sergey/sergey.gltf" id="11_sergey"]
+[ext_resource type="Script" path="res://graphics/cof/cof_studio_lighting.gd" id="12_studio"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_snow"]
+albedo_color = Color(0.55, 0.56, 0.6, 1)
+roughness = 1.0
+specular_mode = 2
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Mat_snow")
+size = Vector2(80, 80)
+
+[sub_resource type="WorldBoundaryShape3D" id="Shape_ground"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.35, 0.33, 0.3, 1)
+roughness = 1.0
+specular_mode = 2
+
+[sub_resource type="BoxMesh" id="Mesh_roof"]
+material = SubResource("Mat_wall")
+size = Vector3(4, 0.2, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_roof"]
+size = Vector3(4, 0.2, 4)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_wall")
+size = Vector3(0.2, 4, 0.2)
+
+[sub_resource type="PlaneMesh" id="Mesh_pool"]
+size = Vector2(3, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_pool"]
+size = Vector3(3, 0.1, 3)
+
+[node name="CofOutdoorTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="CofPost" parent="." instance=ExtResource("2_post")]
+
+[node name="Ground" type="StaticBody3D" parent="." groups=["cof_grass"]]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_ground")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="Shelter" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelter"]
+mesh = SubResource("Mesh_roof")
+
+[node name="Collision" type="CollisionShape3D" parent="Shelter"]
+shape = SubResource("Shape_roof")
+
+[node name="Post" type="MeshInstance3D" parent="Shelter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, -1.9, 1.8)
+mesh = SubResource("Mesh_post")
+
+[node name="Pool" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.02, -1.5)
+mesh = SubResource("Mesh_pool")
+surface_material_override/0 = ExtResource("7_water")
+
+[node name="Water" type="Area3D" parent="Pool" groups=["cof_water"]]
+
+[node name="Collision" type="CollisionShape3D" parent="Pool/Water"]
+shape = SubResource("Shape_pool")
+
+[node name="StreetLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -4)
+script = ExtResource("5_light")
+renderamt = 60
+rendercolor = Color(0.6, 0.5, 0.35, 1)
+
+[node name="StreetGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -4)
+script = ExtResource("6_glow")
+rendercolor = Color(1, 0.85, 0.6, 1)
+renderamt = 200
+sprite_scale = 0.3
+
+[node name="Weather" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+script = ExtResource("8_weather")
+
+[node name="Grass" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+script = ExtResource("9_grass")
+
+[node name="Smoke" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.1, -6)
+script = ExtResource("10_part")
+effect = "cof_smoke"
+
+[node name="Fire" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.1, -3)
+script = ExtResource("10_part")
+effect = "cof_fire"
+
+[node name="Sparks" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.5, -2)
+script = ExtResource("10_part")
+effect = "cof_sparks"
+
+[node name="Steam" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, -5)
+script = ExtResource("10_part")
+effect = "cof_steam"
+
+[node name="SergeyCoF" parent="." instance=ExtResource("11_sergey")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -2.2)
+
+[node name="CofStudioLighting" type="Node" parent="SergeyCoF"]
+script = ExtResource("12_studio")
+
+[node name="SergeyStandard" parent="." instance=ExtResource("11_sergey")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -2.2)
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.98, 0.2, 0, -0.2, 0.98, 0, 1.7, 5)
+fov = 75.0
+script = ExtResource("4_cam")
+post_path = NodePath("../CofPost")
+weather_path = NodePath("../Weather")
+
+[node name="Flashlight" parent="Camera" instance=ExtResource("3_fl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.2, 0)
+visible = false
