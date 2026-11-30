@@ -3,10 +3,11 @@ extends Node
 ## Освещение моделей как в Cry of Fear: повесить этот узел внутрь персонажа или предмета
 ## (ребёнком корня модели). При запуске все материалы моделей рядом (у родителя и ниже)
 ## заменяются на shaders/cof_studio.gdshader с той же картинкой и цветом.
-## Свет ламп обволакивает модель (gl_lambert 2), фонарик светит как обычно.
+## Свет ламп обволакивает модель (gl_lambert 2), фонарик светит как обычно. Двусторонние материалы (из glTF) — тоже.
 ## Файлы моделей не меняются — замена только в запущенной игре.
 
 const SHADER := preload("res://graphics/cof/shaders/cof_studio.gdshader")
+const SHADER_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_double.gdshader")
 
 ## gl_lambert: 1 — обычный свет, 2 — как в Cry of Fear (теневая сторона светлее).
 @export_range(1.0, 4.0) var lambert := 2.0
@@ -39,14 +40,15 @@ func _convert(src: Material) -> Material:
 	if _cache.has(src):
 		return _cache[src]
 	var b := src as BaseMaterial3D
-	# светящееся, прозрачное и двустороннее (окна, экраны, стекло, листья) оставляем как есть
+	# светящееся и прозрачное (окна, экраны, стекло) оставляем как есть
 	if b.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
-			or b.cull_mode != BaseMaterial3D.CULL_BACK \
+			or b.cull_mode == BaseMaterial3D.CULL_FRONT \
 			or b.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]:
 		_cache[src] = null
 		return null
 	var m := ShaderMaterial.new()
-	m.shader = SHADER
+	# модели из glTF обычно двусторонние — тогда и шейдер двусторонний
+	m.shader = SHADER if b.cull_mode == BaseMaterial3D.CULL_BACK else SHADER_DOUBLE
 	if b.albedo_texture:
 		m.set_shader_parameter("albedo_tex", b.albedo_texture)
 	m.set_shader_parameter("albedo_color", b.albedo_color)
