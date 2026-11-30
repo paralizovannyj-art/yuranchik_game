@@ -58,6 +58,7 @@
 [ext_resource type="PackedScene" uid="uid://croox3oqoauym" path="res://locations/apartment/models/speaker_right.gltf" id="yr_speaker_right"]
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
+[ext_resource type="Script" uid="uid://bkthdou1vjct3" path="res://graphics/cof/cof_surfaces.gd" id="cof_surfaces"]
 
 [node name="Apartment" type="Node3D"]
 
@@ -242,3 +243,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.285, 8.4, 1.89)
 
 [node name="GamingChair" parent="YurchikRoom" instance=ExtResource("14_x75pi")]
 transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, 6.97, 8.4, 3.08)
+
+[node name="CofSurfaces" type="Node" parent="."]
+script = ExtResource("cof_surfaces")
