@@ -1,0 +1,4 @@
+{
+ "source": "aurora/smoke.aur",
+ "text": "\"particles\" \"100\"\n\"maintype\" \"smokesource\"\n\n{\n  \"name\" \"smokesource\"\n  \"spraytype\" \"smoke\"\n  \"sprayrate\" \"10\"\n  \"lifetime\" \"50\"\n}\n\n{\n  \"name\" \"smoke\"\n  \"gravity\" \"40\"\n  \"sprite\" \"sprites/ballsmoke.spr\"\n  \"startalpha\" \"0.3\"\n  \"endalpha\" \"0\"\n  \"lifetime\" \"2\"\n  \"startsize\" \"0\"\n  \"endsize\" \"40\"\n  \"startframe\" \"0..10\"\n  \"framerate\" \"0\"\n  \"startangle\" \"0..360\"\n  \"angledelta\" \"40..-40\"\n}\n"
+}

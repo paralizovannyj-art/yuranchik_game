@@ -1,0 +1,4 @@
+{
+ "source": "aurora/fireysmoke.aur",
+ "text": "\"particles\" \"100\"\n\"maintype\" \"smokesource\"\n\n{\n  \"name\" \"smokesource\"\n  \"spraytype\" \"smoke\"\n  \"sprayrate\" \"5\"\n}\n\n{\n  \"name\" \"smoke\"\n  \"lifetime\" \"2\"\n  \"gravity\" \"70\"\n  \"sprite\" \"sprites/blacksmoke.spr\"\n  \"startalpha\" \"1\"\n  \"endalpha\" \"1\"\n  \"startsize\" \"0\"\n  \"endsize\" \"90\"\n  \"startframe\" \"1\"\n  \"endframe\" \"16\"\n  \"startangle\" \"0..360\"\n  \"angledelta\" \"40..-40\"\n  \"startred\" \"0\"\n  \"endred\" \"0\"\n  \"startgreen\" \"0\"\n  \"endgreen\" \"0\"\n  \"startblue\" \"0\"\n  \"endblue\" \"0\"\n  \"rendermode\" \"solid\"\n  \"windyaw\" \"45\"\n  \"windstrength\" \"30\"\n  \"drag\" \"0\"\n  \"overlaytype\" \"flame\"\n}\n\n{\n  \"name\" \"flame\"\n  \"sprite\" \"sprites/muz8.spr\"\n  \"startalpha\" \"0.3\"\n  \"endalpha\" \"0\"\n  \"startframe\" \"0..10\"\n}\n"
+}
