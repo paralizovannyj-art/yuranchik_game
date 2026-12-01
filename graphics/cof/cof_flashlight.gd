@@ -10,8 +10,7 @@ extends SpotLight3D
 
 const UNIT := 0.0254  # 1 юнит GoldSrc = 1 дюйм
 const BASE_CONE := 50.0
-## На сколько градусов конус расширяется у стены (у фонарика в руке 30, у света из кармана — cof_reducedlightradius 60).
-@export var widen := 30.0
+const WIDEN := 30.0
 const TRACE_UNITS := 150.0
 
 var _add := 0.0
@@ -41,19 +40,13 @@ func _physics_process(delta: float) -> void:
 		return
 	var ideal := 0.0
 	var space := get_world_3d().direct_space_state
-	_aim()
 	var from := global_position
 	var to := from - global_basis.z * TRACE_UNITS * UNIT
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 0xFFFFFFFF, _exclude))
 	if hit:
 		var fraction := from.distance_to(hit.position) / (TRACE_UNITS * UNIT)
-		ideal = (1.0 - fraction) * widen
+		ideal = (1.0 - fraction) * WIDEN
 	# скорость = разница * 10, как в игре
 	var speed := absf(_add - ideal) * 10.0
 	_add = move_toward(_add, ideal, delta * speed)
 	spot_angle = (BASE_CONE + _add) * 0.5
-
-
-## Куда смотрит свет; у фонарика в руке — туда же, куда камера (узел висит на ней).
-func _aim() -> void:
-	pass
