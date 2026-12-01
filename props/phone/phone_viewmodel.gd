@@ -6,6 +6,8 @@ extends Node3D
 ##                   открыто меню, мир за ним размыт; клавиши идут в ui_input(). Ещё раз Tab (или Esc) — убрать.
 ##   take_flash()  — F: телефон в режиме фонарика — поза CoF с фонариком (idle_flash, дальше). Достаётся как экран (draw_sms),
 ##                   а потом включается той же анимацией, что F из меню (smstoflash). Ещё раз F — убрать.
+##                   Убранный с фонариком телефон светит из кармана (ReducedLight, как в CoF), пока его не достанут
+##                   снова: F — сразу в руке с фонариком (draw_flash), Tab — переключается на экран, свет гаснет.
 ##   Если телефон уже в руке в другом режиме — он переключается анимацией CoF (smstoflash / flashtosms).
 ##   secondary()   — удар кулаком с телефоном (sms_punch / flash_punch), ПКМ, когда меню закрыто
 ##   receive_sms(from, text) — пришло СМС: вибрация, «посмотреть» (sms_looksms)
@@ -33,6 +35,7 @@ const UI_ANIM := 0.28
 @onready var anim: AnimationPlayer = $Model/AnimationPlayer
 @onready var skel: Skeleton3D = $Model/PhoneRig/Skeleton3D
 @onready var light: SpotLight3D = $Flashlight
+@onready var pocket_light: SpotLight3D = $ReducedLight
 
 var out := false  # телефон в руке
 var flash_mode := false  # m_iMobileFlashMode
@@ -49,6 +52,7 @@ var _cam_old_attrs: CameraAttributes
 func _ready() -> void:
 	model.visible = false
 	light.visible = false
+	pocket_light.visible = false
 	for a in ["idle_sms", "idle_flash"]:
 		anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	anim.animation_finished.connect(_on_anim_finished)
@@ -88,7 +92,10 @@ func take_menu() -> void:
 func take_flash() -> void:
 	if busy():
 		return
-	if not out:
+	if not out and flash_mode:
+		# фонарик остался включён в кармане — достаём сразу с фонариком (Deploy в режиме фонарика)
+		_draw()
+	elif not out:
 		# Достаём в режиме экрана, а потом — та же анимация включения фонарика, что и F из меню.
 		flash_mode = false
 		_draw()
@@ -103,6 +110,7 @@ func take_flash() -> void:
 
 func _draw() -> void:
 	out = true
+	pocket_light.visible = false
 	_play("draw_flash" if flash_mode else "draw_sms")
 	model.visible = true
 	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -117,6 +125,8 @@ func _holster() -> void:
 	_play("holster_flash" if flash_mode else "holster_sms")
 	_busy_until = _now() + 0.5
 	_set_light(false)
+	# CoF (player.cpp): телефон с фонариком убран — свет переходит в карман (флаг 1 -> 2)
+	pocket_light.visible = flash_mode
 	out = false
 
 

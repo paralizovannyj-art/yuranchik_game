@@ -11,14 +11,110 @@ const SHADER_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_double.gds
 
 ## gl_lambert: 1 — обычный свет, 2 — как в Cry of Fear (теневая сторона светлее).
 @export_range(1.0, 4.0) var lambert := 2.0
+## Постоянный свет модели, как renderfx у env_model на картах CoF (gl_studiomodel.cpp, StudioSetupLighting):
+##   0        — нет, только лампы и окружение (как свет из карты освещения);
+##   100      — яркость brightvalue (0.5);
+##   101      — тёмно-красноватая: 0.1 + сверху (0.15, 0.1, 0.1);
+##   102..200 — серая яркость (renderfx − 100) / 100: 150 = 0.5 (так стоит у 1214 моделей CoF), 120 = 0.2 …;
+##   137      — предмет неба: skybrightvalue 0.1 (у sky_stars — мерцание 0.5 ± 0.1);
+##   167      — 0.1 + сверху 0.1;
+##   99, 123, 165, 245 — предмет, который можно подобрать: ближе 160 юнитов (4 м) к камере
+##                загорается 0.25 (на «лёгкой» 0.5, на «кошмаре» 0.1) и пульсирует красным.
+## Текстура с «fullbright» в имени файла светится сама с яркостью 0.5 (cof_fullbrighttextures),
+## с «corona_» — ещё и мерцает ±0.1, как в CoF.
+@export_range(0, 255) var renderfx := 0:
+	set(v):
+		renderfx = v
+		_update_params()
+## Только для 137: модель — звёзды неба (models/props/sky_stars.mdl), яркость мерцает каждый кадр.
+@export var sky_stars := false
+## Сложность для подсветки предметов (iDifficulty в CoF): 0 и 2 — обычная, 1 — лёгкая, 3 — кошмар.
+@export_range(0, 3) var difficulty := 0
+## Экспозиция окружения (как в cof_environment.tres) — постоянный свет считается в экранной гамме.
+@export var exposure := 1.4
+
+const FULLBRIGHT := 0.5  # cof_fullbrighttextures
 
 var _cache: Dictionary = {}
+var _mats: Array[ShaderMaterial] = []
+var _fullbright: Array[ShaderMaterial] = []
+static var _flicker_flag := false  # bFlicker_guess — общий на все модели, как static в CoF
 
 
 func _ready() -> void:
 	var root := get_parent()
 	if root:
 		_apply(root)
+	_update_params()
+	var corona := false
+	for m in _fullbright:
+		corona = corona or bool(m.get_meta("fullbright"))
+	set_process(_is_pulse() or (renderfx == 137 and sky_stars) or corona)
+
+
+func _is_pulse() -> bool:
+	return renderfx in [99, 123, 165, 245]
+
+
+## ambientlight и addlight по renderfx; null — свет из мира (лампы, окружение).
+func _fixed_light() -> Array:
+	if renderfx == 100:
+		return [Vector3.ONE * 0.5, Vector3.ZERO]  # brightvalue по умолчанию 0.5
+	if renderfx == 137:
+		if sky_stars:
+			var b := randf_range(-0.1, 0.1) + 0.5
+			var r := randf_range(-0.1, 0.1) + 0.1
+			return [Vector3.ONE * b, Vector3.ONE * r]
+		return [Vector3.ONE * 0.1, Vector3.ZERO]  # skybrightvalue 0.1, skybrightcolour 0
+	if renderfx == 101:
+		return [Vector3.ONE * 0.1, Vector3(0.15, 0.1, 0.1)]
+	if renderfx == 167:
+		return [Vector3.ONE * 0.1, Vector3.ONE * 0.1]
+	if renderfx > 100 and renderfx <= 200:
+		return [Vector3.ONE * (renderfx - 100) / 100.0, Vector3.ZERO]
+	return []
+
+
+func _update_params() -> void:
+	var fl := _fixed_light()
+	for m in _mats:
+		if m in _fullbright:
+			continue
+		m.set_shader_parameter("use_fixed_light", not fl.is_empty())
+		m.set_shader_parameter("exposure", exposure)
+		if not fl.is_empty():
+			m.set_shader_parameter("fixed_ambient", fl[0])
+			m.set_shader_parameter("fixed_add", fl[1])
+
+
+func _process(_delta: float) -> void:
+	for m in _fullbright:
+		if bool(m.get_meta("fullbright")):
+			m.set_shader_parameter("fixed_ambient", Vector3.ONE * (FULLBRIGHT + randf_range(-0.1, 0.1)))
+	if not _is_pulse():
+		_update_params()  # мерцание звёзд неба
+		return
+	# подсветка предмета: расстояние от камеры до предмета минус 64 юнита, ближе 96 — светится
+	var cam := get_viewport().get_camera_3d()
+	var root := get_parent() as Node3D
+	var on := false
+	if cam and root:
+		on = cam.global_position.distance_to(root.global_position) / 0.0254 - 64.0 < 96.0
+	var t := Time.get_ticks_msec() / 1000.0
+	var flicker := float(int(t * 10.0) % 25) / 100.0
+	if flicker <= 0.0:
+		_flicker_flag = not _flicker_flag
+	var pulse := minf(flicker, 0.25) * 4.0
+	var add := clampf(0.25 - pulse, 0.0, 0.25)
+	var amb: float = [0.25, 0.5, 0.25, 0.1][difficulty]
+	var red := add if _flicker_flag else pulse
+	for m in _mats:
+		if m in _fullbright:
+			continue
+		m.set_shader_parameter("use_fixed_light", on)
+		m.set_shader_parameter("exposure", exposure)
+		m.set_shader_parameter("fixed_ambient", Vector3.ONE * amb)
+		m.set_shader_parameter("fixed_add", Vector3(red, 0.0, 0.0))
 
 
 func _apply(n: Node) -> void:
@@ -59,5 +155,17 @@ func _convert(src: Material) -> Material:
 	m.set_shader_parameter("uv_offset", Vector2(b.uv1_offset.x, b.uv1_offset.y))
 	m.set_shader_parameter("lambert", lambert)
 	m.render_priority = b.render_priority
+	# gl_studiomodel.cpp: текстура с «fullbright» в имени светится сама — cof_fullbrighttextures 0.5,
+	# у «corona_» ещё мерцает ±0.1 (это делает _process)
+	var tex_name := b.albedo_texture.resource_path.get_file().to_lower() if b.albedo_texture else ""
+	if "fullbright" in tex_name:
+		m.set_meta("fullbright", "corona_" in tex_name)
+		m.set_shader_parameter("no_lights", true)
+		m.set_shader_parameter("use_fixed_light", true)
+		m.set_shader_parameter("fixed_ambient", Vector3.ONE * FULLBRIGHT)
+		m.set_shader_parameter("fixed_add", Vector3.ZERO)
+		m.set_shader_parameter("exposure", exposure)
+		_fullbright.append(m)
 	_cache[src] = m
+	_mats.append(m)
 	return m

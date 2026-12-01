@@ -1,0 +1,227 @@
+class_name CofScreen
+extends CanvasLayer
+## Экранные эффекты движка Cry of Fear поверх картинки (кроме пост-обработки — она в CofPost):
+## - затемнение экрана env_fade (на картах CoF их 459): V_ScreenFade и V_FadeAlpha (VIEW.C),
+##   рисует R_PolyBlend (GL_RMAIN.C);
+## - тряска камеры env_shake (15 на картах): V_ScreenShake, V_CalcShake, V_ApplyShake (VIEW.C);
+## - чёрные полосы катсцен (сообщение BlackBars, HUDControl_guess.cpp).
+## Один узел на сцену, найти его: CofScreen.find(self). Можно поставить сцену с этим узлом в уровень
+## или создать из кода (add_child(CofScreen.new())).
+
+## Флаги затемнения (shake.h): OUT — к цвету (без него — от цвета к картинке), MODULATE — умножение,
+## STAYOUT — остаётся, пока не придёт новое.
+const FFADE_OUT := 1
+const FFADE_MODULATE := 2
+const FFADE_STAYOUT := 4
+const UNIT := 0.0254
+
+var _fade_rect: ColorRect
+var _fade_mat: CanvasItemMaterial
+var _bar_top: ColorRect
+var _bar_bottom: ColorRect
+var _bars_on := false
+var _bar_frame := false
+
+# cl.sf
+var _fade_end := 0.0
+var _fade_reset := 0.0
+var _fade_total_end := 0.0
+var _fade_speed := 0.0
+var _fade_color := Color.BLACK
+var _fade_alpha := 0
+var _fade_flags := 0
+
+# gVShake
+var _sh_time := 0.0
+var _sh_duration := 0.0
+var _sh_amplitude := 0.0
+var _sh_frequency := 0.0
+var _sh_next := 0.0
+var _sh_offset := Vector3.ZERO
+var _sh_angle := 0.0
+var _sh_applied := Vector3.ZERO
+var _sh_applied_angle := 0.0
+var _sh_cam: Camera3D
+var _sh_cam_offset := Vector2.ZERO
+var _sh_cam_roll := 0.0
+var _old_time := 0.0
+
+
+static func find(from: Node) -> CofScreen:
+	var list := from.get_tree().get_nodes_in_group("cof_screen")
+	return list[0] if not list.is_empty() else null
+
+
+func _ready() -> void:
+	add_to_group("cof_screen")
+	layer = 90
+	_fade_rect = ColorRect.new()
+	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.visible = false
+	_fade_mat = CanvasItemMaterial.new()
+	_fade_rect.material = _fade_mat
+	add_child(_fade_rect)
+	for i in 2:
+		var r := ColorRect.new()
+		r.color = Color.BLACK
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(r)
+		if i == 0:
+			_bar_top = r
+		else:
+			_bar_bottom = r
+	_place_bars(true)
+
+
+func _time() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## env_fade: цвет и сила (alpha 0..255), за сколько секунд (duration), сколько держится (hold), флаги.
+## В env_fade: флаг 1 «Fade From» — без FFADE_OUT, флаг 2 — FFADE_MODULATE, «навсегда» — FFADE_STAYOUT.
+func fade(color: Color, alpha: int, duration: float, hold: float, flags := FFADE_OUT) -> void:
+	var t := _time()
+	_fade_end = duration
+	_fade_reset = hold
+	_fade_color = color
+	_fade_alpha = alpha
+	_fade_flags = flags
+	_fade_speed = 0.0
+	if duration > 0.0:
+		if flags & FFADE_OUT:
+			if _fade_end != 0.0:
+				_fade_speed = -float(_fade_alpha) / _fade_end
+			_fade_end += t
+			_fade_total_end = _fade_end
+			_fade_reset += _fade_end
+		else:
+			if _fade_end != 0.0:
+				_fade_speed = float(_fade_alpha) / _fade_end
+			_fade_reset += t
+			_fade_end += _fade_reset
+
+
+## V_FadeAlpha
+func _fade_value() -> int:
+	var t := _time()
+	if t > _fade_reset and t > _fade_end and not (_fade_flags & FFADE_STAYOUT):
+		return 0
+	var alpha := 0.0
+	if _fade_flags & FFADE_STAYOUT:
+		if (_fade_flags & FFADE_OUT) and _fade_total_end > t:
+			alpha = _fade_alpha + _fade_speed * (_fade_total_end - t)
+		else:
+			_fade_end = t + 0.1
+			alpha = _fade_alpha
+	else:
+		if _fade_flags & FFADE_OUT:
+			alpha = _fade_alpha + _fade_speed * (_fade_end - t)
+		else:
+			alpha = _fade_speed * (_fade_end - t)
+	return int(clampf(alpha, 0.0, _fade_alpha))
+
+
+## env_shake: amplitude — юниты (до 16), frequency — 0.1…255, duration — секунды.
+## radius в env_shake решает, кого трясти; здесь трясётся камера, которая сейчас смотрит.
+func shake(amplitude: float, frequency: float, duration: float) -> void:
+	_sh_duration = duration
+	_sh_time = duration + _time()
+	if amplitude > _sh_amplitude:
+		_sh_amplitude = amplitude
+	_sh_frequency = frequency
+	_sh_next = 0.0
+
+
+## Чёрные полосы сверху и снизу (катсцена). Въезжают и уезжают на 1/15 высоты каждый второй кадр.
+func set_black_bars(on: bool) -> void:
+	_bars_on = on
+
+
+func _bar_height() -> float:
+	return roundf(get_viewport().get_visible_rect().size.y / 480.0 * 25.0)
+
+
+func _place_bars(hidden: bool) -> void:
+	var size := get_viewport().get_visible_rect().size
+	var h := _bar_height()
+	_bar_top.size = Vector2(size.x, h)
+	_bar_bottom.size = Vector2(size.x, h)
+	if hidden:
+		_bar_top.position = Vector2(0, -h)
+		_bar_bottom.position = Vector2(0, size.y)
+
+
+func _process(_delta: float) -> void:
+	# затемнение (R_PolyBlend)
+	var a := _fade_value()
+	_fade_rect.visible = a > 0
+	if a > 0:
+		if _fade_flags & FFADE_MODULATE:
+			_fade_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+			var c := Color(
+				float((_fade_color.r8 * a + (255 - a) * 255) >> 8) / 255.0,
+				float((_fade_color.g8 * a + (255 - a) * 255) >> 8) / 255.0,
+				float((_fade_color.b8 * a + (255 - a) * 255) >> 8) / 255.0, 1.0)
+			_fade_rect.color = c
+		else:
+			_fade_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+			_fade_rect.color = Color(_fade_color.r, _fade_color.g, _fade_color.b, a / 255.0)
+	# полосы
+	_place_bars(false)
+	var size := get_viewport().get_visible_rect().size
+	var h := _bar_height()
+	var speed := maxf(floorf(h / 15.0), 1.0)
+	_bar_frame = not _bar_frame
+	if _bar_frame:
+		var y := _bar_top.position.y
+		var y2 := _bar_bottom.position.y
+		if _bars_on:
+			y = minf(y + speed, 0.0)
+			y2 = maxf(y2 - speed, size.y - h)
+		else:
+			y = maxf(y - speed, -h)
+			y2 = minf(y2 + speed, size.y)
+		_bar_top.position.y = y
+		_bar_bottom.position.y = y2
+	_calc_shake()
+
+
+## V_CalcShake + V_ApplyShake (сдвиг камеры и крен)
+func _calc_shake() -> void:
+	var t := _time()
+	var frametime := t - _old_time
+	_old_time = t
+	var cam := get_viewport().get_camera_3d()
+	# снять прошлый сдвиг, если камера та же
+	if _sh_cam and is_instance_valid(_sh_cam):
+		_sh_cam.h_offset -= _sh_cam_offset.x
+		_sh_cam.v_offset -= _sh_cam_offset.y
+		_sh_cam.rotation.z -= _sh_cam_roll
+	_sh_cam_offset = Vector2.ZERO
+	_sh_cam_roll = 0.0
+	_sh_cam = cam
+	if t > _sh_time or _sh_duration <= 0.0 or _sh_amplitude <= 0.0 or _sh_frequency <= 0.0:
+		if _sh_time != 0.0:
+			_sh_time = 0.0
+			_sh_applied = Vector3.ZERO
+			_sh_applied_angle = 0.0
+		return
+	if t > _sh_next:
+		_sh_next = t + _sh_duration / _sh_frequency
+		_sh_offset = Vector3(randf_range(-_sh_amplitude, _sh_amplitude), randf_range(-_sh_amplitude, _sh_amplitude), randf_range(-_sh_amplitude, _sh_amplitude))
+		_sh_angle = randf_range(-_sh_amplitude * 0.25, _sh_amplitude * 0.25)
+	var fraction := (t - _sh_time) / _sh_duration
+	var freq := (_sh_frequency / fraction) * _sh_frequency if fraction != 0.0 else 0.0
+	fraction *= fraction
+	fraction = fraction * sin(t * freq)
+	_sh_applied = fraction * _sh_offset
+	_sh_applied_angle = _sh_angle * fraction
+	_sh_amplitude -= _sh_amplitude * (frametime / (_sh_duration * _sh_frequency))
+	if cam:
+		# GoldSrc x вперёд, y влево, z вверх: вбок — y, вверх — z (вперёд в Godot у камеры не сдвигаем)
+		_sh_cam_offset = Vector2(-_sh_applied.y, _sh_applied.z) * UNIT
+		_sh_cam_roll = deg_to_rad(_sh_applied_angle)
+		cam.h_offset += _sh_cam_offset.x
+		cam.v_offset += _sh_cam_offset.y
+		cam.rotation.z += _sh_cam_roll

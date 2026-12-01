@@ -17,6 +17,25 @@ uniform vec2 uv_scale = vec2(1.0);
 uniform vec2 uv_offset = vec2(0.0);
 // gl_lambert в Cry of Fear = 2
 uniform float lambert = 2.0;
+// Постоянный свет модели вместо света из карты (renderfx 100–200, 101, 137, 167 у env_model,
+// подсветка предметов 99/123/165/245): ambientlight и addlight из CStudioModelRenderer::StudioSetupLighting.
+// addlight падает сверху (свет из карты освещения приходит с пола вверх, VectorInverse → сверху вниз).
+uniform bool use_fixed_light = false;
+uniform vec3 fixed_ambient = vec3(0.0);
+uniform vec3 fixed_add = vec3(0.0);
+uniform float exposure = 1.4;
+// Текстура с «fullbright» в имени (cof_fullbrighttextures 0.5): цвет постоянный, лампы не действуют.
+uniform bool no_lights = false;
+
+vec3 cof_studio_lin(vec3 c) {
+	c = max(c, vec3(0.0));
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
+vec3 cof_studio_srgb(vec3 l) {
+	l = max(l, vec3(0.0));
+	return mix(l * 12.92, 1.055 * pow(l, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), l));
+}
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV * uv_scale + uv_offset) * albedo_color;
@@ -31,6 +50,25 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
+	if (use_fixed_light) {
+		// как Lighting(): illum = ambient + add − max(lightcos, 0) · add, свет сверху, потом обрезка по 1
+		vec3 down = (VIEW_MATRIX * vec4(0.0, -1.0, 0.0, 0.0)).xyz;
+		float r = max(lambert, 1.0);
+		float lightcos = (dot(NORMAL, down) + (r - 1.0)) / r;
+		vec3 illum = max(fixed_ambient + fixed_add - max(lightcos, 0.0) * fixed_add, vec3(0.0));
+		float mx = max(max(illum.r, illum.g), illum.b);
+		if (mx > 1.0) {
+			illum /= mx;
+		}
+		// модель в GoldSrc = картинка × illum в экранной гамме; экспозицию окружения убираем
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		vec3 disp = t.rgb;
+		EMISSION = cof_studio_srgb(cof_studio_lin(disp * illum) / exposure);
+#else
+		vec3 disp = cof_studio_srgb(t.rgb);
+		EMISSION = cof_studio_lin(disp * illum) / exposure;
+#endif
+	}
 }
 
 void light() {
@@ -43,5 +81,7 @@ void light() {
 	} else {
 		d = max(ndl, 0.0);
 	}
-	DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI;
+	if (!no_lights) {
+		DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI;
+	}
 }

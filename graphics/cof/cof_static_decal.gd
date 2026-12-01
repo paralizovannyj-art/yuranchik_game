@@ -4,7 +4,9 @@ extends Marker3D
 ## Поставить точку у стены (ближе 25 см). При запуске декаль ложится на ближайшую стену.
 ## Нужен узел CofDecals в сцене. Декаль не пропадает и не заменяется новыми.
 
-## Группа декали из graphics/cof/decals/decals.json: shot, redblood, bloodofdead.
+## Группа декали из graphics/cof/decals/decals.json (как в decalinfo.txt CoF): shot, redblood,
+## bloodofdead1..7, bloodstains, bloodbigsplat1/2, hands, bloodhands, leaves1..3, klotter1..9,
+## klister1/2, suicide1, trail1..3, glassbreak1..3.
 @export var group := "redblood"
 ## Куда искать стену: 0 — во все 6 сторон по очереди, 1–6 — −X, +X, −Z, +Z, −Y (пол), +Y (потолок).
 ## (В CoF «skin»: 1–6 — −X, +X, −Y, +Y, −Z, +Z осей GoldSrc.)

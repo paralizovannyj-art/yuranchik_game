@@ -145,6 +145,8 @@ Godot 4.7.2, два режима графики (Forward+ и Compatibility/«С�
 - Погода и частицы (снег), мягкое размытое небо.
 - В Compatibility (OpenGL) есть особенности: тени пересвечены, sRGB в своих шейдерах — проверять оба режима графики.
 
+- **Графика Cry of Fear — из самой игры и её кода** (решение автора 2026-12-01): картинки декалей, спрайты, модели и звуки эффектов берутся из файлов CoF (`graphics/cof/extract_cof.py`), поведение — по коду движка и DeCoF, без своих замен. Готовые узлы в `graphics/cof/`: `CofSprite` (env_sprite), `CofFogField` (дымка у земли), `CofDripper` (капли), `CofFog` (туман-событие), `CofScreen` (затемнение экрана, тряска, чёрные полосы), `CofLight`, `CofDecals`, `CofStudioLighting`.
+
 ## 6. Пост-обработка
 
 - **Можно:** DoF, простой bloom, motion blur, film grain / лёгкий VHS.
