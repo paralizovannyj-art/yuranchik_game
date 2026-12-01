@@ -1,0 +1,11 @@
+// Прозрачный объект Cry of Fear, режим «сложение» (5): glBlendFunc(ONE, ONE), цвет картинки × r_blend; односторонний. Подробности — cof_brush.gdshaderinc.
+shader_type spatial;
+render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled;
+#include "res://graphics/cof/shaders/cof_brush.gdshaderinc"
+
+void fragment() {
+	vec4 t = cof_brush_color(UV, COLOR);
+	// прозрачные места картинки ({-текстуры) в движке чёрные — ничего не добавляют
+	ALBEDO = cof_out(t.rgb * t.a * tint.rgb);
+	ALPHA = 1.0;
+}

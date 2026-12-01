@@ -20,6 +20,10 @@ const SHADER_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_double.gds
 ##   167      — 0.1 + сверху 0.1;
 ##   99, 123, 165, 245 — предмет, который можно подобрать: ближе 160 юнитов (4 м) к камере
 ##                загорается 0.25 (на «лёгкой» 0.5, на «кошмаре» 0.1) и пульсирует красным.
+##   31..40   — модель темнее: из рассеянного света вычитается (renderfx − 30) / 10;
+##   92, 93, 94 — модель не рисуется дальше от игрока (камеры): 93 — 1000 юнитов (25.4 м),
+##                94 — 600 (15.2 м), 92 — только на «лесных» картах (prop_distance_map) дальше 800 (20.3 м);
+##                в игре cl_propdistance 0, поэтому на обычных картах 92 ничего не прячет.
 ## Текстура с «fullbright» в имени файла светится сама с яркостью 0.5 (cof_fullbrighttextures),
 ## с «corona_» — ещё и мерцает ±0.1, как в CoF.
 @export_range(0, 255) var renderfx := 0:
@@ -30,6 +34,8 @@ const SHADER_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_double.gds
 @export var sky_stars := false
 ## Сложность для подсветки предметов (iDifficulty в CoF): 0 и 2 — обычная, 1 — лёгкая, 3 — кошмар.
 @export_range(0, 3) var difficulty := 0
+## Для renderfx 92: карта «лесная» (в CoF — college1dark и forest1…6), модель прячется дальше 800 юнитов.
+@export var prop_distance_map := false
 ## Экспозиция окружения (как в cof_environment.tres) — постоянный свет считается в экранной гамме.
 @export var exposure := 1.4
 
@@ -49,7 +55,25 @@ func _ready() -> void:
 	var corona := false
 	for m in _fullbright:
 		corona = corona or bool(m.get_meta("fullbright"))
-	set_process(_is_pulse() or (renderfx == 137 and sky_stars) or corona)
+	set_process(_is_pulse() or (renderfx == 137 and sky_stars) or corona or _hide_distance() > 0.0)
+
+
+## Дальше скольких юнитов модель не рисуется (renderfx 92–94), 0 — всегда рисуется.
+func _hide_distance() -> float:
+	match renderfx:
+		93: return 1000.0
+		94: return 600.0
+		92: return 800.0 if prop_distance_map else 0.0
+	return 0.0
+
+
+func _hide_far() -> void:
+	var limit := _hide_distance()
+	var root := get_parent() as Node3D
+	var cam := get_viewport().get_camera_3d()
+	if limit <= 0.0 or root == null or cam == null:
+		return
+	root.visible = cam.global_position.distance_to(root.global_position) / 0.0254 <= limit
 
 
 func _is_pulse() -> bool:
@@ -75,11 +99,19 @@ func _fixed_light() -> Array:
 	return []
 
 
+func _darken() -> float:
+	if renderfx > 30 and renderfx <= 40:
+		return clampf(renderfx - 30, 0, 10) / 10.0
+	return 0.0
+
+
 func _update_params() -> void:
 	var fl := _fixed_light()
+	var dark := _darken()
 	for m in _mats:
 		if m in _fullbright:
 			continue
+		m.set_shader_parameter("darken", dark)
 		m.set_shader_parameter("use_fixed_light", not fl.is_empty())
 		m.set_shader_parameter("exposure", exposure)
 		if not fl.is_empty():
@@ -88,6 +120,7 @@ func _update_params() -> void:
 
 
 func _process(_delta: float) -> void:
+	_hide_far()
 	for m in _fullbright:
 		if bool(m.get_meta("fullbright")):
 			m.set_shader_parameter("fixed_ambient", Vector3.ONE * (FULLBRIGHT + randf_range(-0.1, 0.1)))

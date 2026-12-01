@@ -46,12 +46,12 @@ const ORIENT := {"vp_parallel": 0, "vp_parallel_upright": 1, "facing_upright": 2
 var _mat: ShaderMaterial
 var _info: Dictionary = {}
 var _frame := 0.0
-var _amt := 255.0
+var _amt := [255.0]
 
 
 func _ready() -> void:
 	_setup()
-	_amt = renderamt
+	_amt[0] = float(renderamt)
 
 
 func _setup() -> void:
@@ -105,42 +105,9 @@ func _process(delta: float) -> void:
 	_apply(s, blend)
 
 
-## CL_FxBlend: прозрачность по renderfx (0..255).
+## CL_FxBlend: прозрачность по renderfx (0..255), общий расчёт — CofFx.fx_blend.
 func _fx_blend() -> float:
-	var t := Time.get_ticks_msec() / 1000.0
-	var offset := entity_number * 363.0
-	match renderfx:
-		3: return renderamt + 0x40 * sin(t * 2.0 + offset)
-		4: return renderamt + 0x40 * sin(t * 8.0 + offset)
-		1: return renderamt + 0x10 * sin(t * 2.0 + offset)
-		2: return renderamt + 0x10 * sin(t * 8.0 + offset)
-		5:
-			_amt = maxf(_amt - 1.0, 0.0)
-			return _amt
-		6:
-			_amt = _amt - 4.0 if _amt > 3.0 else 0.0
-			return _amt
-		7:
-			_amt = minf(_amt + 1.0, 255.0)
-			return _amt
-		8:
-			_amt = _amt + 4.0 if _amt < 252.0 else 255.0
-			return _amt
-		9: return 0.0 if 20.0 * sin(t * 4.0 + offset) < 0.0 else float(renderamt)
-		10: return 0.0 if 20.0 * sin(t * 16.0 + offset) < 0.0 else float(renderamt)
-		11: return 0.0 if 20.0 * sin(t * 36.0 + offset) < 0.0 else float(renderamt)
-		12: return 0.0 if 20.0 * (sin(t * 2.0) + sin(t * 17.0 + offset)) < 0.0 else float(renderamt)
-		13: return 0.0 if 20.0 * (sin(t * 16.0) + sin(t * 23.0 + offset)) < 0.0 else float(renderamt)
-		15, 16:
-			var cam := get_viewport().get_camera_3d()
-			if cam == null:
-				return renderamt
-			var dist := 1.0 if renderfx == 15 else (-cam.global_basis.z).dot(global_position - cam.global_position) / UNIT
-			if dist <= 0.0:
-				return 0.0
-			var b := 180.0 if dist <= 100.0 else (1.0 - (dist - 100.0) / 400.0) * 180.0
-			return clampf(b + randi_range(-32, 31), 0.0, 255.0)
-	return renderamt
+	return CofFx.fx_blend(renderfx, renderamt, entity_number, _amt, self)
 
 
 ## GlowBlend: [яркость, новый scale или 0].

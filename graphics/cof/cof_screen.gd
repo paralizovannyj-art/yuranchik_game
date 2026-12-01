@@ -4,7 +4,11 @@ extends CanvasLayer
 ## - затемнение экрана env_fade (на картах CoF их 459): V_ScreenFade и V_FadeAlpha (VIEW.C),
 ##   рисует R_PolyBlend (GL_RMAIN.C);
 ## - тряска камеры env_shake (15 на картах): V_ScreenShake, V_CalcShake, V_ApplyShake (VIEW.C);
-## - чёрные полосы катсцен (сообщение BlackBars, HUDControl_guess.cpp).
+## - чёрные полосы катсцен (сообщение BlackBars, HUDControl_guess.cpp);
+## - приближение камеры cof_camerazoom (effects.cpp, CCofCameraZoom; плавный переход — hud_redraw.cpp)
+##   и покачивание камеры, пока приближено или смотрим в телескоп;
+## - картинка прицела телескопа cof_telescope (Scope_guess.cpp: gfx/vgui/telescope_scope.tga
+##   в настоящих пикселях по центру, вокруг — чёрное; угол обзора 35).
 ## Один узел на сцену, найти его: CofScreen.find(self). Можно поставить сцену с этим узлом в уровень
 ## или создать из кода (add_child(CofScreen.new())).
 
@@ -14,6 +18,13 @@ const FFADE_OUT := 1
 const FFADE_MODULATE := 2
 const FFADE_STAYOUT := 4
 const UNIT := 0.0254
+const SCOPE_TEX := preload("res://graphics/cof/textures/telescope_scope.png")
+## Обычный угол обзора CoF (iDefaultFOV, по горизонтали для экрана 4:3).
+const DEFAULT_FOV := 90.0
+## Скорость cl_zoomspeed (градусов в секунду).
+const ZOOM_SPEED := 100.0
+## Угол обзора телескопа (CoF_Telescope.cpp).
+const TELESCOPE_FOV := 35.0
 
 var _fade_rect: ColorRect
 var _fade_mat: CanvasItemMaterial
@@ -45,6 +56,20 @@ var _sh_cam: Camera3D
 var _sh_cam_offset := Vector2.ZERO
 var _sh_cam_roll := 0.0
 var _old_time := 0.0
+var _old_time_delta := 0.0
+
+# приближение (gHUD.m_flFOV, g_iGunMode, m_flCameraZoomFOV) и прицел
+var _z_cam: Camera3D
+var _z_base_vfov := 0.0
+var _z_fov := DEFAULT_FOV
+var _z_target := DEFAULT_FOV
+var _z_speed := 0.0
+var _z_last_fixed := DEFAULT_FOV
+var _z_return_at := -1.0
+var _z_return_speed := 0.0
+var _z_zoomed := false
+var _z_next_sway := 0.0
+var _scope: Control
 
 
 static func find(from: Node) -> CofScreen:
@@ -72,6 +97,22 @@ func _ready() -> void:
 		else:
 			_bar_bottom = r
 	_place_bars(true)
+	_scope = Control.new()
+	_scope.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_scope.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scope.visible = false
+	add_child(_scope)
+	var img := TextureRect.new()
+	img.name = "Scope"
+	img.texture = SCOPE_TEX
+	img.stretch_mode = TextureRect.STRETCH_KEEP
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scope.add_child(img)
+	for i in 4:
+		var r := ColorRect.new()
+		r.color = Color.BLACK
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_scope.add_child(r)
 
 
 func _time() -> float:
@@ -138,6 +179,93 @@ func set_black_bars(on: bool) -> void:
 	_bars_on = on
 
 
+## cof_camerazoom: приблизить до zoom_fov (градусы, как в игре — по горизонтали при 4:3)
+## со скоростью zoom_speed градусов/с (в игре поле zoomtime), через return_time секунд вернуть 90:
+## smooth_return (флаг 1) — так же плавно, иначе сразу. zoom_speed 666 — мгновенно.
+func camera_zoom(zoom_fov: float, zoom_speed: float, return_time: float, smooth_return := false) -> void:
+	_z_speed = zoom_speed
+	_z_target = zoom_fov
+	_z_zoomed = true
+	_z_next_sway = _time()
+	_z_return_at = _time() + return_time
+	_z_return_speed = zoom_speed if smooth_return else 666.0
+
+
+## Прицел телескопа: картинка по центру, вокруг чёрное, угол обзора 35 (выкл — снова 90, сразу).
+func set_scope(on: bool) -> void:
+	_scope.visible = on
+	_z_return_at = -1.0
+	_z_target = TELESCOPE_FOV if on else DEFAULT_FOV
+	_z_speed = 0.0  # телескоп меняет угол со скоростью cl_zoomspeed
+	_z_zoomed = on
+	_z_next_sway = _time()
+
+
+## Горизонтальный угол CoF (4:3) → вертикальный угол камеры Godot.
+static func cof_fov_to_vertical(fov_x: float) -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(fov_x) * 0.5) * 0.75))
+
+
+func _place_scope() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var w := float(SCOPE_TEX.get_width())
+	var h := float(SCOPE_TEX.get_height())
+	var x := roundf(size.x * 0.5 - w * 0.5)
+	var y := roundf(size.y * 0.5 - h * 0.5)
+	var img := _scope.get_child(0) as Control
+	img.position = Vector2(x, y)
+	img.size = Vector2(w, h)
+	var rects := [Rect2(0, 0, x, size.y), Rect2(x + w, 0, size.x - x - w, size.y),
+		Rect2(x, 0, w, y), Rect2(x, y + h, w, size.y - y - h)]
+	for i in 4:
+		var r := _scope.get_child(i + 1) as Control
+		r.position = rects[i].position
+		r.size = rects[i].size
+
+
+## Переход угла обзора как в hud_redraw.cpp: скорость × max(|разница|, 30) / 30
+## (×2 у прицела 30°), 666 — сразу; пока приближено — камера чуть покачивается
+## (каждые 0.05 с на ±0.25° вверх-вниз и вбок).
+func _update_zoom(frametime: float) -> void:
+	var t := _time()
+	var cam := get_viewport().get_camera_3d()
+	if cam != _z_cam:
+		_z_cam = cam
+		if cam:
+			_z_base_vfov = cam.fov
+		_z_fov = DEFAULT_FOV
+	if cam == null:
+		return
+	if _z_return_at >= 0.0 and t >= _z_return_at:
+		_z_return_at = -1.0
+		_z_target = DEFAULT_FOV
+		_z_speed = _z_return_speed
+		_z_zoomed = false
+	if _z_fov == _z_target and not _z_zoomed and is_equal_approx(_z_fov, DEFAULT_FOV):
+		_z_base_vfov = cam.fov  # не приближено — угол камеры свой
+		return
+	var mod := maxf(absf(_z_target - _z_fov), 30.0)
+	if is_equal_approx(_z_last_fixed, 30.0):
+		mod *= 2.0
+	mod /= 30.0
+	var speed := ZOOM_SPEED if _z_speed <= 0.0 else _z_speed
+	if speed >= 666.0:
+		_z_fov = _z_target
+	elif _z_fov < _z_target:
+		_z_fov = minf(_z_fov + frametime * speed * mod, _z_target)
+	elif _z_fov > _z_target:
+		_z_fov = maxf(_z_fov - frametime * speed * mod, _z_target)
+	if _z_fov == _z_target:
+		_z_last_fixed = _z_fov
+	# угол камеры: обычные 90 — это её собственный fov, остальное — в той же пропорции
+	var k := tan(deg_to_rad(_z_fov) * 0.5) / tan(deg_to_rad(DEFAULT_FOV) * 0.5)
+	cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(_z_base_vfov) * 0.5) * k))
+	if _z_zoomed and t > _z_next_sway:
+		cam.rotation.x -= deg_to_rad(randf_range(-0.25, 0.25))
+		cam.rotation.y -= deg_to_rad(randf_range(-0.25, 0.25))
+		_z_next_sway = t + 0.05
+
+
 func _bar_height() -> float:
 	return roundf(get_viewport().get_visible_rect().size.y / 480.0 * 25.0)
 
@@ -184,13 +312,17 @@ func _process(_delta: float) -> void:
 			y2 = minf(y2 + speed, size.y)
 		_bar_top.position.y = y
 		_bar_bottom.position.y = y2
+	if _scope.visible:
+		_place_scope()
 	_calc_shake()
+	_update_zoom(_old_time_delta)
 
 
 ## V_CalcShake + V_ApplyShake (сдвиг камеры и крен)
 func _calc_shake() -> void:
 	var t := _time()
 	var frametime := t - _old_time
+	_old_time_delta = clampf(frametime, 0.0, 0.1)
 	_old_time = t
 	var cam := get_viewport().get_camera_3d()
 	# снять прошлый сдвиг, если камера та же

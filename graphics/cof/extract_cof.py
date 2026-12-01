@@ -33,7 +33,11 @@ TGA_FILES = {
     "gfx/flashlight.tga": "flashlight.png",
     "gfx/flashlight2.tga": "flashlight2.png",
     "textures/noise.tga": "water_noise.png",
+    # прицел подзорной трубы (Scope_guess.cpp), с прозрачностью
+    "gfx/vgui/telescope_scope.tga": "telescope_scope.png",
 }
+# эти картинки сохраняются с прозрачностью
+TGA_RGBA = {"telescope_scope.png"}
 TGA_FILES.update({f"gfx/spotlight{i}.tga": f"spotlight{i}.png" for i in range(1, 9)})
 
 SPRITES = [
@@ -148,7 +152,7 @@ def main():
     print("TGA:")
     for rel, out in TGA_FILES.items():
         img = Image.open(os.path.join(mod, rel))
-        img.convert("RGB").save(os.path.join(OUT, out))
+        img.convert("RGBA" if out in TGA_RGBA else "RGB").save(os.path.join(OUT, out))
         print(f"  {rel} -> {out}  {img.size}")
     print("SPR:")
     # все спрайты игры (cryoffear/sprites и подпапки) + те, что CoF берёт из Half-Life
@@ -259,6 +263,9 @@ def extract_decals(mod):
 # GoldSrc x вперёд, y влево, z вверх → Godot (-y, z, -x), 1 юнит = 0.0254 м.
 MODELS = ["models/props/blandat/drips.mdl"]
 SOUNDS = ["sound/ambience/drip.wav"]
+# искры env_spark (DoSpark, buttons.cpp) и взрыв env_explosion (TE_EXPLOSION, CL_TENT.C)
+SOUNDS += [f"sound/buttons/spark{i}.wav" for i in range(1, 7)]
+SOUNDS += [f"sound/weapons/explode{i}.wav" for i in range(3, 6)]
 
 
 def _quat_from_angles(a):

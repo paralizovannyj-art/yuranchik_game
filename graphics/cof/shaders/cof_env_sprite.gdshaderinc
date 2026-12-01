@@ -5,7 +5,8 @@
 // - поворот к камере по типу спрайта (R_GetSpriteAxes): 0 vp_parallel — как экран,
 //   1 vp_parallel_upright — стоит вертикально, поворачивается вслед за взглядом,
 //   2 facing_upright — стоит вертикально, смотрит на камеру, 3 oriented — по углам энтити,
-//   4 vp_parallel_oriented — как экран, но повёрнут на крен (angles z);
+//   4 vp_parallel_oriented — как экран, но повёрнут на крен (angles z); у 0 крен тоже
+//   работает, если он не ноль (так повёрнуты вспышки рикошета);
 // - цвет и прозрачность считаются в экранной гамме, на выходе cof_out().
 uniform sampler2D sprite_tex : filter_linear_mipmap, repeat_disable;
 uniform ivec2 sheet = ivec2(1, 1);
@@ -32,7 +33,7 @@ void vertex() {
 	} else if (orient == 3) {
 		r = normalize(MODELVIEW_MATRIX[0].xyz);
 		u = normalize(MODELVIEW_MATRIX[1].xyz);
-	} else if (orient == 4) {
+	} else if (orient == 4 || (orient == 0 && roll != 0.0)) {
 		r = vec3(cos(roll), sin(roll), 0.0);
 		u = vec3(-sin(roll), cos(roll), 0.0);
 	}

@@ -26,6 +26,9 @@ uniform vec3 fixed_add = vec3(0.0);
 uniform float exposure = 1.4;
 // Текстура с «fullbright» в имени (cof_fullbrighttextures 0.5): цвет постоянный, лампы не действуют.
 uniform bool no_lights = false;
+// renderfx 31–40 (gl_studiomodel.cpp): модель темнее — из её рассеянного света вычитается (renderfx − 30) / 10.
+// Без постоянного света вычитается картинка × darken (в экранной гамме) поверх света ламп.
+uniform float darken = 0.0;
 
 vec3 cof_studio_lin(vec3 c) {
 	c = max(c, vec3(0.0));
@@ -67,6 +70,12 @@ void fragment() {
 #else
 		vec3 disp = cof_studio_srgb(t.rgb);
 		EMISSION = cof_studio_lin(disp * illum) / exposure;
+#endif
+	} else if (darken > 0.0) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		EMISSION = -cof_studio_srgb(cof_studio_lin(t.rgb * darken) / exposure);
+#else
+		EMISSION = -cof_studio_lin(cof_studio_srgb(t.rgb) * darken) / exposure;
 #endif
 	}
 }
