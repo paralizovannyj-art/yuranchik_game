@@ -30093,9 +30093,8 @@ shape = SubResource("CylinderShape3D_5unnm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Player/Head" unique_id=354172428]
-keep_aspect = 0
 current = true
-fov = 90.0
+fov = 65.0
 
 [node name="Phone" parent="Player/Head/Camera3D" instance=ExtResource("19_phone")]
 
