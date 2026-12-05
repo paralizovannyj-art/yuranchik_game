@@ -41,6 +41,9 @@ const FLASH_OFF_CLICK := (SWITCH_SOUND_OFF - FLASH_OFF_SKIP) / FLASH_OFF_SPEED
 const QUEUE_KEEP := 1.6
 ## Режим экрана (Tab): за сколько секунд размывается мир за телефоном.
 const UI_ANIM := 0.28
+## Телефон в руке, меню закрыто: экран (часы, мигание «Новых сообщений») обновляется столько раз
+## в секунду, а не каждый кадр — SubViewport не перерисовывается впустую.
+const IDLE_SCREEN_FPS := 5.0
 
 ## Скорость анимаций из v_mobile.qc отличается: Blender экспортирует их в 30 к/с,
 ## а в .qc у idle 15 к/с, у «посмотреть SMS» 35, у holster_flash 60 — длины уже учтены при экспорте.
@@ -68,6 +71,7 @@ var _sounds := {}
 var _screen_vp: SubViewport
 var _attrs: CameraAttributesPractical
 var _cam_old_attrs: CameraAttributes
+var _screen_t := 0.0  # до следующего обновления экрана, пока меню закрыто
 
 
 func _ready() -> void:
@@ -80,7 +84,7 @@ func _ready() -> void:
 	anim.animation_finished.connect(_on_anim_finished)
 	_build_screen()
 	_setup_materials()
-	for s in ["mobile_switch", "mobile_sms", "punch_swing", "punch_smack", "phone_vibrate", "low_battery_warn"]:
+	for s in ["mobile_switch", "punch_swing", "punch_smack", "phone_vibrate"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://sounds/phone/%s.wav" % s)
 		add_child(p)
@@ -158,7 +162,7 @@ func _draw() -> void:
 	_play("draw_flash" if flash_mode else "draw_sms")
 	_sound("sleeve")
 	model.visible = true
-	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_screen_t = 0.0  # экран обновится в этом же кадре (_process)
 	_busy_until = _now() + 0.5
 	if flash_mode:
 		_set_light(true)
@@ -233,6 +237,7 @@ func _open_menu() -> void:
 	ui_open = true
 	screen.reset()
 	screen.active = true
+	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	PhoneInbox.sfx("ui_open", -12.0, 0.1)
 	_blur(true)
 
@@ -242,6 +247,8 @@ func _close_menu() -> void:
 		return
 	ui_open = false
 	screen.active = false
+	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_screen_t = 1.0 / IDLE_SCREEN_FPS
 	_blur(false)
 
 
@@ -368,14 +375,19 @@ func _set_light(on: bool) -> void:
 		flash_changed.emit(on)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _queued.is_valid() and not busy():
 		var f := _queued
 		_queued = Callable()
 		if _now() - _queued_at <= QUEUE_KEEP:
 			f.call()
 	if out and not ui_open:
-		screen.queue_redraw()  # часы и значки идут и когда телефон просто в руке
+		# часы и значки идут и когда телефон просто в руке — но редко
+		_screen_t -= delta
+		if _screen_t <= 0.0:
+			_screen_t = 1.0 / IDLE_SCREEN_FPS
+			screen.queue_redraw()
+			_screen_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## Экран — SubViewport 320×240 с интерфейсом телефона (PhoneScreen).

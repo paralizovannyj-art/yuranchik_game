@@ -87,7 +87,8 @@ func _reset_actors() -> void:
 func _walk(c: Vector2i) -> bool:
 	if c.y < 0 or c.y >= grid.size() or c.x < 0 or c.x >= grid[0].length():
 		return false
-	return grid[c.y][c.x] in [".", "o", " "]
+	var ch := grid[c.y][c.x]
+	return ch == "." or ch == "o"
 
 
 # ----------------------------------------------------------------------------- управление
@@ -274,11 +275,16 @@ func _draw_me(ci: CanvasItem) -> void:
 	var c := _o + (_pos(me) + Vector2(0.5, 0.5)) * T
 	var moving: bool = me["dir"] != Vector2i.ZERO
 	var open := absf(sin(_time * 18.0)) if moving else 0.5   # рот хлопает на ходу
+	draw_pac(ci, c, 4.8, open, d, 16)
+
+
+## Жёлтый пакман с открытым ртом (open — доля от полного раскрытия); его же рисует значок игры в меню.
+static func draw_pac(ci: CanvasItem, c: Vector2, r: float, open: float, d: Vector2i, steps: int) -> void:
 	var a0 := Vector2(d).angle()
 	var half := open * 0.8
 	var pts := PackedVector2Array([c])
-	for i in 17:
-		pts.append(c + Vector2.from_angle(a0 + half + (TAU - 2.0 * half) * i / 16.0) * 4.8)
+	for i in steps + 1:
+		pts.append(c + Vector2.from_angle(a0 + half + (TAU - 2.0 * half) * i / float(steps)) * r)
 	ci.draw_colored_polygon(pts, Color("ffe135"))
 
 
