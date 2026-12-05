@@ -5,7 +5,8 @@ extends Node3D
 ##   take_menu()   — Tab: телефон в режиме экрана — поза CoF без фонарика (idle_sms, ближе),
 ##                   открыто меню, мир за ним размыт; клавиши идут в ui_input(). Ещё раз Tab (или Esc) — убрать.
 ##   take_flash()  — F: телефон в режиме фонарика — поза CoF с фонариком (idle_flash, дальше). Достаётся как экран (draw_sms),
-##                   а потом включается той же анимацией, что F из меню (smstoflash). Ещё раз F — убрать.
+##                   а потом включается той же анимацией, что F из меню (smstoflash). Ещё раз F — щелчок, фонарик гаснет
+##                   (начало flashtosms), и телефон сразу быстро убирается (holster_sms ×1.5).
 ##   Если телефон уже в руке в другом режиме — он переключается анимацией CoF (smstoflash / flashtosms).
 ##   secondary()   — удар кулаком с телефоном (sms_punch / flash_punch), ПКМ, когда меню закрыто
 ##   receive_sms(from, text) — пришло СМС: вибрация, «посмотреть» (sms_looksms)
@@ -23,6 +24,23 @@ const ACTION_COOLDOWN := 1.0
 const PUNCH_HIT_DELAY := 0.133
 const PUNCH_RANGE := 1.0
 const PUNCH_DAMAGE := 5.0
+## F с горящим фонариком: через сколько секунд после начала flashtosms (чуть после щелчка)
+## телефон начинает убираться, с какой скоростью и за сколько секунд перетекает поза.
+const QUICK_HOLSTER_AT := FLASH_OFF_CLICK + 0.12
+const QUICK_HOLSTER_SPEED := 1.5
+const QUICK_HOLSTER_BLEND := 0.12
+## Выключение фонарика (flashtosms) быстрее, чем в CoF: иначе щелчок и темнота — только через 0.4 с.
+## Пропускаем самое начало (рука там стоит) и играем в 1.4 раза быстрее — щелчок через 0.25 с.
+## Сильнее не ускорять и не пропускать: с 0.1 до 0.2 с рука проходит ~10 см, и при сжатии она дёргается
+## (замер в игре: пропуск 0.1 + ×1.3 давал 0.045 за кадр, оригинал 0.019, убирание 0.021).
+const FLASH_OFF_SKIP := 0.05
+const FLASH_OFF_SPEED := 1.4
+const FLASH_OFF_CLICK := (SWITCH_SOUND_OFF - FLASH_OFF_SKIP) / FLASH_OFF_SPEED
+## F/Tab, нажатые во время анимации, не теряются: выполняются, как только рука освободится
+## (если нажали не слишком давно; самая длинная цепочка — F из кармана: достать + включить ≈ 1.5 с).
+const QUEUE_KEEP := 1.6
+## Шорох кармана: в начале «достать» и ближе к концу «убрать».
+const POCKET_HOLSTER_AT := 0.6
 ## Режим экрана (Tab): за сколько секунд размывается мир за телефоном.
 const UI_ANIM := 0.28
 
@@ -33,6 +51,11 @@ const UI_ANIM := 0.28
 @onready var anim: AnimationPlayer = $Model/AnimationPlayer
 @onready var skel: Skeleton3D = $Model/PhoneRig/Skeleton3D
 @onready var light: SpotLight3D = $Flashlight
+## Экран подсвечивает держащую руку (исключение из ps2-style, решение автора 2026-12-05).
+## Прячется сам вместе с моделью. В режиме «Слабый ПК» (OpenGL) тот же свет втрое ярче —
+## подобрано по скриншотам: 0.012 в Forward+ ≈ 0.004 в Compatibility.
+@onready var screen_glow: OmniLight3D = $Model/PhoneRig/Skeleton3D/ScreenGlowMount/ScreenGlow
+const COMPAT_GLOW_SCALE := 0.33
 
 var out := false  # телефон в руке
 var flash_mode := false  # m_iMobileFlashMode
@@ -40,6 +63,9 @@ var ui_open := false  # открыто меню, клавиши идут в не
 var screen: PhoneScreen
 var _busy_until := 0.0
 var _flash_after_draw := false  # F из кармана: после draw_sms сразу smstoflash
+var _holster_after_switch := false  # F с горящим фонариком: после щелчка быстро убрать
+var _queued := Callable()  # нажатие, пришедшее во время анимации (take_menu / take_flash)
+var _queued_at := 0.0
 var _sounds := {}
 var _screen_vp: SubViewport
 var _attrs: CameraAttributesPractical
@@ -49,12 +75,14 @@ var _cam_old_attrs: CameraAttributes
 func _ready() -> void:
 	model.visible = false
 	light.visible = false
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		screen_glow.light_energy *= COMPAT_GLOW_SCALE
 	for a in ["idle_sms", "idle_flash"]:
 		anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	anim.animation_finished.connect(_on_anim_finished)
 	_build_screen()
 	_setup_materials()
-	for s in ["mobile_switch", "mobile_sms", "punch_swing", "punch_smack", "phone_vibrate", "low_battery_warn"]:
+	for s in ["mobile_switch", "mobile_sms", "punch_swing", "punch_smack", "phone_vibrate", "low_battery_warn", "pocket"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://sounds/phone/%s.wav" % s)
 		add_child(p)
@@ -72,7 +100,9 @@ func busy() -> bool:
 ## Tab: телефон в режиме экрана (поза CoF без фонарика, с меню). Уже в этом режиме — убрать.
 func take_menu() -> void:
 	if busy():
+		_queue(take_menu)
 		return
+	_queued = Callable()
 	if not out:
 		flash_mode = false
 		_draw()
@@ -87,7 +117,9 @@ func take_menu() -> void:
 ## F: телефон в режиме фонарика (как в CoF). Уже в этом режиме — убрать.
 func take_flash() -> void:
 	if busy():
+		_queue(take_flash)
 		return
+	_queued = Callable()
 	if not out:
 		# Достаём в режиме экрана, а потом — та же анимация включения фонарика, что и F из меню.
 		flash_mode = false
@@ -95,15 +127,28 @@ func take_flash() -> void:
 		_flash_after_draw = true
 		_busy_until = _now() + anim.get_animation("draw_sms").length + 0.1
 	elif flash_mode and not ui_open:
-		_holster()
+		# Щёлкнул фонариком (flashtosms) — и сразу, не доигрывая анимацию, быстро убирает в карман.
+		_switch(false)
+		_holster_after_switch = true
+		_busy_until = _now() + QUICK_HOLSTER_AT + 0.1
+		_after(QUICK_HOLSTER_AT, func():
+			if _holster_after_switch and out and not ui_open:
+				_holster(QUICK_HOLSTER_SPEED))
 	else:  # в руке меню — опустить и включить фонарик
 		_close_menu()
 		_switch(true)
 
 
+## Последнее нажатие во время анимации запоминается (новое заменяет старое).
+func _queue(f: Callable) -> void:
+	_queued = f
+	_queued_at = _now()
+
+
 func _draw() -> void:
 	out = true
 	_play("draw_flash" if flash_mode else "draw_sms")
+	_sound("pocket")
 	model.visible = true
 	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_busy_until = _now() + 0.5
@@ -111,23 +156,43 @@ func _draw() -> void:
 		_set_light(true)
 
 
-func _holster() -> void:
+func _holster(speed := 1.0) -> void:
+	var quick := speed != 1.0
 	_flash_after_draw = false
+	_holster_after_switch = false
 	_close_menu()
-	_play("holster_flash" if flash_mode else "holster_sms")
-	_busy_until = _now() + 0.5
+	var a := "holster_flash" if flash_mode else "holster_sms"
+	if quick:
+		# Из середины flashtosms — плавный переход, чтобы рука не дёрнулась.
+		anim.play(a, QUICK_HOLSTER_BLEND, speed)
+	else:
+		_play(a)
+	var t := anim.get_animation(a).length / speed
+	_busy_until = _now() + t
 	_set_light(false)
 	out = false
+	_after(t * POCKET_HOLSTER_AT, func():
+		if not out:
+			_sound("pocket"))
 
 
 ## Режим экран <-> фонарик (CMobile::PrimaryAttack): анимация, щелчок, свет с задержкой.
 func _switch(to_flash: bool) -> void:
 	_busy_until = _now() + ACTION_COOLDOWN
-	_play("smstoflash" if to_flash else "flashtosms")
-	_after(SWITCH_SOUND_ON if to_flash else SWITCH_SOUND_OFF, func(): _sound("mobile_switch"))
+	if to_flash:
+		_play("smstoflash")
+	else:
+		# Без перехода (blend + seek дают рывок): поза в 0.05 с почти та же, что в покое.
+		anim.play("flashtosms", 0.0, FLASH_OFF_SPEED)
+		anim.seek(FLASH_OFF_SKIP, true)
+	var click := SWITCH_SOUND_ON if to_flash else FLASH_OFF_CLICK
+	_after(click, func(): _sound("mobile_switch"))
 	if not to_flash:
 		flash_mode = false
-		_set_light(false)
+		# Свет гаснет вместе со щелчком.
+		_after(click, func():
+			if not flash_mode:
+				_set_light(false))
 		return
 	_after(FLASH_ON_DELAY, func():
 		if out and not ui_open:
@@ -284,6 +349,9 @@ func _play(a: String) -> void:
 
 
 func _sound(s: String) -> void:
+	if s == "pocket":  # тихо и каждый раз чуть по-разному, чтобы не надоедал
+		_sounds[s].volume_db = -9.0
+		_sounds[s].pitch_scale = randf_range(0.88, 1.12)
 	_sounds[s].play()
 
 
@@ -298,6 +366,11 @@ func _set_light(on: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _queued.is_valid() and not busy():
+		var f := _queued
+		_queued = Callable()
+		if _now() - _queued_at <= QUEUE_KEEP:
+			f.call()
 	if out and not ui_open:
 		screen.queue_redraw()  # часы и значки идут и когда телефон просто в руке
 
