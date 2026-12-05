@@ -1,15 +1,28 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://drqij06di6waf"]
 
-[ext_resource type="Script" path="res://props/phone/phone_viewmodel.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://props/phone/phone_viewmodel.glb" id="2_model"]
+[ext_resource type="Script" uid="uid://helrxesopolq" path="res://props/phone/phone_viewmodel.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c8s8e1b5yb8oq" path="res://props/phone/phone_viewmodel.glb" id="2_model"]
 
-[node name="PhoneViewmodel" type="Node3D"]
+[node name="PhoneViewmodel" type="Node3D" unique_id=2140965615]
 script = ExtResource("1_script")
 
-[node name="Model" parent="." instance=ExtResource("2_model")]
+[node name="Model" parent="." unique_id=1332282226 instance=ExtResource("2_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Flashlight" type="SpotLight3D" parent="."]
+[node name="ScreenGlowMount" type="BoneAttachment3D" parent="Model/PhoneRig/Skeleton3D" parent_id_path=PackedInt32Array(1332282226, 1423837657) index="5" unique_id=1447257581]
+transform = Transform3D(0.92436, 0.37950644, -0.03916037, 0.040717103, 0.00392697, 0.99916303, 0.37934265, -0.9251807, -0.011822425, -0.1492986, -0.06987752, 0.33064485)
+bone_name = "phone"
+bone_idx = 2
+
+[node name="ScreenGlow" type="OmniLight3D" parent="Model/PhoneRig/Skeleton3D/ScreenGlowMount" unique_id=687197222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.0366)
+light_color = Color(0.75, 0.86, 1, 1)
+light_energy = 0.012
+light_specular = 0.0
+omni_range = 0.18
+omni_attenuation = 2.0
+
+[node name="Flashlight" type="SpotLight3D" parent="." unique_id=106907061]
 visible = false
 light_energy = 3.0
 shadow_enabled = true
