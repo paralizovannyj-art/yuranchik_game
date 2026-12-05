@@ -10,6 +10,7 @@ render_mode blend_add, unshaded, cull_disabled, depth_draw_never, shadows_disabl
 #include "res://graphics/cof/shaders/cof_gamma.gdshaderinc"
 
 // 0 — снег, 1 — дождь, 2 — круг на воде, 3 — брызги
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform int kind = 0;
 uniform sampler2D sprite_tex : filter_linear_mipmap, repeat_disable;
 uniform ivec2 sheet = ivec2(1, 1);
@@ -80,7 +81,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 t = texture(sprite_tex, UV).rgb;
+	vec3 t = cof_texg3(texture(sprite_tex, UV).rgb);
 	ALBEDO = cof_out(t * v_alpha);
 	ALPHA = 1.0;
 }

@@ -8,6 +8,8 @@
 // - Фонарик и вспышки (у них «Блик» light_specular = 0) дают только рельеф без блика, как в CoF.
 // Общая часть шейдеров cof_surface.gdshader (одностороннее) и cof_surface_double.gdshader (двустороннее).
 // Ставится на модели скриптом graphics/cof/cof_surfaces.gd.
+#include "res://graphics/cof/shaders/cof_light_falloff.gdshaderinc"
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform bool use_vertex_color = false;
@@ -30,7 +32,7 @@ varying float v_gloss;
 
 void fragment() {
 	vec2 uv = UV * uv_scale + uv_offset;
-	vec4 t = texture(albedo_tex, uv) * albedo_color;
+	vec4 t = cof_texg4(texture(albedo_tex, uv)) * albedo_color;
 	if (use_vertex_color) {
 		t.rgb *= COLOR.rgb;
 	}
@@ -51,10 +53,13 @@ void fragment() {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-	DIFFUSE_LIGHT += max(ndl, 0.0) * ATTENUATION * LIGHT_COLOR / PI;
+	float att = cof_falloff(ATTENUATION);
+	DIFFUSE_LIGHT += max(ndl, 0.0) * att * LIGHT_COLOR / PI;
 	if (SPECULAR_AMOUNT > 0.0 && v_gloss > 0.0 && ndl > 0.0) {
 		vec3 h = normalize(VIEW + LIGHT);
 		float s = pow(clamp(dot(NORMAL, h), 0.0, 1.0), spec_power);
-		SPECULAR_LIGHT += s * v_gloss * ATTENUATION * LIGHT_COLOR / PI;
+		// блик прибавляется после умножения стены на свет «×2» и берёт свет карты без удвоения
+		// (gl_rsurf.cpp: specular_fp_high, RenderSpecular после RenderSecondPass) — половина света
+		SPECULAR_LIGHT += 0.5 * s * v_gloss * att * LIGHT_COLOR / PI;
 	}
 }

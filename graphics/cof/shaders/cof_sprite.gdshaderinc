@@ -10,6 +10,7 @@
 // и такими же бледными, как в игре.
 // render_mode задаётся в самом шейдере, обязательно со skip_vertex_transform.
 
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D sprite_tex : filter_linear_mipmap, repeat_disable;
 // сколько кадров по горизонтали и вертикали в картинке-сетке (name_4x4.png = 4, 4)
 uniform ivec2 sheet = ivec2(1, 1);

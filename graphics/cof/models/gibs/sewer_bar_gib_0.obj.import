@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://brfpt3dl7iwi0"
+path="res://.godot/imported/sewer_bar_gib_0.obj-38cc3c435f7f99a348f0b0f12faa727f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/sewer_bar_gib_0.obj-38cc3c435f7f99a348f0b0f12faa727f.mesh"]
+
+source_file="res://graphics/cof/models/gibs/sewer_bar_gib_0.obj"
+dest_files=["res://.godot/imported/sewer_bar_gib_0.obj-38cc3c435f7f99a348f0b0f12faa727f.mesh", "res://.godot/imported/sewer_bar_gib_0.obj-38cc3c435f7f99a348f0b0f12faa727f.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

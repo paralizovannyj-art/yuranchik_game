@@ -17,6 +17,9 @@ const GREY_TIME := 5.0
 @export_range(0.0, 2.0) var noise_amount := 0.6
 ## Размытие-«туннель» включено постоянно (сообщение Blur в игре).
 @export var tunnel := false
+## Камера под водой (CofUnderwater): в игре под водой «туннель» тоже включён
+## (hud_redraw.cpp, DrawBlurTest: waterlevel > 2).
+var underwater := false
 
 @onready var _rect: ColorRect = $Screen
 var _mat: ShaderMaterial
@@ -47,12 +50,16 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("frame_seed", float(_frame % 997))
 	_mat.set_shader_parameter("grayscale", grayscale)
 	_mat.set_shader_parameter("noise_amount", noise_amount)
-	_mat.set_shader_parameter("blur_on", 1.0 if (tunnel or now < _hurt_until) else 0.0)
+	_mat.set_shader_parameter("blur_on", 1.0 if (tunnel or underwater or now < _hurt_until) else 0.0)
 
 
 ## Ранение: короткий рывок-«туннель» (0.15 с).
 func hurt() -> void:
 	_hurt_until = Time.get_ticks_msec() / 1000.0 + HURT_TIME
+
+
+func set_underwater(on: bool) -> void:
+	underwater = on
 
 
 func set_tunnel(on: bool) -> void:

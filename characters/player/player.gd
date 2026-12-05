@@ -566,7 +566,7 @@ func _check_falling() -> void:
 		play("fallpain", 1.0, 100, "voice")
 		fvol = 1.0
 		# урон от падения HL: (v - 580) * 100 / (1024 - 580)
-		take_damage((_fall_speed - MAX_SAFE_FALL_SPEED) * 100.0 / (FATAL_FALL_SPEED - MAX_SAFE_FALL_SPEED))
+		take_damage((_fall_speed - MAX_SAFE_FALL_SPEED) * 100.0 / (FATAL_FALL_SPEED - MAX_SAFE_FALL_SPEED), true)
 	elif _fall_speed > MAX_SAFE_FALL_SPEED / 2.0:
 		fvol = 0.85
 	elif _fall_speed < MIN_BOUNCE_SPEED:
@@ -779,15 +779,33 @@ func trip_over() -> void:
 	speed_factor = maxf(stair_speed if on_stairs else (exhausted_speed if exhausted else primary_speed), 30.0)
 
 
-func take_damage(amount: float) -> void:
+## fall — урон от падения (в CoF при нём нет красной вспышки).
+func take_damage(amount: float, fall := false) -> void:
 	if amount <= 0.0:
 		return
+	# Cry of Fear (player.cpp, TakeDamage): не смертельный удар не от падения — красная вспышка
+	if amount < health and not fall:
+		get_tree().call_group("cof_screen", "damage_flash")
 	health -= amount
 	play("pain", 1.0, 100, "voice")
 	# Cry of Fear: при ранении экран 0.15 с двоится к центру (graphics/cof/cof_post.gd)
 	get_tree().call_group("cof_post", "hurt")
 	if health <= 0.0:
+		_death_effects()
 		_on_died()
+
+
+## Смерть в CoF: экран за 5 с краснеет и остаётся так (player.cpp, Killed),
+## картинка за 5 с уходит в ч/б (gl_postprocess.cpp, DEAD_GRAYSCALE_TIME).
+## Сцена, которая возрождает игрока, снимает это через _clear_death_effects().
+func _death_effects() -> void:
+	get_tree().call_group("cof_screen", "death_fade")
+	get_tree().call_group("cof_post", "grey_fade_in")
+
+
+func _clear_death_effects() -> void:
+	get_tree().call_group("cof_screen", "clear_fade")
+	get_tree().call_group("cof_post", "set_grayscale", 0.0)
 
 
 ## Переопределяется в сцене (тестовая карта — возврат на старт)
@@ -907,6 +925,8 @@ func _play_step(fvol: float) -> void:
 	else:
 		view_punch(-0.75 * step_punch_scale, 0.5 * step_punch_scale * side, roll, true)
 	play(_surface(), fvol, 100, "body")
+	# Cry of Fear: шаг по воде — круг на воде у ноги (CofUnderwater.footstep)
+	get_tree().call_group("cof_underwater", "footstep", self, _step_left)
 
 
 # ---------------------------------------------------------------- камера
