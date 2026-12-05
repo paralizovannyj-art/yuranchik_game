@@ -43,7 +43,7 @@ static func _mat(tex: Texture2D) -> StandardMaterial3D:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED  # CullFace(TRI_NONE)
-	m.albedo_texture = tex
+	m.albedo_texture = CofTexGamma.of(tex)  # осветление картинок движком (texgamma)
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	return m
 

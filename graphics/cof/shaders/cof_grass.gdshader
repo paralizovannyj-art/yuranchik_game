@@ -13,6 +13,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha, skip_vertex_transform, specular_disabled;
 
 #include "res://graphics/cof/shaders/cof_light_falloff.gdshaderinc"
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D sprite_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform int mode = 1;
 // радиус квадрата вокруг игрока, м
@@ -45,7 +46,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 t = texture(sprite_tex, UV);
+	vec4 t = cof_texg4(texture(sprite_tex, UV));
 	ALBEDO = t.rgb;
 	// у картинок травы альфа только 0 или 1 — смешивание даёт тот же вырез, плюс таяние у края
 	ALPHA = t.a * v_fade;

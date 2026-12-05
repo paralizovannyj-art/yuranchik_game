@@ -51,7 +51,7 @@ func _setup() -> void:
 	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_mat.no_depth_test = true
 	_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	_mat.albedo_texture = texture
+	_mat.albedo_texture = CofTexGamma.of(texture)  # texgamma движка
 	_mat.disable_receive_shadows = true
 	_mat.render_priority = 10
 	material_override = _mat

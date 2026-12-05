@@ -19,6 +19,7 @@
 // - additive (32) — меш сложением поверх (отдельный шейдер cof_studio_addtex.gdshader);
 // - masked (64) — вырез по прозрачности (use_alpha_scissor).
 #include "res://graphics/cof/shaders/cof_light_falloff.gdshaderinc"
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform bool use_vertex_color = false;
@@ -72,7 +73,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 t = texture(albedo_tex, UV * uv_scale + uv_offset) * albedo_color;
+	vec4 t = cof_texg4(texture(albedo_tex, UV * uv_scale + uv_offset)) * albedo_color;
 	t.rgb /= max(light_div, 1.0);
 	if (use_vertex_color) {
 		t.rgb *= COLOR.rgb;

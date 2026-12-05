@@ -9,6 +9,7 @@
 // Общая часть шейдеров cof_surface.gdshader (одностороннее) и cof_surface_double.gdshader (двустороннее).
 // Ставится на модели скриптом graphics/cof/cof_surfaces.gd.
 #include "res://graphics/cof/shaders/cof_light_falloff.gdshaderinc"
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform bool use_vertex_color = false;
@@ -31,7 +32,7 @@ varying float v_gloss;
 
 void fragment() {
 	vec2 uv = UV * uv_scale + uv_offset;
-	vec4 t = texture(albedo_tex, uv) * albedo_color;
+	vec4 t = cof_texg4(texture(albedo_tex, uv)) * albedo_color;
 	if (use_vertex_color) {
 		t.rgb *= COLOR.rgb;
 	}

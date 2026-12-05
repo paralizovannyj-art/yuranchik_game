@@ -8,6 +8,7 @@
 //   4 vp_parallel_oriented — как экран, но повёрнут на крен (angles z); у 0 крен тоже
 //   работает, если он не ноль (так повёрнуты вспышки рикошета);
 // - цвет и прозрачность считаются в экранной гамме, на выходе cof_out().
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D sprite_tex : filter_linear_mipmap, repeat_disable;
 uniform ivec2 sheet = ivec2(1, 1);
 uniform float frame = 0.0;

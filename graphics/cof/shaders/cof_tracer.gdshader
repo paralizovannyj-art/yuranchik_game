@@ -6,11 +6,12 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 #include "res://graphics/cof/shaders/cof_black_fog.gdshaderinc"
 #include "res://graphics/cof/shaders/cof_gamma.gdshaderinc"
 
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D dot_tex : filter_linear, repeat_disable;
 
 void fragment() {
 	FOG = cof_black_fog_value(VERTEX);
-	vec4 t = texture(dot_tex, UV);
+	vec4 t = cof_texg4(texture(dot_tex, UV));
 	ALBEDO = cof_out(t.rgb * t.a * COLOR.rgb * COLOR.a);
 	ALPHA = 1.0;
 }

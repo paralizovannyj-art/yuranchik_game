@@ -108,7 +108,7 @@
 | Настройка | Значение в CoF | У нас | Статус |
 |---|---|---|---|
 | brightness / gamma / lightgamma | код движка | `cof_gamma.gdshaderinc`, `cof_environment.tres` | ✅ |
-| texgamma: движок осветляет все картинки pow(c, texgamma / gamma) = pow(c, 0.8) | `engine_hw/VIEW.C` (BuildGammaTable), `GL_DRAW.C:1449, 1651, 1907`, `GL_WARP.C:709` | не сделано | ❓ вопрос автору: это осветлит все текстуры игры (тёмные места заметнее) |
+| texgamma: движок осветляет все картинки pow(c, texgamma / gamma) = pow(c, 0.8) | `engine_hw/VIEW.C` (BuildGammaTable), `GL_DRAW.C:1449, 1651, 1907`, `GL_WARP.C:709` | `cof_texgamma.gdshaderinc` во всех шейдерах CoF (стены, модели, спрайты, трава, небо, дождь, искры), `CofTexGamma` для свечения ламп и кругов/капель воды | ✅ сделано 2026-12-05 по решению автора. Декали и карты рельефа CoF грузил сам, мимо этой таблицы — им не ставится |
 | brightvalue 0.5, skybrightvalue 0.1, gl_contrast 1 (по коду) | `config.cfg` у игрока: 1 / 0.35 / 1.4 | берём значения из кода | ⚠️ `config.cfg` хранит настройки последнего игрока; взяты значения по умолчанию из кода |
 | cl_waterspeed_x 32 / y 20 | `config.cfg`: y 50 | в инспекторе `cof_water.tres` 32 / 20 | ⚠️ то же: значения из кода, можно поменять в инспекторе |
 | r_dynamiclight 0, gl_texturemode linear_mipmap_linear, gl_max_size 1024 | `autoexec.cfg` | фильтрация Linear + mipmaps, текстуры ≤ 512 (правило PS2) | ✅ |

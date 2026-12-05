@@ -6,6 +6,7 @@
 shader_type sky;
 #include "res://graphics/cof/shaders/cof_gamma.gdshaderinc"
 
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D tex_rt : filter_linear, repeat_disable;
 uniform sampler2D tex_lf : filter_linear, repeat_disable;
 uniform sampler2D tex_bk : filter_linear, repeat_disable;
@@ -17,7 +18,7 @@ uniform float brightness = 1.0;
 
 vec3 face(sampler2D t, float s, float tt) {
 	vec2 uv = vec2((s + 1.0) * 0.5, (1.0 - tt) * 0.5);
-	return texture(t, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
+	return cof_texg3(texture(t, clamp(uv, vec2(0.002), vec2(0.998))).rgb);
 }
 
 void sky() {

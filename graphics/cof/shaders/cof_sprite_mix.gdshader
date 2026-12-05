@@ -7,7 +7,7 @@ render_mode blend_mix, unshaded, cull_disabled, depth_draw_never, shadows_disabl
 
 void fragment() {
 	FOG = cof_black_fog_value(VERTEX);
-	vec4 t = texture(sprite_tex, UV) * v_color;
+	vec4 t = cof_texg4(texture(sprite_tex, UV)) * v_color;
 	ALBEDO = cof_out(t.rgb);
 	ALPHA = t.a;
 }

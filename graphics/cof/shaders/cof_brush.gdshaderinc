@@ -3,6 +3,7 @@
 // глубину не пишут, цвет считается в экранной гамме, на выходе cof_out().
 // Общий код для cof_brush_mix / _add (односторонние) и _mix2 / _add2 (двусторонние).
 // Ставит graphics/cof/cof_render_mode.gd.
+#include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D albedo_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color = vec4(1.0);
 uniform bool use_vertex_color = false;
@@ -21,7 +22,7 @@ void vertex() {
 }
 
 vec4 cof_brush_color(vec2 uv, vec4 vcol) {
-	vec4 t = texture(albedo_tex, uv) * albedo_color;
+	vec4 t = cof_texg4(texture(albedo_tex, uv)) * albedo_color;
 	if (use_vertex_color) {
 		t.rgb *= vcol.rgb;
 	}
