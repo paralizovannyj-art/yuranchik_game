@@ -9,7 +9,8 @@ extends Node3D
 
 const UNIT := 0.0254
 const SHADER := preload("res://graphics/cof/shaders/cof_map.gdshader")
-const STRIDE := 7  # x y z, u v, lu lv
+const DECAL_SHADER := preload("res://graphics/cof/shaders/cof_map_decal.gdshader")
+const STRIDE := 10  # x y z, u v, lu lv, нормаль
 const MSTRIDE := 8  # x y z, нормаль, u v
 
 ## Папка, куда import_cof_map.py сложил карту.
@@ -119,17 +120,21 @@ func build() -> void:
 			var v := PackedVector3Array()
 			var uv := PackedVector2Array()
 			var uv2 := PackedVector2Array()
+			var nr := PackedVector3Array()
 			v.resize(n)
 			uv.resize(n)
 			uv2.resize(n)
+			nr.resize(n)
 			for i in n:
 				var k := i * STRIDE
 				v[i] = Vector3(data[k], data[k + 1], data[k + 2]) - node.position
 				uv[i] = Vector2(data[k + 3], data[k + 4])
 				uv2[i] = Vector2(data[k + 5], data[k + 6])
+				nr[i] = Vector3(data[k + 7], data[k + 8], data[k + 9])
 			var arr := []
 			arr.resize(Mesh.ARRAY_MAX)
 			arr[Mesh.ARRAY_VERTEX] = v
+			arr[Mesh.ARRAY_NORMAL] = nr
 			arr[Mesh.ARRAY_TEX_UV] = uv
 			arr[Mesh.ARRAY_TEX_UV2] = uv2
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
@@ -143,7 +148,7 @@ func build() -> void:
 				mat = sm
 			else:
 				var m := ShaderMaterial.new()
-				m.shader = SHADER
+				m.shader = DECAL_SHADER if s.get("decal", false) else SHADER
 				m.set_shader_parameter("albedo_tex", albedo)
 				m.set_shader_parameter("light_base", base)
 				m.set_shader_parameter("light_add", add)
@@ -152,6 +157,8 @@ func build() -> void:
 				if s.bumped:
 					m.set_shader_parameter("normal_tex", _tex(map_dir.path_join("bump/%s.png" % s.texture)))
 				m.set_shader_parameter("alpha_test", bool(s.transparent) or rendermode == 4)
+				if s.get("decal", false):
+					m.render_priority = 1  # после стен, как R_DrawDecals
 				mat = m
 			mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
 		node.mesh = mesh
@@ -174,6 +181,7 @@ func build() -> void:
 
 	_build_models()
 	_build_sprites()
+	_build_lights_fog()
 
 
 ## Модели .mdl у энтити (env_model и др.): CofStudioLighting со светом из карты под моделью.
@@ -277,3 +285,64 @@ func _build_sprites() -> void:
 		var o: PackedStringArray = str(e.origin).split(" ")
 		sp.position = to_godot(Vector3(float(o[0]), float(o[1]), float(o[2])))
 		add_child(sp)
+
+
+## ApplyGamma из gl_lightmap.cpp с настройками игрока (config.cfg).
+func apply_gamma(v: float) -> float:
+	var g := float(meta.cfg.get("gl_gamma", 1.0))
+	var c := float(meta.cfg.get("gl_contrast", 1.0))
+	var b := float(meta.cfg.get("gl_brightness", 0.0))
+	return (v if g == 1.0 else pow(v, g)) * c + b
+
+
+## Живой свет (env_dynlight) и туман (env_fog) карты.
+## env_dynlight (effects.cpp CDynamicLight): renderfx 71, renderamt / 8, выключен при флаге 1.
+## Стены он освещает через cof_map.gdshader (как gl_light_dynamic.cpp), модели — как CofLight.
+## env_fog (effects.cpp CEnvFog): включён при старте, только если без имени или с флагом 1.
+func _build_lights_fog() -> void:
+	var pos: Array[Vector4] = []
+	var col: Array[Vector3] = []
+	var n_i := 0
+	for e: Dictionary in entities("env_dynlight"):
+		if int(e.get("spawnflags", "0")) & 1 or not e.has("origin"):
+			continue
+		n_i += 1
+		var amt := int(float(e.get("renderamt", "0")) / 8.0)
+		var rc: PackedStringArray = str(e.get("rendercolor", "0 0 0")).split(" ")
+		var o: PackedStringArray = str(e.origin).split(" ")
+		var p := to_godot(Vector3(float(o[0]), float(o[1]), float(o[2])))
+		var l := OmniLight3D.new()
+		l.set_script(load("res://graphics/cof/cof_light.gd"))
+		l.name = "env_dynlight_%d" % n_i
+		l.set_meta("cof_map_built", true)
+		l.set("renderamt", amt)
+		l.set("rendercolor", Color8(int(rc[0]), int(rc[1]), int(rc[2])))
+		l.position = p
+		add_child(l)
+		if pos.size() < 8:
+			pos.append(Vector4(p.x, p.y, p.z, amt * 8.0 * UNIT))
+			col.append(Vector3(apply_gamma(int(rc[0]) / 128.0), apply_gamma(int(rc[1]) / 128.0),
+					apply_gamma(int(rc[2]) / 128.0)) / 2.0)
+	if not pos.is_empty():
+		for c in get_children():
+			if c is MeshInstance3D and c.has_meta("cof_map_built") and (c as MeshInstance3D).mesh:
+				var mesh: Mesh = (c as MeshInstance3D).mesh
+				for si in mesh.get_surface_count():
+					var m := mesh.surface_get_material(si) as ShaderMaterial
+					if m and m.shader in [SHADER, DECAL_SHADER]:
+						m.set_shader_parameter("dlight_count", pos.size())
+						m.set_shader_parameter("dlight_pos", pos)
+						m.set_shader_parameter("dlight_color", col)
+	for e: Dictionary in entities("env_fog"):
+		var fog := CofFog.new()
+		fog.name = "env_fog_%s" % e.get("targetname", "")
+		fog.set_meta("cof_map_built", true)
+		fog.startdist = int(e.get("startdist", "1"))
+		fog.enddist = int(e.get("enddist", "1"))
+		var rc: PackedStringArray = str(e.get("rendercolor", "0 0 0")).split(" ")
+		fog.rendercolor = Color8(int(rc[0]), int(rc[1]), int(rc[2]))
+		fog.fadein = float(e.get("fadein", "0"))
+		fog.fadeout = float(e.get("fadeout", "0"))
+		fog.holdtime = float(e.get("holdtime", "0"))
+		fog.active = not e.has("targetname") or int(e.get("spawnflags", "0")) & 1
+		add_child(fog)

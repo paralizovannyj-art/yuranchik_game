@@ -7,7 +7,7 @@
 Что получается в locations/cof_reference/<имя>/:
   map.json     — список поверхностей (текстура, режим, рельеф), объекты карты (энтити),
                  настройки игрока (gl_contrast и т. п. из config.cfg);
-  map.bin      — вершины: позиция (метры, оси Godot), UV текстуры, UV карты освещения;
+  map.bin      — вершины: позиция (метры, оси Godot), UV текстуры, UV карты освещения, нормаль;
   textures/    — текстуры карты (встроены в .bsp, палитра 256 цветов; «{» — с дырками);
   bump/        — карты рельефа gfx/bumpmaps/<текстура>.tga (сырые, как их берёт DOT3);
   light_base.png, light_add.png, light_vecs.png — карты освещения, собранные
@@ -287,6 +287,10 @@ def main():
             else:
                 bx = by = None
             pts = []
+            f = bsp.faces[fi]
+            pl = bsp.planes[f[0]]
+            ng = to_godot([-pl[0], -pl[1], -pl[2]] if f[1] else list(pl[0:3]))
+            ng = [x / UNIT for x in ng]
             for k, v in enumerate(vs):
                 g = to_godot(v)
                 u, t = info["ss"][k] / tex["w"], info["ts"][k] / tex["h"]
@@ -295,15 +299,28 @@ def main():
                     lt = (by + (info["ts"][k] - info["mins"][1] * 16) / 16 + 0.5) / H
                 else:
                     lu = lt = -1.0  # без карты освещения
-                pts.append((*g, u, t, lu, lt))
-            # GoldSrc: лицевая сторона — по часовой; Godot — против
+                pts.append((*g, u, t, lu, lt, *ng))
+            # лицевая сторона и в GoldSrc, и в Godot — по часовой, если смотреть спереди: порядок тот же
             for k in range(1, len(pts) - 1):
-                for p in (pts[0], pts[k + 1], pts[k]):
+                for p in (pts[0], pts[k], pts[k + 1]):
                     floats.extend(p)
         surfaces.append({"model": mi, "texture": safe(name), "name": name, "bumped": bumped,
-                         "offset": len(blob), "count": len(floats) // 7,
+                         "offset": len(blob), "count": len(floats) // 10,
                          "transparent": name.startswith("{"),
                          "water": name.startswith("!"), "sky": name.lower() == "sky"})
+        blob += struct.pack(f"<{len(floats)}f", *floats)
+    # декали infodecal — свои поверхности (картинка с дырками, свет карты под ней)
+    extra = []
+    place_decals(bsp, face_info, pos, (ATLAS, H), mod, out, bsp.entities, extra)
+    for fn, name, quad in extra:
+        floats = []
+        for k in range(1, len(quad) - 1):
+            # обход как у граней: по часовой
+            for p in (quad[0], quad[k], quad[k + 1]):
+                floats.extend(p)
+        surfaces.append({"model": 0, "texture": fn, "name": name, "bumped": False, "offset": len(blob),
+                         "count": len(floats) // 10, "transparent": True, "water": False, "sky": False,
+                         "decal": True})
         blob += struct.pack(f"<{len(floats)}f", *floats)
     open(os.path.join(out, "map.bin"), "wb").write(blob)
 
@@ -344,7 +361,7 @@ def main():
             "cfg": {"gl_gamma": gamma, "gl_contrast": contrast, "gl_brightness": bright, "gl_bump": use_bump}}
     with open(os.path.join(out, "map.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta, f, ensure_ascii=False, indent=0)
-    print(f"готово: {out}  поверхностей {len(surfaces)}, вершин {len(blob) // 28}, атлас {ATLAS}x{H}")
+    print(f"готово: {out}  поверхностей {len(surfaces)}, вершин {len(blob) // 40}, атлас {ATLAS}x{H}")
 
 
 # ---------------------------------------------------------------------------
@@ -623,6 +640,153 @@ def _norm(v):
     ln = math.sqrt(sum(x * x for x in v)) or 1.0
     return tuple(x / ln for x in v)
 
+
+
+# ---------------------------------------------------------------------------
+# infodecal: картинка из decals.wad на ближайшей стене (engine_hw R_DecalShoot / R_DrawDecals).
+def read_wad(path):
+    d = open(path, "rb").read()
+    if d[:4] not in (b"WAD3", b"WAD2"):
+        return {}
+    n, ofs = struct.unpack_from("<ii", d, 4)
+    out = {}
+    for i in range(n):
+        filepos, _disk, _size, typ, _comp, _pad, name = struct.unpack_from("<iiibbh16s", d, ofs + i * 32)
+        name = name.split(b"\0")[0].decode("latin-1").lower()
+        if typ != 0x43:
+            continue
+        _nm, w, h, m0, _m1, _m2, m3 = struct.unpack_from("<16sII4i", d, filepos)
+        pix = d[filepos + m0: filepos + m0 + w * h]
+        pal_o = filepos + m3 + (w // 8) * (h // 8) + 2
+        out[name] = (w, h, pix, d[pal_o: pal_o + 768])
+    return out
+
+
+def place_decals(bsp, face_info, pos_atlas, atlas_size, mod, out, ents, groups_extra):
+    wad = None
+    for e in ents:
+        if e.get("classname") != "infodecal" or "origin" not in e:
+            continue
+        if wad is None:
+            wad = read_wad(os.path.join(mod, "decals.wad"))
+        tname = e.get("texture", "").lower()
+        if tname not in wad:
+            print("  нет декали", tname)
+            continue
+        org = [float(v) for v in e["origin"].split()]
+        # ближайшая к точке грань мира (до 8 юнитов), в пределах которой точка
+        best = None
+        for fi in range(bsp.models[0][14], bsp.models[0][14] + bsp.models[0][15]):
+            info = face_info.get(fi)
+            if info is None or fi not in pos_atlas:
+                continue
+            f = bsp.faces[fi]
+            pl = bsp.planes[f[0]]
+            nrm = pl[0:3] if not f[1] else (-pl[0], -pl[1], -pl[2])
+            dist = sum(org[k] * pl[k] for k in range(3)) - pl[3]
+            if f[1]:
+                dist = -dist
+            if abs(dist) > 8:
+                continue
+
+            ti = bsp.texinfo[f[4]]
+            s_ = org[0] * ti[0] + org[1] * ti[1] + org[2] * ti[2] + ti[3]
+            t_ = org[0] * ti[4] + org[1] * ti[5] + org[2] * ti[6] + ti[7]
+            if not (min(info["ss"]) <= s_ <= max(info["ss"]) and min(info["ts"]) <= t_ <= max(info["ts"])):
+                continue
+            if best is None or abs(dist) < best[0]:
+                best = (abs(dist), fi, nrm, dist)
+        if best is None:
+            print("  декаль без стены", tname, org)
+            continue
+        _d, fi0, nrm, dist = best
+        w, h, pix, pal = wad[tname]
+        # decals.wad: цвет — последняя ячейка палитры, прозрачность — номер цвета (0 — пусто).
+        # Исключение движка: палитра с синим (0,0,255) в конце — цветная картинка, 255 — дырка.
+        rgba = bytearray()
+        keyed = tuple(pal[765:768]) == (0, 0, 255)
+        for c in pix:
+            if keyed:
+                rgba += b"\0\0\0\0" if c == 255 else bytes(pal[c * 3: c * 3 + 3]) + b"\xff"
+            else:
+                rgba += bytes(pal[765:768]) + bytes((c,))
+        fn = "decal_" + safe(tname)
+        png = os.path.join(out, "textures", fn + ".png")
+        Image.frombytes("RGBA", (w, h), bytes(rgba)).save(png)
+        write_import(png, True)
+        f0 = bsp.faces[fi0]
+        ti = bsp.texinfo[f0[4]]
+        sx = _norm(ti[0:3])
+        ty = _norm(ti[4:7])
+        c = [org[k] - nrm[k] * dist for k in range(3)]  # точка на стене
+        quad = [[c[k] + sx[k] * du * w / 2 + ty[k] * dv * h / 2 for k in range(3)]
+                for du, dv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        # как R_DecalSurface / R_DecalVertsClip: на каждую грань той же плоскости (и стороны),
+        # которую задевает картинка, — свой кусок, обрезанный по краю грани
+        for fi in range(bsp.models[0][14], bsp.models[0][14] + bsp.models[0][15]):
+            f = bsp.faces[fi]
+            if f[0] != f0[0] or f[1] != f0[1] or fi not in pos_atlas or face_info.get(fi) is None:
+                continue
+            poly = _clip_convex(quad, face_info[fi]["vs"], nrm)
+            if len(poly) < 3:
+                continue
+            info = face_info[fi]
+            fti = bsp.texinfo[f[4]]
+            bx, by = pos_atlas[fi]
+            ng = [x / UNIT for x in to_godot(nrm)]
+            corners = []
+            for p in poly:
+                du = sum((p[k] - c[k]) * sx[k] for k in range(3)) / (w / 2)
+                dv = sum((p[k] - c[k]) * ty[k] for k in range(3)) / (h / 2)
+                s_ = p[0] * fti[0] + p[1] * fti[1] + p[2] * fti[2] + fti[3]
+                t_ = p[0] * fti[4] + p[1] * fti[5] + p[2] * fti[6] + fti[7]
+                lu = (bx + min(max((s_ - info["mins"][0] * 16) / 16, 0), info["smax"] - 1) + 0.5) / atlas_size[0]
+                lt = (by + min(max((t_ - info["mins"][1] * 16) / 16, 0), info["tmax"] - 1) + 0.5) / atlas_size[1]
+                lift = [p[k] + nrm[k] * 0.1 for k in range(3)]  # на 0.1 юнита перед стеной
+                corners.append((*to_godot(lift), (du + 1) / 2, (dv + 1) / 2, lu, lt, *ng))
+            cr = [0.0, 0.0, 0.0]  # обход как у грани GoldSrc: по часовой, если смотреть спереди
+            for k in range(1, len(poly) - 1):
+                a = [poly[k][j] - poly[0][j] for j in range(3)]
+                b = [poly[k + 1][j] - poly[0][j] for j in range(3)]
+                cr = [cr[0] + a[1] * b[2] - a[2] * b[1], cr[1] + a[2] * b[0] - a[0] * b[2],
+                      cr[2] + a[0] * b[1] - a[1] * b[0]]
+            if sum(cr[k] * nrm[k] for k in range(3)) > 0:
+                corners.reverse()
+            groups_extra.append((fn, "{" + tname, corners))
+
+
+def _clip_convex(poly, face, nrm):
+    """Обрезать многоугольник poly по выпуклой грани face (обе в одной плоскости с нормалью nrm)."""
+    n = len(face)
+    # направление обхода грани относительно нормали
+    cr = 0.0
+    for k in range(1, n - 1):
+        a = [face[k][j] - face[0][j] for j in range(3)]
+        b = [face[k + 1][j] - face[0][j] for j in range(3)]
+        cr += sum(x * y for x, y in zip((a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+                                         a[0] * b[1] - a[1] * b[0]), nrm))
+    sgn = 1.0 if cr > 0 else -1.0
+    out = [list(p) for p in poly]
+    for i in range(n):
+        e0, e1 = face[i], face[(i + 1) % n]
+        ed = [e1[j] - e0[j] for j in range(3)]
+        # внутрь грани: nrm × ребро (для обхода против часовой относительно nrm)
+        inw = [sgn * (nrm[1] * ed[2] - nrm[2] * ed[1]), sgn * (nrm[2] * ed[0] - nrm[0] * ed[2]),
+               sgn * (nrm[0] * ed[1] - nrm[1] * ed[0])]
+        side = [sum((p[j] - e0[j]) * inw[j] for j in range(3)) for p in out]
+        res = []
+        for k in range(len(out)):
+            p, q = out[k], out[(k + 1) % len(out)]
+            dp, dq = side[k], side[(k + 1) % len(out)]
+            if dp >= 0:
+                res.append(p)
+            if (dp >= 0) != (dq >= 0):
+                t = dp / (dp - dq)
+                res.append([p[j] + (q[j] - p[j]) * t for j in range(3)])
+        out = res
+        if len(out) < 3:
+            return []
+    return out
 
 
 def write_import(png, mipmaps):
