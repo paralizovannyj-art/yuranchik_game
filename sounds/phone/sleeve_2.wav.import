@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://blpr48i6ybel2"
-path="res://.godot/imported/pocket.wav-d3003956e2e950e48244c1a4b9ce606d.sample"
+uid="uid://jeno3bh554rs"
+path="res://.godot/imported/sleeve_2.wav-a6467538448eb9062f5cc44a0cfab17c.sample"
 
 [deps]
 
-source_file="res://sounds/phone/pocket.wav"
-dest_files=["res://.godot/imported/pocket.wav-d3003956e2e950e48244c1a4b9ce606d.sample"]
+source_file="res://sounds/phone/sleeve_2.wav"
+dest_files=["res://.godot/imported/sleeve_2.wav-a6467538448eb9062f5cc44a0cfab17c.sample"]
 
 [params]
 
