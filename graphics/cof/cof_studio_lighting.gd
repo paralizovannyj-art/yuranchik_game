@@ -58,6 +58,13 @@ const SHADER_ADDTEX := preload("res://graphics/cof/shaders/cof_studio_addtex.gds
 @export var prop_distance_map := false
 ## Экспозиция окружения (как в cof_environment.tres) — постоянный свет считается в экранной гамме.
 @export var exposure := 1.4
+## Свет из карты освещения CoF под моделью (EXT_LightPoint) — ставит CofMap на эталонной карте.
+## Включён — модель освещается этими числами, как в игре, а не лампами Godot.
+@export var map_light := false
+@export var map_ambient := Vector3.ZERO
+@export var map_add := Vector3.ZERO
+## Направление ОТ света в мире (у Godot), длина как в CoF — не нормируется.
+@export var map_dir := Vector3.ZERO
 
 const FULLBRIGHT := 0.5  # cof_fullbrighttextures
 
@@ -117,6 +124,8 @@ func _fixed_light() -> Array:
 		return [Vector3.ONE * 0.1, Vector3.ONE * 0.1]
 	if renderfx > 100 and renderfx <= 200:
 		return [Vector3.ONE * (renderfx - 100) / 100.0, Vector3.ZERO]
+	if map_light:
+		return [map_ambient, map_add]
 	return []
 
 
@@ -142,6 +151,7 @@ func _update_params() -> void:
 		if not fl.is_empty():
 			m.set_shader_parameter("fixed_ambient", fl[0])
 			m.set_shader_parameter("fixed_add", fl[1])
+			m.set_shader_parameter("fixed_dir", map_dir if map_light and renderfx <= 100 else Vector3.DOWN)
 
 
 ## Мокрые руки (gl_studiomodel.cpp:2060): у текстур со словом sleeve или glove свет делится на

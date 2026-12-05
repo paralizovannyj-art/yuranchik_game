@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://graphics/cof/cof_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://graphics/cof/cof_reference_camera.gd" id="2_cam"]
+
+[sub_resource type="Environment" id="Env_ref"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0, 0, 0, 1)
+reflected_light_source = 1
+tonemap_mode = 0
+tonemap_exposure = 1.0
+
+[node name="CofReference_c_apartment1" type="Node3D"]
+
+[node name="CofMap" type="Node3D" parent="."]
+script = ExtResource("1_map")
+map_dir = "res://locations/cof_reference/c_apartment1"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_ref")
+
+[node name="Camera3D" type="Camera3D" parent="." node_paths=PackedStringArray("map")]
+current = true
+script = ExtResource("2_cam")
+map = NodePath("../CofMap")

@@ -19,6 +19,7 @@
 // - additive (32) — меш сложением поверх (отдельный шейдер cof_studio_addtex.gdshader);
 // - masked (64) — вырез по прозрачности (use_alpha_scissor).
 #include "res://graphics/cof/shaders/cof_light_falloff.gdshaderinc"
+#include "res://graphics/cof/shaders/cof_gamma.gdshaderinc"
 #include "res://graphics/cof/shaders/cof_texgamma.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
@@ -35,6 +36,8 @@ uniform float lambert = 2.0;
 uniform bool use_fixed_light = false;
 uniform vec3 fixed_ambient = vec3(0.0);
 uniform vec3 fixed_add = vec3(0.0);
+// направление ОТ света в мире (EXT_LightPoint: вектор из карты освещения, VectorInverse); по умолчанию сверху
+uniform vec3 fixed_dir = vec3(0.0, -1.0, 0.0);
 uniform float exposure = 1.4;
 // Текстура с «fullbright» в имени (cof_fullbrighttextures 0.5): цвет постоянный, лампы не действуют.
 uniform bool no_lights = false;
@@ -97,8 +100,9 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
 	if (use_fixed_light) {
-		// как Lighting(): illum = ambient + add − max(lightcos, 0) · add, свет сверху, потом обрезка по 1
-		vec3 down = (VIEW_MATRIX * vec4(0.0, -1.0, 0.0, 0.0)).xyz;
+		// как Lighting(): illum = ambient + add − max(lightcos, 0) · add, потом обрезка по 1
+		// вектор не нормируется — так в CoF (lightcos = DotProduct(нормаль, g_blightvec))
+		vec3 down = (VIEW_MATRIX * vec4(fixed_dir, 0.0)).xyz;
 		float r = max(lambert, 1.0);
 		float lightcos = (dot(NORMAL, down) + (r - 1.0)) / r;
 		vec3 illum = max(fixed_ambient + fixed_add - max(lightcos, 0.0) * fixed_add, vec3(0.0));
@@ -111,15 +115,15 @@ void fragment() {
 		}
 		// модель в GoldSrc = картинка × illum в экранной гамме; экспозицию окружения убираем
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-		vec3 disp = t.rgb;
-		EMISSION = cof_studio_srgb(cof_studio_lin(disp * illum) / exposure);
+		// приближённый перевод цвета у OpenGL — см. cof_gamma.gdshaderinc
+		EMISSION = cof_compat_screen(t.rgb * illum, exposure);
 #else
 		vec3 disp = cof_studio_srgb(t.rgb);
 		EMISSION = cof_studio_lin(disp * illum) / exposure;
 #endif
 	} else if (darken > 0.0) {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-		EMISSION = -cof_studio_srgb(cof_studio_lin(t.rgb * darken) / exposure);
+		EMISSION = -cof_compat_from_linear(cof_studio_lin(t.rgb * darken) / exposure);
 #else
 		EMISSION = -cof_studio_lin(cof_studio_srgb(t.rgb) * darken) / exposure;
 #endif
