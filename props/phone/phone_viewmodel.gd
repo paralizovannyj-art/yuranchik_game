@@ -39,8 +39,6 @@ const FLASH_OFF_CLICK := (SWITCH_SOUND_OFF - FLASH_OFF_SKIP) / FLASH_OFF_SPEED
 ## F/Tab, нажатые во время анимации, не теряются: выполняются, как только рука освободится
 ## (если нажали не слишком давно; самая длинная цепочка — F из кармана: достать + включить ≈ 1.5 с).
 const QUEUE_KEEP := 1.6
-## Шорох кармана: в начале «достать» и ближе к концу «убрать».
-const POCKET_HOLSTER_AT := 0.6
 ## Режим экрана (Tab): за сколько секунд размывается мир за телефоном.
 const UI_ANIM := 0.28
 
@@ -82,11 +80,21 @@ func _ready() -> void:
 	anim.animation_finished.connect(_on_anim_finished)
 	_build_screen()
 	_setup_materials()
-	for s in ["mobile_switch", "mobile_sms", "punch_swing", "punch_smack", "phone_vibrate", "low_battery_warn", "pocket"]:
+	for s in ["mobile_switch", "mobile_sms", "punch_swing", "punch_smack", "phone_vibrate", "low_battery_warn"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://sounds/phone/%s.wav" % s)
 		add_child(p)
 		_sounds[s] = p
+	# Шорох рукава куртки, когда телефон достаётся и убирается: sleeve_generic1–3 из Cry of Fear
+	# (их же CoF играет при доставании/убирании оружия). Каждый раз случайный из трёх.
+	var sleeve := AudioStreamRandomizer.new()
+	for i in range(1, 4):
+		sleeve.add_stream(-1, load("res://sounds/phone/sleeve_%d.wav" % i))
+	sleeve.random_pitch = 1.05
+	var sp := AudioStreamPlayer.new()
+	sp.stream = sleeve
+	add_child(sp)
+	_sounds["sleeve"] = sp
 
 
 func _now() -> float:
@@ -148,7 +156,7 @@ func _queue(f: Callable) -> void:
 func _draw() -> void:
 	out = true
 	_play("draw_flash" if flash_mode else "draw_sms")
-	_sound("pocket")
+	_sound("sleeve")
 	model.visible = true
 	_screen_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_busy_until = _now() + 0.5
@@ -171,9 +179,7 @@ func _holster(speed := 1.0) -> void:
 	_busy_until = _now() + t
 	_set_light(false)
 	out = false
-	_after(t * POCKET_HOLSTER_AT, func():
-		if not out:
-			_sound("pocket"))
+	_sound("sleeve")
 
 
 ## Режим экран <-> фонарик (CMobile::PrimaryAttack): анимация, щелчок, свет с задержкой.
@@ -349,9 +355,6 @@ func _play(a: String) -> void:
 
 
 func _sound(s: String) -> void:
-	if s == "pocket":  # тихо и каждый раз чуть по-разному, чтобы не надоедал
-		_sounds[s].volume_db = -9.0
-		_sounds[s].pitch_scale = randf_range(0.88, 1.12)
 	_sounds[s].play()
 
 
