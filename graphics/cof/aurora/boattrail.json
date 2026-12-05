@@ -1,4 +1,0 @@
-{
- "source": "aurora/boattrail.aur",
- "text": "\"particles\" \"192\"\n\"maintype\" \"splash\"\n\n{\n  \"name\" \"splash\"\n  \"spraytype\" \"spray\"\n  \"sprayrate\" \"96\"\n  \"sprayforce\" \"60..120\"\n  \"sprayyaw\" \"0..360\"\n  \"spraypitch\" \"1..-1\"\n}\n\n{\n  \"name\" \"spray\"\n  \"gravity\" \"-10..10\"\n  \"sprite\" \"sprites/xspark3.spr\"\n  \"startalpha\" \"0.4..0.6\"\n  \"endalpha\" \"0\"\n  \"lifetime\" \"1..2\"\n  \"startsize\" \"20..50\"\n  \"endsize\" \"60..120\"\n  \"startangle\" \"0\"\n  \"angledelta\" \"16..-16\"\n}\n"
-}

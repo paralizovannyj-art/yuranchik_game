@@ -1,4 +1,0 @@
-{
- "source": "aurora/sparker2.aur",
- "text": "\"particles\" \"70\"\n\"maintype\" \"sparker\"\n\n{\n  \"name\" \"sparker\"\n  \"spraytype\" \"sparks\"\n  \"sprayrate\" \"10\"\n  \"lifetime\" \"6\"\n}\n\n{\n  \"name\" \"sparks\"\n  \"gravity\" \"-70..-10\"\n  \"sprite\" \"sprites/yelflare2.spr\"\n  \"startalpha\" \"0.4\"\n  \"endalpha\" \"0.3..0.1\"\n  \"lifetime\" \"1..2\"\n  \"startsize\" 14\"\n  \"endsize\" \"5\"\n  \"startframe\" \"0..10\"\n  \"framerate\" \"20\"\n  \"startangle\" \"0..360\"\n  \"angledelta\" \"-50..50\"\n}\n"
-}

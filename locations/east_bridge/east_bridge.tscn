@@ -8,10 +8,6 @@
 [ext_resource type="PackedScene" path="res://locations/east_bridge/models/eb_city.gltf" id="eb_city"]
 [ext_resource type="PackedScene" path="res://locations/east_bridge/models/eb_field.gltf" id="eb_field"]
 [ext_resource type="PackedScene" path="res://locations/east_bridge/models/eb_backdrop.gltf" id="eb_backdrop"]
-[ext_resource type="Script" uid="uid://bkthdou1vjct3" path="res://graphics/cof/cof_surfaces.gd" id="cof_surfaces"]
-[ext_resource type="Script" uid="uid://rutciyh86dvv" path="res://graphics/cof/cof_decals.gd" id="cof_decals"]
-[ext_resource type="Environment" path="res://graphics/cof/cof_environment.tres" id="91_cofenv"]
-[ext_resource type="Script" uid="uid://bnkfx5kpdby0d" path="res://graphics/cof/cof_weather.gd" id="95_cofweather"]
 
 [node name="EastBridge" type="Node3D"]
 
@@ -31,15 +27,3 @@
 
 [node name="Backdrop" parent="." instance=ExtResource("eb_backdrop")]
 
-[node name="CofSurfaces" type="Node" parent="."]
-script = ExtResource("cof_surfaces")
-
-[node name="CofDecals" type="Node3D" parent="."]
-script = ExtResource("cof_decals")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = ExtResource("91_cofenv")
-
-[node name="Weather" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, 0)
-script = ExtResource("95_cofweather")
