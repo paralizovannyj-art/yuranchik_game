@@ -37,13 +37,13 @@ const CLIP_SPEED := {
 @export_group("Положение тела")
 ## Насколько шея тела стоит позади камеры, м. Тело ставится по шее: наклонился корпус
 ## в клипе бега или в приседе — тело само отъезжает, и камера всегда перед грудью
-@export var neck_back := 0.15
-## Как быстро тело подстраивается под шею, 1/с (меньше — плавнее, но дольше догоняет;
-## больше — точнее, но ноги чуть ездят от покачивания корпуса в шаге)
-@export var neck_follow := 4.0
+@export var neck_back := 0.17
+## Как быстро тело возвращается вперёд, когда шея отошла назад, 1/с (меньше — ноги
+## спокойнее; вперёд шея отталкивает тело сразу)
+@export var neck_follow := 1.5
 ## Сколько ещё отъезжает назад, когда смотришь прямо вниз, м (нарастает к самому низу,
 ## чтобы при взгляде под ноги камера не заглядывала в ворот)
-@export var look_down_back := 0.1
+@export var look_down_back := 0.14
 ## С какого угла наклона вниз начинает сгибаться корпус и отъезжать тело, градусы
 @export var look_down_from := 20.0
 ## Сколько ещё отъезжает назад, пока приседаешь или встаёшь, м: камера опускается
@@ -200,7 +200,12 @@ func _place(delta: float) -> void:
 	if _neck >= 0:
 		var neck_world: Vector3 = _skel.global_transform * _pose.get("neck_pos") # уже с наклоном
 		var neck_now := (neck_world - global_position).dot(fwd) # от ног, без сдвига
-		_neck_fwd = neck_now if delta == 0.0 else lerpf(_neck_fwd, neck_now, 1.0 - exp(-neck_follow * delta))
+		# шея ушла вперёд (качок корпуса в беге, наклон) — тело отъезжает сразу, чтобы ворот
+		# не мелькнул в кадре; назад возвращается плавно, чтобы ноги не дёргались каждый шаг
+		if delta == 0.0 or neck_now > _neck_fwd:
+			_neck_fwd = neck_now
+		else:
+			_neck_fwd = lerpf(_neck_fwd, neck_now, 1.0 - exp(-neck_follow * delta))
 	# насколько опустились глаза: 0 — стоя, 1 — присел (по высоте головы игрока)
 	var duck := clampf((CoFPlayer.STAND_EYE - _head.position.y) / (CoFPlayer.STAND_EYE - CoFPlayer.DUCK_EYE), 0.0, 1.0)
 	var crouching: bool = _player.ducking or bool(_player.get("_in_duck"))
@@ -210,7 +215,7 @@ func _place(delta: float) -> void:
 	var transition := (1.0 - duck) if crouching else duck
 	var extra := look_down_back * t * t + crouch_back * transition
 	var target := _neck_fwd + neck_back
-	_back = target + extra if delta == 0.0 else lerpf(_back, target + extra, 1.0 - exp(-12.0 * delta))
+	_back = target + extra if delta == 0.0 or target + extra > _back else lerpf(_back, target + extra, 1.0 - exp(-12.0 * delta))
 	# модель смотрит в +Z, игрок — в -Z: разворот на 180°
 	global_transform = Transform3D(Basis(Vector3.UP, _legs_yaw + PI), origin - fwd * _back)
 	_view.position = Vector3.ZERO
