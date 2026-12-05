@@ -76,7 +76,7 @@ const U := 0.0254 # метров в одной единице Half-Life
 # --- шаги (cof_walksteptime / runsteptime / sprintsteptime, мс) ---
 @export_group("Шаги")
 @export var exhausted_step_ms := 610 # шаг без сил медленный — как клип ходьбы на 1.2 м/с
-@export var walk_step_ms := 375
+@export var walk_step_ms := 430 # в CoF 375; шаг у нас медленнее — звук реже (решение автора 2026-12-05)
 @export var sprint_step_ms := 300
 @export var default_surface := "concrete"
 
