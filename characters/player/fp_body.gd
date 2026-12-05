@@ -4,8 +4,10 @@ class_name FPBody
 ##
 ## View — то, что видно глазами: модель yurchik_fp_body.gltf (Blender,
 ## blender/build_yurchik_fp_body.py) — торс и ноги без рук, головы и шеи, срезы закрыты.
-## Стоит чуть позади коллизии, а когда смотришь вниз, идёшь или приседаешь — отъезжает
-## ещё назад, чтобы камера не оказалась внутри груди.
+## Ставится по шее: шея всегда чуть позади камеры, поэтому камера перед грудью и в бегу,
+## и в приседе. Смотришь вниз — корпус сгибается в пояснице (fp_body_pose.gd).
+## Стоишь и вертишь мышью — ноги стоят, корпус доворачивается; больше turn_start —
+## ноги переступают и догоняют взгляд.
 ## Тени от игрока нет (решение автора 2026-12-05: в тени полной модели видно руки).
 ## Если включить cast_body_shadow, появится вторая копия — полная модель «только тень»
 ## ровно на месте коллизии, с теми же клипами.
@@ -19,6 +21,7 @@ class_name FPBody
 
 const FULL_MODEL := preload("res://characters/yurchik/yurchik.gltf")
 const FP_MODEL := preload("res://characters/yurchik/yurchik_fp_body.gltf")
+const POSE := preload("res://characters/player/fp_body_pose.gd")
 
 const DIRS := ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
 ## На какую скорость (м/с) рассчитан каждый клип: скорость опорной ступни (Blender)
@@ -32,20 +35,30 @@ const CLIP_SPEED := {
 }
 
 @export_group("Положение тела")
-## Насколько видимое тело стоит позади камеры, м (камера — перед грудью, а не в ней)
-@export var back_offset := 0.16
-## Сколько ещё отъезжает назад, когда смотришь прямо вниз, м
-@export var look_down_back := 0.16
-## С какого угла наклона вниз начинает отъезжать, градусы
+## Насколько шея тела стоит позади камеры, м. Тело ставится по шее: наклонился корпус
+## в клипе бега или в приседе — тело само отъезжает, и камера всегда перед грудью
+@export var neck_back := 0.15
+## Как быстро тело подстраивается под шею, 1/с (меньше — плавнее, но дольше догоняет;
+## больше — точнее, но ноги чуть ездят от покачивания корпуса в шаге)
+@export var neck_follow := 4.0
+## Сколько ещё отъезжает назад, когда смотришь прямо вниз, м (нарастает к самому низу,
+## чтобы при взгляде под ноги камера не заглядывала в ворот)
+@export var look_down_back := 0.1
+## С какого угла наклона вниз начинает сгибаться корпус и отъезжать тело, градусы
 @export var look_down_from := 20.0
-## Сколько ещё отъезжает назад, пока приседаешь и сидишь, м: корпус в приседе
-## наклоняется вперёд, а камера опускается медленнее клипа — без этого она проходит сквозь куртку
-@export var crouch_back := 0.25
-## Сколько ещё отъезжает назад на полном бегу, м (на шаге — пропорционально скорости):
-## в клипах ходьбы и бега корпус наклоняется вперёд и подпрыгивает, без этого в кадр лезет ворот
-@export var move_back := 0.14
-## Скорость, на которой отъезд move_back полный, м/с (спринт ≈ 4.95)
-@export var move_back_speed := 4.95
+## Сколько ещё отъезжает назад, пока приседаешь или встаёшь, м: камера опускается
+## медленнее клипа — без этого она проходит сквозь куртку
+@export var crouch_back := 0.2
+
+@export_group("Наклон и поворот корпуса")
+## Наклон корпуса вперёд, когда смотришь прямо вниз, градусы (в пояснице, по позвонкам)
+@export var max_bend := 30.0
+## Стоишь и поворачиваешься — ноги стоят, пока корпус не повернётся больше чем на столько, градусы
+@export var turn_start := 50.0
+## Скорость, с которой ноги догоняют взгляд при переступании, градусы/с
+@export var turn_speed := 260.0
+## На ходу ноги поворачиваются за взглядом с такой быстротой, 1/с
+@export var move_turn_follow := 10.0
 
 @export_group("Тень")
 ## Тень от игрока (полная модель с руками и головой). Выключено: в тени видно руки,
@@ -72,6 +85,12 @@ var _anims: Array[AnimationPlayer] = []
 var _clip := ""
 var _running := false
 var _back := 0.0
+var _neck_fwd := 0.0 # где шея относительно ног вдоль взгляда, м (сглажено)
+var _legs_yaw := 0.0 # куда смотрят ноги (рысканье), радианы
+var _turning := false # ноги переступают, догоняя взгляд
+var _pose: SkeletonModifier3D # fp_body_pose.gd
+var _neck := -1
+var _skel: Skeleton3D
 
 
 func _ready() -> void:
@@ -103,6 +122,12 @@ func _ready() -> void:
 	body.skeleton = body.get_path_to(skel)
 	_ps2_materials(body)
 	fp.free()
+	_pose = POSE.new()
+	_pose.name = "Pose"
+	skel.add_child(_pose)
+	_skel = skel
+	_neck = skel.find_bone("ValveBiped.Bip01_Neck1")
+	_legs_yaw = _player.global_rotation.y
 
 	for root: Node in ([_view, _shadow] if _shadow else [_view]):
 		var ap := root.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
@@ -136,26 +161,59 @@ func _process(delta: float) -> void:
 	_animate()
 
 
-## Тело — там же, где коллизия (между тиками физики, как камера), поворот — за игроком
+## Тело — там же, где коллизия (между тиками физики, как камера).
+## Ноги смотрят в _legs_yaw (стоя — догоняют взгляд рывками, на ходу — сразу),
+## корпус доворачивается до взгляда и сгибается вперёд, когда смотришь вниз.
+## Вдоль взгляда тело сдвинуто так, чтобы шея была на neck_back позади камеры.
 func _place(delta: float) -> void:
 	var f := Engine.get_physics_interpolation_fraction()
 	var prev: Vector3 = _player.get("_prev_origin")
 	var cur: Vector3 = _player.get("_cur_origin")
 	var origin := prev.lerp(cur, f)
-	# модель смотрит в +Z, игрок — в -Z: разворот на 180°
-	global_transform = Transform3D(Basis(Vector3.UP, _player.global_rotation.y + PI), origin)
-	# смотришь вниз — видимое тело отъезжает назад, чтобы не лезть в кадр
+	var yaw := _player.global_rotation.y
+	var hs := Vector2(_player.velocity.x, _player.velocity.z).length()
+
+	# --- ноги и поворот корпуса ---
+	var diff := wrapf(yaw - _legs_yaw, -PI, PI)
+	if hs >= idle_below or delta == 0.0:
+		_turning = false
+		_legs_yaw = yaw - diff * (exp(-move_turn_follow * delta) if delta > 0.0 else 0.0)
+	else:
+		if absf(diff) > deg_to_rad(turn_start):
+			_turning = true
+		if _turning:
+			var step := deg_to_rad(turn_speed) * delta
+			if absf(diff) <= step:
+				_legs_yaw = yaw
+				_turning = false
+			else:
+				_legs_yaw += signf(diff) * step
+	_legs_yaw = wrapf(_legs_yaw, -PI, PI)
+	_pose.twist = wrapf(yaw - _legs_yaw, -PI, PI)
+
+	# --- наклон вниз ---
 	var down := -rad_to_deg(_head.rotation.x)
 	var t := clampf((down - look_down_from) / (89.0 - look_down_from), 0.0, 1.0)
+
+	# --- сдвиг назад по шее ---
+	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw)) # куда смотрит камера
+	if _neck >= 0:
+		var neck_world: Vector3 = _skel.global_transform * _pose.get("neck_pos") # уже с наклоном
+		var neck_now := (neck_world - global_position).dot(fwd) # от ног, без сдвига
+		_neck_fwd = neck_now if delta == 0.0 else lerpf(_neck_fwd, neck_now, 1.0 - exp(-neck_follow * delta))
 	# насколько опустились глаза: 0 — стоя, 1 — присел (по высоте головы игрока)
 	var duck := clampf((CoFPlayer.STAND_EYE - _head.position.y) / (CoFPlayer.STAND_EYE - CoFPlayer.DUCK_EYE), 0.0, 1.0)
 	var crouching: bool = _player.ducking or bool(_player.get("_in_duck"))
-	var hs := Vector2(_player.velocity.x, _player.velocity.z).length()
-	var target := back_offset + look_down_back * t + crouch_back * maxf(duck, 1.0 if crouching else 0.0)
-	target += move_back * clampf(hs / move_back_speed, 0.0, 1.0)
-	_back = target if delta == 0.0 else lerpf(_back, target, 1.0 - exp(-12.0 * delta))
-	# у модели «назад» — это -Z (она развёрнута)
-	_view.position = Vector3(0.0, 0.0, -_back)
+	# сидя корпус в клипе и так наклонён вперёд — дополнительно не сгибаем
+	_pose.bend = deg_to_rad(max_bend) * t * (1.0 - duck)
+	# отъезд только пока приседаешь/встаёшь: камера движется медленнее клипа
+	var transition := (1.0 - duck) if crouching else duck
+	var extra := look_down_back * t * t + crouch_back * transition
+	var target := _neck_fwd + neck_back
+	_back = target + extra if delta == 0.0 else lerpf(_back, target + extra, 1.0 - exp(-12.0 * delta))
+	# модель смотрит в +Z, игрок — в -Z: разворот на 180°
+	global_transform = Transform3D(Basis(Vector3.UP, _legs_yaw + PI), origin - fwd * _back)
+	_view.position = Vector3.ZERO
 
 
 func _animate() -> void:
@@ -167,7 +225,12 @@ func _animate() -> void:
 		_play("jump", 1.0)
 		return
 	if hs < idle_below:
-		_play(crouch_idle_clip if crouch else idle_clip, 1.0)
+		if _turning:
+			# переступаем на месте, догоняя взгляд: влево — шаги влево
+			var left := wrapf(_player.global_rotation.y - _legs_yaw, -PI, PI) > 0.0
+			_play(("cwalk_" if crouch else "walk_") + ("w" if left else "e"), 0.9)
+		else:
+			_play(crouch_idle_clip if crouch else idle_clip, 1.0)
 		return
 
 	# направление относительно взгляда: n — вперёд, e — вправо
