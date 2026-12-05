@@ -404,6 +404,8 @@ func _build_screen() -> void:
 ## Матовые материалы по ps2-style; экран светится сам (unshaded) и показывает интерфейс.
 func _setup_materials() -> void:
 	for mi: MeshInstance3D in skel.find_children("*", "MeshInstance3D", false, false):
+		# рука с телефоном тени не отбрасывает (решение автора 2026-12-05: тень руки на полу лишняя)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi.name == "Screen":
 			var sm := StandardMaterial3D.new()
 			sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
