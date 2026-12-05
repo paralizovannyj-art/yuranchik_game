@@ -64,6 +64,7 @@ const FULLBRIGHT := 0.5  # cof_fullbrighttextures
 var _cache: Dictionary = {}
 var _mats: Array[ShaderMaterial] = []
 var _fullbright: Array[ShaderMaterial] = []
+var _wet: Array[ShaderMaterial] = []  # перчатки и рукава — мокнут (gl_studiomodel.cpp:2060)
 static var _flicker_flag := false  # bFlicker_guess — общий на все модели, как static в CoF
 
 
@@ -75,7 +76,7 @@ func _ready() -> void:
 	var corona := false
 	for m in _fullbright:
 		corona = corona or bool(m.get_meta("fullbright"))
-	set_process(_is_pulse() or (renderfx == 137 and sky_stars) or corona or _hide_distance() > 0.0)
+	set_process(_is_pulse() or (renderfx == 137 and sky_stars) or corona or _hide_distance() > 0.0 			or not _wet.is_empty())
 
 
 ## Дальше скольких юнитов модель не рисуется (renderfx 92–94), 0 — всегда рисуется.
@@ -143,8 +144,25 @@ func _update_params() -> void:
 			m.set_shader_parameter("fixed_add", fl[1])
 
 
+## Мокрые руки (gl_studiomodel.cpp:2060): у текстур со словом sleeve или glove свет делится на
+## (1 − доля) + 2 — от 3 до 2 — в течение 10 с после того, как руки были в воде; потом как обычно.
+func _wet_div() -> float:
+	var fx := get_tree().get_first_node_in_group("cof_water_fx")
+	if fx == null:
+		return 1.0
+	var from := float(fx.get("_drip_from"))
+	var t := Time.get_ticks_msec() / 1000.0
+	if from < 0.0 or t > from + CofWaterFx.DRIP_TIME:
+		return 1.0
+	return (1.0 - (t - from) / CofWaterFx.DRIP_TIME) + 2.0
+
+
 func _process(_delta: float) -> void:
 	_hide_far()
+	if not _wet.is_empty():
+		var div := _wet_div()
+		for m in _wet:
+			m.set_shader_parameter("light_div", div)
 	for m in _fullbright:
 		if bool(m.get_meta("fullbright")):
 			m.set_shader_parameter("fixed_ambient", Vector3.ONE * (FULLBRIGHT + randf_range(-0.1, 0.1)))
@@ -224,6 +242,8 @@ func _convert(src: Material) -> Material:
 	m.set_shader_parameter("uv_scale", Vector2(b.uv1_scale.x, b.uv1_scale.y))
 	m.set_shader_parameter("uv_offset", Vector2(b.uv1_offset.x, b.uv1_offset.y))
 	m.set_shader_parameter("lambert", lambert)
+	if "sleeve" in tags or "glove" in tags:
+		_wet.append(m)
 	m.render_priority = b.render_priority
 	# gl_studiomodel.cpp: текстура с «fullbright» в имени светится сама — cof_fullbrighttextures 0.5,
 	# у «corona_» ещё мерцает ±0.1 (это делает _process)

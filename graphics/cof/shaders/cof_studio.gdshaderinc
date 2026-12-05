@@ -18,6 +18,7 @@
 //   фонарик и вспышки не действуют;
 // - additive (32) — меш сложением поверх (отдельный шейдер cof_studio_addtex.gdshader);
 // - masked (64) — вырез по прозрачности (use_alpha_scissor).
+#include "res://graphics/cof/shaders/cof_light_falloff.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform bool use_vertex_color = false;
@@ -43,6 +44,9 @@ uniform float darken = 0.0;
 uniform float render_alpha : hint_range(0.0, 1.0) = 1.0;
 uniform bool chrome = false;
 uniform bool flatshade = false;
+// Мокрые перчатки и рукава рук (gl_studiomodel.cpp:2060): свет делится на 3 → 2 за 10 с после воды.
+// Ставит cof_studio_lighting.gd.
+uniform float light_div = 1.0;
 
 vec3 cof_studio_lin(vec3 c) {
 	c = max(c, vec3(0.0));
@@ -69,6 +73,7 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV * uv_scale + uv_offset) * albedo_color;
+	t.rgb /= max(light_div, 1.0);
 	if (use_vertex_color) {
 		t.rgb *= COLOR.rgb;
 	}
@@ -133,7 +138,10 @@ void light() {
 	} else {
 		d = max(ndl, 0.0);
 	}
+	// Свет на моделях — половина света стены в том же месте: свет карты для моделей
+	// ApplyGamma(…)/2 (EXT_LightPoint, gl_studiomodel.cpp:2305–2327), динамический ApplyGamma(цвет)/2
+	// (gl_studiomodel.cpp:1408), а стены умножаются на свет «×2» (gl_rsurf.cpp, ENVSTATE_MUL_X2).
 	if (!no_lights) {
-		DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI;
+		DIFFUSE_LIGHT += 0.5 * d * cof_falloff(ATTENUATION) * LIGHT_COLOR / PI;
 	}
 }

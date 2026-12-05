@@ -5,11 +5,14 @@
 //   INSTANCE_CUSTOM        — (ширина ± (знак = зеркально), высота, угол для режима «fixed», —) в метрах.
 // Режимы: 0 — параллельно экрану, 1 — лицом к игроку, 2 — постоянный случайный поворот.
 // Альфа-тест как kRenderTransAlpha; у края квадрата (последние 30 % радиуса) пучок тает.
-// В игре цвет пучка = свет карты в этой точке (R_LightPoint). Здесь трава освещается
-// лампами и фонариком Godot — так же, как всё остальное.
+// В игре цвет пучка = свет карты в точке под ним (R_LightPoint, quake_bsp.cpp; считается один раз
+// при установке, grass.cpp:234): без направления, а фонарик и вспышки на траву не действуют.
+// Здесь: только лампы (у них «Блик» > 0), свет — как на полу под пучком (косинус к верху),
+// спад к краю радиуса — как в CoF.
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha, skip_vertex_transform, specular_disabled;
 
+#include "res://graphics/cof/shaders/cof_light_falloff.gdshaderinc"
 uniform sampler2D sprite_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform int mode = 1;
 // радиус квадрата вокруг игрока, м
@@ -48,4 +51,11 @@ void fragment() {
 	ALPHA = t.a * v_fade;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+}
+
+void light() {
+	if (SPECULAR_AMOUNT > 0.0) {
+		vec3 up = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+		DIFFUSE_LIGHT += max(dot(up, LIGHT), 0.0) * cof_falloff(ATTENUATION) * LIGHT_COLOR / PI;
+	}
 }

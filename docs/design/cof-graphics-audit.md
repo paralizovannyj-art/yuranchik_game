@@ -52,6 +52,15 @@
 | Прожекторы spotlight1–8.tga | `gfx/` | `CofLight` (SpotLight3D) | ✅ |
 | Карта рельефа и блеска, gl_bump и gl_specular | `TextureManager`, `gfx/bumpmaps` | `CofSurfaces`, `make_bumpmaps.py` | ✅ (карты строятся из текстур, по решению автора от 2026-11-30) |
 | Текстуры деталей, gl_detailtex | `gl_texloader.cpp:385` | не нужно | ✅ (в игре нет ни одного `*_detail.txt`, эффект ничего не рисует) |
+| Спад света к краю радиуса 1 − (d/R)² (лампы, фонарик, огни) | `gl_studiomodel.cpp:1395`, `gl_light_dynamic.cpp:1054, 1085` | `cof_light_falloff.gdshaderinc` во всех шейдерах CoF | ✅ исправлено 2026-12-05: раньше был спад Godot (1 − (d/R)⁴)², свет дольше яркий и резко обрывался |
+| Конус прожектора и фонарика задаёт только картинка, без затухания к краю | `gl_light_dynamic.cpp` (проекция текстуры) | `spot_angle_attenuation 64` в «Обычной» | ✅ исправлено: раньше край мягко гас по Godot. В «Слабом ПК» картинки нет — мягкий край 2 оставлен ⚠️ |
+| Модели получают половину света стены (свет карты и динамический — ApplyGamma(…)/2, стены — «×2») | `gl_studiomodel.cpp:1408, 2305–2327`, `gl_rsurf.cpp` (ENVSTATE_MUL_X2) | `cof_studio.gdshaderinc` (×0.5) | ✅ исправлено: модели раньше были вдвое светлее |
+| Блик стен прибавляется после «×2» — половина света | `gl_rsurf.cpp` (RenderSpecular, specular_fp_high) | `cof_surface.gdshaderinc` (×0.5) | ✅ исправлено |
+| Трава: свет карты в точке под пучком, без фонарика и вспышек | `grass.cpp:234`, `quake_bsp.cpp` (R_LightPoint) | `cof_grass.gdshader` (только лампы, свет как на полу) | ✅ исправлено: раньше фонарик светил на траву и пучки темнели с изнанки |
+| Мокрые перчатки и рукава: свет / (3 → 2) 10 с после воды | `gl_studiomodel.cpp:2060` | `CofStudioLighting` (`light_div`) | ✅ новое (сработает, когда у рук будут текстуры со словом sleeve/glove) |
+| Рельеф стен: доля «основного» и «добавочного» света карты | компилятор карт CoF (нет в DeCoF) | рельеф на свет ламп Godot | ⚠️ приближение: как карта делит свет, в исходниках нет |
+| Свет моделей: на кость (одна точка на кость), сверху нормировка по максимуму | `gl_studiomodel.cpp:1380–1420` | на каждый пиксель, без нормировки | ⚠️ приближение: в Godot свет считается в пикселе |
+| Расстояние у прожектора — вдоль луча, а не по прямой | `gl_light_dynamic.cpp` | по прямой (Godot) | ⚠️ разница видна только у края конуса |
 
 ## Туман, небо, дальность
 
@@ -98,7 +107,8 @@
 
 | Настройка | Значение в CoF | У нас | Статус |
 |---|---|---|---|
-| brightness / gamma / texgamma / lightgamma | код движка | `cof_gamma.gdshaderinc`, `cof_environment.tres` | ✅ |
+| brightness / gamma / lightgamma | код движка | `cof_gamma.gdshaderinc`, `cof_environment.tres` | ✅ |
+| texgamma: движок осветляет все картинки pow(c, texgamma / gamma) = pow(c, 0.8) | `engine_hw/VIEW.C` (BuildGammaTable), `GL_DRAW.C:1449, 1651, 1907`, `GL_WARP.C:709` | не сделано | ❓ вопрос автору: это осветлит все текстуры игры (тёмные места заметнее) |
 | brightvalue 0.5, skybrightvalue 0.1, gl_contrast 1 (по коду) | `config.cfg` у игрока: 1 / 0.35 / 1.4 | берём значения из кода | ⚠️ `config.cfg` хранит настройки последнего игрока; взяты значения по умолчанию из кода |
 | cl_waterspeed_x 32 / y 20 | `config.cfg`: y 50 | в инспекторе `cof_water.tres` 32 / 20 | ⚠️ то же: значения из кода, можно поменять в инспекторе |
 | r_dynamiclight 0, gl_texturemode linear_mipmap_linear, gl_max_size 1024 | `autoexec.cfg` | фильтрация Linear + mipmaps, текстуры ≤ 512 (правило PS2) | ✅ |

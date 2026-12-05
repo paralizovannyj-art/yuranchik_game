@@ -7,7 +7,11 @@ extends Light3D
 ##   радиус  = renderamt * 8 юнитов
 ##   цвет    = rendercolor / 128  (значит 128,128,128 = обычная белая, 255 = в 2 раза ярче)
 ##   конус   = scale (градусы, только у прожектора)
-## Свет в игре гаснет к краю радиуса по 1 - (d/R)^2 — в Godot это attenuation 0.
+## Свет в игре гаснет к краю радиуса по 1 - (d/R)^2 (gl_studiomodel.cpp:1395, gl_light_dynamic.cpp).
+## У Godot такого спада нет; ставим attenuation 0 (это (1 - (d/R)^4)^2), а шейдеры CoF
+## (cof_light_falloff.gdshaderinc) пересчитывают его в спад игры.
+## Конус прожектора в игре задаёт только картинка, края без затухания — spot_angle_attenuation 64
+## (почти ступенька у края конуса); в OpenGL, где картинки нет, оставлен мягкий край 2.
 ## Другие виды света CoF (renderfx энтити, gl_renderer.cpp, RendererFilterEntities) — свойство renderfx.
 ## Мерцающие пересчитываются каждый кадр, как в игре (свет там живёт 0.01 с и создаётся заново):
 ##   71  — лампа маппера (выше);
@@ -93,6 +97,7 @@ func _apply() -> void:
 			set("spot_angle_attenuation", 2.0)
 		else:
 			light_projector = tex
+			set("spot_angle_attenuation", 64.0)
 			# в Godot 4.7 рисунок пятна (projector) виден только при включённых тенях
 			shadow_enabled = true
 
