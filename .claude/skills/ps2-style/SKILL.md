@@ -145,6 +145,8 @@ Godot 4.7.2, два режима графики (Forward+ и Compatibility/«С�
 - Погода и частицы (снег), мягкое размытое небо.
 - В Compatibility (OpenGL) есть особенности: тени пересвечены, sRGB в своих шейдерах — проверять оба режима графики.
 
+- **Графика Cry of Fear — из самой игры и её кода** (решение автора 2026-12-01): картинки декалей, спрайты, модели и звуки эффектов берутся из файлов CoF (`graphics/cof/extract_cof.py`), поведение — по коду движка и DeCoF, без своих замен. Готовые узлы в `graphics/cof/`: `CofSprite` (env_sprite), `CofFogField` (дымка у земли), `CofDripper` (капли), `CofFog` (туман-событие), `CofScreen` (затемнение экрана, тряска, чёрные полосы, приближение, прицел телескопа), `CofLight`, `CofDecals`, `CofStudioLighting` (ещё скрытие вдали и затемнение), `CofRenderMode` (прозрачность и свечение моделей), `CofAnimatedTexture`, `CofScrollTexture`, `CofSky3D` (3D-небо), `CofUnderwater` (вид под водой), разовые эффекты `CofSpark`, `CofBlood`, `CofExplosion`, `CofShooter`, `CofBeam` (через `CofEngineFx`), `CofBreakable` (разбиваемое с обломками), `CofNightVision` (ночное видение). У `CofStudioLighting` есть прозрачность моделей (rendermode/renderamt), оболочка renderfx 19 и флаги текстур словом в имени материала: chrome, additive, flatshade. Всё прозрачное в тумане `CofFog` тонет в чёрном (BlackFog, `cof_black_fog.gdshaderinc`).
+
 ## 6. Пост-обработка
 
 - **Можно:** DoF, простой bloom, motion blur, film grain / лёгкий VHS.

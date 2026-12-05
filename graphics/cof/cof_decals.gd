@@ -4,7 +4,7 @@ extends Node3D
 ## Один такой узел на сцену (обычно в корне локации). Вызывать:
 ##   CofDecals.find(self).paste_ray(откуда, куда, "shot")      — след от выстрела;
 ##   CofDecals.find(self).bleed(точка_попадания, направление, урон) — кровь на стене за раненым;
-##   CofDecals.find(self).paste(точка, нормаль, "bloodofdead", true) — постоянная декаль.
+##   CofDecals.find(self).paste(точка, нормаль, "bloodofdead1", true) — постоянная декаль.
 ## Как в CoF:
 ## - картинка из группы выбирается случайно; размер — из таблицы групп (decals/decals.json);
 ## - декаль ложится на все грани стен рядом (наклон не больше ~45° от стены, ближе радиуса декали)
@@ -12,7 +12,9 @@ extends Node3D
 ## - новая декаль того же размера рядом со старой (ближе overlay × размер) встаёт на её место;
 ## - обычных декалей не больше 1024 (старые исчезают), постоянных — не больше 256;
 ## - только на стенах и предметах мира — не на персонажах (у них CofStudioLighting) и не на воде.
-## Картинки — свои (graphics/cof/make_decals.py), не из игры.
+## Картинки и группы — из игры (gfx/decals/*.tga и decalinfo.txt, достаёт extract_cof.py):
+## shot, redblood, yellowblood, hands, bloodofdead1..7, bloodhands, bloodstains, bloodbigsplat1/2,
+## leaves1..3, klotter1..9 (граффити), klister1/2 (наклейки), suicide1, trail1..3, glassbreak1..3.
 
 const UNIT := 0.0254
 const MAX_CUSTOMDECALS := 1024
