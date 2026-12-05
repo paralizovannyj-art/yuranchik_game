@@ -134,10 +134,10 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_group("Здоровье")
 @export var max_health := 100.0
 
-# Рост: стоя хитбокс 72 u, глаза на 64 u; присев 36 u, глаза на 30 u.
+# Рост: стоя хитбокс 72 u, глаза на 62.5 u (чуть ниже Half-Life, под тело от первого лица); присев 36 u, глаза на 30 u.
 const STAND_HEIGHT := 72.0 * U
 const DUCK_HEIGHT := 36.0 * U
-const STAND_EYE := 64.0 * U
+const STAND_EYE := 62.5 * U
 const DUCK_EYE := 30.0 * U
 const TIME_TO_DUCK := 0.4
 
