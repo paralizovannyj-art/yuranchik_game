@@ -19,12 +19,19 @@
 [ext_resource type="Texture2D" uid="uid://d3r238rplw34j" path="res://props/kamaz/kamaz_container_in.png" id="17_luxfq"]
 [ext_resource type="Script" uid="uid://bnpg3mn8ox65b" path="res://locations/test_map/test_player.gd" id="18_2d1oc"]
 [ext_resource type="PackedScene" path="res://props/phone/phone_viewmodel.tscn" id="19_phone"]
-[ext_resource type="PackedScene" path="res://graphics/cof/cof_post.tscn" id="90_cofpost"]
-[ext_resource type="Environment" path="res://graphics/cof/cof_environment.tres" id="91_cofenv"]
-[ext_resource type="Script" uid="uid://d0hxqp4olg8sm" path="res://graphics/cof/cof_light.gd" id="92_coflight"]
-[ext_resource type="Script" uid="uid://cxbwia2ni7ik2" path="res://graphics/cof/cof_studio_lighting.gd" id="94_cofstudio"]
-[ext_resource type="Script" uid="uid://bkthdou1vjct3" path="res://graphics/cof/cof_surfaces.gd" id="cof_surfaces"]
-[ext_resource type="Script" uid="uid://rutciyh86dvv" path="res://graphics/cof/cof_decals.gd" id="cof_decals"]
+
+[sub_resource type="Environment" id="Environment_yv76w"]
+background_mode = 1
+background_color = Color(0.05, 0.06, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.65, 0.7, 1)
+ambient_light_energy = 0.45
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.05, 0.06, 0.07, 1)
+fog_density = 1.0
+fog_depth_begin = 15.0
+fog_depth_end = 70.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yqyyv"]
 specular_mode = 2
@@ -27817,7 +27824,7 @@ size = Vector3(2.8, 0.04, 2.8)
 [node name="Environment" type="Node3D" parent="." unique_id=449340951]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=711401237]
-environment = ExtResource("91_cofenv")
+environment = SubResource("Environment_yv76w")
 
 [node name="Moon" type="DirectionalLight3D" parent="Environment" unique_id=2055740185]
 transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
@@ -28788,9 +28795,6 @@ mesh = SubResource("BoxMesh_seukt")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.6, 24)
 light_color = Color(1, 0.85, 0.6, 1)
 light_energy = 1.2
-script = ExtResource("92_coflight")
-renderamt = 25
-rendercolor = Color(0.602, 0.512, 0.361, 1)
 
 [node name="Label_Комната_со_светом" type="Label3D" parent="DarkRoom" unique_id=276092653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.9, 17.8)
@@ -28823,9 +28827,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.5
 omni_range = 8.0
-script = ExtResource("92_coflight")
-renderamt = 39
-rendercolor = Color(0.753, 0.602, 0.376, 1)
 
 [node name="LampPost_2" type="StaticBody3D" parent="Lights" unique_id=2132779458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 34)
@@ -28849,9 +28850,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.5
 omni_range = 8.0
-script = ExtResource("92_coflight")
-renderamt = 39
-rendercolor = Color(0.753, 0.602, 0.376, 1)
 
 [node name="LampPost_3" type="StaticBody3D" parent="Lights" unique_id=1537820721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2, 34)
@@ -28875,9 +28873,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.5
 omni_range = 8.0
-script = ExtResource("92_coflight")
-renderamt = 39
-rendercolor = Color(0.753, 0.602, 0.376, 1)
 
 [node name="ScaleModels" type="Node3D" parent="." unique_id=367296640]
 
@@ -30275,23 +30270,3 @@ pixel_size = 0.006
 text = "Дерево"
 font_size = 64
 outline_size = 12
-
-[node name="CofPost" parent="." unique_id=1907316245 instance=ExtResource("90_cofpost")]
-
-[node name="CofStudioLighting" type="Node" parent="ScaleModels/Yurchik"]
-script = ExtResource("94_cofstudio")
-
-[node name="CofStudioLighting" type="Node" parent="ScaleModels/Sergey"]
-script = ExtResource("94_cofstudio")
-
-[node name="CofStudioLighting" type="Node" parent="ScaleModels/Margo"]
-script = ExtResource("94_cofstudio")
-
-[node name="CofStudioLighting" type="Node" parent="ScaleModels/Hyuga"]
-script = ExtResource("94_cofstudio")
-
-[node name="CofSurfaces" type="Node" parent="."]
-script = ExtResource("cof_surfaces")
-
-[node name="CofDecals" type="Node3D" parent="."]
-script = ExtResource("cof_decals")

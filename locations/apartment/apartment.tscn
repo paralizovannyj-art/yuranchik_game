@@ -58,11 +58,6 @@
 [ext_resource type="PackedScene" uid="uid://croox3oqoauym" path="res://locations/apartment/models/speaker_right.gltf" id="yr_speaker_right"]
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
-[ext_resource type="Script" uid="uid://bkthdou1vjct3" path="res://graphics/cof/cof_surfaces.gd" id="cof_surfaces"]
-[ext_resource type="Script" uid="uid://rutciyh86dvv" path="res://graphics/cof/cof_decals.gd" id="cof_decals"]
-[ext_resource type="Environment" path="res://graphics/cof/cof_environment.tres" id="91_cofenv"]
-[ext_resource type="Script" uid="uid://d0hxqp4olg8sm" path="res://graphics/cof/cof_light.gd" id="92_coflight"]
-[ext_resource type="Script" uid="uid://din32tfxbim8" path="res://graphics/cof/cof_glow.gd" id="93_cofglow"]
 
 [node name="Apartment" type="Node3D"]
 
@@ -247,32 +242,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.285, 8.4, 1.89)
 
 [node name="GamingChair" parent="YurchikRoom" instance=ExtResource("14_x75pi")]
 transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, 6.97, 8.4, 3.08)
-
-[node name="CofSurfaces" type="Node" parent="."]
-script = ExtResource("cof_surfaces")
-
-[node name="CofDecals" type="Node3D" parent="."]
-script = ExtResource("cof_decals")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = ExtResource("91_cofenv")
-
-[node name="ChandelierLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 10.8, 3.6)
-script = ExtResource("92_coflight")
-renderamt = 20
-rendercolor = Color(0.43137255, 0.36078432, 0.25882354, 1)
-
-[node name="ChandelierGlow" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 10.8, 3.6)
-script = ExtResource("93_cofglow")
-rendercolor = Color(1, 0.85, 0.6, 1)
-renderamt = 200
-sprite_scale = 0.25
-
-[node name="CorridorSpot" type="SpotLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -3.315, 10.6, -1.25)
-script = ExtResource("92_coflight")
-renderamt = 40
-cone = 70.0
-spot_texture = 3

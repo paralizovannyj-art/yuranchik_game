@@ -784,8 +784,6 @@ func take_damage(amount: float) -> void:
 		return
 	health -= amount
 	play("pain", 1.0, 100, "voice")
-	# Cry of Fear: при ранении экран 0.15 с двоится к центру (graphics/cof/cof_post.gd)
-	get_tree().call_group("cof_post", "hurt")
 	if health <= 0.0:
 		_on_died()
 

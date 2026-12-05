@@ -1,4 +1,0 @@
-{
- "source": "aurora/blood_spray2.aur",
- "text": "\"particles\" \"100\"\n\"maintype\" \"galaxy\"\n\n{\n  \"name\" \"galaxy\"\n  \"spraytype\" \"layer\"\n  \"sprayrate\" \"10\"\n  \"sprayforce\" \"40\"\n  \"sprayyaw\" \"0..360\"\n  \"spraypitch\" \"-90\"\n}\n\n{\n  \"name\" \"layer\"\n  \"gravity\" \"-90\"\n  \"sprite\" \"sprites/bloodspray.spr\"\n  \"startalpha\" \"0.8\"\n  \"endalpha\" \"0\"\n  \"lifetime\" \"1\"\n  \"startsize\" \"50\"\n  \"endsize\" \"100\"\n  \"startangle\" \"0\"\n  \"angledelta\" \"25..-25\"\n  \"startred\" \"4\"\n  \"endred\" \"4\"\n  \"startgreen\" \"0\"\n  \"endgreen\" \"0\"\n  \"startblue\" \"0\"\n  \"endblue\" \"0\"\n  \"rendermode\" \"solid\"\n}\n"
-}
