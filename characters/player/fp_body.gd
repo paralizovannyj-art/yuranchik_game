@@ -2,13 +2,13 @@ extends Node3D
 class_name FPBody
 ## Тело Юрчика от первого лица (body awareness, как в Mirror's Edge / Condemned).
 ##
-## Две копии Юрчика на одном и том же месте, обе играют одни и те же клипы GMod:
-##  • Shadow — полная модель (голова, руки) в режиме «только тень»: на снегу тень целиком;
-##  • View — то, что видно глазами: модель yurchik_fp_body.gltf (Blender,
-##    blender/build_yurchik_fp_body.py) — торс и ноги без рук, головы и шеи,
-##    срезы закрыты. Сама тень не отбрасывает.
-## View стоит чуть позади коллизии, а когда смотришь вниз — отъезжает ещё назад,
-## чтобы камера не оказалась внутри груди. Shadow стоит ровно на месте коллизии.
+## View — то, что видно глазами: модель yurchik_fp_body.gltf (Blender,
+## blender/build_yurchik_fp_body.py) — торс и ноги без рук, головы и шеи, срезы закрыты.
+## Стоит чуть позади коллизии, а когда смотришь вниз, идёшь или приседаешь — отъезжает
+## ещё назад, чтобы камера не оказалась внутри груди.
+## Тени от игрока нет (решение автора 2026-12-05: в тени полной модели видно руки).
+## Если включить cast_body_shadow, появится вторая копия — полная модель «только тень»
+## ровно на месте коллизии, с теми же клипами.
 ##
 ## Ноги: idle / шаг / бег / присед (+ 8 направлений), скорость клипа = реальная скорость
 ## игрока ÷ скорость, на которую рассчитан клип (замерено в Blender по опорной ноге),
@@ -47,6 +47,11 @@ const CLIP_SPEED := {
 ## Скорость, на которой отъезд move_back полный, м/с (спринт ≈ 4.95)
 @export var move_back_speed := 4.95
 
+@export_group("Тень")
+## Тень от игрока (полная модель с руками и головой). Выключено: в тени видно руки,
+## которых нет в кадре
+@export var cast_body_shadow := false
+
 @export_group("Ноги")
 ## Быстрее этого (м/с) ноги переходят с шага на бег; обратно — на 0.4 м/с медленнее
 @export var run_from_speed := 3.0
@@ -61,7 +66,7 @@ const CLIP_SPEED := {
 
 var _player: CoFPlayer
 var _head: Node3D # Head игрока (его @onready ещё пуст, когда готово тело)
-var _shadow: Node3D
+var _shadow: Node3D # только при cast_body_shadow
 var _view: Node3D
 var _anims: Array[AnimationPlayer] = []
 var _clip := ""
@@ -74,11 +79,12 @@ func _ready() -> void:
 	_head = _player.get_node("Head")
 	top_level = true # положение задаём сами каждый кадр (интерполяция как у камеры)
 
-	_shadow = FULL_MODEL.instantiate()
-	_shadow.name = "Shadow"
-	add_child(_shadow)
-	for mi: MeshInstance3D in _shadow.find_children("*", "MeshInstance3D", true, false):
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	if cast_body_shadow:
+		_shadow = FULL_MODEL.instantiate()
+		_shadow.name = "Shadow"
+		add_child(_shadow)
+		for mi: MeshInstance3D in _shadow.find_children("*", "MeshInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 	_view = FULL_MODEL.instantiate()
 	_view.name = "View"
@@ -98,7 +104,7 @@ func _ready() -> void:
 	_ps2_materials(body)
 	fp.free()
 
-	for root: Node in [_shadow, _view]:
+	for root: Node in ([_view, _shadow] if _shadow else [_view]):
 		var ap := root.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 		for clip: StringName in ap.get_animation_list():
 			if clip != &"jump" and clip != &"jump_land":

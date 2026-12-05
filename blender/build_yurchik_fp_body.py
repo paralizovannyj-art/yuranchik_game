@@ -5,10 +5,12 @@ Run inside Blender (Blender MCP) with blender/yurchik_gmod.blend open:
     exec(open(ns["__file__"], encoding="utf-8").read(), ns); ns["build"]()
 
 1. copies YurchikMesh into a separate object YurchikFPBody (the full model stays
-   untouched: in the game it still casts the whole shadow);
+   untouched);
 2. deletes the faces that mostly follow the arm bones (upper arm, forearm,
    hand, fingers and their helpers) and the neck/head bones - the bones
    themselves stay, the animation does not change;
+   Above the armpit everything wider than the jacket side (SHOULDER_X) goes too,
+   so no shoulder stub sticks out;
 3. closes every new hole (both shoulders, the collar) with a slightly domed
    fan cap textured with the jacket next to it, so there is no gap to look into;
 4. strips arm/neck/head weights from what is left, so a swinging arm in the
@@ -33,10 +35,14 @@ NAME = "YurchikFPBody"
 ARM_KEYS = ("UpperArm", "Forearm", "Ulna", "Hand", "Finger", "Bicep", "Elbow",
             "Wrist", "Shoulder", "Trapezius", "Anim_Attachment")
 HEAD_KEYS = ("Neck1", "Head1")
-CAP_DOME = 0.25     # cap centre pushed out by this share of the hole radius
+CAP_DOME = 0.1      # cap centre pushed out by this share of the hole radius
 MIN_HOLE_Z = 1.2    # holes below the chest are hems and cuffs of the source model
-MAX_CAP_EDGES = 20  # shoulders (18/20 edges) and the collar the neck sat in (18);
-                    # bigger rims (hood 22, open jacket front 70) are meant to be open
+MAX_CAP_EDGES = 20  # the collar the neck sat in (18 edges) is capped;
+                    # bigger rims in the middle (hood 22, open jacket front 70) stay open
+SHOULDER_X = 0.21   # above SHOULDER_Z everything wider than this is the shoulder stub left
+SHOULDER_Z = 1.33   # after the arm: cut flush with the side of the jacket (else it sticks
+                    # out like a horn when walking sideways)
+SIDE_HOLE_X = 0.1   # holes this far from the middle are the shoulder cuts: always capped
 
 
 def _cut_bone(name):
@@ -126,7 +132,8 @@ def make_body():
     kill = []
     for f in bm.faces:
         votes = collections.Counter(dominant[v.index] for v in f.verts)
-        if _cut_bone(votes.most_common(1)[0][0]):
+        c = f.calc_center_median()
+        if _cut_bone(votes.most_common(1)[0][0]) or (abs(c.x) > SHOULDER_X and c.z > SHOULDER_Z):
             kill.append(f)
     bmesh.ops.delete(bm, geom=kill, context="FACES")
 
@@ -137,7 +144,7 @@ def make_body():
     for lp in _boundary_loops(bm):
         ring = _ordered_verts(lp)
         cen = sum((v.co for v in ring), mathutils.Vector()) / len(ring)
-        if cen.z < MIN_HOLE_Z or len(lp) > MAX_CAP_EDGES:
+        if cen.z < MIN_HOLE_Z or (len(lp) > MAX_CAP_EDGES and abs(cen.x) < SIDE_HOLE_X):
             continue  # hems / cuffs, the hood rim and the open jacket front stay open
         # outward = average normal of the faces around the hole
         side = sum((f.normal for e in lp for f in e.link_faces), mathutils.Vector()).normalized()

@@ -1483,7 +1483,7 @@
 	],
 	"meshes":[
 		{
-			"name":"YurchikFPBody.003",
+			"name":"YurchikFPBody.002",
 			"primitives":[
 				{
 					"attributes":{
@@ -1609,14 +1609,14 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":1296,
+			"count":1280,
 			"max":[
-				0.2883318364620209,
+				0.24161560833454132,
 				1.6557480096817017,
 				0.21683360636234283
 			],
 			"min":[
-				-0.28811419010162354,
+				-0.23879162967205048,
 				-0.02222004532814026,
 				-0.24692970514297485
 			],
@@ -1625,31 +1625,31 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":1296,
+			"count":1280,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":1296,
+			"count":1280,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5121,
-			"count":1296,
+			"count":1280,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5126,
-			"count":1296,
+			"count":1280,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5123,
-			"count":4320,
+			"count":4284,
 			"type":"SCALAR"
 		},
 		{
@@ -1708,80 +1708,80 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":15552,
+			"byteLength":15360,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":15552,
-			"byteOffset":15552,
+			"byteLength":15360,
+			"byteOffset":15360,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":10368,
-			"byteOffset":31104,
+			"byteLength":10240,
+			"byteOffset":30720,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5184,
-			"byteOffset":41472,
+			"byteLength":5120,
+			"byteOffset":40960,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":20736,
-			"byteOffset":46656,
+			"byteLength":20480,
+			"byteOffset":46080,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":8640,
-			"byteOffset":67392,
+			"byteLength":8568,
+			"byteOffset":66560,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":48,
-			"byteOffset":76032,
+			"byteOffset":75128,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":48,
-			"byteOffset":76080,
+			"byteOffset":75176,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":32,
-			"byteOffset":76128,
+			"byteOffset":75224,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":16,
-			"byteOffset":76160,
+			"byteOffset":75256,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":64,
-			"byteOffset":76176,
+			"byteOffset":75272,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":12,
-			"byteOffset":76240,
+			"byteOffset":75336,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4480,
-			"byteOffset":76252
+			"byteOffset":75348
 		}
 	],
 	"samplers":[
@@ -1792,7 +1792,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":80732,
+			"byteLength":79828,
 			"uri":"yurchik_fp_body.bin"
 		}
 	]
