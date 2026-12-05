@@ -10,6 +10,9 @@ extends Node
 ## - holdtime: через столько секунд после включения туман сам выключается (0 — не выключается);
 ## - без имени (active при запуске) — включён сразу, как энтити без targetname.
 ## startdist или enddist = 0 в игре заменяются на 1.
+## BlackFog (tri.cpp): прозрачное (спрайты, прозрачные объекты и модели, частицы) в этом тумане
+## тонет не в его цвете, а в чёрном; под водой туман на прозрачное не действует. Для этого туман
+## передаётся в общий параметр шейдеров cof_black_fog (shaders/cof_black_fog.gdshaderinc).
 
 const UNIT := 0.0254
 const FOG_LIMIT := 30000.0
@@ -30,6 +33,16 @@ var _fade := 0.0  # g_fFadeDuration: >0 появляется, <0 уходит
 var _on := false
 var _timer := -1.0
 var _after: Callable
+static var _black := Vector4.ZERO  # начало, конец (м), включён
+static var underwater := false  # камера под водой (ставит CofUnderwater)
+
+
+## Передать туман для прозрачного в шейдеры (под водой — выключен, как BlackFog).
+static func push_black_fog() -> void:
+	var v := _black
+	if underwater:
+		v.z = 0.0
+	RenderingServer.global_shader_parameter_set(&"cof_black_fog", v)
 
 
 func _ready() -> void:
@@ -122,6 +135,8 @@ func _apply() -> void:
 	if _env == null:
 		return
 	var on := _start > 0.0 and _end > 0.0
+	_black = Vector4(_start * UNIT, _end * UNIT, 1.0 if on else 0.0, 0.0)
+	push_black_fog()
 	_env.fog_enabled = on
 	if not on:
 		return

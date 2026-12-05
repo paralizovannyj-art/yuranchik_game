@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://tbmipe4wqou8"
+path="res://.godot/imported/glassgibs_3.obj-5f5bad76e115d72d760ade6d43e2ba8f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/glassgibs_3.obj-5f5bad76e115d72d760ade6d43e2ba8f.mesh"]
+
+source_file="res://graphics/cof/models/gibs/glassgibs_3.obj"
+dest_files=["res://.godot/imported/glassgibs_3.obj-5f5bad76e115d72d760ade6d43e2ba8f.mesh", "res://.godot/imported/glassgibs_3.obj-5f5bad76e115d72d760ade6d43e2ba8f.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -266,6 +266,17 @@ SOUNDS = ["sound/ambience/drip.wav"]
 # искры env_spark (DoSpark, buttons.cpp) и взрыв env_explosion (TE_EXPLOSION, CL_TENT.C)
 SOUNDS += [f"sound/buttons/spark{i}.wav" for i in range(1, 7)]
 SOUNDS += [f"sound/weapons/explode{i}.wav" for i in range(3, 6)]
+# обломки func_breakable (func_break.cpp, R_BreakModel в CL_TENT.C): в CoF есть только эти модели,
+# остальных (металл, бетон, камень, плитка, компьютер, мясо) в игре нет — там только звук
+GIB_MODELS = ["models/glassgibs.mdl", "models/woodgibs.mdl", "models/generic_gore.mdl",
+              "models/debris/door1.mdl", "models/debris/door2.mdl", "models/debris/door3.mdl",
+              "models/debris/c3_door2.mdl", "models/debris/sewer_bar_gib.mdl"]
+# звук поломки (bust*) и удара куска (CL_TempEntPlaySound); bustflesh1 и bustceiling в CoF нет
+SOUNDS += [f"sound/debris/{n}.wav" for n in ["bustglass1", "bustglass2", "bustcrate1", "bustcrate2",
+           "bustmetal1", "bustmetal2", "bustflesh2", "bustconcrete1", "bustconcrete2"]]
+SOUNDS += [f"sound/debris/{m}{i}.wav" for m in ["glass", "wood", "metal", "concrete"] for i in (1, 2, 3)]
+SOUNDS += [f"sound/debris/flesh{i}.wav" for i in (1, 2, 3, 5, 6, 7)]
+SOUNDS += ["sound/player/vocal/water_breathe.wav"]
 
 
 def _quat_from_angles(a):
@@ -292,7 +303,9 @@ def _mul(a, b):
     return r
 
 
-def convert_mdl(path, out_dir):
+def convert_mdl(path, out_dir, per_body=False):
+    """per_body: каждая подмодель (body) — свой файл <имя>_<номер>.obj (обломки *gibs.mdl:
+    движок берёт для каждого куска случайный body, R_BreakModel)."""
     with open(path, "rb") as f:
         d = f.read()
     if d[:4] != b"IDST" or struct.unpack_from("<i", d, 4)[0] != 10:
@@ -328,7 +341,11 @@ def convert_mdl(path, out_dir):
     nt = 0
     for bp in range(numbodyparts):
         _bpname, nummodels, _base, modelindex = struct.unpack_from("<64siii", d, bodypartindex + bp * 76)
-        for mi in range(1 if nummodels else 0):
+        for mi in range(nummodels if per_body else (1 if nummodels else 0)):
+            if per_body:
+                vt_lines, f_lines, v_lines = [], [], []
+                nv = 0
+                nt = 0
             mo = modelindex + mi * 112
             (_mn, _t, _r, nummesh, meshindex, numverts, vertinfo, vertindex, _nn, _ni, _nidx,
              _ng, _gi) = struct.unpack_from("<64sifiiiiiiiiii", d, mo)
@@ -371,6 +388,15 @@ def convert_mdl(path, out_dir):
                         # GoldSrc рисует по часовой (glCullFace FRONT) — разворачиваем для Godot
                         tri = (tri[0], tri[2], tri[1])
                         f_lines.append("f " + " ".join(f"{a}/{b}" for a, b in tri))
+            if per_body and not f_lines:
+                continue  # пустая часть (у glassgibs последняя) — файла нет
+            if per_body:
+                body = f"{name}_{mi}"
+                with open(os.path.join(out_dir, body + ".obj"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write("\n".join(lines + v_lines + vt_lines + f_lines) + "\n")
+                print(f"  {path} -> {body}.obj ({nv} вершин)")
+    if per_body:
+        return
     with open(os.path.join(out_dir, name + ".obj"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines + v_lines + vt_lines + f_lines) + "\n")
     print(f"  {path} -> {name}.obj ({nv} вершин), текстуры: {', '.join(t[0] for t in texnames)}")
@@ -381,6 +407,10 @@ def extract_models_and_sounds(mod):
     os.makedirs(out, exist_ok=True)
     for rel in MODELS:
         convert_mdl(os.path.join(mod, rel), out)
+    gibs = os.path.join(out, "gibs")
+    os.makedirs(gibs, exist_ok=True)
+    for rel in GIB_MODELS:
+        convert_mdl(os.path.join(mod, rel), gibs, per_body=True)
     snd = os.path.join(os.path.dirname(OUT), "sounds")
     os.makedirs(snd, exist_ok=True)
     for rel in SOUNDS:

@@ -5,9 +5,16 @@ extends Node
 ## заменяются на shaders/cof_studio.gdshader с той же картинкой и цветом.
 ## Свет ламп обволакивает модель (gl_lambert 2), фонарик светит как обычно. Двусторонние материалы (из glTF) — тоже.
 ## Файлы моделей не меняются — замена только в запущенной игре.
+## Флаги текстур моделей CoF (mstudiotexture_t.flags) включаются словом в имени материала
+## или файла картинки: «chrome» — хром (картинка по направлению к камере), «additive» — меш
+## сложением поверх, «flatshade» — плоский свет без направления (фонарик не действует).
 
 const SHADER := preload("res://graphics/cof/shaders/cof_studio.gdshader")
 const SHADER_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_double.gdshader")
+const SHADER_MIX := preload("res://graphics/cof/shaders/cof_studio_mix.gdshader")
+const SHADER_MIX_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_mix_double.gdshader")
+const SHADER_ADD := preload("res://graphics/cof/shaders/cof_studio_add.gdshader")
+const SHADER_ADDTEX := preload("res://graphics/cof/shaders/cof_studio_addtex.gdshader")
 
 ## gl_lambert: 1 — обычный свет, 2 — как в Cry of Fear (теневая сторона светлее).
 @export_range(1.0, 4.0) var lambert := 2.0
@@ -20,6 +27,9 @@ const SHADER_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_double.gds
 ##   167      — 0.1 + сверху 0.1;
 ##   99, 123, 165, 245 — предмет, который можно подобрать: ближе 160 юнитов (4 м) к камере
 ##                загорается 0.25 (на «лёгкой» 0.5, на «кошмаре» 0.1) и пульсирует красным.
+##   19       — «светящаяся оболочка» (kRenderFxGlowShell, Книга Смерти на c_egypt2): модель рисуется
+##                ещё раз поверх сложением с прозрачностью renderamt / 255 (StudioRenderModel; CoF
+##                рисует второй проход своими картинками, хром-спрайт движка игнорирует);
 ##   31..40   — модель темнее: из рассеянного света вычитается (renderfx − 30) / 10;
 ##   92, 93, 94 — модель не рисуется дальше от игрока (камеры): 93 — 1000 юнитов (25.4 м),
 ##                94 — 600 (15.2 м), 92 — только на «лесных» картах (prop_distance_map) дальше 800 (20.3 м);
@@ -30,6 +40,16 @@ const SHADER_DOUBLE := preload("res://graphics/cof/shaders/cof_studio_double.gds
 	set(v):
 		renderfx = v
 		_update_params()
+## Прозрачность модели, как rendermode/renderamt у env_model (GL_SetupRenderer в gl_studiomodel.cpp):
+## 2 (текстура) и 4 (альфа) — полупрозрачная, 5 — сложение; прозрачность = renderamt / 255;
+## глубина не пишется, свет ламп и фонарика на ней остаётся. 0, 1, 3 у моделей — обычные.
+## На картах CoF так стоят 399 моделей (чаще всего 2 со 100 и 80 — стёкла, дымка, лучи).
+@export_enum("0 обычный", "1 цвет", "2 текстура", "3 свечение", "4 альфа", "5 сложение") var rendermode := 0
+@export_range(0, 255) var renderamt := 255:
+	set(v):
+		renderamt = v
+		for m in _mats:
+			m.set_shader_parameter("render_alpha", _alpha())
 ## Только для 137: модель — звёзды неба (models/props/sky_stars.mdl), яркость мерцает каждый кадр.
 @export var sky_stars := false
 ## Сложность для подсветки предметов (iDifficulty в CoF): 0 и 2 — обычная, 1 — лёгкая, 3 — кошмар.
@@ -97,6 +117,10 @@ func _fixed_light() -> Array:
 	if renderfx > 100 and renderfx <= 200:
 		return [Vector3.ONE * (renderfx - 100) / 100.0, Vector3.ZERO]
 	return []
+
+
+func _alpha() -> float:
+	return renderamt / 255.0 if rendermode in [2, 4, 5] else 1.0
 
 
 func _darken() -> float:
@@ -172,17 +196,30 @@ func _convert(src: Material) -> Material:
 	# светящееся и прозрачное (окна, экраны, стекло) оставляем как есть
 	if b.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
 			or b.cull_mode == BaseMaterial3D.CULL_FRONT \
-			or b.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]:
+			or (rendermode not in [2, 4, 5] and b.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]):
 		_cache[src] = null
 		return null
+	var tex_name := b.albedo_texture.resource_path.get_file().to_lower() if b.albedo_texture else ""
+	var tags := (b.resource_name + " " + tex_name).to_lower()
 	var m := ShaderMaterial.new()
 	# модели из glTF обычно двусторонние — тогда и шейдер двусторонний
-	m.shader = SHADER if b.cull_mode == BaseMaterial3D.CULL_BACK else SHADER_DOUBLE
+	var single := b.cull_mode == BaseMaterial3D.CULL_BACK
+	if rendermode == 5:
+		m.shader = SHADER_ADD
+	elif rendermode in [2, 4]:
+		m.shader = SHADER_MIX if single else SHADER_MIX_DOUBLE
+	elif "additive" in tags:
+		m.shader = SHADER_ADDTEX
+	else:
+		m.shader = SHADER if single else SHADER_DOUBLE
+	m.set_shader_parameter("render_alpha", _alpha())
+	m.set_shader_parameter("chrome", "chrome" in tags)
+	m.set_shader_parameter("flatshade", "flatshade" in tags)
 	if b.albedo_texture:
 		m.set_shader_parameter("albedo_tex", b.albedo_texture)
 	m.set_shader_parameter("albedo_color", b.albedo_color)
 	m.set_shader_parameter("use_vertex_color", b.vertex_color_use_as_albedo)
-	m.set_shader_parameter("use_alpha_scissor", b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR)
+	m.set_shader_parameter("use_alpha_scissor", b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED)
 	m.set_shader_parameter("alpha_scissor", b.alpha_scissor_threshold)
 	m.set_shader_parameter("uv_scale", Vector2(b.uv1_scale.x, b.uv1_scale.y))
 	m.set_shader_parameter("uv_offset", Vector2(b.uv1_offset.x, b.uv1_offset.y))
@@ -190,7 +227,6 @@ func _convert(src: Material) -> Material:
 	m.render_priority = b.render_priority
 	# gl_studiomodel.cpp: текстура с «fullbright» в имени светится сама — cof_fullbrighttextures 0.5,
 	# у «corona_» ещё мерцает ±0.1 (это делает _process)
-	var tex_name := b.albedo_texture.resource_path.get_file().to_lower() if b.albedo_texture else ""
 	if "fullbright" in tex_name:
 		m.set_meta("fullbright", "corona_" in tex_name)
 		m.set_shader_parameter("no_lights", true)
@@ -199,6 +235,12 @@ func _convert(src: Material) -> Material:
 		m.set_shader_parameter("fixed_add", Vector3.ZERO)
 		m.set_shader_parameter("exposure", exposure)
 		_fullbright.append(m)
+	if renderfx == 19:
+		# второй проход: та же модель сложением, прозрачность renderamt / 255
+		var shell := m.duplicate() as ShaderMaterial
+		shell.shader = SHADER_ADD
+		shell.set_shader_parameter("render_alpha", renderamt / 255.0)
+		m.next_pass = shell
 	_cache[src] = m
 	_mats.append(m)
 	return m
