@@ -41,6 +41,11 @@ const CLIP_SPEED := {
 ## Сколько ещё отъезжает назад, пока приседаешь и сидишь, м: корпус в приседе
 ## наклоняется вперёд, а камера опускается медленнее клипа — без этого она проходит сквозь куртку
 @export var crouch_back := 0.25
+## Сколько ещё отъезжает назад на полном бегу, м (на шаге — пропорционально скорости):
+## в клипах ходьбы и бега корпус наклоняется вперёд и подпрыгивает, без этого в кадр лезет ворот
+@export var move_back := 0.14
+## Скорость, на которой отъезд move_back полный, м/с (спринт ≈ 4.95)
+@export var move_back_speed := 4.95
 
 @export_group("Ноги")
 ## Быстрее этого (м/с) ноги переходят с шага на бег; обратно — на 0.4 м/с медленнее
@@ -139,7 +144,9 @@ func _place(delta: float) -> void:
 	# насколько опустились глаза: 0 — стоя, 1 — присел (по высоте головы игрока)
 	var duck := clampf((CoFPlayer.STAND_EYE - _head.position.y) / (CoFPlayer.STAND_EYE - CoFPlayer.DUCK_EYE), 0.0, 1.0)
 	var crouching: bool = _player.ducking or bool(_player.get("_in_duck"))
+	var hs := Vector2(_player.velocity.x, _player.velocity.z).length()
 	var target := back_offset + look_down_back * t + crouch_back * maxf(duck, 1.0 if crouching else 0.0)
+	target += move_back * clampf(hs / move_back_speed, 0.0, 1.0)
 	_back = target if delta == 0.0 else lerpf(_back, target, 1.0 - exp(-12.0 * delta))
 	# у модели «назад» — это -Z (она развёрнута)
 	_view.position = Vector3(0.0, 0.0, -_back)
