@@ -195,12 +195,14 @@ var _cur_origin := Vector3.ZERO
 var _base_fov := 70.0
 var _heartbeat_time := 0.0
 var _tap_time := {} # двойное нажатие для рывка
-var _last_dir_keys := {}
 var _yaw_accum := 0.0 # сколько повернули мышью с прошлого тика физики, радианы
 var _yaw_rate := 0.0 # скорость поворота, градусы/с (плавно)
 var _turn_lean := 0.0
 var _land_slow_until := 0.0 # после жёсткого приземления — пару мгновений тяжело идти
 var _breath := 0.0 # одышка 0..1: копится на бегу, проходит после остановки
+var _floor_hit: Node # что под ногами (кэш луча вниз, сбрасывается в начале тика и после движения)
+var _floor_valid := false
+var _stand_probe: Shape3D # копия хитбокса во весь рост — проверить, можно ли встать
 
 var _snd_body: AudioStreamPlayer
 var _snd_voice: AudioStreamPlayer
@@ -311,6 +313,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	var msec := delta * 1000.0
 	_vel_u = velocity / U
+	_floor_valid = false
 
 	var fallen := _is_fallen()
 
@@ -428,6 +431,7 @@ func _physics_process(delta: float) -> void:
 	var was_on_ground := on_ground
 	var y_before := global_position.y
 	move_and_slide()
+	_floor_valid = false
 	# ступенька вверх — весь подъём за тик; спуск (притяжка к полу) — ровный пол и скачок вниз > 3 см
 	if stepped:
 		_tick_step_dy = global_position.y - y_start
@@ -621,10 +625,11 @@ func _set_hull(h: float) -> void:
 
 
 func _can_stand() -> bool:
+	if _stand_probe == null:
+		_stand_probe = shape.shape.duplicate() as Shape3D
+		_stand_probe.set("height", STAND_HEIGHT - 0.02)
 	var params := PhysicsShapeQueryParameters3D.new()
-	var probe := shape.shape.duplicate() as Shape3D
-	probe.set("height", STAND_HEIGHT - 0.02)
-	params.shape = probe
+	params.shape = _stand_probe
 	params.transform = Transform3D(Basis(), global_position + Vector3(0, STAND_HEIGHT * 0.5 + 0.02, 0))
 	params.exclude = [get_rid()]
 	return get_world_3d().direct_space_state.intersect_shape(params, 1).is_empty()
@@ -675,13 +680,18 @@ func _detect_stairs() -> void:
 		n = n.get_parent()
 
 
-## Что под ногами: луч вниз из центра (как трассировка HL под игроком)
+## Что под ногами: луч вниз из центра (как трассировка HL под игроком).
+## Один луч на положение: лестница, звук шага и HUD берут готовый ответ.
 func _floor_node() -> Node:
+	if _floor_valid:
+		return _floor_hit
 	var from := global_position + Vector3.UP * 0.1
 	var q := PhysicsRayQueryParameters3D.create(from, from - Vector3.UP * (0.1 + step_size * U))
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return hit.get("collider") as Node if hit else null
+	_floor_hit = hit.get("collider") as Node if hit else null
+	_floor_valid = true
+	return _floor_hit
 
 
 func _stamina_think(run_btn: bool, back_btn: bool, duck_btn: bool, fwd_btn := true) -> void:
@@ -864,8 +874,8 @@ func _update_step_sound() -> void:
 		return
 	if not is_on_floor():
 		return
-	var speed := _vel_u.length()
-	if speed <= 0.0 or Vector2(_vel_u.x, _vel_u.z).length() < 1.0:
+	var hs := Vector2(_vel_u.x, _vel_u.z).length()
+	if hs < 1.0:
 		return
 	var fvol := 0.2 # CoF: скорость всегда < 210, поэтому всегда «тихий» шаг
 	var t := float(walk_step_ms)
@@ -883,7 +893,6 @@ func _update_step_sound() -> void:
 	var expect := minf(sv_maxspeed * speed_scale * speed_factor / 100.0, sv_maxspeed * speed_scale)
 	if ducking:
 		expect *= 0.333
-	var hs := Vector2(_vel_u.x, _vel_u.z).length()
 	if hs < expect * 0.15:
 		return
 	t *= clampf(expect / hs, 1.0, 1.6)

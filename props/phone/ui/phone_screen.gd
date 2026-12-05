@@ -21,7 +21,7 @@ const C_OK := Color("5fbf63")
 const C_WARN := Color("e6bf35")
 const C_BAD := Color("d9483c")
 const OPERATOR := "Kyivstar"
-const WALLPAPER := preload("res://props/phone/ui/phone_wallpaper.png")   ## обои с фото Nokia из YUR-34 (сделаны tools/make_phone_wallpaper.py, коммит e31d256)
+const WALLPAPER := preload("res://props/phone/ui/phone_wallpaper.png")   ## обои с фото Nokia из YUR-34
 ## Панель ярлыков на рабочем столе, слева направо (как на фото Nokia в YUR-34; вместо Ovi — настройки).
 const SHORTCUTS := [Screen.MUSIC, Screen.CONTACTS, Screen.GAMES, Screen.WEB, Screen.SETTINGS]
 const APPS := [["Сообщения", Screen.CONTACTS], ["Музыка", Screen.MUSIC], ["Игры", Screen.GAMES],
@@ -337,16 +337,6 @@ func _shadow_text(s: String, pos: Vector2, fs: int, col: Color, align := HORIZON
 	draw_string(_font, pos, s, align, width, fs, col)
 
 
-func _box(col: Color, radius: int, border := Color.TRANSPARENT, bw := 0) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = col
-	sb.set_corner_radius_all(radius)
-	sb.border_color = border
-	sb.set_border_width_all(bw)
-	sb.anti_aliasing = true
-	return sb
-
-
 func _signal_and_battery(x: float) -> void:
 	for i in 4:                                  # палки сети
 		var h := 4.0 + i * 3.0
@@ -406,8 +396,9 @@ func _draw_home() -> void:
 	draw_texture_rect(WALLPAPER, Rect2(0, 0, W, H), false)
 	draw_string(_font, Vector2(170, 18), OPERATOR, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("262626"))
 	# часы слева, как на фото: тёмные цифры на светлом небе
-	draw_string(_font, Vector2(1, 68), PhoneInbox.clock_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(1, 1, 1, 0.55))
-	draw_string(_font, Vector2(0, 67), PhoneInbox.clock_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color("161616"))
+	var clock := PhoneInbox.clock_text()
+	draw_string(_font, Vector2(1, 68), clock, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(1, 1, 1, 0.55))
+	draw_string(_font, Vector2(0, 67), clock, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color("161616"))
 	# средняя панель — события
 	var info := Rect2(80, 77, 237, 71)
 	var y := info.position.y + 24.0
@@ -425,14 +416,14 @@ func _draw_home() -> void:
 	for i in SHORTCUTS.size():
 		var cell := Rect2(bar.position.x + i * cw, bar.position.y, cw, bar.size.y)
 		if i == _bar and not _menu_focus:
-			draw_style_box(_box(Color(1, 1, 1, 0.14), 5, Color(1, 1, 1, 0.9), 2), cell.grow(-1.0))
+			draw_style_box(PhoneIcons.box(Color(1, 1, 1, 0.14), 5, Color(1, 1, 1, 0.9), 2), cell.grow(-1.0))
 		if SHORTCUTS[i] == Screen.SETTINGS:      # остальные четыре значка — с фото
 			PhoneIcons.draw(self, ICONS[SHORTCUTS[i]], cell.get_center() + Vector2(0, -3), 0.95)
 		if SHORTCUTS[i] == Screen.CONTACTS:
 			_unread_badge(cell.get_center() + Vector2(15, -15))
 	# софт-клавиши Go to · Menu · Names — с фото, тут только выделение «Menu»
 	if _menu_focus:
-		draw_style_box(_box(Color(1, 1, 1, 0.14), 5, Color(1, 1, 1, 0.9), 2), Rect2(W / 2 - 38, H - 28, 76, 27))
+		draw_style_box(PhoneIcons.box(Color(1, 1, 1, 0.14), 5, Color(1, 1, 1, 0.9), 2), Rect2(W / 2 - 38, H - 28, 76, 27))
 
 
 func _draw_menu() -> void:
@@ -443,7 +434,7 @@ func _draw_menu() -> void:
 		@warning_ignore("integer_division")
 		var r := Rect2(8 + (i % 3) * cw, BAR + 6 + (i / 3) * ch, cw - 4, ch - 4)
 		if i == _app:
-			draw_style_box(_box(C_SEL, 5, C_ACCENT, 2), r)
+			draw_style_box(PhoneIcons.box(C_SEL, 5, C_ACCENT, 2), r)
 		var c := r.get_center() + Vector2(0, -8)
 		PhoneIcons.draw(self, ICONS[APPS[i][1]], c, 0.9)
 		_text(APPS[i][0], Vector2(r.position.x, r.end.y - 5), 12, C_TEXT if i == _app else C_LCD, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
@@ -493,9 +484,9 @@ func _draw_chat() -> void:
 		var w := minf(one, maxw)
 		var h := _font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, maxw, fs).y
 		var out: bool = m["out"]
-		var r := Rect2(W - w - 26 if out else 10, y - h - 22, w + 16, h + 10)
+		var r := Rect2(W - w - 26.0 if out else 10.0, y - h - 22, w + 16, h + 10)
 		if r.end.y > BAR and r.position.y < H - BAR:
-			draw_style_box(_box(Color("1f4a3a") if out else Color("1d3340"), 6), r)
+			draw_style_box(PhoneIcons.box(Color("1f4a3a") if out else Color("1d3340"), 6), r)
 			draw_multiline_string(_font, r.position + Vector2(8, 4 + _font.get_ascent(fs)), t, HORIZONTAL_ALIGNMENT_LEFT, maxw, fs, -1, C_TEXT)
 			_text(m["time"], Vector2(r.position.x, r.end.y + 10), 10, C_DIM, HORIZONTAL_ALIGNMENT_RIGHT if out else HORIZONTAL_ALIGNMENT_LEFT, r.size.x)
 		y = r.position.y - 6.0
@@ -560,7 +551,7 @@ func _draw_games() -> void:
 	for i in GAME_NAMES.size():
 		var y := BAR + 6 + i * rh
 		var r := Rect2(8, y, W - 16, rh - 6)
-		draw_style_box(_box(C_SEL if i == _row else Color("0d1a22"), 5, C_ACCENT if i == _row else Color("18303a"), 2 if i == _row else 1), r)
+		draw_style_box(PhoneIcons.box(C_SEL if i == _row else Color("0d1a22"), 5, C_ACCENT if i == _row else Color("18303a"), 2 if i == _row else 1), r)
 		_draw_game_icon(i, Vector2(r.position.x + 26, r.get_center().y))
 		_text(GAME_NAMES[i], Vector2(r.position.x + 54, y + 22), 18, C_TEXT)
 		_text("Рекорд: %d" % PhoneGame.best.get(GAME_NAMES[i], 0), Vector2(r.position.x + 54, y + 40), 13, C_DIM)
@@ -582,17 +573,7 @@ func _draw_game_icon(i: int, c: Vector2) -> void:
 			draw_line(c, c + Vector2(0, -14), Color("f4dc80"), 3.0)
 		_:                                            # пакман
 			draw_rect(Rect2(c - Vector2(16, 16), Vector2(32, 32)), Color("05080c"))
-			_pac_body(c, 9.0, 0.35, Vector2i.RIGHT)
-
-
-## Жёлтый пакман с открытым ртом (open — доля от полного раскрытия).
-func _pac_body(c: Vector2, r: float, open: float, d: Vector2i) -> void:
-	var a0 := Vector2(d).angle()
-	var half := open * 0.8
-	var pts := PackedVector2Array([c])
-	for i in 21:
-		pts.append(c + Vector2.from_angle(a0 + half + (TAU - 2.0 * half) * i / 20.0) * r)
-	draw_colored_polygon(pts, Color("ffe135"))
+			PhonePacman.draw_pac(self, c, 9.0, 0.35, Vector2i.RIGHT, 20)
 
 
 func _draw_game() -> void:
@@ -606,7 +587,7 @@ func _draw_web() -> void:
 	draw_rect(Rect2(0, 0, W, H), Color("f4f6f8"))
 	_status("Интернет")
 	var addr := Rect2(6, BAR + 4, W - 12, 22)
-	draw_style_box(_box(Color.WHITE, 3, Color("8a96a0"), 1), addr)
+	draw_style_box(PhoneIcons.box(Color.WHITE, 3, Color("8a96a0"), 1), addr)
 	_text("www.google.com", addr.position + Vector2(8, 16), 14, Color("3a4650"))
 	var load_k := clampf(_web_t / 1.8, 0.0, 1.0)
 	if load_k < 1.0:
@@ -624,7 +605,7 @@ func _draw_web() -> void:
 		_text(ch, Vector2(x, 106), 40, cols[i])
 		x += _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 	var field := Rect2(30, 118, W - 60, 22)
-	draw_style_box(_box(Color.WHITE, 3, Color("b0bac4"), 1), field)
+	draw_style_box(PhoneIcons.box(Color.WHITE, 3, Color("b0bac4"), 1), field)
 	_text("нет соединения с интернетом", Vector2(0, 168), 16, Color("c0392b"), HORIZONTAL_ALIGNMENT_CENTER, W)
 	_soft("Повторить", "Назад")
 

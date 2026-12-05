@@ -16,6 +16,7 @@ extends "res://characters/player/player.gd"
 
 var _spawn: Transform3D
 var _night := false
+var _hud_t := 0.0 # HUD обновляется 10 раз в секунду, а не каждый тик физики
 
 
 func _ready() -> void:
@@ -71,7 +72,10 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if global_position.y < -20.0:
 		_respawn()
-
+	_hud_t -= delta
+	if _hud_t > 0.0:
+		return
+	_hud_t = 0.1
 	var p := global_position
 	var state := "спринт" if sprinting else ("без сил" if exhausted else ("присел" if ducking else "шаг"))
 	if _is_fallen():
