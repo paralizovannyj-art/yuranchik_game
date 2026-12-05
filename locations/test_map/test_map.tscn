@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://bnpg3mn8ox65b" path="res://locations/test_map/test_player.gd" id="18_2d1oc"]
 [ext_resource type="PackedScene" path="res://props/phone/phone_viewmodel.tscn" id="19_phone"]
 [ext_resource type="PackedScene" path="res://graphics/cof/cof_post.tscn" id="90_cofpost"]
+[ext_resource type="Script" uid="uid://dbyjernta3lio" path="res://graphics/cof/cof_screen.gd" id="cof_screen"]
 [ext_resource type="Environment" path="res://graphics/cof/cof_environment.tres" id="91_cofenv"]
 [ext_resource type="Script" uid="uid://d0hxqp4olg8sm" path="res://graphics/cof/cof_light.gd" id="92_coflight"]
 [ext_resource type="Script" uid="uid://cxbwia2ni7ik2" path="res://graphics/cof/cof_studio_lighting.gd" id="94_cofstudio"]
@@ -30082,6 +30083,7 @@ font_size = 64
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1729798946]
 script = ExtResource("18_2d1oc")
+sprint_fov_add = 0.0
 
 [node name="Collision" type="CollisionShape3D" parent="Player" unique_id=754041755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -30091,8 +30093,9 @@ shape = SubResource("CylinderShape3D_5unnm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Player/Head" unique_id=354172428]
+keep_aspect = 0
 current = true
-fov = 70.0
+fov = 90.0
 
 [node name="Phone" parent="Player/Head/Camera3D" instance=ExtResource("19_phone")]
 
@@ -30275,6 +30278,9 @@ pixel_size = 0.006
 text = "Дерево"
 font_size = 64
 outline_size = 12
+
+[node name="CofScreen" type="CanvasLayer" parent="."]
+script = ExtResource("cof_screen")
 
 [node name="CofPost" parent="." unique_id=1907316245 instance=ExtResource("90_cofpost")]
 

@@ -9,6 +9,9 @@ extends CanvasLayer
 ##   и покачивание камеры, пока приближено или смотрим в телескоп;
 ## - картинка прицела телескопа cof_telescope (Scope_guess.cpp: gfx/vgui/telescope_scope.tga
 ##   в настоящих пикселях по центру, вокруг — чёрное; угол обзора 35).
+## - вспышки игрока из player.cpp: красная при ранении, красное затемнение при смерти,
+##   чёрное от близкого «незнакомца» (страх), белая при морфине;
+## - покачивание взгляда «контузия» (сообщение Concuss → V_AddIdle в view.cpp) — после морфина.
 ## Один узел на сцену, найти его: CofScreen.find(self). Можно поставить сцену с этим узлом в уровень
 ## или создать из кода (add_child(CofScreen.new())).
 
@@ -55,6 +58,7 @@ var _sh_applied_angle := 0.0
 var _sh_cam: Camera3D
 var _sh_cam_offset := Vector2.ZERO
 var _sh_cam_roll := 0.0
+var _sh_cam_roll_left := 0.0
 var _old_time := 0.0
 var _old_time_delta := 0.0
 
@@ -70,6 +74,14 @@ var _z_return_speed := 0.0
 var _z_zoomed := false
 var _z_next_sway := 0.0
 var _scope: Control
+
+# V_AddIdle: v_idlescale и что уже добавлено к камере и рукам
+var _idle_scale := 0.0
+var _idle_cam: Camera3D
+var _idle_cam_rot := Vector3.ZERO
+var _idle_cam_left := Vector3.ZERO
+var _idle_vm := {}  # узел → добавленный поворот
+var _trip_until := -1.0
 
 
 static func find(from: Node) -> CofScreen:
@@ -172,6 +184,64 @@ func shake(amplitude: float, frequency: float, duration: float) -> void:
 		_sh_amplitude = amplitude
 	_sh_frequency = frequency
 	_sh_next = 0.0
+
+
+## Снять затемнение (в игре — при загрузке/возрождении).
+func clear_fade() -> void:
+	_fade_flags = 0
+	_fade_end = 0.0
+	_fade_reset = 0.0
+	_fade_total_end = 0.0
+
+
+## Ранение (player.cpp, TakeDamage): если удар не смертельный и не от падения —
+## красная вспышка (48, 0, 0), сила 50, гаснет за 0.2 с.
+func damage_flash() -> void:
+	fade(Color8(48, 0, 0), 50, 0.2, 0.0, 0)
+
+
+## Смерть (player.cpp, Killed): экран за 5 с краснеет до (128, 0, 0) силой 64 и остаётся так.
+func death_fade() -> void:
+	fade(Color8(128, 0, 0), 64, 5.0, 1.0, FFADE_OUT | FFADE_STAYOUT)
+
+
+## Страх рядом с «незнакомцем» (player.cpp, HeartBeatCheck): чёрная вспышка на 0.5 с с задержкой 1 с,
+## сила по расстоянию в юнитах: 200–300 → 64, 100–200 → 96, 75–100 → 128, ближе 75 → 192.
+## В игре зовётся каждый кадр, пока он рядом. Дальше 300 — ничего.
+func fear_fade(distance_units: float) -> void:
+	var a := 0
+	if distance_units > 200.0 and distance_units <= 300.0:
+		a = 64
+	elif distance_units > 100.0 and distance_units <= 200.0:
+		a = 96
+	elif distance_units > 75.0 and distance_units <= 100.0:
+		a = 128
+	elif distance_units > 0.0 and distance_units <= 75.0:
+		a = 192
+	if a > 0:
+		fade(Color.BLACK, a, 0.5, 1.0, 0)
+
+
+## «Контузия» (сообщение Concuss, v_idlescale): взгляд медленно плавает —
+## крен scale·sin(t·0.5)·0.1°, наклон scale·sin(t)·0.3°, поворот scale·sin(t·2)·0.3°.
+## Руки (узлы в группе "cof_viewmodel" внутри камеры) плавают обратно (V_CalcGunAngle). 0 — выкл.
+func concuss(scale: float) -> void:
+	_idle_scale = scale
+
+
+## Морфин (player.cpp, MorphineTrip): белая вспышка 0.25 с силой 64, «туннель» на экране (Blur)
+## и контузия 10 — на 30 секунд. stop_morphine_trip() — досрочно.
+func morphine_trip(seconds := 30.0) -> void:
+	fade(Color8(255, 255, 255), 64, 0.25, 0.0, 0)
+	get_tree().call_group("cof_post", "set_tunnel", true)
+	concuss(10.0)
+	_trip_until = _time() + seconds
+
+
+func stop_morphine_trip() -> void:
+	_trip_until = -1.0
+	get_tree().call_group("cof_post", "set_tunnel", false)
+	concuss(0.0)
 
 
 ## Чёрные полосы сверху и снизу (катсцена). Въезжают и уезжают на 1/15 высоты каждый второй кадр.
@@ -316,6 +386,41 @@ func _process(_delta: float) -> void:
 		_place_scope()
 	_calc_shake()
 	_update_zoom(_old_time_delta)
+	if _trip_until >= 0.0 and _time() > _trip_until:
+		stop_morphine_trip()
+	_apply_idle()
+
+
+## V_AddIdle (камера) и V_CalcGunAngle (руки). Углы GoldSrc: наклон вниз +, поворот влево +.
+func _apply_idle() -> void:
+	# снять прошлую добавку, только если камеру после нас никто не переставил
+	# (игрок каждый кадр задаёт камере поворот заново — тогда снимать нечего)
+	if _idle_cam and is_instance_valid(_idle_cam) and _idle_cam.rotation.is_equal_approx(_idle_cam_left):
+		_idle_cam.rotation -= _idle_cam_rot
+	_idle_cam_rot = Vector3.ZERO
+	for n: Node3D in _idle_vm:
+		if is_instance_valid(n):
+			n.rotation -= _idle_vm[n]
+	_idle_vm.clear()
+	var cam := get_viewport().get_camera_3d()
+	_idle_cam = cam
+	if cam == null or _idle_scale == 0.0:
+		return
+	var t := _time()
+	var roll := _idle_scale * sin(t * 0.5) * 0.1
+	var pitch := _idle_scale * sin(t * 1.0) * 0.3
+	var yaw := _idle_scale * sin(t * 2.0) * 0.3
+	_idle_cam_rot = Vector3(deg_to_rad(-pitch), deg_to_rad(yaw), deg_to_rad(roll))
+	cam.rotation += _idle_cam_rot
+	_idle_cam_left = cam.rotation
+	# руки: крен −idle (а камера +idle → относительно камеры −2), поворот 0 (−idle к камере),
+	# наклон: в игре вычитается половина, но у модели знак наклона обратный — выходит +0.5 к камере
+	var vm_rot := Vector3(deg_to_rad(-0.5 * pitch), deg_to_rad(-yaw), deg_to_rad(-2.0 * roll))
+	for n in get_tree().get_nodes_in_group("cof_viewmodel"):
+		var n3 := n as Node3D
+		if n3 and cam.is_ancestor_of(n3):
+			n3.rotation += vm_rot
+			_idle_vm[n3] = vm_rot
 
 
 ## V_CalcShake + V_ApplyShake (сдвиг камеры и крен)
@@ -329,7 +434,8 @@ func _calc_shake() -> void:
 	if _sh_cam and is_instance_valid(_sh_cam):
 		_sh_cam.h_offset -= _sh_cam_offset.x
 		_sh_cam.v_offset -= _sh_cam_offset.y
-		_sh_cam.rotation.z -= _sh_cam_roll
+		if is_equal_approx(_sh_cam.rotation.z, _sh_cam_roll_left):
+			_sh_cam.rotation.z -= _sh_cam_roll
 	_sh_cam_offset = Vector2.ZERO
 	_sh_cam_roll = 0.0
 	_sh_cam = cam
@@ -357,3 +463,4 @@ func _calc_shake() -> void:
 		cam.h_offset += _sh_cam_offset.x
 		cam.v_offset += _sh_cam_offset.y
 		cam.rotation.z += _sh_cam_roll
+		_sh_cam_roll_left = cam.rotation.z

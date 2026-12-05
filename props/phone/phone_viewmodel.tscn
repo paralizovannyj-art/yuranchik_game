@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://graphics/cof/cof_flashlight.gd" id="3_cofflash"]
 [ext_resource type="Texture2D" path="res://graphics/cof/textures/flashlight.png" id="4_flashtex"]
 
-[node name="PhoneViewmodel" type="Node3D"]
+[node name="PhoneViewmodel" type="Node3D" groups=["cof_viewmodel"]]
 script = ExtResource("1_script")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

@@ -90,6 +90,7 @@ func _respawn() -> void:
 	global_transform = _spawn
 	velocity = Vector3.ZERO
 	health = max_health
+	_clear_death_effects()
 	stamina = 100.0
 	exhausted = false
 	sprinting = false
