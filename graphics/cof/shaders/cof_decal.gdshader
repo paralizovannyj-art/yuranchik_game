@@ -7,6 +7,7 @@
 // умножение идёт в той же гамме, что и на экране.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://graphics/cof/shaders/cof_gamma.gdshaderinc"
 
 uniform sampler2D decal_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest, repeat_disable;
@@ -28,7 +29,7 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// в OpenGL картинка экрана уже в экранной гамме и с экспозицией
 	vec3 d = min(c, vec3(1.0)) * t;
-	ALBEDO = to_srgb(to_lin(d) / exposure);
+	ALBEDO = cof_compat_screen(d, exposure);  // приближённый перевод у OpenGL — cof_gamma.gdshaderinc
 #else
 	// в Vulkan картинка экрана линейная, до экспозиции
 	vec3 d = min(to_srgb(c * exposure), vec3(1.0)) * t;

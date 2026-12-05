@@ -9,6 +9,7 @@
 // Ставится материалом на плоскость воды (лужа, река, затопленный пол), меш в метрах, верх — +Y.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://graphics/cof/shaders/cof_gamma.gdshaderinc"
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D distort_tex : filter_linear, repeat_enable;
@@ -47,8 +48,9 @@ void fragment() {
 	// на OpenGL картинка экрана уже умножена на экспозицию окружения (1.4 в cof_environment),
 	// а ALBEDO там понимается как экранный цвет и умножится на неё ещё раз — лужа стала бы
 	// светлее пола. Убираем лишнюю экспозицию в линейном пространстве.
-	vec3 l = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)) / compat_exposure;
-	c = mix(l * 12.92, 1.055 * pow(l, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), l));
-#endif
+	// (и переводит его приближённо — см. cof_gamma.gdshaderinc)
+	ALBEDO = cof_compat_screen(c * tint, compat_exposure);
+#else
 	ALBEDO = c * tint;
+#endif
 }
