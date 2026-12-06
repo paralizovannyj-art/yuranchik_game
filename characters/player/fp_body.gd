@@ -54,6 +54,12 @@ const CLIP_SPEED := {
 ## Сколько ещё отъезжает назад, пока приседаешь или встаёшь, м: камера опускается
 ## медленнее клипа — без этого она проходит сквозь куртку
 @export var crouch_back := 0.2
+## Верх куртки (ворот, вырез с шеей, плечи и срезы рук) никогда не попадает в кадр:
+## если при каком-то движении он подходит к нижнему краю экрана ближе этого угла,
+## тело сразу отъезжает назад, градусы
+@export var hide_margin := 3.0
+## Что считать верхом куртки: всё выше этой высоты под шеей (в позе покоя), м
+@export var hide_below_neck := 0.09
 
 @export_group("Наклон и поворот корпуса")
 ## Наклон корпуса вперёд, когда смотришь прямо вниз, градусы (в пояснице, по позвонкам)
@@ -141,6 +147,7 @@ func _ready() -> void:
 	skel.add_child(_pose)
 	_skel = skel
 	_neck = skel.find_bone("ValveBiped.Bip01_Neck1")
+	_pose.set("hide_verts", _hide_verts(body, skel))
 	_legs_yaw = _player.global_rotation.y
 
 	for root: Node in ([_view, _shadow] if _shadow else [_view]):
@@ -152,6 +159,50 @@ func _ready() -> void:
 	_measure_contacts()
 	_play(idle_clip, 1.0, 0.0)
 	_place(0.0)
+
+
+## Вершины верха куртки для _hide_push: всё выше шеи минус hide_below_neck в позе покоя.
+## Для каждой — влияния костей [кость, вес, точка в осях кости], одинаковые точки один раз
+func _hide_verts(mi: MeshInstance3D, skel: Skeleton3D) -> Array:
+	var out := []
+	if _neck < 0 or mi.skin == null:
+		return out
+	var from_y := skel.get_bone_global_rest(_neck).origin.y - hide_below_neck
+	var bind_bone := PackedInt32Array()
+	for j in mi.skin.get_bind_count():
+		var bone := mi.skin.get_bind_bone(j)
+		if bone < 0:
+			bone = skel.find_bone(mi.skin.get_bind_name(j))
+		bind_bone.append(bone)
+	var seen := {}
+	for s in mi.mesh.get_surface_count():
+		var a := mi.mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		if bones.is_empty():
+			continue
+		var per := bones.size() / verts.size()
+		for i in verts.size():
+			var v := verts[i]
+			if v.y < from_y:
+				continue
+			var key := Vector3i((v * 200.0).round())
+			if seen.has(key):
+				continue
+			seen[key] = true
+			var infl := []
+			for k in per:
+				var w := weights[i * per + k]
+				if w <= 0.0:
+					continue
+				var j := bones[i * per + k]
+				if bind_bone[j] < 0:
+					continue
+				infl.append([bind_bone[j], w, mi.skin.get_bind_pose(j) * v])
+			if not infl.is_empty():
+				out.append(infl)
+	return out
 
 
 ## Матовые материалы по ps2-style: без бликов и металла
@@ -166,6 +217,9 @@ func _ps2_materials(mi: MeshInstance3D) -> void:
 		m.roughness = 1.0
 		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		# двусторонняя ткань: смотришь вниз на ходу — под подолом куртки видна
+		# подкладка, а не дыра насквозь
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mi.set_surface_override_material(i, m)
 
 
@@ -300,8 +354,38 @@ func _place(delta: float) -> void:
 	var target := _neck_fwd + neck_back
 	_back = target + extra if delta == 0.0 or target + extra > _back else lerpf(_back, target + extra, 1.0 - exp(-12.0 * delta))
 	# модель смотрит в +Z, игрок — в -Z: разворот на 180°
-	global_transform = Transform3D(Basis(Vector3.UP, _legs_yaw + PI), origin - fwd * _back)
+	var rot := Basis(Vector3.UP, _legs_yaw + PI)
+	_back += _hide_push(Transform3D(rot, origin - fwd * _back), fwd)
+	global_transform = Transform3D(rot, origin - fwd * _back)
 	_view.position = Vector3.ZERO
+
+
+## Насколько ещё отодвинуть тело назад, чтобы верх куртки (ворот, вырез с шеей, плечи)
+## был ниже нижнего края кадра — при любом наклоне корпуса в клипе и любом взгляде вниз.
+## Нижний край кадра — плоскость: точка не видна, если y < -tan(β)·z в осях камеры.
+func _hide_push(body: Transform3D, fwd: Vector3) -> float:
+	var cam := get_viewport().get_camera_3d()
+	var pts: PackedVector3Array = _pose.get("hide_pos")
+	if cam == null or pts.is_empty():
+		return 0.0
+	var ct := cam.global_transform
+	var f := -ct.basis.z
+	var u := ct.basis.y
+	var tb := tan(deg_to_rad(cam.fov * 0.5 + hide_margin))
+	# сдвиг тела на 1 м назад (-fwd) меняет глубину и высоту точки в кадре на столько
+	var dz := (-fwd).dot(f)
+	var dy := (-fwd).dot(u)
+	var den := dy + tb * dz
+	if den >= -0.001:
+		return 0.0 # отъезд назад не уводит точку из кадра (смотрим вверх) — не нужен
+	var skel_t := body * (global_transform.affine_inverse() * _skel.global_transform)
+	var need := 0.0
+	for p: Vector3 in pts:
+		var r := skel_t * p - ct.origin
+		var g := r.dot(u) + tb * r.dot(f)
+		if g > 0.0:
+			need = maxf(need, -g / den)
+	return need
 
 
 func _animate() -> void:
