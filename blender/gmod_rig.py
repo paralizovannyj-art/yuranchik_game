@@ -105,12 +105,24 @@ def helper_local(h, control_q):
     return Matrix.Translation(p * IN) @ q.to_matrix().to_4x4()
 
 
+FEMALE = os.path.join(DATA, "female")
+
+
+def rig_files(female=False):
+    """(commonbones.qci, procedural helpers .vrd) of the male or the female GMod player rig."""
+    if female:
+        return os.path.join(FEMALE, "commonbones.qci"), os.path.join(FEMALE, "proceduralbones_female.vrd")
+    return os.path.join(DATA, "commonbones.qci"), os.path.join(DATA, "proceduralbones_male.vrd")
+
+
 class Skeleton:
     """Rest data in Source bone frames (translations already in metres)."""
 
-    def __init__(self):
-        order, db = parse_definebones()
-        self.helpers = {h["name"]: h for h in parse_vrd()}
+    def __init__(self, female=False):
+        qci, vrd = rig_files(female)
+        self.female = female
+        order, db = parse_definebones(qci)
+        self.helpers = {h["name"]: h for h in parse_vrd(vrd)}
         self.order = order + list(self.helpers)
         self.parent = {n: db[n][0] for n in order}
         self.local = {n: src_mat(db[n][1], db[n][2]) for n in order}
@@ -147,8 +159,8 @@ class Skeleton:
         return 2 * IN
 
 
-def build_armature(name="YurchikRig", collection=None):
-    sk = Skeleton()
+def build_armature(name="YurchikRig", collection=None, female=False):
+    sk = Skeleton(female)
     arm_data = bpy.data.armatures.new(name)
     arm = bpy.data.objects.new(name, arm_data)
     (collection or bpy.context.scene.collection).objects.link(arm)
@@ -170,7 +182,8 @@ def build_armature(name="YurchikRig", collection=None):
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
-    arm["gmod_skeleton"] = "ValveBiped male (commonbones.qci + proceduralbones_male.vrd)"
+    arm["gmod_skeleton"] = ("ValveBiped female (female/commonbones.qci + proceduralbones_female.vrd)" if female
+                            else "ValveBiped male (commonbones.qci + proceduralbones_male.vrd)")
     return arm, sk
 
 
