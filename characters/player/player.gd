@@ -65,11 +65,15 @@ const U := 0.0254 # метров в одной единице Half-Life
 
 # --- физика HL (movevars) ---
 @export_group("Физика HL")
-@export var gravity_u := 800.0
+## Сила тяжести, u/с² (386 = 9.81 м/с², как на Земле; в HL/CoF 800 — вдвое сильнее).
+## Урон и толчки от падения считаются по высоте падения, как в HL, при любой силе тяжести
+@export var gravity_u := 386.0
 @export var air_accelerate := 10.0
 @export var friction := 4.0
 @export var step_size := 18.0
-@export var jump_height := 45.0
+## Высота прыжка, u (16 ≈ 0.41 м — как прыгает худой парень в зимней куртке с сумкой;
+## в HL 45 ≈ 1.14 м). В воздухе ~0.58 с
+@export var jump_height := 16.0
 @export var roll_angle := 2.0
 @export var roll_speed := 200.0
 
@@ -125,6 +129,16 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var sprint_turn_lean := 1.0
 ## Сколько выносливости стоит прыжок (без сил прыгнуть нельзя)
 @export var jump_stamina := 5.0
+## Сколько надо постоять на земле после приземления, чтобы прыгнуть снова, с
+## (ноги ещё гасят удар — сразу не оттолкнёшься)
+@export var jump_recover := 0.25
+## Насколько проседает взгляд при приземлении после обычного прыжка, м
+## (с большой высоты — до land_dip_max: колени сгибаются сильнее)
+@export var land_dip := 0.06
+## В прыжке ноги поджимаются: упёрся в край не выше (высота прыжка + это), м — встаёшь на него
+## (0.35 → ящик до ~75 см, как у живого худого парня; выше — не запрыгнуть)
+@export var tuck_height := 0.35
+@export var land_dip_max := 0.15
 ## Приземление после прыжка: доля скорости, что остаётся (жёсткое падение — ещё меньше)
 @export_range(0.3, 1.0, 0.05) var land_keep := 0.92
 ## Замедление в горку: на склоне 45° скорость меньше на эту долю
@@ -159,6 +173,7 @@ const MIN_BOUNCE_SPEED := 200.0
 # Пружина тряски камеры (PM_DropPunchAngle)
 const PUNCH_DAMPING := 9.0
 const PUNCH_SPRING := 65.0
+const LAND_OMEGA := 8.0 # как быстро колени гасят приземление (пик просадки через 1/8 с)
 
 const SURFACES := ["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt", "carpet", "glass", "mud", "sand"]
 
@@ -188,7 +203,12 @@ var _step_timer_ms := 0.0
 var _step_left := false
 var _body_steps_ms := -100000 # когда тело (fp_body.gd) последний раз вело шаги, мс
 var _wish_u := 0.0 # скорость, к которой стремимся сейчас (с учётом направления, приседа), u/с
-var _fall_speed := 0.0
+var _fall_speed := 0.0 # скорость падения в u/с HL (как при силе тяжести 800 — для порогов урона)
+var _land_time := -10.0 # когда последний раз приземлились
+var _jumped := false # в воздухе после прыжка (а не сорвался с края)
+var _dip := 0.0 # просадка взгляда при приземлении, м (≤ 0)
+var _dip_depth := 0.0 # насколько глубоко проседает после этого приземления, м
+var _dip_t := 10.0 # сколько прошло с приземления, с
 var _jump_held := false
 var _in_duck := false
 var _duck_timer := 0.0
@@ -388,6 +408,8 @@ func _physics_process(delta: float) -> void:
 		var can_jump := on_ground
 		if (ducking or _in_duck or exhausted or stamina < jump_stamina):
 			can_jump = false # присев или без сил — не прыгнуть
+		if _time - _land_time < jump_recover:
+			can_jump = false # только что приземлился — ноги ещё гасят удар
 		if not _jump_held and can_jump:
 			stamina = maxf(stamina - jump_stamina, 0.0)
 			_jump()
@@ -430,7 +452,7 @@ func _physics_process(delta: float) -> void:
 		_air_accelerate(wishdir, wishspeed, delta)
 		# HL: половина гравитации до движения, половина после (PM_AddCorrectGravity / Fixup)
 		_vel_u.y -= gravity_u * delta * 0.5
-		_fall_speed = maxf(_fall_speed, -_vel_u.y)
+		_fall_speed = maxf(_fall_speed, -_vel_u.y * _fall_k())
 
 	if Vector2(_vel_u.x, _vel_u.z).length() < 1.0 and on_ground:
 		_vel_u.x = 0.0
@@ -440,6 +462,8 @@ func _physics_process(delta: float) -> void:
 	_tick_step_dy = 0.0
 	var y_start := global_position.y
 	var stepped := _step_up(delta)
+	if not stepped and not on_ground:
+		stepped = _air_tuck(wishdir)
 	var was_on_ground := on_ground
 	var y_before := global_position.y
 	move_and_slide()
@@ -455,14 +479,16 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		_vel_u.y -= gravity_u * delta * 0.5
 		velocity.y = _vel_u.y * U
-		_fall_speed = maxf(_fall_speed, -_vel_u.y)
+		_fall_speed = maxf(_fall_speed, -_vel_u.y * _fall_k())
 
 	# --- PM_CheckFalling ---
 	if is_on_floor() and not was_on_ground:
 		_land_real()
+		_land_feel()
 		_check_falling()
 	if is_on_floor():
 		_fall_speed = 0.0
+		_jumped = false
 
 	# --- шаги ---
 	_update_step_sound()
@@ -562,8 +588,70 @@ func _land_real() -> void:
 		sprinting = false # жёстко приземлился — бег сбился
 
 
+## Перевод скорости падения в «HL-скорость» с той же высотой падения:
+## при земной силе тяжести падаешь медленнее, а урон — от той же высоты, что в HL
+func _fall_k() -> float:
+	return sqrt(800.0 / maxf(gravity_u, 1.0))
+
+
+## Приземление: колени гасят удар — взгляд проседает и пружинит обратно,
+## обе ноги слышно (одна чуть позже другой). С большой высоты — сильнее
+func _land_feel() -> void:
+	_land_time = _time
+	var k := clampf(_fall_speed / sqrt(2.0 * 800.0 * jump_height), 0.0, 4.0) # 1 — обычный прыжок
+	if k < 0.35:
+		return # сошёл с бордюра — почти незаметно
+	_dip_depth = minf(land_dip * k, land_dip_max)
+	_dip_t = 0.0
+	if _fall_speed < FALL_PUNCH_THRESHOLD:
+		# мягкое приземление: две стопы, вторая на 50 мс позже (сильные — в _check_falling)
+		var vol := clampf(0.25 + 0.2 * k, 0.25, 0.5) * (0.5 if ducking else 1.0)
+		var surf := _surface()
+		play(surf, vol, randi_range(95, 102))
+		get_tree().create_timer(0.05).timeout.connect(play.bind(surf, vol * 0.8, randi_range(92, 100)))
+
+
+## Прыжок на ящик / уступ: упёрся в край в воздухе, а поджатыми ногами (tuck_height)
+## край уже под тобой — встаёшь на него. Только после прыжка, не при падении с высоты
+func _air_tuck(wishdir: Vector3) -> bool:
+	if is_on_floor() or not _jumped:
+		return false
+	var dir := wishdir
+	if dir == Vector3.ZERO:
+		dir = Vector3(velocity.x, 0.0, velocity.z).normalized()
+	if dir == Vector3.ZERO:
+		return false
+	var probe := dir * 0.1
+	var from := global_transform
+	if not test_move(from, probe):
+		return false # впереди пусто
+	var up := Vector3(0.0, tuck_height, 0.0)
+	if test_move(from, up):
+		return false # над головой потолок
+	var raised := from.translated(up)
+	if test_move(raised, probe):
+		return false # край выше, чем достают поджатые ноги
+	var res := PhysicsTestMotionResult3D.new()
+	var params := PhysicsTestMotionParameters3D.new()
+	params.from = raised.translated(probe)
+	params.motion = -up
+	if not PhysicsServer3D.body_test_motion(get_rid(), params, res):
+		return false
+	if res.get_collision_normal().y < 0.7:
+		return false
+	var h := tuck_height + res.get_travel().y
+	if h <= 0.01:
+		return false
+	global_position += Vector3(0.0, h, 0.0) + probe
+	_vel_u.y = -1.0 # стоим на крае — дальше обычное приземление
+	velocity.y = _vel_u.y * U
+	return true
+
+
 func _jump() -> void:
-	play(_surface(), 1.0, 100, "body")
+	_jumped = true
+	# толчок ногами — шорох подошв, не удар
+	play(_surface(), 0.4, randi_range(102, 108))
 	_vel_u.y = sqrt(2.0 * gravity_u * jump_height)
 	# PM_PreventMegaBunnyJumping: не быстрее 1.7 × maxspeed
 	var h := Vector2(_vel_u.x, _vel_u.z)
@@ -1019,6 +1107,15 @@ func _process(delta: float) -> void:
 	# (в CoF только вверх; здесь так же и вниз, иначе спуск по лестнице дёргается)
 	_step_offset = move_toward(_step_offset, 0.0, step_view_speed * U * delta)
 	var view_y := origin.y + head.position.y + _step_offset
+	# приземление: колени проседают и выпрямляются (пружина с критическим затуханием)
+	# приземление: колени проседают и плавно выпрямляются — пружина без раскачки
+	# x(t) = −глубина·ωt·e^(1−ωt): самая низкая точка через 1/ω, к ~0.6 с уже выпрямился
+	_dip = 0.0
+	if _dip_t < 1.0:
+		_dip_t += delta
+		var wt := LAND_OMEGA * _dip_t
+		_dip = -_dip_depth * wt * exp(1.0 - wt)
+	view_y += _dip
 
 	# 3) качание головы CoF
 	var hspeed := Vector2(_vel_u.x, _vel_u.z).length()
