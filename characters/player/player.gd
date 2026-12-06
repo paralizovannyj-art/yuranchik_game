@@ -61,7 +61,7 @@ const U := 0.0254 # метров в одной единице Half-Life
 ## Шаг, % (в CoF 75; у нас 40 ≈ 2 м/с — как шаг в клипе ходьбы Юрчика)
 @export var primary_speed := 40.0
 @export var sprint_speed := 125.0
-@export var stair_speed := 27.0
+@export var stair_speed := 16.0 # ≈0.8 м/с — шаг на каждую ступеньку, как в жизни
 @export var exhausted_speed := 24.0
 @export var forward_speed := 300.0 # cl_forwardspeed
 @export var back_speed := 200.0 # cl_backspeed

@@ -341,6 +341,8 @@ func _footsteps() -> void:
 	if pos == from:
 		return
 	var in_place := _turning and Vector2(_player.velocity.x, _player.velocity.z).length() < idle_below
+	if float(_foot_ik.get("stair_w")) > 0.5:
+		return # на лестнице звук шага даёт сама стопа, встав на ступеньку
 	for hit: Array in hits:
 		var t: float = hit[0]
 		var crossed := (t > from and t <= pos) if pos > from else (t > from or t <= pos)
@@ -553,7 +555,15 @@ func _animate(delta: float) -> void:
 		if _running:
 			gait = "run_"
 	var clip: String = gait + DIRS[idx]
-	_play(clip, clampf(hs / CLIP_SPEED[clip], 0.3, 2.5))
+	var rate := clampf(hs / CLIP_SPEED[clip], 0.3, 2.5)
+	# на лестнице ноги шагают по ступенькам (fp_foot_ik.gd) — ритм корпуса под их шаги:
+	# за цикл клипа два шага
+	var sw: float = _foot_ik.get("stair_w")
+	var cad: float = _foot_ik.get("stair_cadence")
+	if sw > 0.0 and cad > 0.0 and _anims[0].has_animation(clip):
+		var stair_rate := cad * _anims[0].get_animation(clip).length * 0.5
+		rate = lerpf(rate, clampf(stair_rate, 0.3, 2.5), sw)
+	_play(clip, rate)
 
 
 func _play(clip: String, speed: float, blend := -1.0) -> void:
