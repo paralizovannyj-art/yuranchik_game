@@ -58,6 +58,8 @@ const IDLE_SCREEN_FPS := 5.0
 @onready var screen_glow: OmniLight3D = $Model/PhoneRig/Skeleton3D/ScreenGlowMount/ScreenGlow
 const COMPAT_GLOW_SCALE := 0.33
 
+const VIEWMODEL_SHADER := preload("res://props/phone/phone_viewmodel.gdshader")
+
 var out := false  # телефон в руке
 var flash_mode := false  # m_iMobileFlashMode
 var ui_open := false  # открыто меню, клавиши идут в него
@@ -401,26 +403,29 @@ func _build_screen() -> void:
 	_screen_vp.add_child(screen)
 
 
-## Матовые материалы по ps2-style; экран светится сам (unshaded) и показывает интерфейс.
+## Матовые материалы по ps2-style; экран светится сам и показывает интерфейс.
+## Всё рисуется шейдером phone_viewmodel.gdshader — поверх тела Юрчика и мира, как оружие
+## в Cry of Fear: смотришь вниз — телефон с рукой не уходит сквозь куртку
 func _setup_materials() -> void:
 	for mi: MeshInstance3D in skel.find_children("*", "MeshInstance3D", false, false):
 		# рука с телефоном тени не отбрасывает (решение автора 2026-12-05: тень руки на полу лишняя)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi.name == "Screen":
-			var sm := StandardMaterial3D.new()
-			sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			sm.albedo_texture = _screen_vp.get_texture()
-			sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+			var sm := ShaderMaterial.new()
+			sm.shader = VIEWMODEL_SHADER
+			sm.set_shader_parameter("screen", true)
+			sm.set_shader_parameter("screen_texture", _screen_vp.get_texture())
 			mi.set_surface_override_material(0, sm)
 			continue
 		for i in mi.get_surface_override_material_count():
 			var m := mi.get_active_material(i)
 			if not m is StandardMaterial3D:
 				continue
-			m = m.duplicate()
-			m.metallic = 0.0
-			m.metallic_specular = 0.0
-			m.roughness = 1.0
-			m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			mi.set_surface_override_material(i, m)
+			var sm := ShaderMaterial.new()
+			sm.shader = VIEWMODEL_SHADER
+			sm.set_shader_parameter("albedo", (m as StandardMaterial3D).albedo_color)
+			var tex := (m as StandardMaterial3D).albedo_texture
+			sm.set_shader_parameter("use_texture", tex != null)
+			if tex:
+				sm.set_shader_parameter("albedo_texture", tex)
+			mi.set_surface_override_material(i, sm)
