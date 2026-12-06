@@ -74,6 +74,8 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var roll_speed := 200.0
 
 # --- шаги (cof_walksteptime / runsteptime / sprintsteptime, мс) ---
+# Обычно звук шага ведёт тело (fp_body.gd → foot_step, по касанию стопы);
+# эти паузы — запасной вариант, когда тела нет
 @export_group("Шаги")
 @export var exhausted_step_ms := 610 # шаг без сил медленный — как клип ходьбы на 1.2 м/с
 @export var walk_step_ms := 430 # в CoF 375; шаг у нас медленнее — звук реже (решение автора 2026-12-05)
@@ -183,6 +185,7 @@ var _out_of_breath_block := 0.0
 var _dodge_time := 0.0
 var _step_timer_ms := 0.0
 var _step_left := false
+var _body_steps_ms := -100000 # когда тело (fp_body.gd) последний раз вело шаги, мс
 var _wish_u := 0.0 # скорость, к которой стремимся сейчас (с учётом направления, приседа), u/с
 var _fall_speed := 0.0
 var _jump_held := false
@@ -877,7 +880,25 @@ func _cadence() -> float:
 	return sqrt(speed_scale)
 
 
+## Шаг от тела: стопа в клипе коснулась земли (fp_body.gd). in_place — переступает
+## на месте при повороте, тише
+func foot_step(left: bool, in_place := false) -> void:
+	if _is_fallen() or not is_on_floor():
+		return
+	var fvol := 0.2 # CoF: всегда «тихий» шаг
+	if ducking:
+		fvol *= 0.35
+	if in_place:
+		fvol *= 0.6
+	_step_left = not left # _play_step переключит на эту ногу
+	_play_step(fvol)
+
+
+## Шаги по таймеру, как в CoF, — только когда тела нет
+## (иначе звук шагов ведёт тело — foot_step)
 func _update_step_sound() -> void:
+	if Time.get_ticks_msec() - _body_steps_ms < 250:
+		return
 	if _step_timer_ms > 0.0 or _is_fallen():
 		return
 	if not is_on_floor():

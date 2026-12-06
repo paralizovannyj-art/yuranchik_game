@@ -16,6 +16,11 @@ class_name FPBody
 ## игрока ÷ скорость, на которую рассчитан клип (замерено в Blender по опорной ноге),
 ## поэтому ступни не скользят.
 ##
+## Звук шагов: в момент, когда стопа в клипе касается земли (моменты касания
+## замеряются по клипам при запуске), тело говорит игроку player.foot_step —
+## поэтому звук всегда совпадает с ногами при любой скорости, направлении,
+## беге, приседе и усталости.
+##
 ## Положение считается каждый кадр между тиками физики, как камера в player.gd,
 ## поэтому тело не дрожит относительно камеры на высоком FPS.
 
@@ -77,6 +82,11 @@ const CLIP_SPEED := {
 ## Клип покоя присев
 @export var crouch_idle_clip := "cidle_all"
 
+@export_group("Шаги")
+## Звук шага — когда стопа опустилась до этой доли своего подъёма над землёй
+## (0 — стопа уже на земле, больше — звук раньше, на подлёте пятки)
+@export_range(0.0, 0.5, 0.01) var contact_height := 0.15
+
 var _player: CoFPlayer
 var _head: Node3D # Head игрока (его @onready ещё пуст, когда готово тело)
 var _shadow: Node3D # только при cast_body_shadow
@@ -91,6 +101,10 @@ var _turning := false # ноги переступают, догоняя взгл
 var _pose: SkeletonModifier3D # fp_body_pose.gd
 var _neck := -1
 var _skel: Skeleton3D
+## клип → [[доля цикла 0..1, левая нога?], ...] — когда стопа касается земли
+var _contacts := {}
+var _step_clip := ""
+var _step_pos := 0.0 # где был клип в прошлом кадре, доля цикла
 
 
 func _ready() -> void:
@@ -135,6 +149,7 @@ func _ready() -> void:
 			if clip != &"jump" and clip != &"jump_land":
 				ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		_anims.append(ap)
+	_measure_contacts()
 	_play(idle_clip, 1.0, 0.0)
 	_place(0.0)
 
@@ -159,6 +174,74 @@ func _process(delta: float) -> void:
 		return
 	_place(delta)
 	_animate()
+	_footsteps()
+
+
+## Моменты касания земли каждой стопой во всех клипах ходьбы, бега и приседа:
+## проигрываем клип по кадрам и ловим, когда стопа после подъёма опускается к земле
+func _measure_contacts() -> void:
+	var ap := _anims[0]
+	var feet := [_skel.find_bone("ValveBiped.Bip01_L_Foot"), _skel.find_bone("ValveBiped.Bip01_R_Foot")]
+	if feet[0] < 0 or feet[1] < 0:
+		return
+	const N := 60
+	for clip: String in CLIP_SPEED:
+		if not ap.has_animation(clip):
+			continue
+		var length := ap.get_animation(clip).length
+		ap.play(clip, 0.0)
+		var heights := [[], []]
+		for i in N:
+			ap.seek(length * i / N, true)
+			for k in 2:
+				heights[k].append(_skel.get_bone_global_pose(feet[k]).origin.y)
+		var hits := []
+		for k in 2:
+			var h: Array = heights[k]
+			var lo: float = h.min()
+			var hi: float = h.max()
+			if hi - lo < 0.02:
+				continue
+			var down := lo + (hi - lo) * contact_height
+			var up := lo + (hi - lo) * 0.5
+			# начинаем с самой высокой точки — нога точно в воздухе
+			var start: int = h.find(hi)
+			var lifted := true
+			for j in N:
+				var i := (start + j) % N
+				if lifted and h[i] <= down:
+					hits.append([float(i) / N, k == 0])
+					lifted = false
+				elif not lifted and h[i] >= up:
+					lifted = true
+		_contacts[clip] = hits
+	ap.stop()
+
+
+## Стопа в клипе коснулась земли — звук шага (проходим доли цикла от прошлого кадра)
+func _footsteps() -> void:
+	_player.set("_body_steps_ms", Time.get_ticks_msec()) # шаги ведёт тело, таймер игрока молчит
+	var ap := _anims[0]
+	var clip := String(ap.current_animation)
+	var hits: Array = _contacts.get(clip, [])
+	if hits.is_empty():
+		_step_clip = ""
+		return
+	var pos := fposmod(ap.current_animation_position / ap.current_animation_length, 1.0)
+	if clip != _step_clip:
+		_step_clip = clip
+		_step_pos = pos
+		return
+	var from := _step_pos
+	_step_pos = pos
+	if pos == from:
+		return
+	var in_place := _turning and Vector2(_player.velocity.x, _player.velocity.z).length() < idle_below
+	for hit: Array in hits:
+		var t: float = hit[0]
+		var crossed := (t > from and t <= pos) if pos > from else (t > from or t <= pos)
+		if crossed:
+			_player.foot_step(hit[1], in_place)
 
 
 ## Тело — там же, где коллизия (между тиками физики, как камера).
