@@ -10,8 +10,19 @@ class_name FPBodyPose
 var bend := 0.0
 ## Поворот корпуса, радианы (+ — влево, как rotate_y в Godot)
 var twist := 0.0
-## Где шея после наклона и поворота, в осях скелета (читает fp_body.gd)
-var neck_pos := Vector3.ZERO
+## Где глаза после наклона и поворота, в осях скелета (читает fp_body.gd)
+var eye_pos := Vector3.ZERO
+## Глаза Юрчика в позе покоя, в осях скелета: между зрачков, 1.70 м над полом,
+## 8.5 см впереди оси (замерено по текстуре лица модели yurchik.gltf)
+const EYE_REST := Vector3(0.0, 1.70, 0.085)
+## Вершины верха куртки (ворот, вырез, плечи и срезы рук), которые не должны попадать
+## в кадр: для каждой — [[кость, вес, точка в осях кости], ...] (задаёт fp_body.gd).
+## После наклона и поворота считаем, где они сейчас, в осях скелета (читает fp_body.gd)
+var hide_verts: Array = []
+var hide_pos := PackedVector3Array()
+## Вызывается, когда поза этого кадра готова (fp_body.gd поправляет камеру и тело без
+## отставания на кадр)
+var on_pose := Callable()
 
 ## Позвонок и его доля от общего угла (в сумме 1)
 const CHAIN := [
@@ -22,19 +33,36 @@ const CHAIN := [
 ]
 
 var _bones: Array = [] # [индекс кости, доля]
-var _neck := -2
+var _head := -2
+var _eye_local := Vector3.ZERO # глаза в осях кости головы
 
 
 func _process_modification_with_delta(_delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	if _neck == -2:
-		_neck = sk.find_bone("ValveBiped.Bip01_Neck1")
+	if _head == -2:
+		_head = sk.find_bone("ValveBiped.Bip01_Head1")
+		if _head >= 0:
+			_eye_local = sk.get_bone_global_rest(_head).affine_inverse() * EYE_REST
 	if absf(bend) > 0.0001 or absf(twist) > 0.0001:
 		_bend_twist(sk)
-	if _neck >= 0:
-		neck_pos = sk.get_bone_global_pose(_neck).origin
+	if _head >= 0:
+		eye_pos = sk.get_bone_global_pose(_head) * _eye_local
+	# скиннинг нескольких сотен вершин верха куртки на процессоре — как это делает видеокарта
+	if hide_pos.size() != hide_verts.size():
+		hide_pos.resize(hide_verts.size())
+	var poses := {}
+	for k in hide_verts.size():
+		var pos := Vector3.ZERO
+		for inf: Array in hide_verts[k]:
+			var bone: int = inf[0]
+			if not poses.has(bone):
+				poses[bone] = sk.get_bone_global_pose(bone)
+			pos += (poses[bone] as Transform3D) * (inf[2] as Vector3) * (inf[1] as float)
+		hide_pos[k] = pos
+	if on_pose.is_valid():
+		on_pose.call()
 
 
 func _bend_twist(sk: Skeleton3D) -> void:
