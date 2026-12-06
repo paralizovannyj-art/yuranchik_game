@@ -139,11 +139,11 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_group("Здоровье")
 @export var max_health := 100.0
 
-# Рост: стоя хитбокс 72 u, глаза на 67.5 u (1.71 м — на уровне глаз модели Юрчика, рост 1.86 м с волосами);
+# Рост: стоя хитбокс 72 u, глаза на 66.9 u (1.70 м — ровно глаза модели Юрчика, fp_body_pose.EYE_REST);
 # присев 36 u, глаза на 30 u.
 const STAND_HEIGHT := 72.0 * U
 const DUCK_HEIGHT := 36.0 * U
-const STAND_EYE := 67.5 * U
+const STAND_EYE := 1.70 # м (66.9 u)
 const DUCK_EYE := 30.0 * U
 const TIME_TO_DUCK := 0.4
 ## Присев скорость от шага: в HL ×0.333 от шага 75%; шаг у нас 40%, поэтому ×0.624 —

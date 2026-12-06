@@ -4,8 +4,10 @@ class_name FPBody
 ##
 ## View — то, что видно глазами: модель yurchik_fp_body.gltf (Blender,
 ## blender/build_yurchik_fp_body.py) — торс и ноги без рук, головы и шеи, срезы закрыты.
-## Ставится по шее: шея всегда чуть позади камеры, поэтому камера перед грудью и в бегу,
-## и в приседе. Смотришь вниз — корпус сгибается в пояснице (fp_body_pose.gd).
+## Ставится по глазам: глаза модели (голова в кадре не рисуется) всегда там же, где камера,
+## и в бегу, и в приседе — видно ровно то, что видел бы сам Юрчик: ноги и торс. Проём
+## ворота с шеей при этом никогда не попадает в кадр (_hide_push). Наклон корпуса при
+## взгляде вниз (fp_body_pose.gd, max_bend) выключен.
 ## Стоишь и вертишь мышью — ноги стоят, корпус доворачивается; больше turn_start —
 ## ноги переступают и догоняют взгляд.
 ## Тени от игрока нет (решение автора 2026-12-05: в тени полной модели видно руки).
@@ -40,30 +42,29 @@ const CLIP_SPEED := {
 }
 
 @export_group("Положение тела")
-## Насколько шея тела стоит позади камеры, м. Тело ставится по шее: наклонился корпус
-## в клипе бега или в приседе — тело само отъезжает, и камера всегда перед грудью
-@export var neck_back := 0.2
-## Как быстро тело возвращается вперёд, когда шея отошла назад, 1/с (меньше — ноги
-## спокойнее; вперёд шея отталкивает тело сразу)
-@export var neck_follow := 1.5
-## Сколько ещё отъезжает назад, когда смотришь прямо вниз, м (нарастает к самому низу,
-## чтобы при взгляде под ноги камера не заглядывала в ворот)
-@export var look_down_back := 0.14
+## Насколько глаза модели позади камеры, м (0 — камера ровно в глазах Юрчика).
+## Тело ставится по глазам: качнулась голова в клипе бега или в приседе — тело само сдвигается
+@export var eye_back := 0.0
+## Как быстро тело возвращается вперёд, когда голова в клипе отошла назад, 1/с (меньше —
+## ноги спокойнее; вперёд голова отталкивает тело сразу)
+@export var eye_follow := 1.5
 ## С какого угла наклона вниз начинает сгибаться корпус и отъезжать тело, градусы
 @export var look_down_from := 20.0
 ## Сколько ещё отъезжает назад, пока приседаешь или встаёшь, м: камера опускается
 ## медленнее клипа — без этого она проходит сквозь куртку
 @export var crouch_back := 0.2
-## Верх куртки (ворот, вырез с шеей, плечи и срезы рук) никогда не попадает в кадр:
-## если при каком-то движении он подходит к нижнему краю экрана ближе этого угла,
-## тело сразу отъезжает назад, градусы
+## Проём ворота с шеей никогда не попадает в кадр: если при каком-то движении он
+## подходит к нижнему краю экрана ближе этого угла, тело сразу отъезжает назад, градусы.
+## Грудь, живот и ноги видны, как в жизни (срезы плеч закрыты тканью куртки)
 @export var hide_margin := 3.0
-## Что считать верхом куртки: всё выше этой высоты под шеей (в позе покоя), м
-@export var hide_below_neck := 0.09
+## Ворот — всё выше этой высоты под шеей (в позе покоя), м
+@export var hide_collar_below_neck := 0.01
 
 @export_group("Наклон и поворот корпуса")
-## Наклон корпуса вперёд, когда смотришь прямо вниз, градусы (в пояснице, по позвонкам)
-@export var max_bend := 30.0
+## Наклон корпуса вперёд, когда смотришь прямо вниз, градусы (в пояснице, по позвонкам).
+## 0 — не сгибается (решение автора 2026-12-06: камера в глазах, при наклоне голова уходит
+## вперёд, тело отъезжает за ней назад и торс пропадает из кадра)
+@export var max_bend := 0.0
 ## Стоишь и поворачиваешься — ноги стоят, пока корпус не повернётся больше чем на столько, градусы
 @export var turn_start := 50.0
 ## Скорость, с которой ноги догоняют взгляд при переступании, градусы/с
@@ -101,7 +102,7 @@ var _anims: Array[AnimationPlayer] = []
 var _clip := ""
 var _running := false
 var _back := 0.0
-var _neck_fwd := 0.0 # где шея относительно ног вдоль взгляда, м (сглажено)
+var _eye_fwd := 0.0 # где глаза относительно ног вдоль взгляда, м (сглажено)
 var _legs_yaw := 0.0 # куда смотрят ноги (рысканье), радианы
 var _turning := false # ноги переступают, догоняя взгляд
 var _pose: SkeletonModifier3D # fp_body_pose.gd
@@ -161,13 +162,13 @@ func _ready() -> void:
 	_place(0.0)
 
 
-## Вершины верха куртки для _hide_push: всё выше шеи минус hide_below_neck в позе покоя.
+## Вершины ворота для _hide_push: в позе покоя выше шеи минус hide_collar_below_neck.
 ## Для каждой — влияния костей [кость, вес, точка в осях кости], одинаковые точки один раз
 func _hide_verts(mi: MeshInstance3D, skel: Skeleton3D) -> Array:
 	var out := []
 	if _neck < 0 or mi.skin == null:
 		return out
-	var from_y := skel.get_bone_global_rest(_neck).origin.y - hide_below_neck
+	var collar_y := skel.get_bone_global_rest(_neck).origin.y - hide_collar_below_neck
 	var bind_bone := PackedInt32Array()
 	for j in mi.skin.get_bind_count():
 		var bone := mi.skin.get_bind_bone(j)
@@ -182,10 +183,10 @@ func _hide_verts(mi: MeshInstance3D, skel: Skeleton3D) -> Array:
 		var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
 		if bones.is_empty():
 			continue
-		var per := bones.size() / verts.size()
+		var per := int(bones.size() / float(verts.size())) # влияний на вершину (обычно 4)
 		for i in verts.size():
 			var v := verts[i]
-			if v.y < from_y:
+			if v.y < collar_y:
 				continue
 			var key := Vector3i((v * 200.0).round())
 			if seen.has(key):
@@ -301,7 +302,7 @@ func _footsteps() -> void:
 ## Тело — там же, где коллизия (между тиками физики, как камера).
 ## Ноги смотрят в _legs_yaw (стоя — догоняют взгляд рывками, на ходу — сразу),
 ## корпус доворачивается до взгляда и сгибается вперёд, когда смотришь вниз.
-## Вдоль взгляда тело сдвинуто так, чтобы шея была на neck_back позади камеры.
+## Вдоль взгляда тело сдвинуто так, чтобы глаза модели были в камере.
 func _place(delta: float) -> void:
 	var f := Engine.get_physics_interpolation_fraction()
 	var prev: Vector3 = _player.get("_prev_origin")
@@ -332,17 +333,16 @@ func _place(delta: float) -> void:
 	var down := -rad_to_deg(_head.rotation.x)
 	var t := clampf((down - look_down_from) / (89.0 - look_down_from), 0.0, 1.0)
 
-	# --- сдвиг назад по шее ---
+	# --- сдвиг по глазам ---
 	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw)) # куда смотрит камера
-	if _neck >= 0:
-		var neck_world: Vector3 = _skel.global_transform * _pose.get("neck_pos") # уже с наклоном
-		var neck_now := (neck_world - global_position).dot(fwd) # от ног, без сдвига
-		# шея ушла вперёд (качок корпуса в беге, наклон) — тело отъезжает сразу, чтобы ворот
-		# не мелькнул в кадре; назад возвращается плавно, чтобы ноги не дёргались каждый шаг
-		if delta == 0.0 or neck_now > _neck_fwd:
-			_neck_fwd = neck_now
-		else:
-			_neck_fwd = lerpf(_neck_fwd, neck_now, 1.0 - exp(-neck_follow * delta))
+	var eye_world: Vector3 = _skel.global_transform * _pose.get("eye_pos") # уже с наклоном
+	var eye_now := (eye_world - global_position).dot(fwd) # от ног, без сдвига
+	# голова ушла вперёд (качок корпуса в беге, наклон) — тело отъезжает сразу, чтобы глаза
+	# не оказались впереди камеры; назад возвращается плавно, чтобы ноги не дёргались каждый шаг
+	if delta == 0.0 or eye_now > _eye_fwd:
+		_eye_fwd = eye_now
+	else:
+		_eye_fwd = lerpf(_eye_fwd, eye_now, 1.0 - exp(-eye_follow * delta))
 	# насколько опустились глаза: 0 — стоя, 1 — присел (по высоте головы игрока)
 	var duck := clampf((CoFPlayer.STAND_EYE - _head.position.y) / (CoFPlayer.STAND_EYE - CoFPlayer.DUCK_EYE), 0.0, 1.0)
 	var crouching: bool = _player.ducking or bool(_player.get("_in_duck"))
@@ -350,8 +350,8 @@ func _place(delta: float) -> void:
 	_pose.bend = deg_to_rad(max_bend) * t * (1.0 - duck)
 	# отъезд только пока приседаешь/встаёшь: камера движется медленнее клипа
 	var transition := (1.0 - duck) if crouching else duck
-	var extra := look_down_back * t * t + crouch_back * transition
-	var target := _neck_fwd + neck_back
+	var extra := crouch_back * transition
+	var target := _eye_fwd + eye_back
 	_back = target + extra if delta == 0.0 or target + extra > _back else lerpf(_back, target + extra, 1.0 - exp(-12.0 * delta))
 	# модель смотрит в +Z, игрок — в -Z: разворот на 180°
 	var rot := Basis(Vector3.UP, _legs_yaw + PI)
