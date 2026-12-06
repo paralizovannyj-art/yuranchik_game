@@ -92,6 +92,19 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var sprint_fov_add := 4.0
 @export var double_tap_dodge := true # cl_nodoubletapdodge 0
 
+@export_group("Наклон головы")
+## Смотришь вниз — голова наклоняется вокруг шеи, как у живого: глаза уходят вперёд
+## и чуть вниз, за линию груди. Поэтому грудь видна вскользь, а бёдра, колени и ботинки —
+## целиком (иначе камера смотрит «из-под подбородка» и куртка закрывает пол под ногами).
+## Куртка на животе выступает на 10 см дальше глаз, а носки ботинок — всего на 3 см дальше
+## куртки, поэтому голова наклоняется вместе с верхом спины: точка поворота — у лопаток.
+## Где она относительно глаз: ниже и позади, м
+@export var neck_below_eyes := 0.35
+@export var neck_behind_eyes := 0.02
+## Какую долю взгляда вниз делают голова и верх спины (остальное — глаза), и предел, градусы
+@export_range(0.0, 1.0, 0.05) var neck_share := 0.55
+@export var neck_max := 50.0
+
 @export_group("Камера CoF (view.cpp)")
 ## cl_bob: сила качания — доля от скорости (0.01 → при 300 u/s качание 3 u ≈ 7.6 см)
 @export var cl_bob := 0.01
@@ -1135,7 +1148,7 @@ func _process(delta: float) -> void:
 	_turn_lean = lerpf(_turn_lean, lean_target, 1.0 - exp(-6.0 * delta))
 
 	var look := head.global_transform.basis
-	var pos := Vector3(origin.x, view_y, origin.z)
+	var pos := Vector3(origin.x, view_y, origin.z) + neck_offset()
 	# HL: тангаж + вниз, крен + вправо; в Godot наоборот
 	var punch_basis := Basis.from_euler(Vector3(
 		deg_to_rad(-_punch.x),
@@ -1145,6 +1158,30 @@ func _process(delta: float) -> void:
 
 	var fov_target := _base_fov + (sprint_fov_add if sprinting else 0.0)
 	camera.fov = lerpf(camera.fov, fov_target, 1.0 - exp(-5.0 * delta))
+
+
+## Насколько сдвинулись глаза от наклона головы вокруг шеи (только вниз), м, в мире
+func neck_offset() -> Vector3:
+	var down := -head.rotation.x
+	if down <= 0.0:
+		return Vector3.ZERO
+	var phi := minf(down * neck_share, deg_to_rad(neck_max))
+	var yaw := global_rotation.y
+	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	# глаза относительно шеи: вперёд a, вверх b — поворачиваем вперёд-вниз на phi
+	var a := neck_behind_eyes
+	var b := neck_below_eyes
+	var f := a * cos(phi) + b * sin(phi) - a
+	var u := b * cos(phi) - a * sin(phi) - b
+	# вплотную к стене голова вперёд не проходит: камера не заглядывает в стену
+	if f > 0.0 and is_inside_tree():
+		var from := global_position + Vector3(0.0, head.position.y + u, 0.0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + fwd * (f + 0.1))
+		q.exclude = [get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit:
+			f = maxf(minf(f, from.distance_to(hit.position) - 0.1), 0.0)
+	return fwd * f + Vector3(0.0, u, 0.0)
 
 
 ## V_CalcBob (view.cpp): качание головы вверх-вниз, в u.

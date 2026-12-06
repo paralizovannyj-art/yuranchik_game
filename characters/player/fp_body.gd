@@ -409,7 +409,8 @@ func _post_pose() -> void:
 	if cam == null:
 		return
 	var eye_world: Vector3 = _skel.global_transform * _pose.get("eye_pos")
-	cam.global_position.y = lerpf(cam.global_position.y, eye_world.y, _jump_w)
+	var neck: Vector3 = _player.call("neck_offset")
+	cam.global_position.y = lerpf(cam.global_position.y, eye_world.y + neck.y, _jump_w)
 	var yaw := _player.global_rotation.y
 	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var extra := _hide_push(global_transform, fwd)
