@@ -11,15 +11,17 @@ class_name CoFPlayer
 ##
 ## Что перенесено:
 ##  • скорости из skill.cfg CoF — это проценты от команды движения (cl_forwardspeed 300,
-##    потолок sv_maxspeed 300): шаг 75% ≈ 5.7 м/с, спринт 125% → потолок 7.6 м/с
-##    (всё умножается на speed_scale — по умолчанию 0.65, чуть медленнее CoF),
-##    лестница 50%, без сил 45%, присев ещё ×0.333;
+##    потолок sv_maxspeed 300): спринт 125% → потолок 7.6 м/с (всё умножается на
+##    speed_scale — по умолчанию 0.65, чуть медленнее CoF). Шаг у нас 40% (в CoF 75%):
+##    ≈ 2 м/с, обычная ходьба — ноги тела от первого лица шагают, а не бегут
+##    (решение автора 2026-12-05). Лестница 27% и без сил 24% — в той же доле от шага,
+##    что в CoF (50% и 45% от 75%); присев ×0.624 — присед остался прежним (≈1.2 м/с);
 ##  • по диагонали при ходьбе скорость вперёд делится пополам;
 ##  • выносливость 0–100: старт спринта −5, бег −2 каждые 0.1 с, отдых +1 / 0.25 с
 ##    (присев +2), на нуле — одышка, 5 с без восстановления и медленный шаг;
 ##  • рывок: −15 выносливости, 600 u/s в сторону, перезарядка 1 с;
 ##  • спринт на лестнице (узлы в группе "stairs") — спотыкаешься и падаешь на 0.8 с;
-##  • приседание HL: 0.4 с плавно, скорость ×0.333;
+##  • приседание HL: 0.4 с плавно (скорость — см. выше);
 ##  • прыжок 45 u (≈1.14 м), без «пого» — надо отпустить пробел;
 ##  • «пружинная» тряска камеры CoF (damping 9, spring 65): от каждого шага,
 ##    приземления, рывка, падения;
@@ -52,10 +54,11 @@ const U := 0.0254 # метров в одной единице Half-Life
 ## шаг, спринт, присед, рывок. Ритм шагов замедляется вместе со скоростью.
 @export_range(0.3, 1.0, 0.05) var speed_scale := 0.65
 @export var sv_maxspeed := 300.0 # потолок скорости, u/s (config.cfg CoF)
-@export var primary_speed := 75.0
+## Шаг, % (в CoF 75; у нас 40 ≈ 2 м/с — как шаг в клипе ходьбы Юрчика)
+@export var primary_speed := 40.0
 @export var sprint_speed := 125.0
-@export var stair_speed := 50.0
-@export var exhausted_speed := 45.0
+@export var stair_speed := 27.0
+@export var exhausted_speed := 24.0
 @export var forward_speed := 300.0 # cl_forwardspeed
 @export var back_speed := 200.0 # cl_backspeed
 @export var side_speed := 200.0 # cl_sidespeed
@@ -72,8 +75,8 @@ const U := 0.0254 # метров в одной единице Half-Life
 
 # --- шаги (cof_walksteptime / runsteptime / sprintsteptime, мс) ---
 @export_group("Шаги")
-@export var exhausted_step_ms := 410
-@export var walk_step_ms := 375
+@export var exhausted_step_ms := 610 # шаг без сил медленный — как клип ходьбы на 1.2 м/с
+@export var walk_step_ms := 430 # в CoF 375; шаг у нас медленнее — звук реже (решение автора 2026-12-05)
 @export var sprint_step_ms := 300
 @export var default_surface := "concrete"
 
@@ -134,12 +137,15 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_group("Здоровье")
 @export var max_health := 100.0
 
-# Рост: стоя хитбокс 72 u, глаза на 64 u; присев 36 u, глаза на 30 u.
+# Рост: стоя хитбокс 72 u, глаза на 62.5 u (чуть ниже Half-Life, под тело от первого лица); присев 36 u, глаза на 30 u.
 const STAND_HEIGHT := 72.0 * U
 const DUCK_HEIGHT := 36.0 * U
-const STAND_EYE := 64.0 * U
+const STAND_EYE := 62.5 * U
 const DUCK_EYE := 30.0 * U
 const TIME_TO_DUCK := 0.4
+## Присев скорость от шага: в HL ×0.333 от шага 75%; шаг у нас 40%, поэтому ×0.624 —
+## присед остался прежним (≈1.2 м/с)
+const DUCK_MOVE := 0.333 * 75.0 / 40.0
 
 # Пороги падения HL (u/s)
 const FALL_PUNCH_THRESHOLD := 350.0
@@ -164,7 +170,7 @@ var sprinting := false # (1<<18) в CoF
 var exhausted := false # (1<<19) в CoF
 var ducking := false # FL_DUCKING
 var on_stairs := false
-var speed_factor := 75.0 # pev->maxspeed CoF = clientmaxspeed, процент
+var speed_factor := 40.0 # pev->maxspeed CoF = clientmaxspeed, процент
 
 var _vel_u := Vector3.ZERO # скорость в u/s (HL-оси: x/z горизонталь, y вверх — как в Godot)
 var _punch := Vector3.ZERO # угол тряски: x — тангаж (вниз +), y — рысканье (влево +), z — крен (вправо +), градусы
@@ -368,8 +374,8 @@ func _physics_process(delta: float) -> void:
 	# --- PM_Duck ---
 	_duck(delta, duck_btn)
 	if ducking:
-		fmove *= 0.333
-		smove *= 0.333
+		fmove *= DUCK_MOVE
+		smove *= DUCK_MOVE
 
 	# --- прыжок / трение / ходьба ---
 	var on_ground := is_on_floor()
@@ -892,7 +898,7 @@ func _update_step_sound() -> void:
 	# только тронулся или тормозишь — шаги реже, еле ползёшь — шагов нет
 	var expect := minf(sv_maxspeed * speed_scale * speed_factor / 100.0, sv_maxspeed * speed_scale)
 	if ducking:
-		expect *= 0.333
+		expect *= DUCK_MOVE
 	if hs < expect * 0.15:
 		return
 	t *= clampf(expect / hs, 1.0, 1.6)
