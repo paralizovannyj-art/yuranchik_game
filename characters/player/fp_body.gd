@@ -18,10 +18,11 @@ class_name FPBody
 ## игрока ÷ скорость, на которую рассчитан клип (замерено в Blender по опорной ноге),
 ## поэтому ступни не скользят.
 ##
-## Прыжок: в воздухе ноги прямо под телом, чуть согнуты (первый кадр jump_land; клип jump
-## из GMod — прыжок с высоким коленом, как через барьер, для обычного прыжка не годится),
-## на приземлении тот же клип идёт дальше — колени гасят удар. Сошёл с края — поза полёта
-## только если летишь дольше fall_pose_after.
+## Прыжок: в воздухе клип jump_air (собирается при запуске, _make_air_clip) — колени
+## подтягиваются к верхней точке и вытягиваются к земле, клип растянут на время полёта
+## (клип jump из GMod — прыжок с высоким коленом, как через барьер, — берётся лишь на долю
+## air_tuck); на приземлении jump_land — колени гасят удар. Сошёл с края — ноги тянутся
+## к земле, только если летишь дольше fall_pose_after.
 ##
 ## Звук шагов: в момент, когда стопа в клипе касается земли (моменты касания
 ## замеряются по клипам при запуске), тело говорит игроку player.foot_step —
@@ -95,8 +96,11 @@ const CLIP_SPEED := {
 @export var crouch_idle_clip := "cidle_all"
 
 @export_group("Прыжок")
-## Как быстро ноги переходят в позу полёта после толчка, с
-@export var air_blend := 0.12
+## Как быстро ноги переходят в клип полёта после толчка, с
+@export var air_blend := 0.1
+## Насколько подтягиваются колени к верхней точке прыжка: доля позы клипа jump из GMod
+## (там колено до пояса, как через барьер; 0 — ноги висят прямо, 1 — как в GMod)
+@export_range(0.0, 1.0, 0.05) var air_tuck := 0.35
 ## Сошёл с края: через сколько секунд в воздухе ноги переходят в позу полёта, с
 ## (с бордюра шагнул — ноги не дёргаются)
 @export var fall_pose_after := 0.18
@@ -128,7 +132,7 @@ var _skel: Skeleton3D
 ## клип → [[доля цикла 0..1, левая нога?], ...] — когда стопа касается земли
 var _contacts := {}
 var _air_time := 0.0 # сколько в воздухе, с
-var _flying := false # ноги в позе полёта
+var _flying := false # ноги в клипе полёта (jump_air)
 var _land_left := 0.0 # сколько ещё держать клип приземления, с
 var _step_clip := ""
 var _step_pos := 0.0 # где был клип в прошлом кадре, доля цикла
@@ -178,6 +182,8 @@ func _ready() -> void:
 				ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		_anims.append(ap)
 	_measure_contacts()
+	for ap: AnimationPlayer in _anims:
+		_make_air_clip(ap)
 	_play(idle_clip, 1.0, 0.0)
 	_place(0.0)
 
@@ -408,29 +414,69 @@ func _hide_push(body: Transform3D, fwd: Vector3) -> float:
 	return need
 
 
+## Клип полёта jump_air (длина 1 с): ноги под телом (первый кадр jump_land) →
+## к верхней точке колени подтянуты (air_tuck доли позы клипа jump из GMod, одна нога
+## выше другой — как у живого) → к концу снова вытянуты к земле, ровно как первый кадр
+## jump_land, поэтому приземление продолжается без рывка
+func _make_air_clip(ap: AnimationPlayer) -> void:
+	if ap.has_animation("jump_air") or not ap.has_animation("jump") or not ap.has_animation("jump_land"):
+		return
+	var jump := ap.get_animation("jump")
+	var land := ap.get_animation("jump_land")
+	# (время в клипе полёта, место в клипе jump, доля его позы)
+	var keys := [[0.0, 0.5, 0.0], [0.2, 0.6, air_tuck * 0.7], [0.45, 0.75, air_tuck],
+		[0.75, 0.95, air_tuck * 0.45], [1.0, 1.1, 0.0]]
+	var air := Animation.new()
+	air.length = 1.0
+	for i in land.get_track_count():
+		var type := land.track_get_type(i)
+		if type != Animation.TYPE_ROTATION_3D and type != Animation.TYPE_POSITION_3D:
+			continue
+		var path := land.track_get_path(i)
+		var j := jump.find_track(path, type)
+		var t := air.add_track(type)
+		air.track_set_path(t, path)
+		air.track_set_interpolation_type(t, Animation.INTERPOLATION_CUBIC)
+		for k: Array in keys:
+			var w: float = k[2] if j >= 0 else 0.0
+			if type == Animation.TYPE_ROTATION_3D:
+				var a: Quaternion = land.rotation_track_interpolate(i, 0.0)
+				var b: Quaternion = jump.rotation_track_interpolate(j, k[1]) if j >= 0 else a
+				air.rotation_track_insert_key(t, k[0], a.slerp(b, w))
+			else:
+				var a: Vector3 = land.position_track_interpolate(i, 0.0)
+				var b: Vector3 = jump.position_track_interpolate(j, k[1]) if j >= 0 else a
+				air.position_track_insert_key(t, k[0], a.lerp(b, w))
+	ap.get_animation_library(&"").add_animation(&"jump_air", air)
+
+
 func _animate(delta: float) -> void:
 	var crouch: bool = _player.ducking or bool(_player.get("_in_duck"))
 	var local := _player.global_transform.basis.inverse() * _player.velocity
 	var hs := Vector2(local.x, local.z).length()
 
-	# --- прыжок и падение: в воздухе ноги прямо под телом, чуть согнуты и ждут землю
-	# (первый кадр jump_land), не шагают; коснулся земли — тот же клип идёт дальше:
-	# колени гасят удар (взгляд проседает в player.gd так же) ---
+	# --- прыжок и падение: в воздухе клип jump_air — колени подтягиваются к верхней точке,
+	# к земле ноги вытягиваются; коснулся земли — jump_land: колени гасят удар
+	# (взгляд проседает в player.gd так же) ---
 	if not _player.is_on_floor():
 		_air_time += delta
 		if _flying:
 			return
-		if not crouch and (_player.velocity.y > 0.5 or _air_time > fall_pose_after):
+		var vy: float = _player.velocity.y
+		if not crouch and (vy > 0.5 or _air_time > fall_pose_after):
 			_flying = true
-			_play("jump_land", 0.0, air_blend)
+			# клип длиной 1 с растянут на весь полёт: вверх и вниз (время полёта = 2·v/g)
+			var g: float = float(_player.get("gravity_u")) * CoFPlayer.U
+			var air := 2.0 * vy / g if vy > 0.5 else 0.6
+			_play("jump_air", 1.0 / clampf(air, 0.3, 1.2), air_blend)
 			for ap: AnimationPlayer in _anims:
-				ap.seek(0.0, true)
+				ap.seek(0.0 if vy > 0.5 else 0.5, true) # сорвался с края — сразу ноги к земле
 			return
 	else:
 		_air_time = 0.0
 		if _flying:
 			_flying = false
-			_play("jump_land", land_speed)
+			_play("jump_land", land_speed, 0.06)
 			for ap: AnimationPlayer in _anims:
 				ap.seek(land_from, true)
 			_land_left = land_hold if hs < idle_below else land_hold_moving
