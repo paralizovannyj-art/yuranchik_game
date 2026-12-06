@@ -30,7 +30,11 @@ class_name CoFPlayer
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
 ##  • наклон при стрейфе (rollangle 2);
 ##  • качание головы CoF (V_CalcBob: cl_bob 0.01, cl_bobcycle 0.8, cl_bobup 0.5);
-##  • ступеньки CoF: камера догоняет тело со скоростью 150 u/s, отстаёт не больше 18 u;
+##  • ступеньки: у лестниц невидимая наклонная рампа (слой коллизии STAIR_RAMP_LAYER — его видит
+##    только коллизия игрока, лучи стоп её не видят), поэтому по лестнице тело едет ровно, как по
+##    пандусу, без подскоков; скорость вверх и вниз одинаковая (floor_constant_speed).
+##    Ступеньки без рампы (бордюр, порог) — подъём как в HL, а камера догоняет тело плавной
+##    пружиной (step_view_time), без рывков; отстаёт не больше 18 u;
 ##  • камера считается каждый кадр между тиками физики (не из CoF),
 ##    толчки от шагов слабее (step_punch_scale) и чередуются по ногам;
 ##  • при спринте угол обзора чуть шире (CoF: 90 → 95).
@@ -114,8 +118,9 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var cl_bobup := 0.5
 ## Множитель качания поверх CoF (1 = один в один)
 @export var bob_scale := 0.7
-## Скорость, с которой камера догоняет тело на ступеньке, u/s (CoF: 150 ≈ 3.8 м/с)
-@export var step_view_speed := 150.0
+## За сколько камера плавно догоняет тело после ступеньки без рампы, с (пружина без раскачки;
+## в CoF камера догоняла с постоянной скоростью 150 u/s — на лестнице это рывки «вверх-пауза»)
+@export var step_view_time := 0.12
 ## Максимальное отставание камеры от тела на ступеньках, u (CoF: 18 ≈ 46 см)
 @export var step_view_max_lag := 18.0
 
@@ -189,7 +194,11 @@ const PUNCH_DAMPING := 9.0
 const PUNCH_SPRING := 65.0
 const LAND_OMEGA := 8.0 # как быстро колени гасят приземление (пик просадки через 1/8 с)
 
-const SURFACES := ["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt", "carpet", "glass", "mud", "sand"]
+## Слой коллизии невидимых рамп у лестниц: с ним сталкивается только игрок
+## (лучи стоп — fp_foot_ik.gd — и всё остальное видят настоящие ступеньки, слой 1)
+const STAIR_RAMP_LAYER := 2
+
+const SURFACES :=["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt", "carpet", "glass", "mud", "sand"]
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -238,6 +247,7 @@ var _roll_smooth := 0.0
 var _bob_time := 0.0 # V_CalcBob: bobtime
 var _bob := 0.0 # V_CalcBob: последнее значение, u
 var _step_offset := 0.0 # насколько камера отстаёт по высоте от тела после ступеньки, м
+var _step_offset_vel := 0.0 # скорость, с которой камера догоняет тело, м/с (пружина)
 var _tick_step_dy := 0.0 # сколько тело прыгнуло по ступенькам за этот тик физики
 var _prev_origin := Vector3.ZERO # для интерполяции между тиками физики
 var _cur_origin := Vector3.ZERO
@@ -264,6 +274,9 @@ func _ready() -> void:
 	_base_fov = camera.fov
 	floor_snap_length = step_size * U
 	floor_max_angle = deg_to_rad(45.6) # HL: нормаль пола z >= 0.7
+	# по склону и рампе лестницы вверх и вниз — одна и та же скорость (без разгона вниз)
+	floor_constant_speed = true
+	set_collision_mask_value(STAIR_RAMP_LAYER, true)
 	_snd_body = _make_player()
 	_snd_voice = _make_player()
 	for i in 4:
@@ -486,12 +499,14 @@ func _physics_process(delta: float) -> void:
 	var y_before := global_position.y
 	move_and_slide()
 	_floor_valid = false
-	# ступенька вверх — весь подъём за тик; спуск (притяжка к полу) — ровный пол и скачок вниз > 3 см
+	# ступенька вверх — весь подъём за тик; по земле (спуск со ступеньки, рампа лестницы,
+	# склон) — любое движение по высоте: камера и тело догоняют его пружиной, поэтому
+	# в начале и в конце лестницы взгляд не «ломается», а плавно входит в подъём
 	if stepped:
 		_tick_step_dy = global_position.y - y_start
-	elif was_on_ground and is_on_floor() and get_floor_normal().y > 0.98:
+	elif was_on_ground and is_on_floor():
 		var dy := global_position.y - y_before
-		if dy < -0.03:
+		if absf(dy) > 0.0001:
 			_tick_step_dy = dy
 	_vel_u = velocity / U
 	if not is_on_floor():
@@ -519,6 +534,7 @@ func _physics_process(delta: float) -> void:
 	if _prev_origin.distance_to(_cur_origin) > 2.0: # телепорт — не тянуть камеру через карту
 		_prev_origin = _cur_origin
 		_step_offset = 0.0
+		_step_offset_vel = 0.0
 	elif _tick_step_dy != 0.0:
 		# ступенька: убираем скачок из интерполяции, камера догонит плавно
 		_prev_origin.y += _tick_step_dy
@@ -551,7 +567,8 @@ func _air_accelerate(wishdir: Vector3, wishspeed: float, delta: float) -> void:
 ## после жёсткого приземления — пару мгновений еле идёшь
 func _realism_speed_mult(wishdir: Vector3) -> float:
 	var k := 1.0
-	if is_on_floor() and wishdir != Vector3.ZERO:
+	# на лестнице скорость уже своя (stair_speed) — рампа под ней не замедляет ещё раз
+	if is_on_floor() and wishdir != Vector3.ZERO and not on_stairs:
 		var n := get_floor_normal()
 		var uphill := -wishdir.dot(Vector3(n.x, 0.0, n.z)) # sin угла склона по ходу движения
 		if uphill > 0.0:
@@ -711,8 +728,11 @@ func _step_up(delta: float) -> bool:
 	if motion.length() < 0.0001:
 		return false
 	var from := global_transform
-	if not test_move(from, motion):
+	var ahead := KinematicCollision3D.new()
+	if not test_move(from, motion, ahead):
 		return false # впереди ничего нет — ступенька не нужна
+	if ahead.get_normal().y >= 0.7:
+		return false # впереди пологий склон (рампа лестницы) — move_and_slide сам заедет, без скачка
 	var up := Vector3(0, step_size * U, 0)
 	if test_move(from, up):
 		return false # над головой потолок
@@ -1120,10 +1140,10 @@ func _process(delta: float) -> void:
 	var f := Engine.get_physics_interpolation_fraction()
 	var origin := _prev_origin.lerp(_cur_origin, f)
 
-	# 2) ступеньки: тело прыгает на ступеньку разом, камера догоняет плавно
-	# CoF V_CalcNormalRefdef: камера догоняет тело с постоянной скоростью 150 u/s
-	# (в CoF только вверх; здесь так же и вниз, иначе спуск по лестнице дёргается)
-	_step_offset = move_toward(_step_offset, 0.0, step_view_speed * U * delta)
+	# 2) ступеньки без рампы: тело прыгает на ступеньку разом, камера догоняет плавно —
+	# пружиной с критическим затуханием (в CoF — с постоянной скоростью 150 u/s: камера
+	# срывалась с места и резко вставала, на лестнице это рывки на каждой ступеньке)
+	_step_offset = _smooth_step_offset(_step_offset, delta)
 	var view_y := origin.y + head.position.y + _step_offset
 	# приземление: колени проседают и выпрямляются (пружина с критическим затуханием)
 	# приземление: колени проседают и плавно выпрямляются — пружина без раскачки
@@ -1158,6 +1178,27 @@ func _process(delta: float) -> void:
 
 	var fov_target := _base_fov + (sprint_fov_add if sprinting else 0.0)
 	camera.fov = lerpf(camera.fov, fov_target, 1.0 - exp(-5.0 * delta))
+
+
+## Отставание камеры по высоте после ступеньки тянется к нулю пружиной без раскачки:
+## скорость меняется плавно — камера не срывается с места и не встаёт как вкопанная
+func _smooth_step_offset(x: float, delta: float) -> float:
+	if absf(x) < 0.0005 and absf(_step_offset_vel) < 0.005:
+		_step_offset_vel = 0.0
+		return 0.0
+	var w := 2.0 / maxf(step_view_time, 0.01)
+	# точное решение x'' = −w²x − 2wx' на шаг delta (устойчиво при любом FPS)
+	var e := exp(-w * delta)
+	var c := _step_offset_vel + w * x
+	var nx := (x + c * delta) * e
+	_step_offset_vel = (_step_offset_vel - w * c * delta) * e
+	return nx
+
+
+## Насколько камера сейчас отстаёт по высоте от тела после ступеньки, м
+## (тело fp_body.gd отстаёт так же — ноги и камера едут вместе)
+func view_step_offset() -> float:
+	return _step_offset
 
 
 ## Насколько сдвинулись глаза от наклона головы вокруг шеи (только вниз), м, в мире
