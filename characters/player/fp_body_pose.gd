@@ -20,6 +20,9 @@ const EYE_REST := Vector3(0.0, 1.70, 0.085)
 ## После наклона и поворота считаем, где они сейчас, в осях скелета (читает fp_body.gd)
 var hide_verts: Array = []
 var hide_pos := PackedVector3Array()
+## Вызывается, когда поза этого кадра готова (fp_body.gd поправляет камеру и тело без
+## отставания на кадр)
+var on_pose := Callable()
 
 ## Позвонок и его доля от общего угла (в сумме 1)
 const CHAIN := [
@@ -58,6 +61,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 				poses[bone] = sk.get_bone_global_pose(bone)
 			pos += (poses[bone] as Transform3D) * (inf[2] as Vector3) * (inf[1] as float)
 		hide_pos[k] = pos
+	if on_pose.is_valid():
+		on_pose.call()
 
 
 func _bend_twist(sk: Skeleton3D) -> void:

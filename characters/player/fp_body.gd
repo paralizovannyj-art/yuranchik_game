@@ -134,6 +134,8 @@ var _contacts := {}
 var _air_time := 0.0 # сколько в воздухе, с
 var _flying := false # ноги в клипе полёта (jump_air)
 var _land_left := 0.0 # сколько ещё держать клип приземления, с
+var _eye_dy := 0.0 # глаза модели выше (+) или ниже (−) камеры стоя, м
+var _jump_w := 0.0 # 0..1 — камера идёт за глазами модели по высоте (прыжок, приземление)
 var _step_clip := ""
 var _step_pos := 0.0 # где был клип в прошлом кадре, доля цикла
 
@@ -173,6 +175,7 @@ func _ready() -> void:
 	_skel = skel
 	_neck = skel.find_bone("ValveBiped.Bip01_Neck1")
 	_pose.set("hide_verts", _hide_verts(body, skel))
+	_pose.set("on_pose", _post_pose)
 	_legs_yaw = _player.global_rotation.y
 
 	for root: Node in ([_view, _shadow] if _shadow else [_view]):
@@ -255,6 +258,12 @@ func _process(delta: float) -> void:
 		return
 	_place(delta)
 	_animate(delta)
+	# прыжок и приземление: взгляд по высоте идёт за глазами модели — согнул колени,
+	# взгляд опустился ровно настолько же (иначе камера над головой и видно ворот с шеей)
+	var jumping := _flying or _clip == "jump_land"
+	_jump_w = move_toward(_jump_w, 1.0 if jumping else 0.0, delta * 8.0)
+	_player.set("body_eye_dy", clampf(_eye_dy, -0.3, 0.1))
+	_player.set("body_eye_w", _jump_w)
 	_footsteps()
 
 
@@ -362,6 +371,7 @@ func _place(delta: float) -> void:
 	# --- сдвиг по глазам ---
 	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw)) # куда смотрит камера
 	var eye_world: Vector3 = _skel.global_transform * _pose.get("eye_pos") # уже с наклоном
+	_eye_dy = eye_world.y - global_position.y - CoFPlayer.STAND_EYE
 	var eye_now := (eye_world - global_position).dot(fwd) # от ног, без сдвига
 	# голова ушла вперёд (качок корпуса в беге, наклон) — тело отъезжает сразу, чтобы глаза
 	# не оказались впереди камеры; назад возвращается плавно, чтобы ноги не дёргались каждый шаг
@@ -389,6 +399,25 @@ func _place(delta: float) -> void:
 ## Насколько ещё отодвинуть тело назад, чтобы верх куртки (ворот, вырез с шеей, плечи)
 ## был ниже нижнего края кадра — при любом наклоне корпуса в клипе и любом взгляде вниз.
 ## Нижний край кадра — плоскость: точка не видна, если y < -tan(β)·z в осях камеры.
+## Поза этого кадра готова. В прыжке и на приземлении голова в клипе движется быстро,
+## а камера и тело в _process ставились по позе прошлого кадра — догоняем: камера
+## по высоте ровно в глазах этой позы, и ворот ещё раз проверяется на кадр
+func _post_pose() -> void:
+	if _jump_w <= 0.0 or _skel == null:
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var eye_world: Vector3 = _skel.global_transform * _pose.get("eye_pos")
+	cam.global_position.y = lerpf(cam.global_position.y, eye_world.y, _jump_w)
+	var yaw := _player.global_rotation.y
+	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var extra := _hide_push(global_transform, fwd)
+	if extra > 0.0:
+		_back += extra
+		global_position -= fwd * extra
+
+
 func _hide_push(body: Transform3D, fwd: Vector3) -> float:
 	var cam := get_viewport().get_camera_3d()
 	var pts: PackedVector3Array = _pose.get("hide_pos")
