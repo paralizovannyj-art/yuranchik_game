@@ -17,14 +17,16 @@ class_name FPFootIK
 ##       дёргало её — поэтому только мягкое;
 ##     • ни пятка, ни носок не уходят в пол.
 ##
-## 2) Лестница (и порог, бордюр — любой перепад впереди): ноги ставятся процедурно, поверх
-##    клипа (корпус остаётся из клипа, его ритм fp_body.gd подгоняет под шаги):
-##     • шаг — ровно на следующую ступеньку (на быстром ходу — через одну), стопа встаёт
-##       на середину проступи так, чтобы пятка и носок были на ней, а не свисали с края;
-##     • стоящая стопа стоит на месте в мире до следующего шага — не скользит совсем;
-##     • перенос — дугой: вверх нога сначала поднимается над ступенькой, потом идёт вперёд;
-##       вниз — сначала вперёд над краем, потом опускается; носок чуть опущен;
-##     • звук шага — в момент, когда стопа встала на ступеньку (player.foot_step).
+## 2) Лестница (и порог, бордюр — любой перепад впереди). Шаг целиком из клипа: когда стопа
+##    отрывается и встаёт, как перекатывается с пятки на носок, как высоко поднимается —
+##    это одобренный клип (fp_body.gd подгоняет его темп: шаг на ступеньку). Поверх только:
+##     • куда стопа встанет: на следующую ступеньку, целиком на проступь, а не на край;
+##       боком — приставной шаг; наискосок — ступенька ищется по линии своей стопы;
+##     • стоящая стопа не едет по ступеньке: пока пятка на полу, на месте голеностоп,
+##       пятка пошла вверх — на месте носок (как в клипе стопа перекатывается);
+##     • в переносе стопа идёт от места отрыва к месту постановки так же плавно, как в клипе;
+##       вверх — сначала поднимается над ступенькой, вниз — сначала проходит над краем;
+##     • звук шага — в момент, когда стопа встала (player.foot_step).
 ##
 ## Общее: таз опускается настолько, чтобы ноги дотягивались; бедро и голень — двухзвенный IK
 ## (колено гнётся вперёд, нога никогда не выпрямляется рывком в струну); стопа наклоняется по
@@ -62,32 +64,25 @@ class_name FPFootIK
 @export var riser_min := 0.04
 ## Как далеко впереди ищем ступеньку, чтобы заранее перейти на шаги по ступенькам, м
 @export var look_ahead := 0.5
-## Чаще этого (шагов/с) по одной ступеньке не успеть — шагаем через одну
-@export var max_cadence := 2.8
-## Шаг по ровному в режиме лестницы (площадка, сход с лестницы), м
-@export var flat_step := 0.38
 ## Ширина постановки стоп: от середины тела до голеностопа вбок, м
 @export var foot_spread := 0.1
 ## Пятка позади голеностопа и носок впереди, м — стопа целиком на проступи
 @export var heel_back := 0.07
 @export var toe_front := 0.17
-## Новый шаг начинается, когда тело подошло к передней стопе ближе этого, м
-@export var step_trigger := 0.1
 ## Идёшь боком (направление хода почти вдоль оси «влево» тела) — приставной шаг
 @export var side_step_dot := 0.75
 ## Боком: расстояние между стопами на одной ступеньке, м, и полширины ботинка, м
 @export var side_gap := 0.15
 @export var shoe_half_width := 0.05
-## Задняя стопа отстала от тела больше этого — шагает, не дожидаясь, м
-@export var max_behind := 0.5
-## Ступенька дальше этого от передней стопы — сначала обычный шаг по ровному к ней, м
-@export var max_step := 0.55
-## Перенос ноги — такая доля времени шага
-@export var swing_share := 0.8
-## Подъём стопы над линией переноса, м, и опускание носка, градусы
-@export var swing_lift := 0.06
-@export var swing_pitch := 12.0
+## Стопа клипа едет вперёд относительно тела быстрее этого — она в переносе, м/с
+@export var swing_v := 0.25
+## Стопа встаёт впереди тела на столько (полшага), м
+@export var half_step := 0.15
 ## Какую долю полной длины ноги ноги держат на лестнице (меньше — колени согнуты сильнее)
+@export var max_stair_speed := 1.2 ## м/с: быстрее по лестнице не ходят, всплески скорости обрезаются
+@export var half_step_down := -0.02 ## на спуске — опорная стопа проходит под телом, а не впереди
+@export var min_step_len := 0.25 ## м: короче шаг по лестнице не считается (темп не взлетает)
+@export var max_step_len := 0.45 ## м: длиннее — тоже (широкие проступи — всё равно шаг, а не прыжок)
 @export var stair_reach := 0.94
 
 @export_group("Таз")
@@ -119,7 +114,6 @@ const LEGS := [
 var _pelvis := -1
 var _legs: Array = [] # [thigh, calf, foot, toe]
 var _state: Array = [] # обычная ходьба, по ноге
-var _rest_rot: Array = [] # поворот стопы в позе покоя (стоит ровно, носком вперёд), оси скелета
 var _toe_off: Array = [] # носок от голеностопа в позе покоя, в осях стопы
 var _pelvis_off := 0.0
 var _w := 0.0
@@ -129,8 +123,9 @@ var _st_on := false
 var _st_hold := 0.0 # сколько ещё держать режим лестницы, с
 var _st_dir := Vector3.FORWARD
 var _st_feet: Array = [] # по ноге: {p, sw, s0, s1, u, dur}
-var _st_len := 0.3 # длина последнего шага, м
+var _st_len := 0.3 # глубина ступеньки по ходу (длина шага), м
 var _st_speed := 0.0 # сглаженная скорость по горизонтали, м/с
+var _st_swing_t := 0.35 # сколько длится перенос стопы в клипе сейчас, с
 
 ## Для проверки (читает пробник): по ноге — [пол под стопой, подъём, стоит?]
 var debug := [[0.0, 0.0, false], [0.0, 0.0, false]]
@@ -140,7 +135,6 @@ func _setup(sk: Skeleton3D) -> bool:
 	_pelvis = sk.find_bone("ValveBiped.Bip01_Pelvis")
 	_legs.clear()
 	_state.clear()
-	_rest_rot.clear()
 	_toe_off.clear()
 	_st_feet.clear()
 	for names: Array in LEGS:
@@ -153,9 +147,8 @@ func _setup(sk: Skeleton3D) -> bool:
 		_legs.append(ids)
 		_state.append({"floor": NAN, "locked": false, "lock": Vector3.ZERO, "pin_w": 0.0, "normal": Vector3.UP})
 		var fr := sk.get_bone_global_rest(ids[2])
-		_rest_rot.append(fr.basis.get_rotation_quaternion())
 		_toe_off.append(fr.basis.inverse() * (sk.get_bone_global_rest(ids[3]).origin - fr.origin))
-		_st_feet.append({"p": Vector3.ZERO, "sw": false, "s0": Vector3.ZERO, "s1": Vector3.ZERO, "u": 0.0, "dur": 0.3})
+		_st_feet.append({"init": false})
 	return _pelvis >= 0
 
 
@@ -193,7 +186,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		clip_n.append(r[1])
 
 	# --- лестница: процедурные шаги ---
-	_stair_update(delta, space, xf, clip_t)
+	_stair_update(delta, space, xf, sk, base_y, clip_t)
 
 	# --- итоговые цели: голеностоп (мир) и поворот стопы (оси скелета) ---
 	var targets := []
@@ -205,14 +198,16 @@ func _process_modification_with_delta(delta: float) -> void:
 		s["normal"] = (s["normal"] as Vector3).slerp(clip_n[k], 1.0 - exp(-floor_follow * delta))
 		var target: Vector3 = clip_t[k]
 		var rot := _tilted(anim_rot, s["normal"], up_l, inv)
-		if stair_w > 0.0:
-			var st: Array = _stair_target(k)
-			target = target.lerp(st[0], stair_w)
-			# носок вниз — поворот вокруг оси «влево» скелета (+X), стопа из позы покоя (ровно)
-			var flat: Quaternion = Quaternion(Vector3.RIGHT, deg_to_rad(st[1])) * (_rest_rot[k] as Quaternion)
-			rot = rot.slerp(_tilted(flat, st[2], up_l, inv), stair_w)
+		if stair_w > 0.0 and bool((_st_feet[k] as Dictionary).get("init", false)):
+			target = target.lerp(_stair_target(k), stair_w) # поворот стопы — из клипа
 		# ни пятка, ни носок не уходят в пол под ними
-		target = _keep_above_floor(space, target, xf.basis * (Basis(rot) * (_toe_off[k] as Vector3)), base_y)
+		# (не мгновенно: носок задел край — стопа поднимается за пару кадров, а не прыжком)
+		var pushed := _keep_above_floor(space, target, xf.basis * (Basis(rot) * (_toe_off[k] as Vector3)), base_y)
+		var push := pushed.y - target.y
+		var prev_push: float = s.get("push", 0.0)
+		push = lerpf(prev_push, push, 1.0 - exp(-(40.0 if push > prev_push else 15.0) * delta))
+		s["push"] = push
+		target.y += push
 		targets.append(target)
 		rots.append(rot)
 
@@ -241,7 +236,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		var anim_rot := sk.get_bone_global_pose(ids[2]).basis.get_rotation_quaternion()
 		var goal := anim_a.lerp(inv * (targets[k] as Vector3), _w)
 		var rot := anim_rot.slerp(rots[k], _w)
-		_two_bone(sk, ids[0], ids[1], ids[2], goal, rot)
+		_two_bone(sk, ids[0], ids[1], ids[2], goal, rot, stair_w)
 
 
 # ---------------------------------------------------------------- обычная ходьба
@@ -306,11 +301,14 @@ func _clip_target(sk: Skeleton3D, xf: Transform3D, space: PhysicsDirectSpaceStat
 
 # ---------------------------------------------------------------- лестница
 
-func _stair_update(delta: float, space: PhysicsDirectSpaceState3D, xf: Transform3D, clip_t: Array) -> void:
+func _stair_update(delta: float, space: PhysicsDirectSpaceState3D, xf: Transform3D, sk: Skeleton3D,
+		base_y: float, clip_t: Array) -> void:
 	var body := player.global_position
 	# настоящая скорость по горизонтали (на рампе заданная скорость идёт вдоль склона)
 	var vel := player.get_real_velocity()
 	vel.y = 0.0
+	# о край ступеньки тело на кадр дёргается быстрее, чем идёт — такие всплески не берём
+	vel = vel.limit_length(max_stair_speed)
 	_st_speed = lerpf(_st_speed, vel.length(), 1.0 - exp(-8.0 * delta))
 	var speed := _st_speed
 	var moving := speed > 0.2
@@ -325,83 +323,128 @@ func _stair_update(delta: float, space: PhysicsDirectSpaceState3D, xf: Transform
 	var active := _st_hold > 0.0
 
 	if active and not _st_on:
-		# вход на лестницу: шаги начинаются оттуда, где стопы сейчас
 		_st_on = true
 		for k in 2:
-			var c: Vector3 = clip_t[k]
-			var fy := _floor_at(space, c, c.y - ankle_height)
-			_st_feet[k] = {"p": Vector3(c.x, (fy if fy > -INF else c.y - ankle_height) + ankle_height, c.z),
-				"sw": false, "s0": c, "s1": c, "u": 0.0, "dur": 0.3}
+			(_st_feet[k] as Dictionary)["init"] = false
 	if not _st_on:
 		stair_w = move_toward(stair_w, 0.0, delta / 0.3)
 		stair_cadence = 0.0
 		return
 	# телепорт — бросаем шаги
 	for k in 2:
-		var p: Vector3 = (_st_feet[k] as Dictionary)["p"]
-		if Vector2(p.x - body.x, p.z - body.z).length() > 1.5:
+		var o: Vector3 = (_st_feet[k] as Dictionary).get("out", body)
+		if bool((_st_feet[k] as Dictionary).get("init", false)) and Vector2(o.x - body.x, o.z - body.z).length() > 1.5:
 			_st_on = false
 			stair_w = 0.0
 			return
 
-	# перенос идёт — двигаем; закончился — стопа встала: звук шага
+	# Когда стопа отрывается и встаёт, как она перекатывается с пятки на носок и как высоко
+	# поднимается — всё из клипа. Здесь только: куда она встанет (на какую ступеньку) и что
+	# стоящая стопа не едет по ступеньке
 	var swinging := false
 	for k in 2:
 		var f: Dictionary = _st_feet[k]
-		if f["sw"]:
-			f["u"] = float(f["u"]) + delta / maxf(float(f["dur"]), 0.05)
-			if float(f["u"]) >= 1.0:
-				f["sw"] = false
-				f["p"] = f["s1"]
+		var ids: Array = _legs[k]
+		var a := xf * sk.get_bone_global_pose(ids[2]).origin
+		var t := xf * sk.get_bone_global_pose(ids[3]).origin
+		var heel_lift := a.y - base_y - ankle_height
+		var toe_lift := t.y - base_y - toe_height
+		var contact := minf(heel_lift, toe_lift) < plant_lift
+		var off := (a - xf.origin).dot(dir) # где стопа клипа вдоль хода относительно тела
+		var toe_rel := t - a
+		# стопа клипа относительно тела: едет назад — стоит на земле, вперёд — переносится
+		# (по высоте не понять: в клипе носок в середине переноса почти касается пола)
+		var prev_off: float = f.get("prev_off", off)
+		var off_v := (off - prev_off) / maxf(delta, 0.001)
+		f["prev_off"] = off
+		if not bool(f.get("init", false)):
+			# вход на лестницу: стопы — там, где их ставит клип на настоящем полу
+			var c: Vector3 = clip_t[k]
+			var fy := _floor_at(space, c, c.y - ankle_height)
+			if fy == -INF:
+				fy = c.y - ankle_height
+			f["init"] = true
+			f["out"] = c
+			f["p"] = c
+			f["floor"] = fy
+			f["toe_pin"] = false
+			f["land_off"] = NAN
+			f["stance"] = contact
+			if not contact:
+				_lift_off(f, k, off, space, xf, body, dir, speed, moving, vel, clip_t)
+		if f["stance"]:
+			if off_v > swing_v and minf(heel_lift, toe_lift) > 0.0:
+				_lift_off(f, k, off, space, xf, body, dir, speed, moving, vel, clip_t)
+			elif heel_lift > plant_lift:
+				# пятка пошла вверх — стопа перекатывается на носок: на месте стоит носок
+				if not f["toe_pin"]:
+					f["toe_pin"] = true
+					f["toe"] = (f["out"] as Vector3) + toe_rel
+				f["out"] = (f["toe"] as Vector3) - toe_rel
+			else:
+				f["toe_pin"] = false
+				var pp: Vector3 = f["p"]
+				var cv: Vector3 = f.get("catch", Vector3.ZERO)
+				cv *= exp(-delta / 0.06)
+				f["catch"] = cv
+				f["out"] = Vector3(pp.x, float(f["floor"]) + ankle_height + maxf(heel_lift, 0.0), pp.z) + cv
+		if not f["stance"]:
+			var off0: float = f["off0"]
+			# где стопа клипа встанет (вдоль хода): с прошлого шага, а для первого — по месту
+			# отрыва (в клипе ходьбы стопа встаёт на ~0.63 от того, насколько позади оторвалась)
+			var land: float = f["land_off"] if not is_nan(f["land_off"]) else -0.63 * off0
+			var span := maxf(land - off0, 0.15)
+			var u := clampf((off - off0) / span, float(f["s"]), 1.0)
+			f["sw_t"] = float(f.get("sw_t", 0.0)) + delta
+			# стопа клипа дошла до самой передней точки и поехала назад — встала
+			if off_v < 0.0 and float(f["sw_t"]) > 0.08:
+				if u > 0.5:
+					_st_swing_t = lerpf(_st_swing_t, clampf(float(f["sw_t"]), 0.15, 0.8), 0.5)
+				f["stance"] = true
+				f["toe_pin"] = false
+				if u > 0.5:
+					f["land_off"] = off
+				var o: Vector3 = f["out"]
+				if u > 0.6:
+					# почти дошла — встаёт на выбранное место, остаток догоняет за пару кадров
+					var s1: Vector3 = f["s1"]
+					f["p"] = s1
+					f["floor"] = f["f1"]
+					f["catch"] = o - Vector3(s1.x, float(f["f1"]) + ankle_height + maxf(heel_lift, 0.0), s1.z)
+				else:
+					# шаг на входе или прерванный — встаёт там, где сейчас
+					var fy := _floor_at(space, o, float(f["f0"]))
+					f["p"] = o
+					f["floor"] = fy if fy > -INF else float(f["f0"])
+					f["catch"] = Vector3(0.0, o.y - (float(f["floor"]) + ankle_height + maxf(heel_lift, 0.0)), 0.0)
+				f["out"] = Vector3(o)
 				if stair_w > 0.5 and player.has_method("foot_step"):
 					player.call("foot_step", k == 0)
 			else:
+				f["s"] = u
+				var s0: Vector3 = f["s0"]
+				var s1: Vector3 = f["s1"]
+				var f0: float = f["f0"]
+				var rise: float = float(f["f1"]) - f0
+				var sv := u
+				var clear := 0.0
+				if rise > 0.02:
+					sv = smoothstep(0.0, 0.6, u) # вверх: стопа сначала поднимается над ступенькой
+					clear = 0.04 * sin(u * PI)
+				elif rise < -0.02:
+					sv = smoothstep(0.3, 1.0, u) # вниз: сначала над краем, потом опускается
+				var h := s0.lerp(s1, u)
+				h.y = f0 + rise * sv + ankle_height + maxf(heel_lift, 0.0) + clear
+				# стопа оторвалась с носка — разницу высот гасим в первой половине переноса
+				if is_nan(float(f.get("ly", NAN))):
+					f["ly"] = (f["out"] as Vector3).y - h.y
+				h.y += float(f["ly"]) * (1.0 - smoothstep(0.0, 0.5, u))
+				f["out"] = h
 				swinging = true
-
-	# новый шаг
-	if moving and active and not swinging:
-		var d0: float = ((_st_feet[0] as Dictionary)["p"] as Vector3 - body).dot(dir)
-		var d1: float = ((_st_feet[1] as Dictionary)["p"] as Vector3 - body).dot(dir)
-		var left_ax := Vector3(xf.basis.x.x, 0.0, xf.basis.x.z).normalized() # левая сторона модели
-		var ld := left_ax.dot(dir)
-		var foot := -1
-		var hold := Vector3.ZERO
-		var now_speed := minf(speed, vel.length()) # на входе сглаженная скорость ещё с разгона
-		if absf(ld) > side_step_dot:
-			# боком: приставной шаг — ведущая нога (с той стороны, куда идём) на следующую
-			# ступеньку, вторая приставляется к ней на ту же ступеньку; ноги не перекрещиваются
-			var lead := 0 if ld > 0.0 else 1
-			var dl: float = d0 if lead == 0 else d1
-			var dt: float = d1 if lead == 0 else d0
-			var lead_p: Vector3 = (_st_feet[lead] as Dictionary)["p"]
-			if dl - dt > side_gap + 0.04:
-				if (dl + dt) * 0.5 < 0.0 or dt < -max_behind:
-					foot = 1 - lead
-					hold = _join(space, lead_p, dir)
-			elif dl < step_trigger * 0.5:
-				foot = lead
-				hold = _foothold(space, xf, lead_p, body, dir, now_speed, lead, true)
-			if foot >= 0:
-				_st_len = maxf(absf((hold - lead_p).dot(dir)) * 0.5 + side_gap * 0.5, 0.1)
-		else:
-			# вперёд, назад, наискосок: задняя нога — на следующую ступеньку за передней
-			var lead := 0 if d0 >= d1 else 1
-			# тело подошло к передней стопе — или задняя слишком отстала
-			if maxf(d0, d1) < step_trigger or minf(d0, d1) < -max_behind:
-				var lead_p: Vector3 = (_st_feet[lead] as Dictionary)["p"]
-				foot = 1 - lead
-				hold = _foothold(space, xf, lead_p, body, dir, now_speed, foot, false)
-				_st_len = maxf((hold - lead_p).dot(dir), 0.05)
-		if foot >= 0:
-			var f: Dictionary = _st_feet[foot]
-			var from: Vector3 = f["p"]
-			f["sw"] = true
-			f["s0"] = from
-			f["s1"] = hold
-			f["u"] = 0.0
-			f["dur"] = clampf(swing_share * Vector2(hold.x - from.x, hold.z - from.z).length() * 0.5 / speed, 0.2, 0.6)
-			swinging = true
-	stair_cadence = speed / maxf(_st_len, 0.05) if moving else 0.0
+	# темп — шаг на каждую ступеньку: от глубины ступеньки, а не от длины прошлого шага
+	# (иначе длинный шаг замедляет клип, медленный клип удлиняет шаг — ноги отстают)
+	var cad := speed / clampf(_st_len, min_step_len, max_step_len) if moving else 0.0
+	stair_cadence = lerpf(stair_cadence, cad, 1.0 - exp(-4.0 * delta))
 
 	# сошли с лестницы и обе стопы стоят — плавно отдаём ноги клипу
 	if not active and not swinging:
@@ -412,35 +455,48 @@ func _stair_update(delta: float, space: PhysicsDirectSpaceState3D, xf: Transform
 		stair_w = move_toward(stair_w, 1.0, delta / 0.2)
 
 
-## Цель голеностопа на лестнице: [мир, опускание носка, нормаль пола]
-func _stair_target(k: int) -> Array:
-	var f: Dictionary = _st_feet[k]
-	if not f["sw"]:
-		return [f["p"], 0.0, Vector3.UP]
-	var u: float = f["u"]
-	var s0: Vector3 = f["s0"]
-	var s1: Vector3 = f["s1"]
-	var rise := s1.y - s0.y
-	var fwd_t: float
-	var up_t: float
-	if rise > 0.02:
-		# вверх: сначала поднять стопу над ступенькой, потом вперёд
-		up_t = smoothstep(0.0, 0.5, u)
-		fwd_t = smoothstep(0.12, 0.95, u)
-	elif rise < -0.02:
-		# вниз: сначала вперёд над краем, потом опустить
-		fwd_t = smoothstep(0.0, 0.7, u)
-		up_t = smoothstep(0.35, 1.0, u)
+## Стопа k оторвалась: запоминаем, откуда, и выбираем, на какую ступеньку она встанет
+func _lift_off(f: Dictionary, k: int, off: float, space: PhysicsDirectSpaceState3D, xf: Transform3D,
+		body: Vector3, dir: Vector3, speed: float, moving: bool, vel: Vector3, clip_t: Array) -> void:
+	f["stance"] = false
+	f["toe_pin"] = false
+	f["s0"] = f["out"]
+	f["f0"] = f["floor"]
+	f["off0"] = off
+	f["s"] = 0.0
+	f["sw_t"] = 0.0
+	f["catch"] = Vector3.ZERO
+	f["ly"] = NAN
+	var other: Dictionary = _st_feet[1 - k]
+	var op: Vector3 = other.get("out", clip_t[1 - k])
+	var me: Vector3 = f["out"]
+	var hold: Vector3
+	if not moving:
+		# на месте (поворот) — туда, куда ставит клип
+		var c: Vector3 = clip_t[k]
+		var fy := _floor_at(space, c, float(f["floor"]))
+		hold = Vector3(c.x, (fy if fy > -INF else float(f["floor"])) + ankle_height, c.z)
 	else:
-		fwd_t = 1.0 - pow(1.0 - u, 2.2)
-		up_t = fwd_t
-	var p := s0.lerp(s1, fwd_t)
-	p.y = s0.y + rise * up_t + swing_lift * sin(pow(u, 0.8) * PI)
-	return [p, swing_pitch * sin(u * PI), Vector3.UP]
+		var now_speed := minf(speed, vel.length()) # на входе сглаженная скорость ещё с разгона
+		var left_ax := Vector3(xf.basis.x.x, 0.0, xf.basis.x.z).normalized() # левая сторона модели
+		var ld := left_ax.dot(dir)
+		# ищем от той стопы, что впереди по ходу
+		var from := op if (op - me).dot(dir) >= 0.0 else me
+		if absf(ld) > side_step_dot and k != (0 if ld > 0.0 else 1) and (op - me).dot(dir) > 0.0:
+			hold = _join(space, op, dir) # боком: вторая нога приставляется к ведущей
+		else:
+			hold = _foothold(space, xf, from, body, dir, now_speed, k, absf(ld) > side_step_dot)
+	f["s1"] = hold
+	f["f1"] = hold.y - ankle_height
 
 
-## Куда поставить стопу: на следующую ступеньку (или через одну) за передней стопой,
-## целиком на проступь; сбоку — на ширине шага от середины тела
+## Цель голеностопа на лестнице (мир)
+func _stair_target(k: int) -> Vector3:
+	return (_st_feet[k] as Dictionary).get("out", Vector3.ZERO)
+
+
+## Куда поставить стопу: на ту ступеньку впереди передней стопы, где стопа окажется на
+## полшага впереди тела к концу переноса, целиком на проступь; сбоку — на ширине шага
 func _foothold(space: PhysicsDirectSpaceState3D, xf: Transform3D, lead_p: Vector3,
 		body: Vector3, dir: Vector3, speed: float, foot: int, sidestep: bool) -> Vector3:
 	# сбоку: левая нога — слева от линии хода, правая — справа (идёшь боком — обе на ней)
@@ -463,52 +519,56 @@ func _foothold(space: PhysicsDirectSpaceState3D, xf: Transform3D, lead_p: Vector
 	var cur := _floor_at(space, start, start.y)
 	if cur == -INF:
 		cur = start.y
-	# сколько ступенек за шаг: по одной, а если так не успеть — через одну
-	var treads := 1
-	var on_stairs := bool(player.get("on_stairs"))
-	var along := flat_step
+	# куда стопе нужно встать относительно тела: туда, где будет тело к концу переноса,
+	# и ещё полшага вперёд — так стопы не отстают от тела и не убегают вперёд
+	# проступи вдоль линии стопы: [начало, конец, высота]; первая — та, где стоит передняя нога
+	var treads := []
+	var seg_start := -INF
 	var d := 0.0
-	var found := 0
-	var d_start := -1.0
-	var d_end := -1.0
-	var scan := 0.95
 	var stepd := 0.02
-	while d < scan:
+	while d < 1.3:
 		d += stepd
 		var y := _floor_at(space, start + dir * d, cur)
-		if y == -INF:
+		if y == -INF or absf(y - cur) <= riser_min:
 			continue
-		if absf(y - cur) > riser_min:
-			# проступь узкая для этой скорости (шаг по лестнице, не разгон перед ней) — через одну
-			if found == 1 and treads == 1 and on_stairs and speed / maxf(d - stepd * 0.5 - d_start, 0.05) > max_cadence:
-				treads = 2 # по одной ступеньке не успеть — эту проступь перешагиваем
-			if found == treads:
-				d_end = d - stepd * 0.5
-				break
-			found += 1
-			cur = y
-			d_start = d - stepd * 0.5
-	if found >= 1 and d_start > 0.0:
-		if d_end < 0.0:
-			d_end = d_start + 0.45 # длинная проступь, площадка
-		# сколько стопы от голеностопа назад и вперёд по ходу: идёшь носком вперёд — пятка/носок,
-		# спиной — наоборот, боком — полширины ботинка; боком позади ещё место для второй ноги
-		var fwd_h := Vector3(xf.basis.z.x, 0.0, xf.basis.z.z).normalized()
-		var fd := fwd_h.dot(dir)
-		var back_ext := lerpf(shoe_half_width, heel_back if fd > 0.0 else toe_front, absf(fd))
-		var front_ext := lerpf(shoe_half_width, toe_front if fd > 0.0 else heel_back, absf(fd))
-		if sidestep:
-			back_ext += side_gap
-		var lo := d_start + back_ext + 0.02
-		var hi := d_end - front_ext - 0.01
-		along = clampf((d_start + d_end) * 0.5 - 0.03, lo, hi) if lo <= hi else (d_start + d_end) * 0.5
-		if treads == 1 and lo > (max_step + side_gap if sidestep else max_step):
-			# до ступеньки ещё далеко — обычный шаг по ровному, носок не доходит до края
-			along = clampf(d_start - front_ext - 0.03, 0.15, flat_step)
-			cur = _floor_at(space, start + dir * along, start.y)
-			if cur == -INF:
-				cur = start.y
+		treads.append([seg_start, d - stepd * 0.5, cur])
+		seg_start = d - stepd * 0.5
+		cur = y
+	treads.append([seg_start, INF, cur])
+	# вниз стопу не выносим вперёд: тело опускается на неё сверху, а не догоняет
+	var down := float(treads[treads.size() - 1][2]) < float(treads[0][2]) - riser_min
+	var want_d := (body + dir * (speed * _st_swing_t + (half_step_down if down else half_step)) - start).dot(dir)
+	# сколько стопы от голеностопа назад и вперёд по ходу: идёшь носком вперёд — пятка/носок,
+	# спиной — наоборот, боком — полширины ботинка; боком позади ещё место для второй ноги
+	var fwd_h := Vector3(xf.basis.z.x, 0.0, xf.basis.z.z).normalized()
+	var fd := fwd_h.dot(dir)
+	var back_ext := lerpf(shoe_half_width, heel_back if fd > 0.0 else toe_front, absf(fd))
+	var front_ext := lerpf(shoe_half_width, toe_front if fd > 0.0 else heel_back, absf(fd))
+	if sidestep:
+		back_ext += side_gap
+	# из всех проступей — та, где стопа встанет ближе всего к нужному месту, целиком на ней
+	var along := clampf(want_d, 0.15, 0.6)
+	var best := INF
+	for tr: Array in treads:
+		var lo: float = maxf(float(tr[0]) + back_ext + 0.02, 0.12) # не ближе 12 см к передней ноге
+		var hi: float = minf(float(tr[1]) - front_ext - 0.04, 0.9) # носок не на краю следующей
+		var cand: float
+		if lo <= hi:
+			cand = clampf(want_d, lo, hi)
+		elif float(tr[1]) - float(tr[0]) > 0.15 and float(tr[0]) > 0.0:
+			cand = maxf(hi, float(tr[0]) + 0.03) # не помещается — носок на проступи, пятка свисает
+		else:
+			continue
+		if absf(cand - want_d) < best:
+			best = absf(cand - want_d)
+			along = cand
+			cur = tr[2]
 	var hold := start + dir * along
+	# глубина ступеньки по ходу — по ней темп шагов
+	for tr: Array in treads:
+		if float(tr[0]) > -INF and float(tr[1]) < INF:
+			_st_len = lerpf(_st_len, float(tr[1]) - float(tr[0]), 0.5)
+			break
 	# высота: пятка и носок должны быть на одной проступи; свисает за край или упёрлась
 	# в подступёнок — чуть сдвигаем стопу вдоль хода; не вышло — по более высокой точке
 	var fwd := Vector3(xf.basis.z.x, 0.0, xf.basis.z.z).normalized()
@@ -621,14 +681,14 @@ func _ray(space: PhysicsDirectSpaceState3D, p: Vector3, base_y: float) -> Dictio
 ## стопа — с поворотом rot. Колено гнётся туда же, куда в клипе, а почти прямая нога —
 ## вперёд (knee_forward_bias), чтобы направление колена не плавало. Дотянуться до конца
 ## нельзя: у полной длины нога мягко «упирается», а не выпрямляется рывком
-func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, rot: Quaternion) -> void:
+func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, rot: Quaternion, fwd_w := 0.0) -> void:
 	var gt := sk.get_bone_global_pose(thigh)
 	var gc := sk.get_bone_global_pose(calf)
 	var gf := sk.get_bone_global_pose(foot)
 	var h := gt.origin
 	var kn := gc.origin
 	var an := gf.origin
-	if goal.distance_to(an) < 0.0005 and gf.basis.get_rotation_quaternion().is_equal_approx(rot):
+	if fwd_w <= 0.0 and goal.distance_to(an) < 0.0005 and gf.basis.get_rotation_quaternion().is_equal_approx(rot):
 		return # клип уже там — не трогаем
 	var la := h.distance_to(kn)
 	var lb := kn.distance_to(an)
@@ -653,6 +713,14 @@ func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, 
 	# согнутое колено — ровно как в клипе; почти прямое — ещё и чуть вперёд
 	var straight := clampf(1.0 - pole.length() / 0.04, 0.0, 1.0)
 	pole += (fwd - dir * fwd.dot(dir)) * knee_forward_bias * straight * straight
+	if fwd_w > 0.0:
+		# на лестнице стопы стоят не там, где в клипе, и колено клипа смотрит куда попало —
+		# колено гнётся вперёд, как у человека
+		var fp := fwd - dir * fwd.dot(dir)
+		if fp.length() > 0.05 and pole.length() > 0.0001:
+			pole = pole.normalized().slerp(fp.normalized(), fwd_w) if pole.normalized().dot(fp.normalized()) > -0.99 else fp
+		elif fp.length() > 0.05:
+			pole = fp
 	if pole.length() < 0.0001:
 		pole = Vector3(0.0, 0.0, 1.0)
 	pole = pole.normalized()
