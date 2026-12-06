@@ -183,6 +183,7 @@ var _out_of_breath_block := 0.0
 var _dodge_time := 0.0
 var _step_timer_ms := 0.0
 var _step_left := false
+var _wish_u := 0.0 # скорость, к которой стремимся сейчас (с учётом направления, приседа), u/с
 var _fall_speed := 0.0
 var _jump_held := false
 var _in_duck := false
@@ -408,6 +409,7 @@ func _physics_process(delta: float) -> void:
 
 	if not fallen:
 		wishspeed *= _realism_speed_mult(wishdir)
+	_wish_u = wishspeed
 
 	if on_ground:
 		_vel_u.y = 0.0
@@ -895,10 +897,15 @@ func _update_step_sound() -> void:
 	if ducking:
 		t += 100.0
 		fvol *= 0.35
-	# только тронулся или тормозишь — шаги реже, еле ползёшь — шагов нет
+	# только тронулся или тормозишь — шаги реже, еле ползёшь — шагов нет.
+	# Сравниваем с той скоростью, к которой стремимся сейчас: боком (A/D) и назад
+	# ходим медленнее, но это обычная ходьба, а не торможение — иначе звук
+	# растягивался в 1.5 раза и при ходьбе боком было слышно только одну ногу
 	var expect := minf(sv_maxspeed * speed_scale * speed_factor / 100.0, sv_maxspeed * speed_scale)
 	if ducking:
 		expect *= DUCK_MOVE
+	if _wish_u > 1.0:
+		expect = minf(expect, _wish_u)
 	if hs < expect * 0.15:
 		return
 	t *= clampf(expect / hs, 1.0, 1.6)
