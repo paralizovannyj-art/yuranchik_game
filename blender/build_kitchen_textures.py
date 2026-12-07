@@ -10,6 +10,8 @@
   kt_set.png         атлас гарнитура и техники 512×512 (фасады, плита, холодильник,
                      микроволновка, вытяжка, мойка, столешница, гофра, решётка — фото 2 и 4);
                      прямоугольники атласа — blender/kitchen_atlas.json
+  kt_soft.png        атлас дивана, стола, скатерти, доски, стула, табурета, мультиварки
+                     512×512 (фото 1 и 3); прямоугольники — blender/kitchen_soft_atlas.json
   kt_backsplash.png  фартук, плитка 12 см, 5 рядов (зелёный, 3 белых, зелёный),
                      256×128 px = 1,2 × 0,6 м (цвета из фото 4)
 """
@@ -330,6 +332,71 @@ def make_set():
               open(ROOT / "blender" / "kitchen_atlas.json", "w", encoding="utf-8"), indent=1)
 
 
+# ---------------------------------------------------------------- атлас «мягкой» мебели
+SOFT = {
+    "cloth_top":  (0, 0, 256, 256),    # скатерть сверху, рисунок с фото 3
+    "cloth_side": (256, 0, 512, 64),   # свисающий край: рисунок + фестоны + синяя клеёнка
+    "board":      (256, 64, 384, 256), # разделочная доска (фото 3)
+    "fabric":     (384, 64, 512, 192), # обивка дивана (фото 1)
+    "navy":       (384, 192, 512, 256),# синяя основа дивана (фото 1)
+    "wood":       (0, 256, 128, 320),  # светлое дерево ножек
+    "chairblue":  (128, 256, 256, 320),# синий чехол стула
+    "cooker":     (256, 256, 384, 320),# бок мультиварки с панелью
+    "cookerw":    (258, 266, 290, 318),# белый пластик (часть "cooker" без панели)
+    "black":      (384, 256, 448, 320),
+    "towel":      (448, 256, 512, 320),# жёлтое полотенце
+    "pillow":     (0, 320, 128, 448),  # подушка дивана
+}
+
+
+def make_soft():
+    import json
+    p1 = load("01_from_door.webp")
+    p3 = load("03_sofa_table.jpg")
+    atlas = np.zeros((512, 512, 3), np.float32)
+
+    def put(name, a):
+        x0, y0, x1, y1 = SOFT[name]
+        atlas[y0:y1, x0:x1] = a[: y1 - y0, : x1 - x0]
+
+    def size(name):
+        x0, y0, x1, y1 = SOFT[name]
+        return (x1 - x0, y1 - y0)
+
+    # скатерть: чистый кусок рисунка (между ножом и доской), зеркально размножен
+    patch = arr(quad(p3, (945, 1370, 945, 1500, 1045, 1500, 1045, 1370), (100, 130)))
+    tile = np.concatenate([patch, patch[:, ::-1]], 1)
+    tile = np.concatenate([tile, tile[::-1]], 0)            # 200×260
+    big = np.tile(tile, (2, 2, 1))
+    top = arr(to_img(big).resize((256, 256), Image.LANCZOS)) * 0.9
+    put("cloth_top", top)
+    # свисающий край спереди (фото 3), растянут в полосу
+    side = arr(quad(p3, (680, 1600, 680, 1690, 1430, 1715, 1430, 1625), size("cloth_side"))) * 0.9
+    put("cloth_side", side)
+    put("board", arr(quad(p3, (1050, 1305, 1115, 1595, 1390, 1598, 1272, 1308), size("board"))) * 0.9)
+    # обивка — кусок спинки, бесшовно
+    fab = arr(quad(p1, (1290, 680, 1290, 800, 1410, 800, 1410, 680), (128, 128)))
+    fab = flatten_light(fab, 30)
+    put("fabric", seamless(fab) * 0.95)
+    nav = arr(quad(p1, (1300, 940, 1300, 1060, 1440, 1060, 1440, 940), size("navy")))
+    nav = nav / nav.reshape(-1, 3).mean(0)                 # рисунок ткани с фото, цвет — синий
+    put("navy", np.array([0.13, 0.18, 0.34], np.float32) * (1 + (nav - 1) * 0.6))
+    put("pillow", flat((0.55, 0.44, 0.34), size("pillow"), 0.12, 8))
+    put("wood", flat((0.70, 0.50, 0.30), size("wood"), 0.10, 4))
+    put("chairblue", flat((0.10, 0.16, 0.36), size("chairblue"), 0.12, 6))
+    put("black", flat((0.07, 0.07, 0.08), size("black"), 0.12, 6))
+    put("towel", flat((0.80, 0.66, 0.30), size("towel"), 0.15, 6))
+    w, h = size("cooker")
+    ck = flat((0.86, 0.85, 0.82), (w, h), 0.05, 6)
+    ck[20:44, 40:88] = (0.12, 0.12, 0.13)                  # панель
+    ck[26:34, 48:66] = (0.85, 0.30, 0.20)                  # красные цифры
+    ck[:6] = (0.12, 0.12, 0.12)                            # чёрный обод крышки
+    put("cooker", ck)
+    to_img(atlas).save(OUT / "kt_soft.png")
+    json.dump({k: list(v) for k, v in SOFT.items()},
+              open(ROOT / "blender" / "kitchen_soft_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
 
 if __name__ == "__main__":
     make_wall()
@@ -338,4 +405,5 @@ if __name__ == "__main__":
     make_backsplash()
     make_door()
     make_set()
+    make_soft()
     print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])
