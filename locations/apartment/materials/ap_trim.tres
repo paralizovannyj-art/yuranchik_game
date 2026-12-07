@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c6pmhkerh4x5b"]
+
+[ext_resource type="Texture2D" uid="uid://cmudo6amy0wqw" path="res://locations/apartment/textures/ap_trim.png" id="1_wo5mm"]
+
+[resource]
+resource_name = "ap_trim"
+specular_mode = 2
+albedo_texture = ExtResource("1_wo5mm")
+uv1_scale = Vector3(0.0001, 0.0001, 0.0001)
+uv1_offset = Vector3(0.5, -0.875, 0.875)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0
+uv1_world_triplanar = true

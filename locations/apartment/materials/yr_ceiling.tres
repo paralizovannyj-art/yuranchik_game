@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b1k7stkpyamdr"]
+
+[ext_resource type="Texture2D" uid="uid://dj44boc3e3bua" path="res://locations/apartment/textures/yr_ceiling.png" id="1_fm5d8"]
+
+[resource]
+resource_name = "yr_ceiling"
+specular_mode = 2
+albedo_texture = ExtResource("1_fm5d8")
+uv1_scale = Vector3(0.625, 0.625, 0.625)
+uv1_offset = Vector3(-5.21875, 1.71875, -0.51562)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0

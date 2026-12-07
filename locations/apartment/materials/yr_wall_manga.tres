@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ckbqlmu2y2rac"]
+
+[ext_resource type="Texture2D" uid="uid://dhb425dcjgl2r" path="res://locations/apartment/textures/yr_south.png" id="1_kqwcj"]
+
+[resource]
+resource_name = "yr_wall_manga"
+specular_mode = 2
+albedo_texture = ExtResource("1_kqwcj")
+uv1_scale = Vector3(-0.23923, 0.37037, -0.23923)
+uv1_offset = Vector3(0.50359225, -0.5000005, -0.3708065)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0

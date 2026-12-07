@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://gqt1hmeaqkxh"]
+
+[ext_resource type="Texture2D" uid="uid://dldtfffp8l6j" path="res://locations/apartment/textures/yr_panels.png" id="1_s2647"]
+
+[resource]
+resource_name = "yr_wall_panels"
+specular_mode = 2
+albedo_texture = ExtResource("1_s2647")
+uv1_scale = Vector3(0.23923, 0.37037, 0.23923)
+uv1_offset = Vector3(0.49640778, -0.5000005, -0.3708065)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0
