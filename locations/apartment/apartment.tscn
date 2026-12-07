@@ -13,10 +13,13 @@
 [ext_resource type="Material" uid="uid://cweivw4o8ddvq" path="res://locations/apartment/materials/yr_wall_window.tres" id="32_ui6sj"]
 [ext_resource type="Material" uid="uid://bt33hgv3s4m6g" path="res://locations/apartment/materials/yr_wall_door.tres" id="33_7n8lh"]
 [ext_resource type="PackedScene" uid="uid://cywyelyw0mube" path="res://locations/apartment/models/room_door_frame.gltf" id="34_eo7vf"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_floor.tres" id="68_gk6bp"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_ceiling.tres" id="69_edr5j"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_wall.tres" id="70_knho5"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_backsplash.tres" id="71_5dfxj"]
 [ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://locations/apartment/models/apartment_trim.gltf" id="ap_apartment_trim"]
 [ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://locations/apartment/models/basket.gltf" id="ap_basket"]
 [ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://locations/apartment/models/desk_lamp.gltf" id="ap_desk_lamp"]
-[ext_resource type="PackedScene" uid="uid://ctoah3mkab7mx" path="res://locations/apartment/models/door_wc.gltf" id="ap_door_wc"]
 [ext_resource type="PackedScene" uid="uid://bvyiemxy6p6ln" path="res://locations/apartment/models/door_white_a.gltf" id="ap_door_white_a"]
 [ext_resource type="PackedScene" uid="uid://yvrlacdqm01m" path="res://locations/apartment/models/door_white_b.gltf" id="ap_door_white_b"]
 [ext_resource type="PackedScene" uid="uid://cyb1mvohfho2q" path="res://locations/apartment/models/double_door.gltf" id="ap_double_door"]
@@ -86,6 +89,11 @@ use_collision = true
 size = Vector3(5.25, 0.1, 3.58)
 material = ExtResource("1_msigv")
 
+[node name="Cut_Kitchen" type="CSGBox3D" parent="Kvartira/Structure/Floors/Floor_Hall" unique_id=2047129865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0500002, 0, 0.96)
+operation = 2
+size = Vector3(1.2, 0.3, 1.7)
+
 [node name="Ceilings" type="Node3D" parent="Kvartira/Structure" unique_id=1713594436]
 
 [node name="Ceiling_Hall" type="CSGCombiner3D" parent="Kvartira/Structure/Ceilings" unique_id=1518609249]
@@ -95,6 +103,11 @@ use_collision = true
 [node name="Body" type="CSGBox3D" parent="Kvartira/Structure/Ceilings/Ceiling_Hall" unique_id=621854787]
 size = Vector3(5.25, 0.099999905, 3.58)
 material = ExtResource("2_tdiqk")
+
+[node name="Cut_Kitchen" type="CSGBox3D" parent="Kvartira/Structure/Ceilings/Ceiling_Hall" unique_id=1798730603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0500002, 0, 0.96)
+operation = 2
+size = Vector3(1.2, 0.3, 1.7)
 
 [node name="Walls" type="Node3D" parent="Kvartira/Structure" unique_id=137336539]
 
@@ -141,16 +154,10 @@ size = Vector3(1.346, 2.046, 0.22)
 material = ExtResource("5_edr5j")
 
 [node name="Opening2" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_South" unique_id=227924968]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6000001, -0.32500005, -0.06400001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, -0.32500005, -0.06400001)
 operation = 2
-size = Vector3(0.70000005, 2.05, 0.218)
+size = Vector3(0.8, 2.05, 0.218)
 material = ExtResource("4_gk6bp")
-
-[node name="Back2" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_South" unique_id=1097000074]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6000001, -0.32500005, -0.06300001)
-operation = 2
-size = Vector3(0.69600004, 2.046, 0.22)
-material = ExtResource("5_edr5j")
 
 [node name="Threshold1" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_South" unique_id=174033773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47499993, -1.36, -0.021000002)
@@ -158,8 +165,8 @@ size = Vector3(1.3499999, 0.04, 0.132)
 material = ExtResource("4_gk6bp")
 
 [node name="Threshold2" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_South" unique_id=845377794]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6000001, -1.36, -0.021000002)
-size = Vector3(0.70000005, 0.04, 0.132)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, -1.36, -0.021000002)
+size = Vector3(0.8, 0.04, 0.132)
 material = ExtResource("4_gk6bp")
 
 [node name="Wall_Arch" type="CSGCombiner3D" parent="Kvartira/Structure/Walls" unique_id=424498199]
@@ -246,9 +253,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.175, 8.406, -1.325)
 
 [node name="DoubleDoor" parent="Kvartira" unique_id=1621886321 instance=ExtResource("ap_double_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.725, 8.4, -0.38)
-
-[node name="DoorWc" parent="Kvartira" unique_id=1385945232 instance=ExtResource("ap_door_wc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 8.4, -0.431)
 
 [node name="DoorWhiteA" parent="Kvartira" unique_id=1641534841 instance=ExtResource("ap_door_white_a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.463, 8.4, -1.552)
@@ -483,3 +487,84 @@ transform = Transform3D(-1, 0, -9.045942e-08, 0, 1, 0, 8.742278e-08, 0, -1.03473
 
 [node name="GamingChair" parent="YurchikRoom" unique_id=2035755177 instance=ExtResource("14_x75pi")]
 transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, -6.7506647, 8.393679, -2.9252071)
+
+[node name="Kitchen" type="Node3D" parent="." unique_id=2082001385]
+
+[node name="Structure" type="Node3D" parent="Kitchen" unique_id=851776846]
+
+[node name="Floors" type="Node3D" parent="Kitchen/Structure" unique_id=597871652]
+
+[node name="Floor_Kitchen" type="CSGCombiner3D" parent="Kitchen/Structure/Floors" unique_id=1830520178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 8.35, 1.7)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Floors/Floor_Kitchen" unique_id=483779604]
+size = Vector3(3.05, 0.1, 4.3)
+material = ExtResource("68_gk6bp")
+
+[node name="Ceilings" type="Node3D" parent="Kitchen/Structure" unique_id=2046600860]
+
+[node name="Ceiling_Kitchen" type="CSGCombiner3D" parent="Kitchen/Structure/Ceilings" unique_id=1089377304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 11.15, 1.7)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Ceilings/Ceiling_Kitchen" unique_id=1789644845]
+size = Vector3(3.05, 0.1, 4.3)
+material = ExtResource("69_edr5j")
+
+[node name="Walls" type="Node3D" parent="Kitchen/Structure" unique_id=1446276211]
+
+[node name="Wall_KitchenNorth" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=1889772471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.725, 9.75, -0.295)
+
+[node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenNorth" unique_id=7441683]
+size = Vector3(0.95, 2.9, 0.01)
+material = ExtResource("70_knho5")
+
+[node name="Opening1" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenNorth" unique_id=1395068497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.024999857, -0.3249998, 0)
+operation = 2
+size = Vector3(0.8, 2.05, 0.05)
+
+[node name="Wall_KitchenWest" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=1234562177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.275, 9.75, 1.7)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenWest" unique_id=2088076008]
+size = Vector3(0.15, 2.9, 4.3)
+material = ExtResource("70_knho5")
+
+[node name="Wall_KitchenEast" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=1872356823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.375, 9.75, 1.7)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenEast" unique_id=30648277]
+size = Vector3(0.15, 2.9, 4.3)
+material = ExtResource("70_knho5")
+
+[node name="Backsplash" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenEast" unique_id=1336997539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08000004, -0.17000008, -0.20000005)
+size = Vector3(0.01, 0.6, 2.5)
+material = ExtResource("71_5dfxj")
+
+[node name="Wall_KitchenWindow" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=109670536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 9.75, 3.775)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenWindow" unique_id=1966969348]
+size = Vector3(3.05, 2.9, 0.15)
+material = ExtResource("70_knho5")
+
+[node name="Opening1" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenWindow" unique_id=519694221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.125, 0.19999981, 0)
+operation = 2
+size = Vector3(1.3, 1.4, 0.25)
+material = ExtResource("70_knho5")
+
+[node name="Block_Vent" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=415678429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.275, 9.75, -0.1)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Block_Vent" unique_id=1079163580]
+size = Vector3(1.95, 2.9, 0.7)
+material = ExtResource("70_knho5")
