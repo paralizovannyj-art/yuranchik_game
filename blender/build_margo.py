@@ -420,7 +420,18 @@ def build_head(mb):
         return 0.3 if back(j0) and back(j1) else 1.0
 
     loft(mb, rings, "head", "face", seam=HEAD_COLS.index(180), useg=useg, pole=pole)
-    ngon(mb, rings[0], "dark", "dark", (0, 0, -1))             # низ головы закрыт (под подбородком)
+    # шея: от линии челюсти вниз внутрь горла водолазки (без неё снизу под челюстью была видна тёмная «крышка»)
+    neck = []
+    for (zf, zb, a, bf, bb, yc), w in (((1.404, 1.426, 0.027, 0.029, 0.032, -0.014), {"Head": 0.5, "Spine": 0.5}),
+                                        ((1.446, 1.470, 0.028, 0.031, 0.033, -0.014), {"Head": 1.0})):
+        pts = []
+        for deg in HEAD_COLS:
+            th = rad(deg)
+            x, y = sellipse(a, bf, bb, yc, th, 2.1)
+            pts.append(Vector((x, y, zf + (zb - zf) * (1 - math.cos(th)) / 2)))
+        neck.append(mb.ring(pts, w))
+    loft(mb, neck + [rings[0]], "throat", "face", seam=HEAD_COLS.index(180))
+    ngon(mb, neck[0], "dark", "dark", (0, 0, -1))              # низ шеи закрыт глубоко в горле водолазки
 
 
 def head_params(z, back=False):
@@ -1090,7 +1101,7 @@ def make_material(name, img, alpha):
     return m
 
 
-ISL_DENS_M = {"head": 3.6, "neck": 0.6, "hair_cap": 0.9, "hair_cur": 1.0, "hair_strand": 1.2, "clip": 2.5,
+ISL_DENS_M = {"head": 3.6, "throat": 1.2, "neck": 0.6, "hair_cap": 0.9, "hair_cur": 1.0, "hair_strand": 1.2, "clip": 2.5,
               "clip_edge": 0.3, "hood": 0.85, "hood_cap": 0.4, "torso": 1.0, "sleeve": 1.0,
               "hand": 1.3, "thumb": 1.3, "pelvis": 0.35, "legL": 0.85, "legR": 0.85, "boot": 1.1, "sole": 0.6,
               "sole_cap": 0.3, "dark": 0.3}
@@ -1111,7 +1122,7 @@ def main():
     body = parts[0][0]
     tri = lambda pred: sum(len(mb.faces[f]) - 2 for f in range(len(mb.faces)) if pred(f))
     info = {"stage": STAGE, "height": round(max(p.z for p in mb.co), 3), "tris": tri(lambda f: True),
-            "head_tris": tri(lambda f: mb.fisl[f] == "head"), "hair_tris": tri(lambda f: mb.fisl[f].startswith("hair")),
+            "head_tris": tri(lambda f: mb.fisl[f] in ("head", "throat")), "hair_tris": tri(lambda f: mb.fisl[f].startswith("hair")),
             "verts": len(mb.co), "density_px_per_m": round(D, 1)}
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
