@@ -46,6 +46,10 @@ class_name FPFootIK
 @export var toe_ahead := 0.25
 ## Наибольший поворот стопы по наклону пола, градусы
 @export var max_tilt := 35.0
+## Стопа поднята над полом больше этого (м) — она в шаге и поворачивается вместе с голенью;
+## между — плавный переход к «ровно по полу»
+@export var foot_free_from := 0.03
+@export var foot_free_to := 0.1
 
 @export_group("Таз")
 ## Насколько таз может опуститься / подняться, м
@@ -173,7 +177,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		var anim_rot := sk.get_bone_global_pose(ids[2]).basis.get_rotation_quaternion()
 		var goal := anim_a.lerp(inv * (targets[k] as Vector3), _w)
 		var rot := anim_rot.slerp(rots[k], _w)
-		_two_bone(sk, ids[0], ids[1], ids[2], goal, rot)
+		# стопа на полу — ровно по полу; поднята в шаге — поворачивается вместе с голенью
+		var flat_w := 1.0 - smoothstep(foot_free_from, foot_free_to, float((_state[k] as Dictionary).get("lift", 0.0)))
+		_two_bone(sk, ids[0], ids[1], ids[2], goal, rot, flat_w)
 
 
 # ---------------------------------------------------------------- обычная ходьба
@@ -235,6 +241,7 @@ func _clip_target(sk: Skeleton3D, xf: Transform3D, space: PhysicsDirectSpaceStat
 		f = lerpf(f, floor_y, 1.0 - exp(-floor_follow * delta)) # ниже — опускаем плавно
 	s["floor"] = f
 	debug[k] = [f, lift, planted]
+	s["lift"] = lift
 	return [Vector3(fa.x, a.y + (f - base_y), fa.z), n if planted else Vector3.UP]
 
 
@@ -276,7 +283,7 @@ func _ray(space: PhysicsDirectSpaceState3D, p: Vector3, base_y: float) -> Dictio
 ## стопа — с поворотом rot. Колено гнётся туда же, куда в клипе, а почти прямая нога —
 ## вперёд (knee_forward_bias), чтобы направление колена не плавало. Дотянуться до конца
 ## нельзя: у полной длины нога мягко «упирается», а не выпрямляется рывком
-func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, rot: Quaternion) -> void:
+func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, rot: Quaternion, flat_w := 1.0) -> void:
 	var gt := sk.get_bone_global_pose(thigh)
 	var gc := sk.get_bone_global_pose(calf)
 	var gf := sk.get_bone_global_pose(foot)
@@ -324,12 +331,17 @@ func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, 
 	var ankle := h + dir * d
 	gt.basis = Basis(_arc(kn - h, knee - h)) * gt.basis
 	sk.set_bone_global_pose(thigh, gt)
+	var qc0 := gc.basis.get_rotation_quaternion() # голень и стопа клипа до IK
+	var qf0 := gf.basis.get_rotation_quaternion()
 	gc = sk.get_bone_global_pose(calf)
 	var an_now := sk.get_bone_global_pose(foot).origin
 	gc.basis = Basis(_arc(an_now - gc.origin, ankle - gc.origin)) * gc.basis
 	sk.set_bone_global_pose(calf, gc)
 	gf = sk.get_bone_global_pose(foot)
-	gf.basis = Basis(rot)
+	# в шаге угол в голеностопе — как в клипе: стопа поворачивается вместе с голенью
+	# (иначе высоко поднятая на спуске стопа разворачивалась относительно голени вбок)
+	var follow := (gc.basis.get_rotation_quaternion() * qc0.inverse() * qf0).normalized()
+	gf.basis = Basis(follow.slerp(rot, clampf(flat_w, 0.0, 1.0)))
 	sk.set_bone_global_pose(foot, gf)
 
 
