@@ -30,11 +30,17 @@ class_name FPBody
 ## беге, приседе и усталости.
 ##
 ## Положение считается каждый кадр между тиками физики, как камера в player.gd,
-## поэтому тело не дрожит относительно камеры на высоком FPS.
+## поэтому тело не дрожит относительно камеры на высоком FPS. После ступеньки без рампы
+## тело догоняет коллизию по высоте вместе с камерой (player.view_step_offset).
+##
+## Стопы — на настоящем полу (fp_foot_ik.gd, поверх клипа): на ступеньках, склонах и
+## неровном полу стопа встаёт на поверхность под ней и не скользит, таз опускается,
+## чтобы нижняя нога дотягивалась. Клипы при этом не меняются.
 
 const FULL_MODEL := preload("res://characters/yurchik/yurchik.gltf")
 const FP_MODEL := preload("res://characters/yurchik/yurchik_fp_body.gltf")
 const POSE := preload("res://characters/player/fp_body_pose.gd")
+const FOOT_IK := preload("res://characters/player/fp_foot_ik.gd")
 
 const DIRS := ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
 ## На какую скорость (м/с) рассчитан каждый клип: скорость опорной ступни (Blender)
@@ -127,6 +133,7 @@ var _eye_fwd := 0.0 # где глаза относительно ног вдол
 var _legs_yaw := 0.0 # куда смотрят ноги (рысканье), радианы
 var _turning := false # ноги переступают, догоняя взгляд
 var _pose: SkeletonModifier3D # fp_body_pose.gd
+var _foot_ik: SkeletonModifier3D # fp_foot_ik.gd
 var _neck := -1
 var _skel: Skeleton3D
 ## клип → [[доля цикла 0..1, левая нога?], ...] — когда стопа касается земли
@@ -185,6 +192,11 @@ func _ready() -> void:
 				ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		_anims.append(ap)
 	_measure_contacts()
+	# стопы на пол — после позы корпуса; клипы замерены выше без IK
+	_foot_ik = FOOT_IK.new()
+	_foot_ik.name = "FootIK"
+	_foot_ik.set("player", _player)
+	skel.add_child(_foot_ik)
 	for ap: AnimationPlayer in _anims:
 		_make_air_clip(ap)
 	_play(idle_clip, 1.0, 0.0)
@@ -264,6 +276,8 @@ func _process(delta: float) -> void:
 	_jump_w = move_toward(_jump_w, 1.0 if jumping else 0.0, delta * 8.0)
 	_player.set("body_eye_dy", clampf(_eye_dy, -0.3, 0.1))
 	_player.set("body_eye_w", _jump_w)
+	# в воздухе ноги как в клипе (поджаты в прыжке), на земле — на полу
+	_foot_ik.set("grounded", 1.0 if _player.is_on_floor() and not _flying else 0.0)
 	_footsteps()
 
 
@@ -343,6 +357,7 @@ func _place(delta: float) -> void:
 	var prev: Vector3 = _player.get("_prev_origin")
 	var cur: Vector3 = _player.get("_cur_origin")
 	var origin := prev.lerp(cur, f)
+	origin.y += _player.view_step_offset() # после ступеньки без рампы — вместе с камерой
 	var yaw := _player.global_rotation.y
 	var hs := Vector2(_player.velocity.x, _player.velocity.z).length()
 
@@ -538,7 +553,8 @@ func _animate(delta: float) -> void:
 		if _running:
 			gait = "run_"
 	var clip: String = gait + DIRS[idx]
-	_play(clip, clampf(hs / CLIP_SPEED[clip], 0.3, 2.5))
+	var rate := clampf(hs / CLIP_SPEED[clip], 0.3, 2.5)
+	_play(clip, rate)
 
 
 func _play(clip: String, speed: float, blend := -1.0) -> void:
