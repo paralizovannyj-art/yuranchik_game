@@ -472,13 +472,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.437, 8.413, -3.008)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.325, 9.28, -2.91)
 
 [node name="RoomWindow" parent="YurchikRoom" unique_id=63527594 instance=ExtResource("rwindow")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 9.3, 1.76)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 9.3, -1.76)
 
 [node name="LightSwitch" parent="YurchikRoom" unique_id=1560873204 instance=ExtResource("wall_switch")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.32, 9.95, 2.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 9.95, -2.1)
 
 [node name="RoomDoor" parent="YurchikRoom" unique_id=1850132896 instance=ExtResource("rdoor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.285, 8.4, 1.89)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.285, 8.4, -1.89)
 
 [node name="GamingChair" parent="YurchikRoom" unique_id=2035755177 instance=ExtResource("14_x75pi")]
 transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, 6.97, 8.4, 3.08)
