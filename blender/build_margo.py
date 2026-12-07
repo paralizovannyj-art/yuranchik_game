@@ -59,8 +59,7 @@ PIV = Vector((0.0, -0.010, 1.400))
 HYC = 0.0
 ZMAP = ((1.300, 1.300), (1.380, 1.380), (1.4594, 1.433), (1.4759, 1.452), (1.4957, 1.482), (1.511, 1.500),
         (1.5474, 1.544), (1.567, 1.562), (1.6694, 1.670), (1.800, 1.801))
-EYE_X, EYE_Z = 0.030, 1.544          # центр глаза на модели (лист: глаза 62 px на 0.00096 м/px)
-EYE_X_RAW = EYE_X / HEAD_SCALE
+EYE_Z = 1.544                        # строка глаз крупного плана старого листа (для волос)
 
 
 def load(name, cut):
@@ -284,95 +283,154 @@ def setup_boot_globals():
 
 
 # =====================================================================================
-#  Голова (в мерках разворота, потом hx), водолазка на шее, волосы, заколка
+#  Голова — по листу головы (docs/references/margo/margo_head_sheet.png, декабрь 2026): лысая голова
+#  спереди / 3/4 / в профиль / сзади. Строится сразу в готовых координатах (без hx): ширина по высоте —
+#  с вида спереди, глубина (лоб, нос, губы, подбородок, затылок) — с профиля. Профиль на листе по высоте
+#  чуть короче переднего вида, поэтому строки профиля подтянуты к переднему по точкам-ориентирам (PMAP).
+#  Волосы, водолазка и заколка — по-прежнему в мерках разворота (hx), голова для них — head_params().
 # =====================================================================================
-HEAD_COLS = [0, 6, 12, 19, 27, 36, 47, 60, 75, 95, 120, 150, 180, -150, -120, -95, -75, -60, -47, -36, -27, -19, -12, -6]
-H_M = [  # z спереди, z сзади, полуширина, глубина вперёд, назад (от HYC)
-    (1.454, 1.488, 0.014, 0.042, 0.044),     # под подбородком
-    (1.460, 1.492, 0.026, 0.058, 0.048),
-    (1.469, 1.496, 0.038, 0.066, 0.052),     # подбородок
-    (1.478, 1.500, 0.046, 0.070, 0.056),     # нижняя губа
-    (1.486, 1.505, 0.051, 0.072, 0.060),     # рот
-    (1.493, 1.510, 0.054, 0.072, 0.064),     # верхняя губа
-    (1.501, 1.515, 0.057, 0.071, 0.068),     # под носом
-    (1.510, 1.522, 0.060, 0.070, 0.072),     # нос
-    (1.520, 1.530, 0.062, 0.068, 0.075),     # скулы
-    (1.531, 1.538, 0.063, 0.067, 0.078),     # глаза
-    (1.540, 1.546, 0.064, 0.069, 0.079),
-    (1.552, 1.556, 0.065, 0.070, 0.080),     # брови
-    (1.570, 1.572, 0.065, 0.067, 0.080),     # лоб
-    (1.592, 1.592, 0.063, 0.064, 0.077),
-    (1.612, 1.612, 0.058, 0.058, 0.070),
-    (1.628, 1.628, 0.048, 0.046, 0.058),
-    (1.638, 1.638, 0.034, 0.030, 0.040),
-]
+HS_K = 0.000500                      # м на пиксель листа головы (голова от подбородка до макушки — 0.21 м)
+HS_EYE_Z, HS_EYE_ROW = 1.548, 202.5  # высота глаз на модели и строка глаз на виде спереди
+HS_CX = 207.0                        # центр лица на виде спереди (x)
+HS_PX = 960.0                        # профиль: x листа, где y модели = 0 (центр головы)
+HS_EYE_X = 0.033                     # глаза на виде спереди: 142.5 и 275 px
+# строка вида спереди -> строка профиля: макушка, глаза, под носом, щель рта, низ подбородка
+PMAP = ((2.0, 8.5), (202.5, 205.0), (297.0, 277.0), (346.0, 320.0), (419.0, 386.0))
+# полуширина головы на виде спереди (px); уши не в счёт (их закрывают волосы) — по ушам интерполяция
+FW = ((2, 0), (5, 40), (8, 52), (14, 66), (20, 77), (26, 86.5), (32, 95.5), (38, 101.5), (44, 108.5),
+      (50, 111.5), (56, 114), (62, 117.5), (74, 127), (80, 132), (92, 134), (104, 137), (116, 137.5),
+      (128, 138.5), (150, 138), (180, 136), (210, 131), (240, 126), (270, 121), (300, 117), (320, 112),
+      (340, 104), (350, 100), (360, 93), (370, 87), (380, 80), (390, 73), (400, 62), (410, 47), (415, 32),
+      (419, 0))
+# профиль: передний (лицо) и задний (затылок) край силуэта, x листа по строкам профиля
+PF = ((8.5, 952), (14, 1009), (20, 1027), (26, 1041), (32, 1052), (38, 1063), (44, 1070), (50, 1078),
+      (56, 1084), (62, 1089), (68, 1094), (74, 1098), (80, 1101), (86, 1104), (92, 1107), (98, 1109),
+      (104, 1111), (110, 1113), (116, 1114), (122, 1115), (128, 1116), (134, 1117), (140, 1118), (146, 1119),
+      (152, 1120), (158, 1119), (164, 1121), (170, 1119), (188, 1114), (194, 1115),
+      (200, 1114), (206, 1116), (212, 1119), (218, 1123), (224, 1127), (230, 1129), (236, 1133), (242, 1138),
+      (248, 1144), (254, 1147), (260, 1146), (266, 1145), (272, 1139), (278, 1125), (284, 1123), (290, 1121),
+      (296, 1127), (302, 1129), (308, 1128), (314, 1124), (320, 1117), (326, 1121), (332, 1121), (338, 1119),
+      (344, 1107), (350, 1105), (356, 1105), (362, 1106), (368, 1105), (374, 1104), (380, 1100), (386, 1093))
+PB = ((8.5, 952), (14, 908), (20, 890), (26, 878), (32, 869), (38, 861), (44, 853), (50, 848), (56, 844),
+      (62, 838), (68, 830), (74, 826), (80, 822), (86, 819), (92, 815), (98, 813), (104, 811), (110, 808),
+      (116, 807), (122, 805), (128, 803), (134, 802), (140, 801), (146, 800), (152, 799), (164, 799), (176, 800),
+      (188, 802), (200, 805), (212, 810), (224, 815), (236, 822), (248, 828), (260, 836), (272, 842), (284, 848),
+      (296, 852), (308, 855))
+# кольца головы: строки вида спереди сверху вниз (лицо — часто)
+HEAD_ROWS = [6, 11, 18, 27, 38, 52, 68, 86, 106, 126, 144, 158, 168, 177, 186, 194, 202, 210, 218, 226, 234,
+             242, 250, 258, 266, 274, 282, 290, 298, 306, 314, 322, 330, 338, 346, 354, 362, 371, 380, 389,
+             398, 406, 412, 416]
+HEAD_COLS = [0, 5, 10, 15, 20, 26, 32, 39, 47, 56, 66, 78, 92, 108, 126, 146, 168, 180,
+             -168, -146, -126, -108, -92, -78, -66, -56, -47, -39, -32, -26, -20, -15, -10, -5]
+
+
+def _ip(t, tab):
+    return float(np.interp(t, [a for a, _ in tab], [b for _, b in tab]))
+
+
+def hs_z(row):
+    return HS_EYE_Z + (HS_EYE_ROW - row) * HS_K
+
+
+def hs_row(z):
+    return HS_EYE_ROW + (HS_EYE_Z - z) / HS_K
+
+
+def hs_prow(row):
+    """Строка вида спереди -> строка профиля (кусочно-линейно, за краями — продолжение)."""
+    xs = [a for a, _ in PMAP]
+    ys = [b for _, b in PMAP]
+    if row < xs[0]:
+        return ys[0] + (row - xs[0]) * (ys[1] - ys[0]) / (xs[1] - xs[0])
+    if row > xs[-1]:
+        return ys[-1] + (row - xs[-1]) * (ys[-1] - ys[-2]) / (xs[-1] - xs[-2])
+    return float(np.interp(row, xs, ys))
+
+
+def hs_front(row):
+    """y переднего края профиля (лицо по центру) на строке вида спереди; минус — вперёд."""
+    return (HS_PX - _ip(hs_prow(row), PF)) * HS_K
+
+
+def hs_back(row):
+    return (HS_PX - _ip(hs_prow(row), PB)) * HS_K
+
+
+def hs_env(row):
+    """Передний край лица без носа и губ: по носу и по губам — прямая между краями (для поперечного сечения)."""
+    if 214 < row < 300:
+        t = (row - 214) / 86.0
+        return lerp(hs_front(214), hs_front(300), t)
+    if 300 <= row < 396:
+        t = (row - 300) / 96.0
+        return lerp(hs_front(300), hs_front(396), t)
+    return hs_front(row)
 
 
 def g(x, s):
     return math.exp(-(x / s) ** 2)
 
 
-def face_disp(x, z, th):
-    """Лепка лица: смещение вперёд (fwd) и вверх (up), метры до hx. Глаза — 1.534, рот — 1.486."""
+def face_detail(x, z):
+    """Вынос вперёд поверх сечения: нос и губы — разница профиля и огибающей, глазницы и скулы — «бугры»."""
+    row = hs_row(z)
     ax = abs(x)
-    front = max(0.0, math.cos(th)) ** 1.5
     fwd = 0.0
-    up = 0.0
-    fwd -= 0.009 * smooth((ax - 0.030) / 0.035) * (1 - smooth((1.470 - z) / 0.02))      # бока лица уходят назад
-    # нос: прямой, узкий; переносица -> кончик, крылья, тень под носом
-    mask = smooth((1.548 - z) / 0.010) * (1 - smooth((1.500 - z) / 0.006))
-    fwd += (0.004 + 0.013 * smooth((1.534 - z) / 0.030)) * mask * g(ax, 0.008)
-    fwd += 0.005 * g(ax - 0.011, 0.005) * g(z - 1.503, 0.005)
-    fwd -= 0.002 * g(ax, 0.010) * g(z - 1.497, 0.003)
-    # надбровья и глубокие глазницы (тёмные круги на листе)
-    fwd += 0.002 * g(z - 1.552, 0.006) * (1 - smooth((ax - 0.042) / 0.012))
-    fwd -= 0.006 * g(ax - EYE_X_RAW, 0.012) * g(z - 1.534, 0.008)
-    # скулы
-    fwd += 0.005 * g(ax - 0.040, 0.012) * g(z - 1.520, 0.012)
-    # полные губы: верхняя / нижняя, щель рта
-    lip = 1 - smooth((ax - 0.016) / 0.005)
-    fwd += 0.004 * g(z - 1.491, 0.004) * lip + 0.005 * g(z - 1.482, 0.004) * lip
-    fwd -= 0.002 * g(z - 1.487, 0.002) * lip
-    fwd -= 0.0015 * g(ax, 0.014) * g(z - 1.474, 0.003)                                  # ямка под губой
-    fwd += 0.003 * g(ax, 0.014) * g(z - 1.466, 0.007)                                    # подбородок
-    return fwd * front, up * front
+    d = hs_env(row) - hs_front(row)                       # > 0 — нос/губы впереди огибающей
+    if 214 < row < 300:                                   # нос: узкий у переносицы, шире у крыльев
+        w = lerp(0.0065, 0.0150, nsmooth((row - 214) / 80.0))
+        fwd += d * g(ax, w)
+    elif 300 <= row < 396:                                # губы и ямка под губой
+        w = 0.024 if d > 0 else 0.020
+        fwd += d * math.exp(-(ax / w) ** 4)
+    zc = HS_EYE_Z
+    fwd -= 0.005 * g(ax - HS_EYE_X, 0.014) * g(z - zc, 0.010)          # глазницы
+    fwd += 0.003 * g(ax - 0.046, 0.012) * g(z - (zc - 0.024), 0.012)    # скулы
+    return fwd
 
 
-def head_params(z, back=False):
-    """Полуширина и глубины головы на высоте z (по профилю спереди)."""
-    k = 1 if back else 0
-    if z <= H_M[0][k]:
-        r = H_M[0]
-        return r[2], r[3], r[4]
-    for i in range(len(H_M) - 1):
-        z0, z1 = H_M[i][k], H_M[i + 1][k]
-        if z0 <= z <= z1:
-            t = (z - z0) / (z1 - z0)
-            return tuple(lerp(H_M[i][j], H_M[i + 1][j], t) for j in (2, 3, 4))
-    r = H_M[-1]
-    return r[2], r[3], r[4]
+def head_ring(row):
+    """Кольцо головы на строке вида спереди: сзади кольцо выше (снизу — по линии челюсти к затылку)."""
+    brow = row - max(0.0, row - 250.0) * (89.0 / 169.0)   # низ: подбородок спереди -> затылок над шеей
+    pts = []
+    for deg in HEAD_COLS:
+        th = rad(deg)
+        c = math.cos(th)
+        rr = row + (brow - row) * (1 - c) / 2
+        side = (row + brow) / 2
+        a = _ip(side, FW) * HS_K
+        bf = -hs_env(row)
+        bb = hs_back(brow)
+        x, y = sellipse(a, bf, bb, 0.0, th, 2.3 if c >= 0 else 2.0)
+        z = hs_z(rr)
+        if c > 0:
+            y -= face_detail(x, z) * c ** 1.5
+        pts.append(Vector((x, y, z)))
+    return pts
 
 
 def build_head(mb):
     W = {"Head": 1.0}
-    rings = []
-    for zf, zb, a, bf, bb in H_M:
-        pts = []
-        for deg in HEAD_COLS:
-            th = rad(deg)
-            x, y = sellipse(a, bf, bb, HYC, th, 2.2 if math.cos(th) > 0 else 2.0)
-            z = zf + (zb - zf) * (1 - math.cos(th)) / 2
-            fwd, up = face_disp(x, z, th)
-            pts.append(hx((x, y - fwd, z + up)))
-        rings.append(mb.ring(pts, W))
-    pole = mb.vert(hx((0, HYC + 0.004, 1.642)), W)
+    rings = [mb.ring(head_ring(r), W) for r in reversed(HEAD_ROWS)]          # снизу вверх
+    top = hs_z(2.0)
+    pole = mb.vert(Vector((0.0, (hs_front(4.0) + hs_back(4.0)) / 2, top)), W)
 
-    def useg(j0, j1):                                  # затылок под волосами — мало текселей
+    def useg(j0, j1):                                  # затылок под волосами — меньше текселей
         back = lambda j: math.cos(rad(HEAD_COLS[j])) < 0.0
         return 0.3 if back(j0) and back(j1) else 1.0
 
     loft(mb, rings, "head", "face", seam=HEAD_COLS.index(180), useg=useg, pole=pole)
     ngon(mb, rings[0], "dark", "dark", (0, 0, -1))             # низ головы закрыт (под подбородком)
+
+
+def head_params(z, back=False):
+    """Голова для волос в мерках разворота (до hx): полуширина и глубины вперёд/назад от HYC на высоте z."""
+    q = hx((0.0, 0.0, z))
+    row = hs_row(q.z)
+    a = _ip(row, FW) * HS_K / HEAD_SCALE
+    yf = PIV.y + (hs_env(row) - PIV.y) / HEAD_SCALE
+    yb = PIV.y + (hs_back(min(row, 300.0)) - PIV.y) / HEAD_SCALE
+    return a, HYC - yf, yb - HYC
 
 
 def build_turtleneck(mb):
@@ -430,7 +488,8 @@ def hair_pt(th, z, off):
 
 def build_hair(mb):
     W = {"Head": 1.0}
-    levels = [None, (1.596, 0.0), (1.618, 0.37), (1.636, 0.67), (1.648, 0.87)]
+    top = PIV.z + (hs_z(2.0) - PIV.z) / HEAD_SCALE + 0.009          # макушка новой головы (до hx) + толщина волос
+    levels = [None] + [(1.596 + (top - 1.596) * t, f) for t, f in ((0.0, 0.0), (0.38, 0.37), (0.69, 0.67), (0.90, 0.87))]
     rings = []
     for lv in levels:
         ids = []
@@ -447,7 +506,7 @@ def build_hair(mb):
                 x, y = x0 * k, HYC + 0.004 + (y0 - HYC - 0.004) * k
             ids.append(mb.vert(hx((x, y, z)), W))
         rings.append(ids)
-    pole = mb.vert(hx((0, HYC + 0.004, 1.654)), W)
+    pole = mb.vert(hx((0, HYC + 0.004, top)), W)
     loft(mb, rings, "hair_cap", "hair_cap", mat=1, pole=pole, seam=HAIR_COLS.index(180), inside=hx((0, HYC, 1.56)))
     rows = []
     for z, off in CUR_ROWS:
@@ -639,69 +698,6 @@ def grow(out, filled, passes):
     return out
 
 
-# Крупный план лица на листе: где искать кожу (x0, y0, x1, y1), строки лба..подбородка, овал «всегда лицо»
-# (центр x, y, полуоси) и область, которую можно перекрасить. Спереди и профиль.
-FACE_CLEAN = (((1158, 20, 1282, 320), (68, 228), (1219, 150, 46, 80), (1100, 10, 1338, 325)),
-              ((1452, 20, 1508, 320), (68, 224), (1482, 160, 12, 55), (1342, 10, 1534, 325)))
-
-
-def morph(m, n, op):
-    """Расширить ('d') или сжать ('e') маску на n пикселей."""
-    for _ in range(n):
-        s = [m, np.roll(m, 1, 0), np.roll(m, -1, 0), np.roll(m, 1, 1), np.roll(m, -1, 1)]
-        m = np.logical_or.reduce(s) if op == 'd' else np.logical_and.reduce(s)
-    return m
-
-
-def box5(a):
-    return (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
-
-
-def clean_face(sheet):
-    """Крупный план лица без волос: на листе пряди лежат поверх щёк, а голова модели шире видимого лица.
-    Кожа = розоватые пиксели ((r-g)-(g-b) > 0.035); по строкам берём лицо от левого до правого края кожи,
-    всё остальное заменяем ровным тоном кожи (сглаженное среднее по соседней коже), край смягчаем."""
-    out = sheet.copy()
-    for (x0, y0, x1, y1), (r0, r1), (ex, ey, ea, eb), (f0, g0, f1, g1) in FACE_CLEAN:
-        c = sheet[y0:y1, x0:x1]
-        sk = ((c[..., 0] - c[..., 1]) - (c[..., 1] - c[..., 2])) > 0.035
-        sk = morph(morph(sk, 3, 'd'), 3, 'e')
-        sk = morph(morph(sk, 2, 'e'), 2, 'd')
-        yy, xx = np.mgrid[0:sk.shape[0], 0:sk.shape[1]]
-        sk |= ((xx + x0 - ex) / ea) ** 2 + ((yy + y0 - ey) / eb) ** 2 < 1
-        rows = [(y, np.nonzero(sk[y])[0]) for y in range(sk.shape[0]) if r0 <= y + y0 <= r1]
-        rows = [(y, xs.min(), xs.max()) for y, xs in rows if len(xs) >= 6]
-        L = np.array([r[1] for r in rows], np.float32)
-        R_ = np.array([r[2] for r in rows], np.float32)
-        pad = lambda a: np.pad(a, 3, mode="edge")
-        L = np.array([np.median(pad(L)[i:i + 7]) for i in range(len(L))])
-        R_ = np.array([np.median(pad(R_)[i:i + 7]) for i in range(len(R_))])
-        reg = np.zeros((g1 - g0, f1 - f0), bool)
-        for (y, _, _), l, r in zip(rows, L, R_):
-            reg[y + y0 - g0, int(l) + 4 + x0 - f0:int(r) - 4 + x0 - f0 + 1] = True
-        cc = sheet[g0:g1, f0:f1]
-        lum = cc @ LUMW
-        samp = reg & (((cc[..., 0] - cc[..., 1]) - (cc[..., 1] - cc[..., 2])) > 0.035) & (lum > 0.42) & (lum < 0.75)
-        m = samp.astype(np.float32)
-        acc = cc * m[..., None]
-        for _ in range(80):
-            acc, m = box5(acc), box5(m)
-        mean = cc[samp].mean(axis=0)
-        w = np.clip(m / 0.02, 0, 1)[..., None]
-        base = np.where(m[..., None] > 1e-6, acc / np.maximum(m, 1e-6)[..., None], mean) * w + mean * (1 - w)
-        near = grow(cc, reg, 3)
-        ring = morph(reg, 3, 'd') & ~reg
-        # край лица (тень от прядей на листе) плавно уходит в ровный тон кожи
-        depth = sum(morph(reg, k, 'e').astype(np.float32) for k in range(1, 9))
-        fw = np.clip(depth / 8.0, 0, 1)[..., None] ** 1.5
-        res = np.where(reg[..., None], cc * fw + base * (1 - fw), base)
-        res[ring] = 0.5 * near[ring] + 0.5 * base[ring]
-        for _ in range(4):
-            res[~reg] = box5(res)[~reg]
-        out[g0:g1, f0:f1] = res
-    return out
-
-
 def prep_refs():
     sheet = load_rgb(os.path.join(REF_DIR, "margo_sheet.png"))
     bg = np.median(np.concatenate([sheet[:, 430:470], sheet[:, 700:735], sheet[:, 1060:1090]], axis=1), axis=1)
@@ -728,7 +724,10 @@ def prep_refs():
     tones["pink"] = np.median(pink, axis=0) if len(pink) > 30 else col((0.55, 0.22, 0.33))
     tones["stripe_dark"] = np.median(dark, axis=0) if len(dark) > 30 else col((0.17, 0.16, 0.17))
     tones["fur"] = np.median(sw["fur"].reshape(-1, 3), axis=0)
-    return {"sheet": sheet, "body": body, "tones": tones, "sw": sw, "face": clean_face(sheet)}
+    head = load_rgb(os.path.join(REF_DIR, "margo_head_sheet.png"))
+    hp = lambda x, y: np.median(head[y - 6:y + 6, x - 6:x + 6].reshape(-1, 3), axis=0)
+    tones["skin"], tones["skin2"] = hp(165, 270), hp(250, 270)          # щёки на листе головы
+    return {"sheet": sheet, "body": body, "tones": tones, "sw": sw, "head": head}
 
 
 def proj_body(R, P, N, front=1.0, back=1.0, side=1.0):
@@ -744,17 +743,19 @@ def proj_body(R, P, N, front=1.0, back=1.0, side=1.0):
     return c / (wf + wb + ws + 1e-6)[:, None]
 
 
-def proj_face(R, P, N, side=0.0):
-    """Цвет с очищенного крупного плана лица. Профиль по умолчанию не берём (side=0): щёки в профиль на листе
-    закрыты волосами, а линия рта и края глаз оттуда ложились на щёки тёмными полосами. Бока лица — тон кожи
-    с переднего вида плюс нарисованная тень (paint: back)."""
-    fx, fy, kf = FACE_F
-    px_, py_, kp = FACE_P
+def proj_face(R, P, N, side=1.0):
+    """Цвет лица с листа головы: вид спереди + профиль (правый бок; левый — зеркально), смесь по нормали."""
+    img = R["head"]
+    row = HS_EYE_ROW + (HS_EYE_Z - P[:, 2]) / HS_K
+    xs = [a for a, _ in PMAP]
+    ys = [b for _, b in PMAP]
+    xs = [xs[0] - 400.0] + xs + [xs[-1] + 400.0]
+    ys = [ys[0] - 400.0 * (ys[1] - ys[0]) / (xs[2] - xs[1])] + ys +          [ys[-1] + 400.0 * (ys[-1] - ys[-2]) / (xs[-2] - xs[-3])]
+    prow = np.interp(row, xs, ys)
     wf = np.clip(-N[:, 1], 0, 1) ** 2 + 1e-3
-    ws = N[:, 0] ** 2 * side
-    img = R["face"]
-    c = (bilinear(img, fx + P[:, 0] / kf, fy + (EYE_Z - P[:, 2]) / kf) * wf[:, None] +
-         bilinear(img, px_ - P[:, 1] / kp, py_ + (EYE_Z - P[:, 2]) / kp) * ws[:, None])
+    ws = N[:, 0] ** 2 * side * nsmooth((P[:, 1] + 0.050) / 0.025)   # профиль — только бока за лицом (иначе макияж с профиля течёт на скулы)
+    c = (bilinear(img, HS_CX + P[:, 0] / HS_K, row) * wf[:, None] +
+         bilinear(img, HS_PX - P[:, 1] / HS_K, prow) * ws[:, None])
     return c / (wf + ws)[:, None]
 
 
@@ -843,12 +844,14 @@ def paint(tag, R, P, N, A, LUV):
     fu, fv = flat_uv(P, N)
     if tag == "face":
         c = proj_face(R, P, N)
-        back = nsmooth((N[:, 1] + 0.15) / 0.4)                       # бока и затылок — кожа в тени (под волосами)
+        back = nsmooth((N[:, 1] - 0.15) / 0.4)                       # затылок (под волосами) — кожа в тени
         c = mix(c, (skin * 0.55)[None, :], back)
         under = nsmooth((1.448 - P[:, 2]) / 0.010) * nsmooth((-N[:, 2] - 0.2) / 0.4)   # под подбородком
-        c = mix(c, (skin * 0.45)[None, :], under)
+        c = mix(c, (skin * 0.55)[None, :], under * 0.6)
         c = tone(c, skin, amount=0.30, shift=2.0)
-        c = c * (0.72 + 0.28 * A)[:, None]
+        front = np.clip(-N[:, 1], 0, 1) * nsmooth((P[:, 2] - 1.455) / 0.01)   # на лице свет и тени уже есть в фото
+        aof = A + (1.0 - A) * front
+        c = c * (0.72 + 0.28 * aof)[:, None]
     elif tag.startswith("hair"):
         fx, fy, kf = FACE_F
         px_, py_, kp = FACE_P
@@ -1113,7 +1116,8 @@ def main():
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
     import ps2_budget
-    info["budget"] = ps2_budget.check(NAME, info["tris"], "character")
+    info["budget"] = ps2_budget.check(NAME, info["tris"], "character",
+                                      free=info["head_tris"] + info["hair_tris"])   # голова и волосы — без лимита
     if STAGE in ("tex", "full"):
         R = prep_refs()
         ao = vertex_ao(mb)
