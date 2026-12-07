@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://clgbxto85iccq"
-path="res://.godot/imported/room_shell.gltf-6959697a0efc4f47e3508cc05be33c17.scn"
+uid="uid://cywyelyw0mube"
+path="res://.godot/imported/room_door_frame.gltf-d991a9e0017cfcad5b97e97a8dcebe84.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/room_shell.gltf"
-dest_files=["res://.godot/imported/room_shell.gltf-6959697a0efc4f47e3508cc05be33c17.scn"]
+source_file="res://locations/apartment/models/room_door_frame.gltf"
+dest_files=["res://.godot/imported/room_door_frame.gltf-d991a9e0017cfcad5b97e97a8dcebe84.scn"]
 
 [params]
 
