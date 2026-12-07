@@ -48,11 +48,15 @@ class_name FPFootIK
 @export var max_tilt := 35.0
 
 @export_group("Таз")
-## Насколько таз может опуститься / подняться, м
+## Насколько таз может опуститься, м
 @export var pelvis_down_max := 0.45
-@export var pelvis_up_max := 0.15
 ## Как быстро таз догоняет нужную высоту, 1/с
-@export var pelvis_follow := 12.0
+@export var pelvis_follow := 6.0
+## Как быстро таз поднимается обратно на ровном и на лестнице, 1/с
+@export var pelvis_rise := 3.0
+@export var pelvis_rise_stairs := 0.4
+## Какую долю полной длины нога может вытянуться, прежде чем таз опустится
+@export var leg_reach := 0.96
 
 @export_group("Колено")
 ## Насколько колено тянется вперёд, когда нога почти прямая (иначе направление колена
@@ -151,15 +155,30 @@ func _process_modification_with_delta(delta: float) -> void:
 		rots.append(rot)
 
 	# --- таз ---
+	# опускаем таз, только если нога иначе не дотянется до своей стопы (почти прямая, но не
+	# в струну); до самой нижней стопы не тянемся — на лестнице задняя нога стоит на ступеньку-
+	# две ниже, и корпус приседал и прыгал на каждом шаге
 	var want := 0.0
-	var offs := []
 	for k in 2:
-		var a := xf * sk.get_bone_global_pose((_legs[k] as Array)[2]).origin
-		offs.append((targets[k] as Vector3).y - a.y)
-	var want_clip := minf(offs[0], offs[1])
-	want = want_clip
-	want = clampf(want, -pelvis_down_max, pelvis_up_max)
-	_pelvis_off = lerpf(_pelvis_off, want, 1.0 - exp(-pelvis_follow * delta))
+		var ids: Array = _legs[k]
+		var h := xf * sk.get_bone_global_pose(ids[0]).origin
+		var a := xf * sk.get_bone_global_pose(ids[2]).origin
+		var la := sk.get_bone_global_pose(ids[0]).origin.distance_to(sk.get_bone_global_pose(ids[1]).origin)
+		var lb := sk.get_bone_global_pose(ids[1]).origin.distance_to(sk.get_bone_global_pose(ids[2]).origin)
+		var r := maxf((la + lb) * leg_reach, h.distance_to(a)) # клип сам вытянул ногу — так можно
+		var t: Vector3 = targets[k]
+		var hz := Vector2(t.x - h.x, t.z - h.z).length()
+		if hz < r:
+			want = minf(want, t.y + sqrt(r * r - hz * hz) - h.y)
+		else:
+			want = minf(want, t.y - h.y)
+	want = maxf(want, -pelvis_down_max)
+	# вниз — быстро (нога должна дотянуться); вверх — на лестнице очень медленно: иначе таз
+	# поднимается между шагами и опускается на каждом шаге, и корпус «качается»
+	var rate := pelvis_follow
+	if want > _pelvis_off:
+		rate = pelvis_rise_stairs if bool(player.get("on_stairs")) else pelvis_rise
+	_pelvis_off = lerpf(_pelvis_off, want, 1.0 - exp(-rate * delta))
 	var poff := _pelvis_off * _w
 	if absf(poff) > 0.0001:
 		var pg := sk.get_bone_global_pose(_pelvis)
