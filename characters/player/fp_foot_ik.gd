@@ -38,10 +38,11 @@ class_name FPFootIK
 ## За сколько стопа переходит от удержанного места обратно к клипу после отрыва пятки, с
 @export var plant_blend := 0.15
 ## Как быстро пол под стопой в переносе опускается / поднимается, 1/с
-@export var floor_follow := 10.0
-@export var floor_rise := 14.0
+## (собственная частота пружины, 1/с: больше — быстрее)
+@export var floor_follow := 12.0
+@export var floor_rise := 20.0
 ## Как быстро вставшая стопа садится на пол под ней, 1/с
-@export var floor_plant := 30.0
+@export var floor_plant := 25.0
 ## В переносе пол ищется ещё и на столько впереди носка, м
 @export var toe_ahead := 0.25
 ## Наибольший поворот стопы по наклону пола, градусы
@@ -52,11 +53,12 @@ class_name FPFootIK
 @export var foot_free_to := 0.1
 
 @export_group("Таз")
-## Насколько таз может опуститься / подняться, м
+## Насколько таз может опуститься, м
 @export var pelvis_down_max := 0.45
-@export var pelvis_up_max := 0.15
-## Как быстро таз догоняет нужную высоту, 1/с
-@export var pelvis_follow := 12.0
+## Как быстро таз догоняет нужную высоту (частота пружины), 1/с
+@export var pelvis_omega := 12.0
+## Какую долю полной длины нога может вытянуться, прежде чем таз опустится
+@export var leg_reach := 0.97
 
 @export_group("Колено")
 ## Насколько колено тянется вперёд, когда нога почти прямая (иначе направление колена
@@ -79,6 +81,7 @@ var _legs: Array = [] # [thigh, calf, foot, toe]
 var _state: Array = [] # обычная ходьба, по ноге
 var _toe_off: Array = [] # носок от голеностопа в позе покоя, в осях стопы
 var _pelvis_off := 0.0
+var _pelvis_v := 0.0
 var _w := 0.0
 
 ## Для проверки (читает пробник): по ноге — [пол под стопой, подъём, стоит?]
@@ -113,6 +116,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	_w = move_toward(_w, clampf(grounded, 0.0, 1.0), delta * 8.0)
 	if _w <= 0.001:
 		_pelvis_off = 0.0
+		_pelvis_v = 0.0
 		for s: Dictionary in _state:
 			s["locked"] = false
 			s["pin_w"] = 0.0
@@ -155,15 +159,26 @@ func _process_modification_with_delta(delta: float) -> void:
 		rots.append(rot)
 
 	# --- таз ---
+	# опускаем таз ровно настолько, чтобы каждая нога дотягивалась до своей стопы (почти
+	# прямая, но не в струну). Раньше таз шёл за стопами клипа: на ступеньках он подскакивал
+	# между шагами, нога не доставала, и стопа потом проваливалась на ступеньку рывком
 	var want := 0.0
-	var offs := []
 	for k in 2:
-		var a := xf * sk.get_bone_global_pose((_legs[k] as Array)[2]).origin
-		offs.append((targets[k] as Vector3).y - a.y)
-	var want_clip := minf(offs[0], offs[1])
-	want = want_clip
-	want = clampf(want, -pelvis_down_max, pelvis_up_max)
-	_pelvis_off = lerpf(_pelvis_off, want, 1.0 - exp(-pelvis_follow * delta))
+		var ids: Array = _legs[k]
+		var h := xf * sk.get_bone_global_pose(ids[0]).origin
+		var a := xf * sk.get_bone_global_pose(ids[2]).origin
+		var la := sk.get_bone_global_pose(ids[0]).origin.distance_to(sk.get_bone_global_pose(ids[1]).origin)
+		var lb := sk.get_bone_global_pose(ids[1]).origin.distance_to(sk.get_bone_global_pose(ids[2]).origin)
+		var r := maxf((la + lb) * leg_reach, h.distance_to(a)) # клип сам вытянул ногу — так можно
+		var t: Vector3 = targets[k]
+		var hz := Vector2(t.x - h.x, t.z - h.z).length()
+		var dy := t.y + sqrt(r * r - hz * hz) - h.y if hz < r else t.y - h.y
+		want = minf(want, dy)
+	want = maxf(want, -pelvis_down_max)
+	# пружина без рывков (у простого «догоняния» скорость меняется скачком — это и видно)
+	var pv := _spring(_pelvis_off, _pelvis_v, want, pelvis_omega, delta)
+	_pelvis_off = pv.x
+	_pelvis_v = pv.y
 	var poff := _pelvis_off * _w
 	if absf(poff) > 0.0001:
 		var pg := sk.get_bone_global_pose(_pelvis)
@@ -231,15 +246,19 @@ func _clip_target(sk: Skeleton3D, xf: Transform3D, space: PhysicsDirectSpaceStat
 	if floor_y == -INF:
 		floor_y = base_y
 	var f: float = s["floor"]
+	var fv: float = s.get("floor_v", 0.0)
 	if is_nan(f):
 		f = floor_y
-	elif planted:
-		f = lerpf(f, floor_y, 1.0 - exp(-floor_plant * delta)) # встала — на пол под ней, без рывка
-	elif floor_y > f:
-		f = lerpf(f, floor_y, 1.0 - exp(-floor_rise * delta)) # выше — поднимаем быстро
+		fv = 0.0
 	else:
-		f = lerpf(f, floor_y, 1.0 - exp(-floor_follow * delta)) # ниже — опускаем плавно
+		# пол под стопой меняется ступеньками — стопа идёт за ним пружиной, плавно:
+		# встала — быстрее, вверх — быстро (не цеплять ступеньку), вниз — мягче
+		var om := floor_plant if planted else (floor_rise if floor_y > f else floor_follow)
+		var fs := _spring(f, fv, floor_y, om, delta)
+		f = fs.x
+		fv = fs.y
 	s["floor"] = f
+	s["floor_v"] = fv
 	debug[k] = [f, lift, planted]
 	s["lift"] = lift
 	return [Vector3(fa.x, a.y + (f - base_y), fa.z), n if planted else Vector3.UP]
@@ -351,3 +370,14 @@ func _arc(from: Vector3, to: Vector3) -> Quaternion:
 	if a.dot(b) > 0.99999:
 		return Quaternion.IDENTITY
 	return Quaternion(a, b)
+
+
+## Пружина с критическим затуханием (без перелёта), устойчивая при любом шаге кадра:
+## x догоняет target со скоростью v; omega — собственная частота, 1/с. Вернёт (x, v)
+func _spring(x: float, v: float, target: float, omega: float, dt: float) -> Vector2:
+	var f := 1.0 + 2.0 * dt * omega
+	var oo := omega * omega
+	var hoo := dt * oo
+	var hhoo := dt * hoo
+	var inv := 1.0 / (f + hhoo)
+	return Vector2((f * x + dt * v + hhoo * target) * inv, (v + hoo * (target - x)) * inv)
