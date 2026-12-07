@@ -48,7 +48,16 @@ FACE_F = (1218.75, 137.5, 0.00096)
 FACE_P = (1416.0, 140.0, 0.00104)
 SW = {"denim": (1163, 772, 1209, 972), "fur": (1222, 772, 1267, 972), "knit": (1281, 772, 1327, 972),
       "jeans": (1341, 772, 1391, 856), "hair": (1411, 934, 1435, 978)}   # образцы тканей (АЛЬБЕДО)
-CLIP_REF = (1150.4, 84.0, (0.409, 0.913), 760.0, 1590.0)   # заколка на панели лица: центр, ось, px/м
+CLIP_REF = (108.5, 128.5, (0.541, 0.841), 1670.0, 1750.0)  # заколка на листе волос (вид спереди): центр, ось, px/м
+# --- лист волос (docs/references/margo/margo_hair_sheet.png, декабрь 2026): прямое каре, пробор, пряди на лицо.
+#     Верхний ряд: спереди / 3/4 / профиль (правый бок, лицом вправо) / сзади. Цвет волос берётся с него ---
+HR_K = 0.00057                       # м на пиксель (глаза 109 px друг от друга, глаза-подбородок 163 px)
+HR_F = (218.0, 212.5)                # вид спереди: x центра лица, строка глаз
+HR_S = (967.0, 210.0)                # профиль: x, где y модели = 0 (кончик носа -0.093 -> 1130 px), строка глаз
+HR_B = (1342.0, 212.5, 0.00066)      # вид сзади: x центра, строка глаз, м/px поперёк (на листе он уже)
+HR_CLIPS = ((72, 80, 142, 182, "mirror"), (978, 82, 1078, 172, -100))   # заколка на листе -> закрасить волосами
+HR_SW = (1170, 525, 1298, 775)       # крупный план прядей (образец для мелкой детали)
+HR_DET = (1278, 20, 1408, 432)       # вид сзади, середина (пряди там отвесные, по краям косые — при повторе давали «ёлочку»)
 STRIPE_P = 0.027                                           # период полосок водолазки
 LUMW = np.array((0.299, 0.587, 0.114), np.float32)
 
@@ -495,10 +504,10 @@ CUR_ROWS = [  # z, вынос от головы (низ — у плеч, вол�
 
 
 def hairline_z(th):
-    """Нижний край «шапочки»: прямой пробор — по центру лба линия волос выше, к вискам волосы спадают «домиком»."""
+    """Нижний край «шапочки»: прямой пробор — по центру лба линия волос выше, к вискам спадает дугой."""
     ad = abs(math.degrees(th))
-    if ad < 44:
-        return 1.589 - 0.044 * smooth((ad - 3) / 34)     # на 1 см ниже: лоб короче, лицо не вытянутое
+    if ad < 42:                                        # дугой, как на листе волос: пряди от пробора падают на углы лба
+        return 1.548 + 0.041 * math.sqrt(1.0 - (ad / 42.0) ** 2)
     return 1.548
 
 
@@ -525,7 +534,7 @@ def build_hair(mb):
             th = rad(deg)
             if lv is None:
                 z = hairline_z(th)
-                off = 0.007 if abs(deg) < 40 else 0.011
+                off = 0.007 + 0.004 * smooth((abs(deg) - 28) / 20.0)   # плавно, без ступеньки у виска
                 x, y, _ = hair_pt(th, z, off)
             else:
                 z, f = lv
@@ -567,13 +576,15 @@ def on_hair(x, z, off=0.024):
     return hx(hair_pt(th, zr, off)), th
 
 
-CLIP_OUT = [(0.032, 0.0072), (0.016, 0.0078), (-0.014, 0.0052), (-0.031, 0.0024), (-0.031, -0.0024),
-            (-0.014, -0.0052), (0.016, -0.0078), (0.032, -0.0072)]
+# контур заколки (вдоль, поперёк): по листу волос широкий скруглённый конец — вверху снаружи, узкий — внизу у лба
+CLIP_OUT = [(-0.026, 0.0085), (-0.013, 0.0100), (0.012, 0.0070), (0.026, 0.0035), (0.026, -0.0035),
+            (0.012, -0.0070), (-0.013, -0.0100), (-0.026, -0.0085)]
+CLIP_A, CLIP_B = 0.026, 0.0100       # полудлина и полуширина (5 x 2 см, как на листе)
 
 
 def build_clip(mb):
-    """Заколка (серебро, стразы) на правом виске — отдельный объект, потом Join.
-    Концы — по крупному плану лица: узкий вверху снаружи, широкий ниже, ближе к лицу."""
+    """Заколка (серебро, гравировка) на правом виске — отдельный объект, потом Join.
+    Концы — по листу волос: широкий вверху снаружи, узкий ниже, ближе к лицу."""
     mb.obj = 1
     # волосы модели у виска чуть уже, чем на листе: концы — на 0.9 x листа
     pn, thn = on_hair(-0.075 * 0.9, 1.629, 0.018)
@@ -581,12 +592,20 @@ def build_clip(mb):
     c = (pn + pw) / 2
     th = (thn + thw) / 2
     up = Vector((0, 0, 1))
-    n = Vector((math.sin(th), -math.cos(th), 0.0)).normalized()
-    n = (n * math.cos(rad(25)) + up * math.sin(rad(25))).normalized()
-    n = (n + Vector((0.0, -0.6, 0.0))).normalized()           # лежит на волосах лицом вперёд, как на листе
+    n = Vector((-0.45, -1.0, 0.30)).normalized()              # лицом вперёд и чуть вбок/вверх: спереди видна вся, как на листах
     ax = pw - pn
     ax = (ax - n * ax.dot(n)).normalized()
     sd = ax.cross(n).normalized()
+    # заколка повёрнута к зрителю сильнее, чем лежат волосы у виска: поднять её над волосами, чтобы не тонула
+    hf = [f for f in range(len(mb.faces)) if mb.fmat[f] == 1]
+    bvh = BVHTree.FromPolygons(mb.co, [mb.faces[f] for f in hf])
+    lift = 0.0
+    for a, b in CLIP_OUT + [(0.0, 0.0)]:
+        q = c + ax * a + sd * b
+        hit = bvh.ray_cast(q + n * 0.05, -n, 0.10)
+        if hit[0] is not None:
+            lift = max(lift, 0.05 - hit[3] + 0.0025)
+    c = c + n * lift
     W = {"Head": 1.0}
     front = [mb.vert(c + ax * a + sd * b, W) for a, b in CLIP_OUT]
     backv = [mb.vert(c + ax * a * 0.97 + sd * b * 0.9 - n * 0.0022, W) for a, b in CLIP_OUT]
@@ -756,7 +775,41 @@ def prep_refs():
     head = load_rgb(os.path.join(REF_DIR, "margo_head_sheet.png"))
     hp = lambda x, y: np.median(head[y - 6:y + 6, x - 6:x + 6].reshape(-1, 3), axis=0)
     tones["skin"], tones["skin2"] = hp(165, 270), hp(250, 270)          # щёки на листе головы
-    return {"sheet": sheet, "body": body, "tones": tones, "sw": sw, "head": head}
+    hair = load_rgb(os.path.join(REF_DIR, "margo_hair_sheet.png"))
+    hair_raw = hair.copy()                              # с заколкой — для текстуры самой заколки
+    for x0, y0, x1, y1, src in HR_CLIPS:               # заколка на листе: у модели своя, на волосах её не рисуем
+        ys, xs = np.mgrid[y0:y1, x0:x1]
+        sx = (2 * HR_F[0] - xs) if src == "mirror" else xs + src
+        patch_ = hair[ys, sx.astype(int)]
+        if src == "mirror":
+            patch_ = patch_.copy()
+        e = np.minimum.reduce([xs - x0, x1 - 1 - xs, ys - y0, y1 - 1 - ys]).astype(np.float32)
+        k = np.clip(e / 6.0, 0, 1)[..., None]
+        hair[y0:y1, x0:x1] = hair[y0:y1, x0:x1] * (1 - k) + patch_ * k
+    tones["hair"] = np.median(hair[200:320, 1300:1390].reshape(-1, 3), axis=0)   # волосы сзади на листе волос
+    x0, y0, x1, y1 = HR_SW
+    sw["hair"] = hair[y0:y1, x0:x1].copy()
+    lo = box_blur(hair, 7)                              # цвет волос с листа — крупно (корни, светлые и тёмные пряди)
+    x0, y0, x1, y1 = HR_DET                             # тонкие пряди — с вида сзади, только перепады яркости
+    det = hair[y0:y1, x0:x1] @ LUMW
+    det = np.clip(det / (box_blur(det[..., None], 6)[..., 0] + 1e-3), 0.55, 1.5)
+    det = np.cumsum(np.pad(det, ((5, 4), (0, 0)), mode="edge"), axis=0)   # вдоль прядей сгладить: в атласе тексель
+    det = (det[9:] - det[:-9]) / 9.0                                       # крупнее волоска, иначе пряди рябят «косичкой»
+    det = (np.roll(det, 1, 1) + 2 * det + np.roll(det, -1, 1)) / 4.0
+    return {"sheet": sheet, "body": body, "tones": tones, "sw": sw, "head": head, "hair": lo, "hair_det": det, "hair_raw": hair_raw}
+
+
+def box_blur(img, r):
+    """Размытие квадратом (2r+1) по обеим осям, края — повтором."""
+    out = img
+    for ax in (0, 1):
+        pad = [(0, 0)] * out.ndim
+        pad[ax] = (r + 1, r)
+        c = np.cumsum(np.pad(out, pad, mode="edge"), axis=ax, dtype=np.float64)
+        n = out.shape[ax]
+        out = ((np.take(c, range(2 * r + 1, 2 * r + 1 + n), axis=ax) - np.take(c, range(0, n), axis=ax))
+               / (2 * r + 1)).astype(np.float32)
+    return out
 
 
 def proj_body(R, P, N, front=1.0, back=1.0, side=1.0):
@@ -894,45 +947,64 @@ def paint(tag, R, P, N, A, LUV):
         aof = A + (1.0 - A) * front
         c = c * (0.72 + 0.28 * aof)[:, None]
     elif tag.startswith("hair"):
-        fx, fy, kf = FACE_F
-        px_, py_, kp = FACE_P
-        img = R["sheet"]
-        wf = np.clip(-N[:, 1], 0, 1) ** 2
-        ws = N[:, 0] ** 2 * nsmooth((P[:, 1] + 0.030) / 0.025)          # профиль — только позади лица
-        ws = ws * (1 - (P[:, 0] > 0) * nsmooth((P[:, 2] - 1.575) / 0.01) * nsmooth((0.06 - P[:, 1]) / 0.02))
-        w0 = 0.10
-        cf = bilinear(img, fx + P[:, 0] / kf, fy + (EYE_Z - P[:, 2]) / kf)
-        cs = bilinear(img, px_ - P[:, 1] / kp, py_ + (EYE_Z - P[:, 2]) / kp)
-        for cc in (cf, cs):                    # кожа лица с листа на волосах -> тон волос (край лица у висков)
-            skn = nsmooth((((cc[:, 0] - cc[:, 1]) - (cc[:, 1] - cc[:, 2])) - 0.020) / 0.02)
-            cc[:] = mix(cc, t["hair"][None, :], skn)
-        c = (cf * wf[:, None] + cs * ws[:, None] + t["hair"][None, :] * w0) / (wf + ws + w0)[:, None]
-        c = tone(c, t["hair"], amount=0.55, shift=3.0)
+        img = R["hair"]                        # лист волос: спереди, профиль (оба бока), сзади — смесь по нормали
+        dz = (HS_EYE_Z - P[:, 2]) / HR_K
+        bx, by, kb = HR_B
+        cf = bilinear(img, HR_F[0] + P[:, 0] / HR_K, HR_F[1] + dz)
+        cs = bilinear(img, HR_S[0] - P[:, 1] / HR_K, HR_S[1] + dz)
+        cb = bilinear(img, bx - P[:, 0] / kb, by + dz)
+        ws_ = []
+        for cc, w in ((cf, np.clip(-N[:, 1], 0, 1) ** 2), (cs, N[:, 0] ** 2), (cb, np.clip(N[:, 1], 0, 1) ** 2)):
+            # где на листе не волосы (кожа лица, фон, водолазка), этот вид почти не берём
+            skn = nsmooth((((cc[:, 0] - cc[:, 1]) - (cc[:, 1] - cc[:, 2])) - 0.015) / 0.02)
+            yel = nsmooth(((cc[:, 0] - cc[:, 2]) - 0.035) / 0.04)
+            ws_.append(w * (0.03 + 0.97 * yel * (1 - skn)))
+        w0 = 0.02
+        c = (cf * ws_[0][:, None] + cs * ws_[1][:, None] + cb * ws_[2][:, None] + t["hair"][None, :] * w0) / \
+            (ws_[0] + ws_[1] + ws_[2] + w0)[:, None]
+        c = tone(c, t["hair"], amount=0.30, shift=2.0)
         hu, hv = hair_uv(P)
-        streak = 1.0 + 0.85 * tile(R["sw"]["hair"], hu, hv, 0.0011) + 0.10 * (vnoise(hu * 160.0, hv * 6.0, 11) - 0.5)
-        c = c * streak[:, None]
+        if tag in ("hair_cur", "hair_cap"):    # пряди — вдоль колонок сетки (сверху вниз по самим волосам), а не по углу
+            hu = u * (0.42 if tag == "hair_cur" else 0.50)
+        det = R["hair_det"]                    # пряди всегда сверху вниз: по дуге головы, зеркальный повтор без шва
+        dw = det.shape[1] - 1
+        m = np.mod(hu / kb, 2 * dw)
+        dx = np.where(m > dw, 2 * dw - m, m)
+        # на макушке пряди идут от темени вниз по поверхности: высота — по дуге от макушки, а не по z
+        r_ = np.hypot(P[:, 0], P[:, 1] - HYC)
+        z_arc = 1.668 - np.arctan2(r_, P[:, 2] - 1.55) * 0.105
+        z_d = P[:, 2] + (z_arc - P[:, 2]) * nsmooth((N[:, 2] - 0.20) / 0.40)
+        dy = np.clip(by + (HS_EYE_Z - z_d) / HR_K - HR_DET[1], 140.0, det.shape[0] - 1.001)   # выше — пряди на листе сходятся к темени
+        streak = bilinear(det[..., None].repeat(3, 2), dx, dy)[:, 0]
+        c = c * (streak ** 0.9)[:, None]
         tri = lambda x: 1 - np.abs((x % 1.0) - 0.5) * 2
         if tag == "hair_cap":
             part = np.exp(-(P[:, 0] / 0.0028) ** 2) * (P[:, 1] < -0.02)       # прямой пробор
-            c = c * (1 - 0.40 * part)[:, None] * (0.93 + 0.07 * nsmooth(v / 0.15))[:, None]
-            alpha = (v > 0.025 * tri(u * 23 + 0.3 * np.sin(u * 11.0))).astype(np.float32)   # край — лёгкая волна
+            c = c * (1 - 0.25 * part)[:, None] * (0.93 + 0.07 * nsmooth(v / 0.15))[:, None]
+            cut = 0.025 * tri(u * 23 + 0.3 * np.sin(u * 11.0))                              # край — лёгкая волна
+            ang = np.degrees(np.abs(np.arctan2(P[:, 0], -(P[:, 1] - HYC))))
+            wisp = 0.02 + 0.10 * vnoise(u * 160.0, 0.5, 21) ** 2                             # надо лбом — тонкие пряди, как на листе
+            cut = np.maximum(cut, wisp * nsmooth((55.0 - ang) / 15.0))
+            alpha = (v > cut).astype(np.float32)
         elif tag == "hair_cur":
-            length = 0.80 + 0.20 * (0.6 * tri(u * 13 + 0.2 * np.sin(u * 37.0)) ** 0.8 + 0.4 * tri(u * 31 + 0.4))
+            # концы как на листе: прямой срез, рваный мелкими прядями
+            length = 0.83 + 0.17 * (0.45 * vnoise(u * 22.0, 0.5, 5) + 0.55 * vnoise(u * 95.0, 0.5, 9))
             ang = np.degrees(np.abs(np.arctan2(P[:, 0], -(P[:, 1] - HYC))))
             length = 1.0 - (1.0 - length) * nsmooth((ang - 75.0) / 30.0)   # у лица кончики ровные: за ними пусто, не просвечивать
-            alpha = (v < length).astype(np.float32)
-            c = c * (1 - 0.22 * nsmooth((v - 0.55) / 0.45))[:, None]
+            start = 0.10 * vnoise(u * 90.0, 3.5, 13) ** 1.5          # верх занавеса — рваными прядями поверх шапочки, без ступеньки
+            alpha = ((v < length) & (v > start)).astype(np.float32)
+            c = c * (1 - 0.12 * nsmooth((v - 0.55) / 0.45))[:, None]
         else:
             alpha = (np.abs(u - 0.5) * 2 < (0.95 - 0.75 * v ** 1.6)).astype(np.float32)
-        aok = A if tag != "hair_cap" else np.maximum(A, 0.6)         # у кожи шапочка не чернеет
+        aok = np.maximum(A, 0.88)            # тени уже в цвете с листа; без тёмной полосы, где занавес начинается на шапочке
         c = c * (0.72 + 0.28 * aok)[:, None]
     elif tag == "clip":
         cx_, cy_, (dx, dy), ka, kb = CLIP_REF
-        cu = -0.031 + u * 0.063                                        # метры вдоль заколки / поперёк
-        cv = 0.0078 - v * 0.0156
-        c = bilinear(R["sheet"], cx_ + cu * ka * dx + cv * kb * dy, cy_ + cu * ka * dy - cv * kb * dx)
+        cu = -CLIP_A + u * 2 * CLIP_A                                  # метры вдоль заколки / поперёк
+        cv = CLIP_B - v * 2 * CLIP_B
+        c = bilinear(R["hair_raw"], cx_ + cu * ka * dx + cv * kb * dy, cy_ + cu * ka * dy - cv * kb * dx)
         c = tone(c, col((0.55, 0.55, 0.58)), amount=0.35, shift=1.0, sat=0.6)
-        rim = nsmooth((np.maximum(np.abs(cu) / 0.032, np.abs(cv) / 0.0078) - 0.80) / 0.2)
+        rim = nsmooth((np.maximum(np.abs(cu) / CLIP_A, np.abs(cv) / CLIP_B) - 0.80) / 0.2)
         c = c * (1 - 0.45 * rim)[:, None] * top[:, None]
     elif tag == "clip_edge":
         c = col((0.36, 0.36, 0.39))[None, :] * (0.7 + 0.3 * np.clip(N[:, 2] * 0.5 + 0.5, 0, 1))[:, None]
@@ -1134,7 +1206,7 @@ def make_material(name, img, alpha):
     return m
 
 
-ISL_DENS_M = {"head": 3.6, "throat": 1.2, "neck": 0.6, "hair_cap": 0.9, "hair_cur": 1.0, "hair_strand": 1.2, "clip": 2.5,
+ISL_DENS_M = {"head": 3.6, "throat": 1.2, "neck": 0.6, "hair_cap": 1.7, "hair_cur": 2.0, "hair_strand": 1.2, "clip": 2.5,
               "clip_edge": 0.3, "hood": 0.85, "hood_cap": 0.4, "torso": 1.0, "sleeve": 1.0,
               "hand": 1.3, "thumb": 1.3, "pelvis": 0.35, "legL": 0.85, "legR": 0.85, "boot": 1.1, "sole": 0.6,
               "sole_cap": 0.3, "dark": 0.3}
