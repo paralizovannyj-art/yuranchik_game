@@ -10,6 +10,9 @@ class_name FPFootIK
 ##    не видят); пол под стопой — выше из двух;
 ##  • подъём стопы в шаге из клипа сохраняется — стопа идёт над настоящим полом так же,
 ##    как в клипе над ровным;
+##  • нога в шаге заранее знает, куда встанет (симметрично опорной), и на подъёме плавно
+##    переходит на высоту той ступеньки; ступенька прямо перед носком поднимает стопу
+##    «пандусом»; высота пола под стопой меняется двумя пружинами подряд — без толчков;
 ##  • пока стопа стоит плоско, она чуть «прилипает» к месту в мире — не больше чем на
 ##    max_pin от клипа, а после отрыва пятки плавно отпускается;
 ##  • ни пятка, ни носок не уходят в пол.
@@ -44,7 +47,15 @@ class_name FPFootIK
 ## Как быстро вставшая стопа садится на пол под ней, 1/с
 @export var floor_plant := 25.0
 ## В переносе пол ищется ещё и на столько впереди носка, м
-@export var toe_ahead := 0.25
+@export var toe_ahead := 0.35
+## Ступенька впереди поднимает стопу заранее, плавным «пандусом»: на каждый метр до края
+## — на столько ниже (1 — 45°), а вплотную (ближе toe_lead, м) — уже на полную высоту
+@export var ahead_slope := 1.0
+@export var toe_lead := 0.1
+## Нога в шаге на подъёме переходит на высоту новой ступеньки к этой доле шага
+@export var swing_up_end := 0.6
+## Как быстро стопа выходит из пола, если всё же задела край (частота пружины), 1/с
+@export var push_omega := 30.0
 ## Наибольший поворот стопы по наклону пола, градусы
 @export var max_tilt := 35.0
 ## Стопа поднята над полом больше этого (м) — она в шаге и поворачивается вместе с голенью;
@@ -66,6 +77,8 @@ class_name FPFootIK
 @export var knee_forward_bias := 0.08
 ## Стопа сдвинута от клипа на столько (м) — колено гнётся строго вперёд
 @export var knee_forward_shift := 0.08
+## Как быстро «вперёд» для колена догоняет среднее направление колена в клипе, 1/с
+@export var knee_dir_follow := 3.0
 
 ## Игрок — его коллизия не попадает в лучи
 var player: CharacterBody3D
@@ -83,6 +96,8 @@ var _toe_off: Array = [] # носок от голеностопа в позе п
 var _pelvis_off := 0.0
 var _pelvis_v := 0.0
 var _w := 0.0
+const AHEAD_STEPS := 7
+const FLOOR_CASCADE := 1.8 # две пружины подряд с частотой ×1.8 ≈ одна по времени
 
 ## Для проверки (читает пробник): по ноге — [пол под стопой, подъём, стоит?]
 var debug := [[0.0, 0.0, false], [0.0, 0.0, false]]
@@ -121,6 +136,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			s["locked"] = false
 			s["pin_w"] = 0.0
 			s["floor"] = NAN
+			s["push"] = 0.0
+			s["push_v"] = 0.0
 		return
 
 	var xf := sk.global_transform # скелет → мир (масштаб 1)
@@ -150,11 +167,11 @@ func _process_modification_with_delta(delta: float) -> void:
 		# ни пятка, ни носок не уходят в пол под ними
 		# (не мгновенно: носок задел край — стопа поднимается за пару кадров, а не прыжком)
 		var pushed := _keep_above_floor(space, target, xf.basis * (Basis(rot) * (_toe_off[k] as Vector3)), base_y)
-		var push := pushed.y - target.y
-		var prev_push: float = s.get("push", 0.0)
-		push = lerpf(prev_push, push, 1.0 - exp(-(40.0 if push > prev_push else 15.0) * delta))
-		s["push"] = push
-		target.y += push
+		# пружиной: у простого «догоняния» скорость меняется скачком — стопу подбрасывает
+		var ps := _spring(s.get("push", 0.0), s.get("push_v", 0.0), pushed.y - target.y, push_omega, delta)
+		s["push"] = ps.x
+		s["push_v"] = ps.y
+		target.y += ps.x
 		targets.append(target)
 		rots.append(rot)
 
@@ -194,7 +211,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		var rot := anim_rot.slerp(rots[k], _w)
 		# стопа на полу — ровно по полу; поднята в шаге — поворачивается вместе с голенью
 		var flat_w := 1.0 - smoothstep(foot_free_from, foot_free_to, float((_state[k] as Dictionary).get("lift", 0.0)))
-		_two_bone(sk, ids[0], ids[1], ids[2], goal, rot, flat_w)
+		_two_bone(sk, k, delta, ids[0], ids[1], ids[2], goal, rot, flat_w)
 
 
 # ---------------------------------------------------------------- обычная ходьба
@@ -233,10 +250,6 @@ func _clip_target(sk: Skeleton3D, xf: Transform3D, space: PhysicsDirectSpaceStat
 	var fa := a + off
 	var ft := t + off
 	var hits := [_ray(space, fa, base_y), _ray(space, ft, base_y)]
-	if not planted:
-		var toe_dir := Vector3(ft.x - fa.x, 0.0, ft.z - fa.z)
-		if toe_dir.length() > 0.001:
-			hits.append(_ray(space, ft + toe_dir.normalized() * toe_ahead, base_y))
 	var floor_y := -INF
 	var n := Vector3.UP
 	for h: Dictionary in hits:
@@ -245,20 +258,75 @@ func _clip_target(sk: Skeleton3D, xf: Transform3D, space: PhysicsDirectSpaceStat
 			n = h.normal
 	if floor_y == -INF:
 		floor_y = base_y
+	if planted:
+		s["swing"] = false
+	else:
+		# нога в шаге: куда встанет — примерно симметрично опорной ноге относительно места
+		# отрыва; пол там находим заранее и ведём стопу от старой ступеньки к новой плавно
+		# по ходу шага (а не ловим ступеньку, когда стопа уже над ней — тогда она приземлялась
+		# ниже ступеньки и её выталкивало вверх рывком)
+		if not s.get("swing", false):
+			s["swing"] = true
+			s["swing_from"] = fa
+			s["swing_floor"] = s["floor"] if not is_nan(s["floor"]) else floor_y
+			s["swing_lift"] = 0.0
+		# ступенька прямо впереди носка: пол «пандусом» — чем ближе край, тем выше
+		var toe_dir := Vector3(ft.x - fa.x, 0.0, ft.z - fa.z)
+		if toe_dir.length() > 0.001:
+			toe_dir = toe_dir.normalized()
+			var ahead := floor_y
+			for i in AHEAD_STEPS:
+				var d := toe_ahead * float(i + 1) / float(AHEAD_STEPS)
+				var h := _ray(space, ft + toe_dir * d, base_y)
+				if not h.is_empty():
+					ahead = maxf(ahead, (h.position as Vector3).y - maxf(d - toe_lead, 0.0) * ahead_slope)
+			# по мере отрыва носка — без скачка в момент, когда стопа перестала стоять
+			floor_y = lerpf(floor_y, ahead, smoothstep(0.0, foot_free_from * 2.0, lift))
+		var o: Array = _legs[1 - k]
+		var st := xf * sk.get_bone_global_pose(o[2]).origin
+		var from: Vector3 = s["swing_from"]
+		var land := Vector3(2.0 * st.x - from.x, 0.0, 2.0 * st.z - from.z)
+		var span := Vector2(land.x - from.x, land.z - from.z)
+		if span.length() > 0.1:
+			var toe := Vector3(ft.x - fa.x, 0.0, ft.z - fa.z)
+			var land_y := -INF
+			for h: Dictionary in [_ray(space, Vector3(land.x, fa.y, land.z), base_y), _ray(space, Vector3(land.x, fa.y, land.z) + toe, base_y)]:
+				if not h.is_empty():
+					land_y = maxf(land_y, (h.position as Vector3).y)
+			var lf: float = s["swing_floor"]
+			# только вверх: поднимаемся пораньше, не цепляя подступенок (вниз стопа и так
+			# идёт над краем, пока пятка не сошла со ступеньки, — так плавнее)
+			# (и только в настоящем шаге: стопа уже поднялась, а не дрогнула при постановке)
+			s["swing_lift"] = maxf(s.get("swing_lift", 0.0), lift)
+			if land_y > floor_y + 0.03:
+				var prog := clampf(Vector2(fa.x - from.x, fa.z - from.z).dot(span) / span.length_squared(), 0.0, 1.0)
+				var real := smoothstep(0.01, 0.04, float(s["swing_lift"]))
+				var pred := lerpf(minf(lf, land_y), land_y, smoothstep(0.0, swing_up_end, prog))
+				floor_y = lerpf(floor_y, maxf(floor_y, pred), real)
 	var f: float = s["floor"]
 	var fv: float = s.get("floor_v", 0.0)
+	var g: float = s.get("floor_g", f)
+	var gv: float = s.get("floor_gv", 0.0)
 	if is_nan(f):
 		f = floor_y
 		fv = 0.0
+		g = floor_y
+		gv = 0.0
 	else:
-		# пол под стопой меняется ступеньками — стопа идёт за ним пружиной, плавно:
-		# встала — быстрее, вверх — быстро (не цеплять ступеньку), вниз — мягче
-		var om := floor_plant if planted else (floor_rise if floor_y > f else floor_follow)
-		var fs := _spring(f, fv, floor_y, om, delta)
+		# пол под стопой меняется ступеньками — стопа идёт за ним двумя пружинами подряд:
+		# по времени как одна, но без толчка в начале (у одной ускорение сразу скачком).
+		# Встала — быстрее, вверх — быстро (не цеплять ступеньку), вниз — мягче
+		var om := (floor_plant if planted else (floor_rise if floor_y > f else floor_follow)) * FLOOR_CASCADE
+		var gs := _spring(g, gv, floor_y, om, delta)
+		g = gs.x
+		gv = gs.y
+		var fs := _spring(f, fv, g, om, delta)
 		f = fs.x
 		fv = fs.y
 	s["floor"] = f
 	s["floor_v"] = fv
+	s["floor_g"] = g
+	s["floor_gv"] = gv
 	debug[k] = [f, lift, planted]
 	s["lift"] = lift
 	return [Vector3(fa.x, a.y + (f - base_y), fa.z), n if planted else Vector3.UP]
@@ -302,7 +370,7 @@ func _ray(space: PhysicsDirectSpaceState3D, p: Vector3, base_y: float) -> Dictio
 ## стопа — с поворотом rot. Колено гнётся туда же, куда в клипе, а почти прямая нога —
 ## вперёд (knee_forward_bias), чтобы направление колена не плавало. Дотянуться до конца
 ## нельзя: у полной длины нога мягко «упирается», а не выпрямляется рывком
-func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, rot: Quaternion, flat_w := 1.0) -> void:
+func _two_bone(sk: Skeleton3D, k: int, delta: float, thigh: int, calf: int, foot: int, goal: Vector3, rot: Quaternion, flat_w := 1.0) -> void:
 	var gt := sk.get_bone_global_pose(thigh)
 	var gc := sk.get_bone_global_pose(calf)
 	var gf := sk.get_bone_global_pose(foot)
@@ -329,8 +397,20 @@ func _two_bone(sk: Skeleton3D, thigh: int, calf: int, foot: int, goal: Vector3, 
 		d = soft + room * (1.0 - exp(-(d - soft) / room)) if room > 0.0001 else soft
 	d = maxf(d, absf(la - lb) + 0.02)
 	var dir := to_goal / dist
-	var fwd := Vector3(0.0, 0.0, 1.0) # модель смотрит в +Z
 	var pole := (kn - h) - dir * (kn - h).dot(dir)
+	# «вперёд» для колена — куда колено клипа смотрит в среднем (сглажено по времени):
+	# идёшь вперёд — вперёд, шагаешь боком — чуть вбок; мгновенное направление клипа на
+	# почти прямой ноге «плавает» и переворачивается
+	var s: Dictionary = _state[k]
+	var fwd: Vector3 = s.get("knee_fwd", Vector3(0.0, 0.0, 1.0)) # модель смотрит в +Z
+	var cd := (an - h).normalized()
+	var cp := (kn - h) - cd * (kn - h).dot(cd)
+	if cp.length() > 0.03:
+		var c := cp.normalized()
+		c = Vector3(c.x, 0.0, c.z).normalized() if Vector2(c.x, c.z).length() > 0.3 else fwd
+		if c.dot(Vector3(0.0, 0.0, 1.0)) > -0.2: # колено назад — это переворот, не учитываем
+			fwd = fwd.slerp(c, 1.0 - exp(-knee_dir_follow * delta)).normalized()
+	s["knee_fwd"] = fwd
 	# согнутое колено — ровно как в клипе; почти прямое — ещё и чуть вперёд
 	var straight := clampf(1.0 - pole.length() / 0.04, 0.0, 1.0)
 	pole += (fwd - dir * fwd.dot(dir)) * knee_forward_bias * straight * straight
