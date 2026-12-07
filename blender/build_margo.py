@@ -328,12 +328,25 @@ def _ip(t, tab):
     return float(np.interp(t, [a for a, _ in tab], [b for _, b in tab]))
 
 
+# Лицо короче и шире листа (автор: «слишком вытянутое лицо»): ниже глаз всё по высоте ×HS_LOW,
+# щёки и челюсть шире до ×(1+HS_WIDE). Текстура с листа растягивается так же (proj_face).
+HS_LOW = 0.88
+HS_WIDE = 0.07
+
+
 def hs_z(row):
-    return HS_EYE_Z + (HS_EYE_ROW - row) * HS_K
+    d = row - HS_EYE_ROW
+    return HS_EYE_Z - d * HS_K * (HS_LOW if d > 0 else 1.0)
 
 
 def hs_row(z):
-    return HS_EYE_ROW + (HS_EYE_Z - z) / HS_K
+    d = (HS_EYE_Z - z) / HS_K
+    return HS_EYE_ROW + (d / HS_LOW if d > 0 else d)
+
+
+def hs_wx(row):
+    """Во сколько раз голова шире листа на этой строке: от глаз к скулам и челюсти — шире."""
+    return 1.0 + HS_WIDE * smooth((row - HS_EYE_ROW) / 130.0)
 
 
 def hs_prow(row):
@@ -374,7 +387,7 @@ def g(x, s):
 def face_detail(x, z):
     """Вынос вперёд поверх сечения: нос и губы — разница профиля и огибающей, глазницы и скулы — «бугры»."""
     row = hs_row(z)
-    ax = abs(x)
+    ax = abs(x) / hs_wx(row)                              # нос и губы расширяются вместе с лицом и текстурой
     fwd = 0.0
     d = hs_env(row) - hs_front(row)                       # > 0 — нос/губы впереди огибающей
     if 214 < row < 300:                                   # нос: узкий у переносицы, шире у крыльев
@@ -398,7 +411,7 @@ def head_ring(row):
         c = math.cos(th)
         rr = row + (brow - row) * (1 - c) / 2
         side = (row + brow) / 2
-        a = _ip(side, FW) * HS_K
+        a = _ip(side, FW) * HS_K * hs_wx(side)
         bf = -hs_env(row)
         bb = hs_back(brow)
         x, y = sellipse(a, bf, bb, 0.0, th, 2.3 if c >= 0 else 2.0)
@@ -438,7 +451,7 @@ def head_params(z, back=False):
     """Голова для волос в мерках разворота (до hx): полуширина и глубины вперёд/назад от HYC на высоте z."""
     q = hx((0.0, 0.0, z))
     row = hs_row(q.z)
-    a = _ip(row, FW) * HS_K / HEAD_SCALE
+    a = _ip(row, FW) * HS_K * hs_wx(row) / HEAD_SCALE
     yf = PIV.y + (hs_env(row) - PIV.y) / HEAD_SCALE
     yb = PIV.y + (hs_back(min(row, 300.0)) - PIV.y) / HEAD_SCALE
     return a, HYC - yf, yb - HYC
@@ -453,11 +466,11 @@ def build_turtleneck(mb):
         (1.380, 1.384, 0.068, 0.058, 0.072, 0.004),    # плечи свитера: край под воротом куртки и мехом капюшона
         (1.398, 1.404, 0.064, 0.054, 0.068, 0.002),    # свитер под воротом куртки (закрывает тёмный верх куртки)
         (1.410, 1.418, 0.054, 0.050, 0.058, -0.002),   # мягкий переход плеч в горло
-        (1.421, 1.432, 0.045, 0.046, 0.050, -0.006),
-        (1.440, 1.458, 0.039, 0.042, 0.045, -0.012),
-        (1.455, 1.478, 0.039, 0.043, 0.045, -0.014),   # подвёрнутый край — чуть толще, прижат к челюсти
-        (1.452, 1.474, 0.032, 0.035, 0.038, -0.014),   # верх края
-        (1.425, 1.445, 0.030, 0.033, 0.036, -0.014),   # внутренняя стенка вниз — изнутри горло не пустое
+        (1.425, 1.436, 0.045, 0.046, 0.050, -0.006),
+        (1.449, 1.467, 0.039, 0.042, 0.045, -0.012),
+        (1.465, 1.488, 0.039, 0.043, 0.045, -0.014),   # подвёрнутый край — чуть толще, прижат к челюсти
+        (1.462, 1.484, 0.032, 0.035, 0.038, -0.014),   # верх края
+        (1.435, 1.455, 0.030, 0.033, 0.036, -0.014),   # внутренняя стенка вниз — изнутри горло не пустое
     ]
     rings = []
     for zf, zb, a, bf, bb, yc in spec:
@@ -483,7 +496,7 @@ def hairline_z(th):
     """Нижний край «шапочки»: прямой пробор — по центру лба линия волос выше, к вискам волосы спадают «домиком»."""
     ad = abs(math.degrees(th))
     if ad < 44:
-        return 1.598 - 0.053 * smooth((ad - 3) / 34)
+        return 1.589 - 0.044 * smooth((ad - 3) / 34)     # на 1 см ниже: лоб короче, лицо не вытянутое
     return 1.548
 
 
@@ -760,7 +773,9 @@ def proj_body(R, P, N, front=1.0, back=1.0, side=1.0):
 def proj_face(R, P, N, side=1.0):
     """Цвет лица с листа головы: вид спереди + профиль (правый бок; левый — зеркально), смесь по нормали."""
     img = R["head"]
-    row = HS_EYE_ROW + (HS_EYE_Z - P[:, 2]) / HS_K
+    d = (HS_EYE_Z - P[:, 2]) / HS_K
+    row = HS_EYE_ROW + np.where(d > 0, d / HS_LOW, d)
+    wx = 1.0 + HS_WIDE * nsmooth((row - HS_EYE_ROW) / 130.0)
     xs = [a for a, _ in PMAP]
     ys = [b for _, b in PMAP]
     xs = [xs[0] - 400.0] + xs + [xs[-1] + 400.0]
@@ -768,7 +783,7 @@ def proj_face(R, P, N, side=1.0):
     prow = np.interp(row, xs, ys)
     wf = np.clip(-N[:, 1], 0, 1) ** 2 + 1e-3
     ws = N[:, 0] ** 2 * side * nsmooth((P[:, 1] + 0.050) / 0.025)   # профиль — только бока за лицом (иначе макияж с профиля течёт на скулы)
-    c = (bilinear(img, HS_CX + P[:, 0] / HS_K, row) * wf[:, None] +
+    c = (bilinear(img, HS_CX + P[:, 0] / (HS_K * wx), row) * wf[:, None] +
          bilinear(img, HS_PX - P[:, 1] / HS_K, prow) * ws[:, None])
     return c / (wf + ws)[:, None]
 
@@ -860,7 +875,7 @@ def paint(tag, R, P, N, A, LUV):
         c = proj_face(R, P, N)
         back = nsmooth((N[:, 1] - 0.15) / 0.4)                       # затылок (под волосами) — кожа в тени
         c = mix(c, (skin * 0.55)[None, :], back)
-        under = nsmooth((1.448 - P[:, 2]) / 0.010) * nsmooth((-N[:, 2] - 0.2) / 0.4)   # под подбородком
+        under = nsmooth((1.461 - P[:, 2]) / 0.010) * nsmooth((-N[:, 2] - 0.2) / 0.4)   # под подбородком
         c = mix(c, (skin * 0.55)[None, :], under * 0.6)
         c = tone(c, skin, amount=0.30, shift=2.0)
         front = np.clip(-N[:, 1], 0, 1) * nsmooth((P[:, 2] - 1.455) / 0.01)   # на лице свет и тени уже есть в фото
@@ -918,7 +933,7 @@ def paint(tag, R, P, N, A, LUV):
         if tag == "neck":
             c = c * (1 - 0.40 * np.clip(N[:, 1] * 1.5, 0, 1))[:, None]   # сзади — в тени волос
             c = c * (1 - 0.30 * np.clip(N[:, 2], 0, 1))[:, None]
-            c = c * (0.60 + 0.40 * nsmooth((1.445 - P[:, 2]) / 0.012))[:, None]   # под подбородком тень
+            c = c * (0.60 + 0.40 * nsmooth((1.456 - P[:, 2]) / 0.012))[:, None]   # под подбородком тень
             c = c * (0.62 + 0.38 * nsmooth((P[:, 2] - 1.394) / 0.020))[:, None]   # плечи свитера — в тени ворота
         else:
             low = P[:, 2] < 1.030                                    # ремень и джинсы в просвете — с листа
