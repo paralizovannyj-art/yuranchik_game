@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://locations/apartment/textures/kt_wall.png" id="1_tex"]
+
+[resource]
+resource_name = "kt_wall"
+specular_mode = 2
+albedo_texture = ExtResource("1_tex")
+uv1_scale = Vector3(1, 1, 1)
+uv1_offset = Vector3(0, 0, 0)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0
+uv1_world_triplanar = true
