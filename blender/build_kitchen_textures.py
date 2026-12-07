@@ -5,6 +5,8 @@
   kt_wall.png        штукатурка, 256 px = 1 м   (фото 3)
   kt_ceiling.png     потолок,    256 px = 2 м   (фото 4)
   kt_floor.png       плитка 40 см, 256 px = 1,6 м (4×4 плитки, поверхность из фото 2)
+  kt_door.png        дверь кухни, 256×256: верх — белая краска, низ — рифлёное
+                     коричневое стекло (фото 2)
   kt_backsplash.png  фартук, плитка 12 см, 5 рядов (зелёный, 3 белых, зелёный),
                      256×128 px = 1,2 × 0,6 м (цвета из фото 4)
 """
@@ -175,9 +177,31 @@ def make_backsplash():
     to_img(img).save(OUT / "kt_backsplash.png")
 
 
+# ---------------------------------------------------------------- дверь
+def make_door():
+    # краска: мелкий рисунок со стены, но светлый и холодный белый
+    wall = arr(load("03_sofa_table.jpg").crop((700, 200, 1000, 500)))
+    wall = flatten_light(wall, 30)
+    d = wall / wall.reshape(-1, 3).mean(0)
+    d = 1.0 + (d - 1.0) * 0.35
+    paint = np.array([0.88, 0.87, 0.82], np.float32) * arr(to_img(d * 0.5).resize((256, 128), Image.LANCZOS)) * 2.0
+    paint *= 1.0 + soft_noise(128, 256, 32, 0.05)[..., None]
+    paint[:, :40] *= np.linspace(0.86, 1.0, 40)[None, :, None]    # засаленный край у ручки
+    # стекло: рифление нарисовано шумом (на фото стекло перекрыто рамой и полотенцем),
+    # цвет — тёмно-коричневый, как на фото 2
+    n = soft_noise(128, 256, 6, 1.0) + soft_noise(128, 256, 14, 0.7) + soft_noise(128, 256, 40, 0.5)
+    ridge = np.abs(np.sin(n * 7.0))                          # блики рифления
+    shade = 0.75 + 0.55 * ridge
+    glass = np.array([0.28, 0.18, 0.10], np.float32) * shade[..., None]
+    glass = arr(to_img(glass).filter(ImageFilter.GaussianBlur(0.7)))
+    img = np.concatenate([paint, glass], 0)
+    to_img(img).save(OUT / "kt_door.png")
+
+
 if __name__ == "__main__":
     make_wall()
     make_ceiling()
     make_floor()
     make_backsplash()
+    make_door()
     print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])
