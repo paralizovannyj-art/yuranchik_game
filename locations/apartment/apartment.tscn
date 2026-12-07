@@ -171,9 +171,9 @@ size = Vector3(0.14999998, 2.8999999, 3.58)
 material = ExtResource("3_47orh")
 
 [node name="Opening1" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_Arch" unique_id=1802433248]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0019999743, -0.25, -1.1889999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001999855, -0.27958965, -1.1889999)
 operation = 2
-size = Vector3(0.22000003, 2.2, 1.298)
+size = Vector3(0.22000003, 2.2591796, 1.298)
 material = ExtResource("3_47orh")
 
 [node name="Wall_CorridorWest" type="CSGCombiner3D" parent="Kvartira/Structure/Walls" unique_id=20713602]
@@ -181,7 +181,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.738, 1.38, -0.0009999871)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_CorridorWest" unique_id=1671979912]
-size = Vector3(0.14999986, 2.8999999, 3.7020001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0060664415)
+size = Vector3(0.14999986, 2.8999999, 3.6898673)
 material = ExtResource("3_47orh")
 
 [node name="Opening1" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_CorridorWest" unique_id=1246443769]
@@ -375,7 +376,7 @@ operation = 2
 size = Vector3(0.119999886, 2.05, 0.85)
 material = ExtResource("3_47orh")
 
-[node name="DoorFrame" type="Node3D" parent="YurchikRoom" unique_id=1451205097 instance=ExtResource("34_eo7vf")]
+[node name="DoorFrame" parent="YurchikRoom" unique_id=1451205097 instance=ExtResource("34_eo7vf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.35, 8.4, -2.425)
 
 [node name="Radiator" parent="YurchikRoom" unique_id=590364747 instance=ExtResource("yr_radiator")]
@@ -478,7 +479,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 9.3, -1.76)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 9.95, -2.1)
 
 [node name="RoomDoor" parent="YurchikRoom" unique_id=1850132896 instance=ExtResource("rdoor")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.285, 8.4, -1.89)
+transform = Transform3D(-1, 0, -9.045942e-08, 0, 1, 0, 8.742278e-08, 0, -1.0347352, -6.285, 8.4, -1.8993397)
 
 [node name="GamingChair" parent="YurchikRoom" unique_id=2035755177 instance=ExtResource("14_x75pi")]
-transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, 6.97, 8.4, 3.08)
+transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, -6.7506647, 8.393679, -2.9252071)
