@@ -12,6 +12,8 @@
                      прямоугольники атласа — blender/kitchen_atlas.json
   kt_soft.png        атлас дивана, стола, скатерти, доски, стула, табурета, мультиварки
                      512×512 (фото 1 и 3); прямоугольники — blender/kitchen_soft_atlas.json
+  kt_props.png       атлас мелочей 512×512 с прозрачностью (ножи, картинка, шторы, цветок,
+                     цвета мелочей); прямоугольники — blender/kitchen_props_atlas.json
   kt_backsplash.png  фартук, плитка 12 см, 5 рядов (зелёный, 3 белых, зелёный),
                      256×128 px = 1,2 × 0,6 м (цвета из фото 4)
 """
@@ -397,6 +399,136 @@ def make_soft():
               open(ROOT / "blender" / "kitchen_soft_atlas.json", "w", encoding="utf-8"), indent=1)
 
 
+# ---------------------------------------------------------------- атлас мелочей (RGBA)
+PROPS = {
+    "picture":  (0, 0, 64, 80),       # картинка с зимним домиком (фото 2)
+    "knives":   (64, 0, 256, 140),    # планка с ножами и рейлинг с лопатками — карточка (фото 2)
+    "curtain":  (256, 0, 384, 256),   # нитяная штора — карточка
+    "macrame":  (384, 0, 512, 160),   # макраме-штора — карточка
+    "plant":    (384, 160, 448, 256), # цветок — карточка
+    "socket":   (448, 160, 480, 192), # розетка
+    "meter":    (480, 160, 512, 192), # газовый счётчик
+    "towelpink": (0, 80, 64, 208),    # розовое полотенце (фото 2)
+    "white":    (64, 140, 96, 172),
+    "steel":    (96, 140, 128, 172),
+    "black":    (128, 140, 160, 172),
+    "orange":   (160, 140, 192, 172),
+    "red":      (192, 140, 224, 172),
+    "blue":     (224, 140, 256, 172),
+    "cream":    (64, 172, 96, 204),
+    "amber":    (96, 172, 128, 204),  # стеклянные банки
+    "yellow":   (128, 172, 160, 204),
+    "navy":     (160, 172, 192, 204),
+    "bag":      (192, 172, 224, 204), # белый пакет
+    "lamp":     (224, 172, 256, 204), # плафон
+    "green":    (448, 192, 480, 224),
+    "terracotta": (480, 192, 512, 224),
+    "darkred":  (448, 224, 480, 256),
+    "mug":      (480, 224, 512, 256),
+}
+
+
+def make_props():
+    import json
+    p2 = load("02_from_window_to_door.jpg")
+    atlas = np.zeros((512, 512, 4), np.float32)
+
+    def put(name, a, alpha=None):
+        x0, y0, x1, y1 = PROPS[name]
+        a = a[: y1 - y0, : x1 - x0]
+        atlas[y0:y1, x0:x1, :3] = a
+        atlas[y0:y1, x0:x1, 3] = 1.0 if alpha is None else alpha[: y1 - y0, : x1 - x0]
+
+    def size(name):
+        x0, y0, x1, y1 = PROPS[name]
+        return (x1 - x0, y1 - y0)
+
+    put("picture", arr(quad(p2, (768, 662, 768, 742, 830, 742, 830, 662), size("picture"))) * 0.9)
+    # ножи: всё, что не светлая стена, — непрозрачно
+    kn = arr(quad(p2, (920, 735, 920, 940, 1200, 940, 1200, 735), size("knives")))
+    sat = kn.max(2) - kn.min(2)
+    lum = kn.mean(2)
+    wall = np.percentile(lum, 85, axis=0)[None, :]                    # яркость стены в каждом столбце
+    alpha = ((lum < wall * 0.80) | (sat > 0.25)).astype(np.float32)
+    am = to_img(np.repeat(alpha[..., None], 3, 2)).filter(ImageFilter.MedianFilter(3))
+    am = am.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))   # убрать крошки стены
+    alpha = arr(am)[..., 0]
+    put("knives", kn * 0.9, (alpha > 0.5).astype(np.float32))
+    # нитяная штора: вертикальные бежевые нити с просветами
+    w, h = size("curtain")
+    cur = np.zeros((h, w, 3), np.float32)
+    al = np.zeros((h, w), np.float32)
+    rng = np.random.default_rng(5)
+    for x in range(1, w, 3):
+        c = np.array([0.72, 0.62, 0.48]) * rng.uniform(0.75, 1.1)
+        sway = (np.sin(np.arange(h) / rng.uniform(20, 50) + rng.uniform(0, 6)) * rng.uniform(0, 1.2)).astype(int)
+        end = h - int(rng.uniform(0, 14))
+        for y in range(end):
+            xx = min(w - 1, max(0, x + sway[y]))
+            cur[y, xx] = c
+            al[y, xx] = 1
+    cur[:6], al[:6] = 0.6, 1                                # верхняя кромка
+    put("curtain", cur, al)
+    # макраме: узлы-ромбы сверху, ниже свободные нити с кисточками
+    w, h = size("macrame")
+    mc = np.zeros((h, w, 3), np.float32)
+    al = np.zeros((h, w), np.float32)
+    col = np.array([0.80, 0.74, 0.62])
+    for x in range(2, w, 4):
+        end = h - int(rng.uniform(0, 40))
+        mc[:end, x] = col * rng.uniform(0.8, 1.05)
+        al[:end, x] = 1
+        mc[end - 6:end, x - 1:x + 2] = col
+        al[end - 6:end, x - 1:x + 2] = 1
+    for k in range(0, 60, 12):                              # узлы
+        for x in range(0, w, 16):
+            cx = x + (8 if (k // 12) % 2 else 0)
+            mc[10 + k:16 + k, max(0, cx - 4):cx + 4] = col * 0.9
+            al[10 + k:16 + k, max(0, cx - 4):cx + 4] = 1
+    mc[:6], al[:6] = col, 1
+    put("macrame", mc, al)
+    # цветок: несколько длинных листьев
+    w, h = size("plant")
+    pl = np.zeros((h, w, 3), np.float32)
+    al = np.zeros((h, w), np.float32)
+    for i in range(9):
+        ang = rng.uniform(-0.9, 0.9)
+        ln = rng.uniform(0.5, 0.95) * h
+        for t in np.linspace(0, 1, 120):
+            x = int(w / 2 + np.sin(ang) * t * ln * 0.6)
+            y = int(h - 1 - t * ln)
+            r = int(3 * np.sin(np.pi * t)) + 1
+            if 0 <= y < h:
+                x0, x1 = max(0, x - r), min(w, x + r)
+                pl[y, x0:x1] = np.array([0.20, 0.42, 0.18]) * rng.uniform(0.8, 1.1)
+                al[y, x0:x1] = 1
+    put("plant", pl, al)
+    # розетка и счётчик
+    w, h = size("socket")
+    so = flat((0.90, 0.89, 0.85), (w, h), 0.03, 4)
+    so[13:19, 9:13] = 0.1
+    so[13:19, 19:23] = 0.1
+    put("socket", so)
+    w, h = size("meter")
+    me = flat((0.80, 0.80, 0.76), (w, h), 0.04, 4)
+    me[8:16, 6:26] = (0.12, 0.12, 0.12)
+    me[10:14, 8:24] = (0.75, 0.75, 0.70)                   # цифры
+    put("meter", me)
+    tw = arr(quad(p2, (110, 640, 120, 960, 300, 960, 290, 640), size("towelpink")))
+    put("towelpink", tw * 0.9)
+    for name, c in (("white", (0.90, 0.90, 0.88)), ("steel", (0.62, 0.62, 0.60)), ("black", (0.08, 0.08, 0.08)),
+                    ("orange", (0.90, 0.40, 0.10)), ("red", (0.60, 0.08, 0.08)), ("blue", (0.35, 0.55, 0.80)),
+                    ("cream", (0.88, 0.85, 0.75)), ("amber", (0.55, 0.40, 0.22)), ("yellow", (0.85, 0.75, 0.30)),
+                    ("navy", (0.12, 0.16, 0.32)), ("bag", (0.92, 0.92, 0.90)), ("lamp", (0.95, 0.93, 0.85)),
+                    ("green", (0.25, 0.45, 0.20)), ("terracotta", (0.62, 0.35, 0.22)),
+                    ("darkred", (0.45, 0.10, 0.10)), ("mug", (0.92, 0.92, 0.95))):
+        put(name, flat(c, size(name), 0.06, 4))
+    img = Image.fromarray((np.clip(atlas, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+    img.save(OUT / "kt_props.png")
+    json.dump({k: list(v) for k, v in PROPS.items()},
+              open(ROOT / "blender" / "kitchen_props_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
 
 if __name__ == "__main__":
     make_wall()
@@ -406,4 +538,5 @@ if __name__ == "__main__":
     make_door()
     make_set()
     make_soft()
+    make_props()
     print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])
