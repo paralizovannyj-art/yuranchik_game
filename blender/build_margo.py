@@ -4,15 +4,17 @@
 # Референсы (docs/references/margo/):
 #   margo_sheet.png      — ГЛАВНЫЙ: лист персонажа (спереди / сбоку / сзади, лицо крупно, образцы тканей);
 #   margo_turnaround.png — старый разворот: телосложение совпадает с листом (сверено по силуэту ног и торса);
-#   margo_photo.png      — фото: пирсинг (септум-кольцо, штанга в левой брови).
+#   margo_photo.png      — фото (пирсинг с него убран по решению автора, 2026-12-07).
 #
 # Как устроено — пайплайн Юрчика и Сергея (blender/build_yurchik_v3.py — общие «детали»):
 #   * сечения сняты с разворота в пикселях и переведены в метры; торс, рукава, джинсы, ботинки — кольца,
 #     соединённые четырёхугольниками; черты лица — гладкие «бугры» на голове (как у Сергея);
 #   * голова вытянута под пропорции листа (глаза 1.544, рот 1.482, подбородок 1.452, макушка 1.670);
-#   * заколка и пирсинг — маленькие отдельные объекты, потом Join в общий меш;
+#   * заколка — маленький отдельный объект, потом Join в общий меш;
 #   * текстура 512 (один атлас): одежда — проекция видов листа по нормали + фото-образцы тканей с листа,
-#     лицо и волосы — проекция крупного плана лица; свет, тени и AO нарисованы в атласе, палитра 256 цветов.
+#     лицо и волосы — проекция крупного плана лица; свет, тени и AO нарисованы в атласе, палитра 256 цветов;
+#     для лица крупный план сначала чистится: всё, что не кожа (пряди поверх щёк, водолазка под подбородком),
+#     заменяется ровным тоном кожи — иначе волосы с листа ложатся на щёки грязными полосами.
 # Скелет и анимации — отдельный шаг (blender/build_margo_gmod.py): женский скелет Garry's Mod и анимации GMod,
 # как у Юрчика.
 #
@@ -282,7 +284,7 @@ def setup_boot_globals():
 
 
 # =====================================================================================
-#  Голова (в мерках разворота, потом hx), водолазка на шее, волосы, заколка, пирсинг
+#  Голова (в мерках разворота, потом hx), водолазка на шее, волосы, заколка
 # =====================================================================================
 HEAD_COLS = [0, 6, 12, 19, 27, 36, 47, 60, 75, 95, 120, 150, 180, -150, -120, -95, -75, -60, -47, -36, -27, -19, -12, -6]
 H_M = [  # z спереди, z сзади, полуширина, глубина вперёд, назад (от HYC)
@@ -373,12 +375,16 @@ def build_head(mb):
 
 
 def build_turtleneck(mb):
-    """Шея в водолазке: от ворота куртки до подбородка; верх сзади уходит под волосы."""
+    """Высокое горло водолазки (как на листе): растёт из груди под курткой и доходит до линии челюсти.
+    Верх — толстый подвёрнутый край (наружное кольцо + внутреннее чуть ниже), без тонкой плоской кромки;
+    сзади горло выше и уходит под волосы. Низ спрятан в груди свитера, тёмная крышка торса — внутри горла."""
     spec = [  # z спереди, z сзади, a, bf, bb, yc
-        (1.388, 1.388, 0.054, 0.054, 0.056, -0.004),
-        (1.415, 1.418, 0.047, 0.047, 0.050, -0.008),
-        (1.440, 1.452, 0.044, 0.045, 0.048, -0.012),
-        (1.456, 1.478, 0.045, 0.047, 0.049, -0.014),   # отворот под подбородком
+        (1.350, 1.362, 0.058, 0.068, 0.052, 0.000),    # основание: внутри груди свитера и под мехом
+        (1.388, 1.394, 0.050, 0.058, 0.053, -0.004),   # выходит из выреза куртки
+        (1.416, 1.426, 0.046, 0.051, 0.051, -0.008),
+        (1.440, 1.458, 0.045, 0.048, 0.050, -0.012),
+        (1.453, 1.477, 0.047, 0.050, 0.052, -0.014),   # подвёрнутый край — чуть толще
+        (1.451, 1.472, 0.039, 0.041, 0.044, -0.014),   # внутренняя сторона края (уходит под подбородок)
     ]
     rings = []
     for zf, zb, a, bf, bb, yc in spec:
@@ -533,54 +539,6 @@ def build_clip(mb):
     mb.obj = 0
 
 
-def surface_pt(mb, x, z, tag="face"):
-    """Передняя точка поверхности головы (луч спереди назад, по +Y)."""
-    tris = []
-    for fi, ids in enumerate(mb.faces):
-        if mb.ftag[fi] != tag:
-            continue
-        for k in range(1, len(ids) - 1):
-            tris.append((ids[0], ids[k], ids[k + 1]))
-    bvh = BVHTree.FromPolygons([tuple(p) for p in mb.co], tris, all_triangles=True)
-    return bvh.ray_cast(Vector((x, -0.5, z)), Vector((0, 1, 0)), 1.0)[0]
-
-
-def build_piercing(mb):
-    """Септум-кольцо и штанга в левой брови (фото) — маленький отдельный объект, потом Join."""
-    mb.obj = 2
-    W = {"Head": 1.0}
-    pts = [surface_pt(mb, 0.0, 1.490 + 0.001 * k) for k in range(30)]
-    tip = min((p for p in pts if p is not None), key=lambda p: p.y)          # кончик носа — самая передняя точка
-    cen = Vector((0.0, tip.y + 0.0045, tip.z - 0.0048))
-    R, r, NS, NR = 0.0040, 0.00075, 8, 3
-    ring = []
-    for i in range(NS):
-        a = 2 * math.pi * i / NS
-        d = Vector((math.sin(a), 0.0, -math.cos(a)))
-        ring.append([mb.vert(cen + d * (R + r * math.cos(2 * math.pi * j / NR)) +
-                             Vector((0, r * math.sin(2 * math.pi * j / NR), 0)), W) for j in range(NR)])
-    for i in range(NS):
-        for j in range(NR):
-            ids = (ring[i][j], ring[(i + 1) % NS][j], ring[(i + 1) % NS][(j + 1) % NR], ring[i][(j + 1) % NR])
-            f = mb.face(ids, ((i * 0.001, j * 0.001), ((i + 1) * 0.001, j * 0.001),
-                              ((i + 1) * 0.001, (j + 1) * 0.001), (i * 0.001, (j + 1) * 0.001)), "pierce", "metal")
-            d = mb.fcenter(f) - cen                       # каждая грань — наружу от оси кольца
-            d.y = 0
-            mb.orient([f], inside=cen + d.normalized() * R)
-    # штанга в левой брови: две бусины-октаэдра над и под внешним краем брови
-    for z in (1.569, 1.554):
-        p = surface_pt(mb, 0.0445, z)
-        cc = p + Vector((0.45, -1.0, 0.0)).normalized() * 0.0014
-        rr = 0.00135
-        v = [mb.vert(cc + Vector(d) * rr, W) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
-        of = []
-        for a, b in ((0, 2), (2, 1), (1, 3), (3, 0)):
-            for t in (4, 5):
-                of.append(mb.face((v[a], v[b], v[t]), ((0, 0), (0.001, 0), (0.0005, 0.001)), "pierce", "metal"))
-        mb.orient(of, inside=cc)
-    mb.obj = 0
-
-
 # --- капюшон, лежащий на спине; внутренний край — серый мех, он же меховой воротник спереди ---
 HOOD_M = [  # угол вокруг шеи; профиль (радиус, z): внутренний край (мех), гребень, наружная часть, низ, кромка
     (30, [(0.060, 1.390), (0.074, 1.402), (0.092, 1.392), (0.100, 1.372), (0.096, 1.352)]),
@@ -623,7 +581,6 @@ def build_all():
     build_hair(mb)
     build_hood(mb)
     build_clip(mb)
-    build_piercing(mb)
     return mb
 
 
@@ -704,6 +661,69 @@ def grow(out, filled, passes):
     return out
 
 
+# Крупный план лица на листе: где искать кожу (x0, y0, x1, y1), строки лба..подбородка, овал «всегда лицо»
+# (центр x, y, полуоси) и область, которую можно перекрасить. Спереди и профиль.
+FACE_CLEAN = (((1158, 20, 1282, 320), (68, 228), (1219, 150, 46, 80), (1100, 10, 1338, 325)),
+              ((1452, 20, 1508, 320), (68, 224), (1482, 160, 12, 55), (1342, 10, 1534, 325)))
+
+
+def morph(m, n, op):
+    """Расширить ('d') или сжать ('e') маску на n пикселей."""
+    for _ in range(n):
+        s = [m, np.roll(m, 1, 0), np.roll(m, -1, 0), np.roll(m, 1, 1), np.roll(m, -1, 1)]
+        m = np.logical_or.reduce(s) if op == 'd' else np.logical_and.reduce(s)
+    return m
+
+
+def box5(a):
+    return (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
+
+
+def clean_face(sheet):
+    """Крупный план лица без волос: на листе пряди лежат поверх щёк, а голова модели шире видимого лица.
+    Кожа = розоватые пиксели ((r-g)-(g-b) > 0.035); по строкам берём лицо от левого до правого края кожи,
+    всё остальное заменяем ровным тоном кожи (сглаженное среднее по соседней коже), край смягчаем."""
+    out = sheet.copy()
+    for (x0, y0, x1, y1), (r0, r1), (ex, ey, ea, eb), (f0, g0, f1, g1) in FACE_CLEAN:
+        c = sheet[y0:y1, x0:x1]
+        sk = ((c[..., 0] - c[..., 1]) - (c[..., 1] - c[..., 2])) > 0.035
+        sk = morph(morph(sk, 3, 'd'), 3, 'e')
+        sk = morph(morph(sk, 2, 'e'), 2, 'd')
+        yy, xx = np.mgrid[0:sk.shape[0], 0:sk.shape[1]]
+        sk |= ((xx + x0 - ex) / ea) ** 2 + ((yy + y0 - ey) / eb) ** 2 < 1
+        rows = [(y, np.nonzero(sk[y])[0]) for y in range(sk.shape[0]) if r0 <= y + y0 <= r1]
+        rows = [(y, xs.min(), xs.max()) for y, xs in rows if len(xs) >= 6]
+        L = np.array([r[1] for r in rows], np.float32)
+        R_ = np.array([r[2] for r in rows], np.float32)
+        pad = lambda a: np.pad(a, 3, mode="edge")
+        L = np.array([np.median(pad(L)[i:i + 7]) for i in range(len(L))])
+        R_ = np.array([np.median(pad(R_)[i:i + 7]) for i in range(len(R_))])
+        reg = np.zeros((g1 - g0, f1 - f0), bool)
+        for (y, _, _), l, r in zip(rows, L, R_):
+            reg[y + y0 - g0, int(l) + 4 + x0 - f0:int(r) - 4 + x0 - f0 + 1] = True
+        cc = sheet[g0:g1, f0:f1]
+        lum = cc @ LUMW
+        samp = reg & (((cc[..., 0] - cc[..., 1]) - (cc[..., 1] - cc[..., 2])) > 0.035) & (lum > 0.42) & (lum < 0.75)
+        m = samp.astype(np.float32)
+        acc = cc * m[..., None]
+        for _ in range(80):
+            acc, m = box5(acc), box5(m)
+        mean = cc[samp].mean(axis=0)
+        w = np.clip(m / 0.02, 0, 1)[..., None]
+        base = np.where(m[..., None] > 1e-6, acc / np.maximum(m, 1e-6)[..., None], mean) * w + mean * (1 - w)
+        near = grow(cc, reg, 3)
+        ring = morph(reg, 3, 'd') & ~reg
+        # край лица (тень от прядей на листе) плавно уходит в ровный тон кожи
+        depth = sum(morph(reg, k, 'e').astype(np.float32) for k in range(1, 9))
+        fw = np.clip(depth / 8.0, 0, 1)[..., None] ** 1.5
+        res = np.where(reg[..., None], cc * fw + base * (1 - fw), base)
+        res[ring] = 0.5 * near[ring] + 0.5 * base[ring]
+        for _ in range(4):
+            res[~reg] = box5(res)[~reg]
+        out[g0:g1, f0:f1] = res
+    return out
+
+
 def prep_refs():
     sheet = load_rgb(os.path.join(REF_DIR, "margo_sheet.png"))
     bg = np.median(np.concatenate([sheet[:, 430:470], sheet[:, 700:735], sheet[:, 1060:1090]], axis=1), axis=1)
@@ -730,7 +750,7 @@ def prep_refs():
     tones["pink"] = np.median(pink, axis=0) if len(pink) > 30 else col((0.55, 0.22, 0.33))
     tones["stripe_dark"] = np.median(dark, axis=0) if len(dark) > 30 else col((0.17, 0.16, 0.17))
     tones["fur"] = np.median(sw["fur"].reshape(-1, 3), axis=0)
-    return {"sheet": sheet, "body": body, "tones": tones, "sw": sw}
+    return {"sheet": sheet, "body": body, "tones": tones, "sw": sw, "face": clean_face(sheet)}
 
 
 def proj_body(R, P, N, front=1.0, back=1.0, side=1.0):
@@ -746,13 +766,15 @@ def proj_body(R, P, N, front=1.0, back=1.0, side=1.0):
     return c / (wf + wb + ws + 1e-6)[:, None]
 
 
-def proj_face(R, P, N, side=0.8):
-    """Цвет с крупного плана лица: спереди и профиль (правый бок; левый — зеркально)."""
+def proj_face(R, P, N, side=0.0):
+    """Цвет с очищенного крупного плана лица. Профиль по умолчанию не берём (side=0): щёки в профиль на листе
+    закрыты волосами, а линия рта и края глаз оттуда ложились на щёки тёмными полосами. Бока лица — тон кожи
+    с переднего вида плюс нарисованная тень (paint: back)."""
     fx, fy, kf = FACE_F
     px_, py_, kp = FACE_P
     wf = np.clip(-N[:, 1], 0, 1) ** 2 + 1e-3
     ws = N[:, 0] ** 2 * side
-    img = R["sheet"]
+    img = R["face"]
     c = (bilinear(img, fx + P[:, 0] / kf, fy + (EYE_Z - P[:, 2]) / kf) * wf[:, None] +
          bilinear(img, px_ - P[:, 1] / kp, py_ + (EYE_Z - P[:, 2]) / kp) * ws[:, None])
     return c / (wf + ws)[:, None]
@@ -843,10 +865,6 @@ def paint(tag, R, P, N, A, LUV):
     fu, fv = flat_uv(P, N)
     if tag == "face":
         c = proj_face(R, P, N)
-        hue = c[:, 0] - c[:, 2]                                       # пряди поверх лица на листе -> кожа
-        hair = nsmooth((hue - 0.075) / 0.04) * nsmooth((c @ LUMW - 0.40) / 0.08)
-        sk = skin[None, :] * (0.85 + 0.25 * np.clip(N[:, 2] * 0.5 + 0.5, 0, 1))[:, None]
-        c = mix(c, sk, hair)
         back = nsmooth((N[:, 1] + 0.15) / 0.4)                       # бока и затылок — кожа в тени (под волосами)
         c = mix(c, (skin * 0.55)[None, :], back)
         under = nsmooth((1.448 - P[:, 2]) / 0.010) * nsmooth((-N[:, 2] - 0.2) / 0.4)   # под подбородком
@@ -879,7 +897,7 @@ def paint(tag, R, P, N, A, LUV):
             c = c * (1 - 0.22 * nsmooth((v - 0.55) / 0.45))[:, None]
         else:
             alpha = (np.abs(u - 0.5) * 2 < (0.95 - 0.75 * v ** 1.6)).astype(np.float32)
-        c = c * (0.62 + 0.38 * A)[:, None]
+        c = c * (0.72 + 0.28 * A)[:, None]
     elif tag == "clip":
         cx_, cy_, (dx, dy), ka, kb = CLIP_REF
         cu = -0.031 + u * 0.063                                        # метры вдоль заколки / поперёк
@@ -890,8 +908,6 @@ def paint(tag, R, P, N, A, LUV):
         c = c * (1 - 0.45 * rim)[:, None] * top[:, None]
     elif tag == "clip_edge":
         c = col((0.36, 0.36, 0.39))[None, :] * (0.7 + 0.3 * np.clip(N[:, 2] * 0.5 + 0.5, 0, 1))[:, None]
-    elif tag == "metal":
-        c = col((0.70, 0.70, 0.74))[None, :] * (0.55 + 0.55 * np.clip(N[:, 2] * 0.5 + 0.5 - 0.2 * N[:, 1], 0, 1))[:, None]
     elif tag in ("neck", "inner"):
         ph = np.mod((1.452 - P[:, 2]) / STRIPE_P + 0.25, 1.0)
         stripe = nsmooth((np.abs(ph - 0.5) - 0.12) / 0.06)               # 1 — розовая полоса
@@ -1090,7 +1106,7 @@ def make_material(name, img, alpha):
 
 
 ISL_DENS_M = {"head": 3.6, "neck": 0.6, "hair_cap": 0.9, "hair_cur": 1.0, "hair_strand": 1.2, "clip": 2.5,
-              "clip_edge": 0.3, "pierce": 0.3, "hood": 0.85, "hood_cap": 0.4, "torso": 1.0, "sleeve": 1.0,
+              "clip_edge": 0.3, "hood": 0.85, "hood_cap": 0.4, "torso": 1.0, "sleeve": 1.0,
               "hand": 1.3, "thumb": 1.3, "pelvis": 0.35, "legL": 0.85, "legR": 0.85, "boot": 1.1, "sole": 0.6,
               "sole_cap": 0.3, "dark": 0.3}
 
@@ -1105,7 +1121,7 @@ def main():
     D, pos = Y["pack_islands"](mb, size=ATLAS)
     mats = [make_material("MargoBody", None, False), make_material("MargoHair", None, True)]
     parts = {}
-    for oid, name in ((0, NAME + "Mesh"), (1, NAME + "Clip"), (2, NAME + "Piercing")):
+    for oid, name in ((0, NAME + "Mesh"), (1, NAME + "Clip")):
         parts[oid] = Y["make_object"](mb, oid, name, sc.collection, mats)
     body = parts[0][0]
     tri = lambda pred: sum(len(mb.faces[f]) - 2 for f in range(len(mb.faces)) if pred(f))
@@ -1125,8 +1141,8 @@ def main():
         make_material("MargoHair", img, True)
         info["atlas_fill"] = round(float(valid.mean()), 3)
         info["ao_min"] = round(float(ao.min()), 3)
-    # заколка и пирсинг — отдельные объекты, теперь Join в общий меш
-    ensure_ctx(sc, [parts[0][0], parts[1][0], parts[2][0]], body)
+    # заколка — отдельный объект, теперь Join в общий меш
+    ensure_ctx(sc, [parts[0][0], parts[1][0]], body)
     bpy.ops.object.join()
     body.data.name = NAME + "Mesh"
     if STAGE == "full":

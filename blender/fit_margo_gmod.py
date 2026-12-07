@@ -112,7 +112,13 @@ def fit_transforms(sk):
         M = frame(m0, m1 - m0, rot @ hint)
         s = (g1 - g0).length / (m1 - m0).length
         A[b] = G @ Matrix.Diagonal((1, s, 1, 1)) @ M.inverted()
-    A[VB + "Bip01_Head1"] = Matrix.Translation(gj[VB + "Bip01_Head1"] - mj[VB + "Bip01_Head1"])
+    # шея и голова — жёстко вслед за верхом груди: туда, куда сегмент Spine4 уносит основание шеи Марго.
+    # Если ставить голову прямо на Head1 GMod, грудь с воротником поднимается на ~2 см больше головы и
+    # горло водолазки уходит под мех (шея GMod короче, чем у Марго).
+    nb = mj[VB + "Bip01_Neck1"]
+    shift = A[VB + "Bip01_Spine4"] @ nb - nb
+    A[VB + "Bip01_Neck1"] = Matrix.Translation(shift)
+    A[VB + "Bip01_Head1"] = Matrix.Translation(shift)
     for s in "LR":
         foot = A[VB + "Bip01_%s_Foot" % s]
         r = foot.to_3x3().normalized().to_4x4()

@@ -129,7 +129,7 @@ def build():
     # на кости Hand, как у Сергея.
     saved = {v.index: [(body.vertex_groups[g.group].name, g.weight) for g in v.groups if g.weight > 0]
              for v in body.data.vertices}
-    # для подгонки: голова, волосы, заколка, пирсинг и горло водолазки выше подбородка — жёстко с головой
+    # для подгонки: голова, волосы, заколка и горло водолазки выше подбородка — жёстко с головой
     head_vg = body.vertex_groups.get(VB + "Bip01_Head1")
     hz = mj[VB + "Bip01_Head1"].z
     hair = {i for p in body.data.polygons if p.material_index == 1 for i in p.vertices}
