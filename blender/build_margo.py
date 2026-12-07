@@ -611,6 +611,7 @@ def build_hood(mb):
     def tagfn(i, j0, j1):
         return "fur" if min(j0, j1) == 0 else "hood"
 
+    # изнанку капюшона видно сзади за шеей: материал тела в игре двусторонний (margo_body.tres, cull_mode = 2)
     loft(mb, stations, "hood", "hood", closed=False, tagfn=tagfn, inside=Vector((0, yc, 1.36)))
     ngon(mb, stations[0], "hood_cap", "fur", (-math.cos(rad(30)), -math.sin(rad(30)), 0))
     ngon(mb, stations[-1], "hood_cap", "fur", (math.cos(rad(30)), -math.sin(rad(30)), 0))
@@ -890,6 +891,8 @@ def paint(tag, R, P, N, A, LUV):
             alpha = (v > 0.025 * tri(u * 23 + 0.3 * np.sin(u * 11.0))).astype(np.float32)   # край — лёгкая волна
         elif tag == "hair_cur":
             length = 0.80 + 0.20 * (0.6 * tri(u * 13 + 0.2 * np.sin(u * 37.0)) ** 0.8 + 0.4 * tri(u * 31 + 0.4))
+            ang = np.degrees(np.abs(np.arctan2(P[:, 0], -(P[:, 1] - HYC))))
+            length = 1.0 - (1.0 - length) * nsmooth((ang - 75.0) / 30.0)   # у лица кончики ровные: за ними пусто, не просвечивать
             alpha = (v < length).astype(np.float32)
             c = c * (1 - 0.22 * nsmooth((v - 0.55) / 0.45))[:, None]
         else:

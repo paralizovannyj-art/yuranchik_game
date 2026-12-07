@@ -4,6 +4,7 @@
 
 [resource]
 resource_name = "MargoBody"
+cull_mode = 2
 albedo_texture = ExtResource("1_tex")
 metallic_specular = 0.0
 roughness = 1.0
