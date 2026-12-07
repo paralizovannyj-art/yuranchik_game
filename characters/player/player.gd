@@ -1,13 +1,13 @@
 extends CharacterBody3D
 class_name CoFPlayer
 ## Передвижение игрока от первого лица — перенос механики Cry of Fear
-## (декомпиляция DeCoF: pm_shared.c, player.cpp StaminaThink/Dodge/TripOver, view.cpp).
+## (декомпиляция DeCoF: pm_shared.c, player.cpp StaminaThink/TripOver, view.cpp).
 ##
 ## Всё считается в единицах Half-Life (дюймы, u/s), как в оригинале, и переводится
 ## в метры только на входе/выходе (1 u = 0.0254 м). Так числа совпадают с CoF один в один.
 ##
 ## Управление (как в CoF): WASD — ходьба, Shift — спринт, Ctrl/C — присесть,
-## Пробел — прыжок, Alt + направление или двойное нажатие направления — рывок.
+## Пробел — прыжок. Рывка нет (убран по решению автора 2026-12-07).
 ##
 ## Что перенесено:
 ##  • скорости из skill.cfg CoF — это проценты от команды движения (cl_forwardspeed 300,
@@ -19,12 +19,11 @@ class_name CoFPlayer
 ##  • по диагонали при ходьбе скорость вперёд делится пополам;
 ##  • выносливость 0–100: старт спринта −5, бег −2 каждые 0.1 с, отдых +1 / 0.25 с
 ##    (присев +2), на нуле — одышка, 5 с без восстановления и медленный шаг;
-##  • рывок: −15 выносливости, 600 u/s в сторону, перезарядка 1 с;
 ##  • спринт на лестнице (узлы в группе "stairs") — спотыкаешься и падаешь на 0.8 с;
 ##  • приседание HL: 0.4 с плавно (скорость — см. выше);
 ##  • прыжок 45 u (≈1.14 м), без «пого» — надо отпустить пробел;
 ##  • «пружинная» тряска камеры CoF (damping 9, spring 65): от каждого шага,
-##    приземления, рывка, падения;
+##    приземления, падения;
 ##  • шаги по таймеру CoF: 375 мс шаг, 300 спринт, 410 без сил, +100 присев;
 ##    звук по поверхности;
 ##  • урон от падения HL (с 580 u/s), при здоровье < 25 — хромота и сердцебиение;
@@ -55,7 +54,7 @@ const U := 0.0254 # метров в одной единице Half-Life
 # --- скорости CoF (skill.cfg: sk_primary/sprint/stair/secondary_speed) ---
 @export_group("Скорости CoF (% от команды движения, как pev->maxspeed в CoF)")
 ## Общий множитель скорости: 1 = как в CoF (шаг 5.7 м/с), меньше — медленнее всё:
-## шаг, спринт, присед, рывок. Ритм шагов замедляется вместе со скоростью.
+## шаг, спринт, присед. Ритм шагов замедляется вместе со скоростью.
 @export_range(0.3, 1.0, 0.05) var speed_scale := 0.65
 @export var sv_maxspeed := 300.0 # потолок скорости, u/s (config.cfg CoF)
 ## Шаг, % (в CoF 75; у нас 40 ≈ 2 м/с — как шаг в клипе ходьбы Юрчика)
@@ -94,7 +93,6 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export_group("Обзор")
 @export var mouse_sensitivity := 0.0025
 @export var sprint_fov_add := 4.0
-@export var double_tap_dodge := true # cl_nodoubletapdodge 0
 
 @export_group("Наклон головы")
 ## Смотришь вниз — голова наклоняется вокруг шеи, как у живого: глаза уходят вперёд
@@ -221,7 +219,6 @@ var _time := 0.0
 var _stamina_cycle := 0.0
 var _breathe_cycle := 0.0
 var _out_of_breath_block := 0.0
-var _dodge_time := 0.0
 var _step_timer_ms := 0.0
 var _step_left := false
 var _body_steps_ms := -100000 # когда тело (fp_body.gd) последний раз вело шаги, мс
@@ -253,7 +250,6 @@ var _prev_origin := Vector3.ZERO # для интерполяции между т
 var _cur_origin := Vector3.ZERO
 var _base_fov := 70.0
 var _heartbeat_time := 0.0
-var _tap_time := {} # двойное нажатие для рывка
 var _yaw_accum := 0.0 # сколько повернули мышью с прошлого тика физики, радианы
 var _yaw_rate := 0.0 # скорость поворота, градусы/с (плавно)
 var _turn_lean := 0.0
@@ -347,22 +343,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw_accum += -event.relative.x * mouse_sensitivity
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89), deg_to_rad(89))
-	elif event is InputEventKey and event.pressed and not event.echo:
-		var dir := _dodge_dir_for_key(event.physical_keycode)
-		if dir != 0 and not _is_fallen():
-			# CoF: двойное нажатие направления за 0.18 с (Alt — в _physics_process)
-			if double_tap_dodge and _tap_time.get(dir, -1.0) > _time:
-				dodge(dir)
-			_tap_time[dir] = _time + 0.18
-
-
-func _dodge_dir_for_key(key: Key) -> int:
-	match key:
-		KEY_W: return 1
-		KEY_S: return 2
-		KEY_A: return 3
-		KEY_D: return 4
-	return 0
 
 
 func _key(k: Key) -> bool:
@@ -395,13 +375,6 @@ func _physics_process(delta: float) -> void:
 		run_btn = false
 		duck_btn = false
 		jump_btn = false
-
-	# CoF CL_CreateMove: зажат Alt и направление — рывок (раз в секунду)
-	if not fallen and _key(KEY_ALT):
-		if _key(KEY_W): dodge(1)
-		elif back_btn: dodge(2)
-		elif _key(KEY_D): dodge(4)
-		elif _key(KEY_A): dodge(3)
 
 	# скорость поворота мышью за этот тик (для торможения и наклона на бегу)
 	var yaw_rate_now := rad_to_deg(_yaw_accum) / maxf(delta, 0.0001)
@@ -593,7 +566,7 @@ func _ground_move_real(wishdir: Vector3, wishspeed: float, delta: float) -> void
 		rate = (sprint_accel if speed > walk_top * 0.9 else walk_accel) / U
 	else:
 		rate = brake / U
-		# сверх нормы (рывок, приземление на скорости) — ещё и трение, как в HL
+		# сверх нормы (приземление на скорости) — ещё и трение, как в HL
 		var top := sv_maxspeed * speed_scale
 		if speed > top:
 			rate = maxf(rate, speed * friction)
@@ -882,36 +855,6 @@ func _stamina_think(run_btn: bool, back_btn: bool, duck_btn: bool, fwd_btn := tr
 		exhausted = false
 
 	stamina = clampf(stamina, 0.0, 100.0)
-
-
-## Рывок (CBasePlayer::Dodge): 1 вперёд, 2 назад, 3 влево, 4 вправо
-func dodge(direction: int) -> void:
-	if ducking or _key(KEY_CTRL) or _key(KEY_C) or _in_duck or not is_on_floor():
-		return
-	if stamina < 15.0 or _dodge_time > _time:
-		return
-	play("swing", 1.0, 100, "voice")
-	stamina -= 15.0
-	var yaw_basis := Basis(Vector3.UP, rotation.y)
-	var fwd := yaw_basis * Vector3.FORWARD
-	var rgt := yaw_basis * Vector3.RIGHT
-	var y := _vel_u.y
-	match direction:
-		1:
-			_vel_u = fwd * 600.0 * speed_scale
-			view_punch(4, 2, 2)
-		2:
-			_vel_u = -fwd * 600.0 * speed_scale
-			view_punch(-4, 2, 2)
-		3:
-			_vel_u = -rgt * 600.0 * speed_scale
-			view_punch(2, 4, 2)
-		4:
-			_vel_u = rgt * 600.0 * speed_scale
-			view_punch(2, -4, 2)
-	_vel_u.y = y
-	velocity = _vel_u * U
-	_dodge_time = _time + 1.0
 
 
 ## Споткнулся на лестнице на бегу (CBasePlayer::TripOver)

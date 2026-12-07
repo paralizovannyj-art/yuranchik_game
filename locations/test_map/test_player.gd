@@ -1,7 +1,6 @@
 extends "res://characters/player/player.gd"
 ## Игрок тестовой карты: передвижение Cry of Fear (characters/player/player.gd) + отладка.
 ## WASD — ходьба, Shift — спринт, Ctrl/C — присесть, Пробел — прыжок,
-## Alt + направление (или двойное нажатие) — рывок,
 ## L — день/ночь, R — вернуться на старт, Esc — отпустить мышь.
 ## Телефон: Tab — взять в режиме управления (ближе, с меню), F — взять фонариком (как в CoF),
 ## та же клавиша ещё раз — убрать; ПКМ — удар (когда меню закрыто); T — прислать тестовое SMS.
@@ -80,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	var state := "спринт" if sprinting else ("без сил" if exhausted else ("присел" if ducking else "шаг"))
 	if _is_fallen():
 		state = "упал"
-	hud.text = "Тестовая карта   WASD ходьба · Shift спринт · Ctrl/C присесть · Пробел прыжок · Alt+направление рывок · L день/ночь · R старт\n" \
+	hud.text = "Тестовая карта   WASD ходьба · Shift спринт · Ctrl/C присесть · Пробел прыжок · L день/ночь · R старт\n" \
 		+ "Телефон: Tab меню · F фонарик (ещё раз — убрать) · ПКМ удар · T новое SMS\n" \
 		+ "x %.1f  y %.2f  z %.1f   скорость %.2f м/с   %s%s   пол: %s\n" % [p.x, p.y, p.z, Vector2(velocity.x, velocity.z).length(), state, "  · лестница" if on_stairs else "", _surface()] \
 		+ "выносливость %d   здоровье %d%s   %s" % [int(stamina), int(health), "  · хромает" if is_low_health() else "", "ночь" if _night else "сумерки"]
