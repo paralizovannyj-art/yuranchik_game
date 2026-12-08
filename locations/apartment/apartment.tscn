@@ -35,6 +35,7 @@
 [ext_resource type="PackedScene" uid="uid://dfv81wv7tk0xy" path="res://locations/apartment/models/kt_sofa.gltf" id="91_rpkex"]
 [ext_resource type="PackedScene" uid="uid://cflwmcs1b088l" path="res://locations/apartment/models/kt_breadbox.gltf" id="92_c86d1"]
 [ext_resource type="PackedScene" uid="uid://esaqoklyoej3" path="res://locations/apartment/models/kt_chair.gltf" id="92_kl3bw"]
+[ext_resource type="PackedScene" uid="uid://cu4awdah7hujy" path="res://locations/apartment/models/kt_power_strip.gltf" id="93_4l1ij"]
 [ext_resource type="PackedScene" uid="uid://df7ossthyefo4" path="res://locations/apartment/models/kt_kettle.gltf" id="93_kl3bw"]
 [ext_resource type="PackedScene" uid="uid://coq65xqm1sqo" path="res://locations/apartment/models/kt_stool.gltf" id="93_tjguw"]
 [ext_resource type="PackedScene" uid="uid://d3ggfqw4wyv4s" path="res://locations/apartment/models/kt_vent_grille.gltf" id="94_tjguw"]
@@ -707,19 +708,22 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.9
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 2.77)
 
 [node name="Microwave" parent="Kitchen/Appliances" unique_id=1514740800 instance=ExtResource("91_aqrub")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.98, 9.28, 2.29)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.145, 9.28, 2.515)
 
 [node name="Breadbox" parent="Kitchen/Appliances" unique_id=213443235 instance=ExtResource("92_c86d1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.99, 9.54, 2.32)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.13, 9.54, 2.515)
 
 [node name="Kettle" parent="Kitchen/Appliances" unique_id=1292868198 instance=ExtResource("93_kl3bw")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.25, 9.28, 2.17)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.4, 9.28, 2.215)
 
 [node name="Multicooker" parent="Kitchen/Appliances" unique_id=722056464 instance=ExtResource("100_fkipb")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.97, 8.85, 0.42)
 
 [node name="KtMulticooker_nocol" parent="Kitchen/Appliances/Multicooker" index="0" unique_id=1856431667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4716768, 0, 0)
+
+[node name="PowerStrip" parent="Kitchen/Appliances" unique_id=1090682131 instance=ExtResource("93_4l1ij")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 9.28, 2.2)
 
 [node name="Vent" type="Node3D" parent="Kitchen" unique_id=3039644]
 
@@ -741,22 +745,22 @@ transform = Transform3D(0.0813743, 0, 0.9966844, 0, 1, 0, -0.9966844, 0, 0.08137
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 8.4, 0.45)
 
 [node name="DishBasket" parent="Kitchen/Props" unique_id=1922456580 instance=ExtResource("108_31m4i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 9.28, 0.85)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.06, 9.28, 0.85)
 
 [node name="Soap" parent="Kitchen/Props" unique_id=1672340127 instance=ExtResource("109_h2nyp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 9.28, 1.02)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.03, 9.285, 0.93)
 
 [node name="UtensilCrock" parent="Kitchen/Props" unique_id=1069391165 instance=ExtResource("110_h8gf3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 9.28, 1.1700001)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.06, 9.28, 1.17)
 
 [node name="SpiceJars" parent="Kitchen/Props" unique_id=6751831 instance=ExtResource("111_c3k53")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, 9.28, 1.42)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.05, 9.28, 1.42)
 
 [node name="Mugs" parent="Kitchen/Props" unique_id=575318287 instance=ExtResource("112_05oxl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3900001, 9.28, 1.49)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.3, 9.28, 1.45)
 
 [node name="Saucepans" parent="Kitchen/Props" unique_id=1432439317 instance=ExtResource("113_crhrv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 9.296, 1.855)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.25, 9.294, 1.9)
 
 [node name="Pipes" type="Node3D" parent="Kitchen" unique_id=1712262229]
 
@@ -772,13 +776,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0205, 9.35, 3.210196)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 9.6, 0.253)
 
 [node name="Picture" parent="Kitchen/Decor" unique_id=494999968 instance=ExtResource("121_hdlhs")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6100001, 10.08, 0.25599998)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.61, 10.08, 0.256)
 
 [node name="Curtains" parent="Kitchen/Decor" unique_id=52462569 instance=ExtResource("122_3w0r3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 9, 3.5325)
 
 [node name="Plant" parent="Kitchen/Decor" unique_id=628905463 instance=ExtResource("123_5ce0g")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1999998, 9.31, 3.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 9.31, 3.58)
 
 [node name="Lights" type="Node3D" parent="Kitchen" unique_id=509949222]
 
@@ -811,6 +815,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.575, 11, 1.95)
 [editable path="Kitchen/Appliances/Breadbox"]
 [editable path="Kitchen/Appliances/Kettle"]
 [editable path="Kitchen/Appliances/Multicooker"]
+[editable path="Kitchen/Appliances/PowerStrip"]
 [editable path="Kitchen/Vent/VentGrille"]
 [editable path="Kitchen/Vent/Duct"]
 [editable path="Kitchen/Props/CuttingBoard"]

@@ -1,10 +1,10 @@
-"""Мелочи кухни квартиры 47: стояки, газовая труба со счётчиком, ножи, картинка, миски Хьюги,
-шторы, цветок, люстра, розетки, вещи на столешнице и столе, полотенце и пакет на двери
-(фото docs/references/kitchen/).
+"""Мелочи кухни квартиры 47: стояки, газовая труба со счётчиком, шторы, полотенце и пакет на двери
+(фото docs/references/kitchen/). Посуда, банки, ножи, картинка, цветок, люстра и мелкая техника —
+в build_kitchen_smalls.py.
 
 Каждая вещь — отдельная модель locations/apartment/models/kt_<имя>.gltf на атласе
 locations/apartment/textures/kt_props.png (прямоугольники — blender/kitchen_props_atlas.json).
-Ножи, шторы и цветок — карточки с прозрачностью (материал KtPropsCut, alpha clip).
+Шторы — карточки с прозрачностью (материал KtPropsCut, alpha clip).
 
 Вещи описаны прямо в координатах мира Godot (x, высота над полом кухни, z);
 скрипт переносит начало модели в центр её низа и печатает, куда поставить узел.
@@ -69,106 +69,11 @@ def gas_pipe():
     return m
 
 
-def knife_rack():
-    m = Mesh()
-    card_z(m, -2.55, -1.95, 1.20, 1.64, 0.253, "knives")
-    return m
-
-
-def picture():
-    m = Mesh()
-    wbox(m, -2.92, -2.80, 1.68, 1.84, 0.25, 0.262, "picture", side="black")
-    return m
-
-
 def curtains():
     m = Mesh()
     wbox(m, -3.95, -1.95, 2.43, 2.46, 3.535, 3.565, "amber")                  # штанга
     card_z(m, -2.95, -2.05, 0.60, 2.43, 3.50, "curtain")                    # нити (у холодильника)
     card_z(m, -3.85, -2.95, 1.20, 2.43, 3.50, "macrame")                    # макраме (у дивана)
-    return m
-
-
-def plant():
-    m = Mesh()
-    wcyl(m, -2.45, 3.58, 0.91, 1.03, 0.07, "terracotta", seg=8)
-    card_z(m, -2.62, -2.28, 1.00, 1.38, 3.58, "plant")
-    card_x(m, -2.45, 3.43, 3.73, 1.00, 1.38, "plant")
-    return m
-
-
-def ceiling_lamp():
-    m = Mesh()
-    wcyl(m, -2.825, 1.95, 2.60, 2.65, 0.20, "lamp", seg=10, cap=False)
-    ring = [(-2.825 + 0.20 * math.cos(2 * math.pi * i / 10), -1.95 + 0.20 * math.sin(2 * math.pi * i / 10), 2.60)
-            for i in range(10)]
-    f = m.bm.faces.new([m.bm.verts.new(p) for p in reversed(ring)])     # дно плафона смотрит вниз
-    for loop in f.loops:
-        loop[m.uv].uv = lib["rect_uv"]("lamp", 0.5, 0.5)
-    wcyl(m, -2.825, 1.95, 2.65, 2.70, 0.015, "white", seg=6, cap=False)
-    return m
-
-
-def sockets():
-    m = Mesh()
-    wbox(m, -4.20, -4.185, 0.92, 1.00, 3.15, 3.23, "socket")                # над диваном
-    wbox(m, -4.20, -4.185, 0.88, 0.96, 0.22, 0.30, "socket")                # у двери, над мультиваркой
-    wbox(m, -3.88, -3.80, 0.96, 1.04, 3.685, 3.70, "socket")                # у окна
-    return m
-
-
-def dish_basket():
-    m = Mesh()
-    wbox(m, -1.62, -1.50, 0.88, 0.96, 0.75, 0.95, "blue")
-    wbox(m, -1.60, -1.53, 0.96, 0.98, 0.78, 0.84, "yellow")                 # губка
-    return m
-
-
-def soap():
-    m = Mesh()
-    wcyl(m, -1.52, 1.02, 0.88, 1.03, 0.03, "white", seg=6)
-    wcyl(m, -1.52, 1.02, 1.03, 1.07, 0.01, "blue", seg=6)
-    return m
-
-
-def utensil_crock():
-    m = Mesh()
-    wcyl(m, -1.56, 1.17, 0.88, 1.03, 0.06, "cream", seg=8)
-    wbox(m, -1.58, -1.55, 0.98, 1.24, 1.14, 1.16, "orange")                 # лопатка
-    wbox(m, -1.55, -1.53, 0.98, 1.22, 1.18, 1.20, "amber")                  # деревянная ложка
-    wbox(m, -1.57, -1.555, 0.98, 1.27, 1.20, 1.21, "darkred")               # ножи
-    return m
-
-
-def spice_jars():
-    m = Mesh()
-    for i, (x, z, h) in enumerate(((-1.53, 1.32, 0.11), (-1.53, 1.42, 0.09), (-1.60, 1.37, 0.12), (-1.55, 1.52, 0.10))):
-        wcyl(m, x, z, 0.88, 0.88 + h, 0.035, "amber", seg=6)
-        wcyl(m, x, z, 0.88 + h, 0.90 + h, 0.03, "white" if i % 2 else "darkred", seg=6)
-    return m
-
-
-def mugs():
-    m = Mesh()
-    for x, z in ((-1.86, 1.40), (-1.92, 1.56)):
-        wcyl(m, x, z, 0.88, 0.97, 0.04, "mug", seg=8)
-        wbox(m, x - 0.01, x + 0.01, 0.90, 0.95, z + 0.04, z + 0.06, "mug")
-    return m
-
-
-def saucepans():
-    m = Mesh()
-    for x, z, r in ((-1.61, 1.785, 0.09), (-1.86, 1.785, 0.08)):
-        wcyl(m, x, z, 0.88, 0.98, r, "steel", seg=8)
-        wbox(m, x - 0.012, x + 0.012, 0.95, 0.965, z + r, z + r + 0.14, "black")
-    return m
-
-
-def bowl_bottles():
-    m = Mesh()
-    wcyl(m, -3.35, 2.25, 0.753, 0.81, 0.13, "yellow", seg=10)
-    for i, (dx, dz) in enumerate(((0.0, 0.0), (0.05, 0.04), (-0.04, 0.05))):
-        wcyl(m, -3.35 + dx, 2.25 + dz, 0.76, 0.95, 0.025, "black" if i else "amber", seg=6)
     return m
 
 
@@ -188,19 +93,7 @@ def door_bag():
 ITEMS = [  # файл, объект, функция, к чему привязан ("world" или "door")
     ("kt_risers", "KtRisers", risers, "world"),
     ("kt_gas_pipe", "KtGasPipe", gas_pipe, "world"),
-    ("kt_knife_rack", "KtKnifeRack", knife_rack, "world"),
-    ("kt_picture", "KtPicture", picture, "world"),
     ("kt_curtains", "KtCurtains", curtains, "world"),
-    ("kt_plant", "KtPlant", plant, "world"),
-    ("kt_ceiling_lamp", "KtCeilingLamp", ceiling_lamp, "world"),
-    ("kt_sockets", "KtSockets", sockets, "world"),
-    ("kt_dish_basket", "KtDishBasket", dish_basket, "world"),
-    ("kt_soap", "KtSoap", soap, "world"),
-    ("kt_utensil_crock", "KtUtensilCrock", utensil_crock, "world"),
-    ("kt_spice_jars", "KtSpiceJars", spice_jars, "world"),
-    ("kt_mugs", "KtMugs", mugs, "world"),
-    ("kt_saucepans", "KtSaucepans", saucepans, "world"),
-    ("kt_bowl_bottles", "KtBowlBottles", bowl_bottles, "world"),
     ("kt_door_towel", "KtDoorTowel", door_towel, "door"),
     ("kt_door_bag", "KtDoorBag", door_bag, "door"),
 ]

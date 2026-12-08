@@ -132,53 +132,8 @@ def hood():
     return m, w
 
 
-def microwave():
-    m, w = Mesh(), 0.45
-    m.box(0, w, -0.33, 0, 0, 0.26, front="micro", side="black")
-    return m, w
-
-
-def breadbox():
-    """Стальная хлебница с округлой крышкой (5 граней свода)."""
-    m, w, d = Mesh(), 0.38, 0.26
-    m.box(0, w, -d, 0, 0, 0.08, front="steel", side="steel")
-    prev = None
-    for i in range(6):
-        a = math.pi * i / 10            # четверть-свод спереди назад
-        y = -d + d * (1 - math.cos(a)) * 0.9
-        z = 0.08 + 0.09 * math.sin(a)
-        if prev:
-            m.quad([(0, prev[0], prev[1]), (w, prev[0], prev[1]), (w, y, z), (0, y, z)], "steel")
-        prev = (y, z)
-    m.quad([(0, prev[0], prev[1]), (w, prev[0], prev[1]), (w, 0, prev[1]), (0, 0, prev[1])], "steel")
-    m.quad([(w, 0, 0.08), (0, 0, 0.08), (0, 0, prev[1]), (w, 0, prev[1])], "steel")
-    for x in (0, w):     # боковины свода — веером
-        pts = []
-        for i in range(6):
-            a = math.pi * i / 10
-            pts.append((x, -d + d * (1 - math.cos(a)) * 0.9, 0.08 + 0.09 * math.sin(a)))
-        pts += [(x, 0, prev[1]), (x, 0, 0.08)]
-        vs = [m.bm.verts.new(p) for p in (pts if x == w else pts[::-1])]
-        f = m.bm.faces.new(vs)
-        for loop in f.loops:
-            loop[m.uv].uv = rect_uv("steel", 0.5, 0.5)
-    return m, w
-
-
-def kettle():
-    m = Mesh()
-    m.cylinder(0.09, -0.09, 0, 0.02, 0.085, "black")                 # подставка
-    m.cylinder(0.09, -0.09, 0.02, 0.20, 0.075, "kettle", cap=False)
-    m.cylinder(0.09, -0.09, 0.20, 0.22, 0.065, "black")              # крышка
-    m.box(0.155, 0.18, -0.10, -0.08, 0.05, 0.20, front="black", side="black")  # ручка
-    return m, 0.18
-
-
 ITEMS = [  # имя файла, объект, функция, нужен ли блок столкновений
     ("kt_hood", "KtHood", hood, False),
-    ("kt_microwave", "KtMicrowave", microwave, False),
-    ("kt_breadbox", "KtBreadbox", breadbox, False),
-    ("kt_kettle", "KtKettle", kettle, False),
 ]
 
 
