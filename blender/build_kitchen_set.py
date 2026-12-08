@@ -1,0 +1,219 @@
+"""Техника кухни квартиры 47 (шкафы и тумбы — в build_kitchen_furniture.py,
+холодильник и плита — в build_kitchen_appliances.py) (фото docs/references/kitchen/, в основном 04).
+
+Каждая вещь — отдельная модель в locations/apartment/models/kt_<имя>.gltf.
+Все на одном атласе locations/apartment/textures/kt_set.png
+(прямоугольники — blender/kitchen_atlas.json, их пишет build_kitchen_textures.py).
+Ручки, конфорки, кнопки, магниты — нарисованы в текстуре, не геометрия.
+
+Оси в Blender: X — вправо (если смотреть на фасад), -Y — вперёд (фасад), Z — вверх.
+Начало координат у мебели — левый задний нижний угол (ставится спиной к стене).
+У гофры начало — точка мира (0, пол, 0): она построена сразу на своём месте.
+
+Запуск в живом Blender через Blender MCP (сцена «Kitchen», чужие сцены не трогает):
+    exec(open(r"<проект>/blender/build_kitchen_set.py", encoding="utf-8").read(), {"__name__": "__main__"})
+Если сцена «Kitchen» была не включена — скрипт её включит и попросит запустить ещё раз.
+"""
+import json
+import math
+import os
+
+import bmesh
+import bpy
+
+ROOT = r"C:\Users\mrs\Documents\yuranchik_game"
+TEX = os.path.join(ROOT, "locations", "apartment", "textures", "kt_set.png")
+MODELS = os.path.join(ROOT, "locations", "apartment", "models")
+ATLAS = json.load(open(os.path.join(ROOT, "blender", "kitchen_atlas.json"), encoding="utf-8"))
+SIZE = 512.0
+
+LEG = 0.06        # ножки тумб
+TOP = 0.88        # верх столешницы
+DEPTH = 0.60      # глубина нижних тумб
+UP_D = 0.32       # глубина верхних шкафов
+UP_H = 0.70       # высота верхних шкафов
+
+
+# ---------------------------------------------------------------- основа
+def rect_uv(name, u, v, flip_u=False, flip_v=False):
+    """u, v в 0..1 внутри прямоугольника атласа -> UV Blender (v вверх)."""
+    x0, y0, x1, y1 = ATLAS[name]
+    if flip_u:
+        u = 1 - u
+    if flip_v:
+        v = 1 - v
+    pad = 0.5
+    px = x0 + pad + (x1 - x0 - 2 * pad) * u
+    py = y1 - pad - (y1 - y0 - 2 * pad) * v      # v=0 — низ прямоугольника
+    return (px / SIZE, 1 - py / SIZE)
+
+
+class Mesh:
+    def __init__(self):
+        self.bm = bmesh.new()
+        self.uv = self.bm.loops.layers.uv.verify()
+
+    def quad(self, pts, rect, flip_u=False, flip_v=False):
+        """pts: 4 точки по кругу, начиная с левой нижней (если смотреть на грань)."""
+        vs = [self.bm.verts.new(p) for p in pts]
+        f = self.bm.faces.new(vs)
+        for loop, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            loop[self.uv].uv = rect_uv(rect, u, v, flip_u, flip_v)
+        return f
+
+    def box(self, x0, x1, y0, y1, z0, z1, front="carcass", side="carcass", top=None,
+            bottom=None, back=None, flip_u=False, flip_v=False, skip=()):
+        top = top or side
+        bottom = bottom or side
+        back = back or side
+        f = {
+            "front": [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)],
+            "back": [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)],
+            "left": [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)],
+            "right": [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)],
+            "top": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)],
+            "bottom": [(x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0)],
+        }
+        rects = {"front": front, "back": back, "left": side, "right": side, "top": top, "bottom": bottom}
+        for k, pts in f.items():
+            if k in skip:
+                continue
+            if k == "front":
+                self.quad(pts, rects[k], flip_u, flip_v)
+            else:
+                self.quad(pts, rects[k])
+
+    def cylinder(self, cx, cy, z0, z1, r, rect, seg=8, cap=True):
+        ring0 = [(cx + r * math.cos(2 * math.pi * i / seg), cy + r * math.sin(2 * math.pi * i / seg), z0) for i in range(seg)]
+        ring1 = [(x, y, z1) for x, y, _ in ring0]
+        for i in range(seg):
+            j = (i + 1) % seg
+            self.quad([ring0[i], ring0[j], ring1[j], ring1[i]], rect)
+        if cap:
+            vs = [self.bm.verts.new(p) for p in ring1]
+            f = self.bm.faces.new(vs)
+            for loop in f.loops:
+                loop[self.uv].uv = rect_uv(rect, 0.5, 0.5)
+
+    def finish(self, name):
+        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
+        me = bpy.data.meshes.new(name)
+        self.bm.to_mesh(me)
+        self.bm.free()
+        for p in me.polygons:
+            p.use_smooth = False
+        return me
+
+
+def legs(m, w, d):
+    for x in (0.04, w - 0.07):
+        for y in (-d + 0.04, -0.07):
+            m.box(x, x + 0.03, y, y + 0.03, 0, LEG, front="black", side="black")
+
+
+def base_carcass(m, w, front="carcass", flip_v=False):
+    legs(m, w, DEPTH)
+    m.box(0, w, -DEPTH + 0.02, 0, LEG, TOP - 0.04, front=front, side="carcass", flip_v=flip_v)
+
+
+def counter(m, w, rect="counter", edge="counter"):
+    m.box(0, w, -DEPTH - 0.01, 0, TOP - 0.04, TOP, front=edge, side=edge, top=rect)
+
+
+def door(m, x0, x1, z0, z1, y_front, rect="door", flip_u=False, flip_v=False, t=0.018):
+    m.box(x0 + 0.002, x1 - 0.002, y_front - t, y_front, z0, z1, front=rect, side="wood",
+          flip_u=flip_u, flip_v=flip_v, skip=("back",))
+
+
+# ---------------------------------------------------------------- вещи
+def hood():
+    m, w = Mesh(), 0.50
+    m.box(0, w, -0.45, 0, 0, 0.08, front="hood", side="black")
+    return m, w
+
+
+ITEMS = [  # имя файла, объект, функция, нужен ли блок столкновений
+    ("kt_hood", "KtHood", hood, False),
+]
+
+
+def material():
+    m = bpy.data.materials.get("KtSet") or bpy.data.materials.new("KtSet")
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Roughness"].default_value = 1.0
+    bsdf.inputs["Specular IOR Level"].default_value = 0.0
+    img = bpy.data.images.load(TEX, check_existing=True)
+    img.reload()
+    tn = nt.nodes.get("KtTex") or nt.nodes.new("ShaderNodeTexImage")
+    tn.name = "KtTex"
+    tn.image = img
+    nt.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
+    return m
+
+
+def remove(name):
+    ob = bpy.data.objects.get(name)
+    if ob:
+        bpy.data.objects.remove(ob, do_unlink=True)
+    me = bpy.data.meshes.get(name)
+    if me:
+        bpy.data.meshes.remove(me)
+
+
+def build():
+    sc = bpy.data.scenes.get("Kitchen") or bpy.data.scenes.new("Kitchen")
+    bpy.context.window.scene = sc
+    if bpy.context.scene != sc:
+        raise RuntimeError("Сцена Kitchen включена — запустите скрипт ещё раз")
+    mat = material()
+    col = bpy.data.collections.get("KitchenSet")
+    if not col:
+        col = bpy.data.collections.new("KitchenSet")
+        sc.collection.children.link(col)
+    report = []
+    x_show = 0.0
+    for fname, oname, fn, solid in ITEMS:
+        vis, colname = oname + "_nocol", oname + "Col-colonly"
+        remove(vis)
+        remove(colname)
+        m, w = fn()
+        me = m.finish(vis)
+        me.materials.append(mat)
+        ob = bpy.data.objects.new(vis, me)
+        col.objects.link(ob)
+        objs = [ob]
+        if solid:
+            bb = [v.co for v in me.vertices]
+            lo = [min(c[k] for c in bb) for k in range(3)]
+            hi = [max(c[k] for c in bb) for k in range(3)]
+            cm = Mesh()
+            cm.box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
+            cme = cm.finish(colname)
+            cob = bpy.data.objects.new(colname, cme)
+            col.objects.link(cob)
+            objs.append(cob)
+        tris = sum(len(p.vertices) - 2 for p in me.polygons)
+        report.append(f"{fname}: {tris} tris")
+        for o in sc.objects:
+            o.select_set(o in objs)
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.export_scene.gltf(filepath=os.path.join(MODELS, fname + ".gltf"), export_format="GLTF_SEPARATE",
+                                  use_selection=True, use_active_scene=True, export_keep_originals=True,
+                                  export_apply=True, export_yup=True)
+        # раскладываем рядком для просмотра в Blender (на экспорт не влияет — он уже сделан)
+        if fname != "kt_duct":
+            for o in objs:
+                o.location = (x_show, -3.0, 0)
+            x_show += max(w, 0.2) + 0.15
+        else:
+            ob.location = (0, 0, 0)
+        if solid:
+            objs[1].hide_set(True)
+    print("\n".join(report))
+
+
+if __name__ == "__main__":
+    build()
