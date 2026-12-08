@@ -898,6 +898,12 @@ SMALL = {
     "soil":        (256, 384, 320, 448),
     "frame":       (320, 384, 384, 448), # рамка картинки
     "micro_side":  (384, 384, 512, 448), # бока микроволновки
+    "sink_steel":  (0, 448, 128, 512),   # мойка сверху: шлифованная сталь с разводами
+    "sink_drainer": (128, 448, 256, 512), # сушилка мойки: выдавленные рёбра
+    "sink_bowl":   (256, 448, 320, 512), # стенки чаши
+    "sink_drain":  (320, 448, 384, 512), # дно чаши со сливом
+    "mat":         (384, 448, 448, 512), # плетёный коврик в чаше
+    "plate":       (448, 448, 512, 512), # белая посуда с мелким рисунком
 }
 
 
@@ -1026,6 +1032,40 @@ def make_smalls():
     s *= (1 + 0.05 * np.sin(np.arange(64) * 2.1))[None, :, None]
     put("steel", s)
     put("blade", ramp(flat((0.70, 0.70, 0.70), (64, 64), 0.05, 4), 0.55, 1.0))
+    # мойка (фото автора): сталь светлая, шлифовка вдоль, пятна от воды
+    sr = np.random.default_rng(88)
+    def brushed(col, size, amp=0.04):
+        w, h = size
+        a = np.ones((h, w, 3), np.float32) * np.asarray(col, np.float32)
+        a *= 1 + sr.normal(0, amp, (h, 1, 1)).astype(np.float32)          # полосы шлифовки вдоль
+        a *= 1 + soft_noise(h, w, 10, 0.08)[..., None]                    # разводы
+        return a
+    put("sink_steel", brushed((0.60, 0.60, 0.58), (128, 64)))
+    dr = brushed((0.56, 0.56, 0.54), (128, 64))
+    for k in range(9):                                                   # рёбра поперёк, свет сверху
+        y = 4 + k * 7
+        dr[y:y + 2] *= 1.30
+        dr[y + 2:y + 4] *= 0.62
+    put("sink_drainer", dr)
+    bw = brushed((0.50, 0.50, 0.49), (64, 64), 0.03)
+    put("sink_bowl", ramp(bw, 0.55, 1.05))
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    rr = np.hypot(xx - 32, yy - 32)
+    bd = brushed((0.44, 0.44, 0.43), (64, 64), 0.03)
+    bd *= (0.8 + 0.2 * np.clip(rr / 32, 0, 1))[..., None]
+    bd[rr < 9] = (0.20, 0.20, 0.20)                                       # слив
+    bd[(rr > 7) & (rr < 9)] = (0.55, 0.55, 0.53)
+    for k in (-4, 0, 4):
+        bd[(np.abs(yy - 32 - k) < 1) & (rr < 7)] = (0.40, 0.40, 0.40)
+    put("sink_drain", bd)
+    mt = np.ones((64, 64, 3), np.float32) * np.array([0.42, 0.28, 0.16], np.float32)
+    weave = ((xx // 4 + yy // 4) % 2).astype(np.float32)
+    mt *= (0.75 + 0.35 * weave)[..., None] * (1 + soft_noise(64, 64, 8, 0.1)[..., None])
+    put("mat", mt)
+    pl = flat((0.92, 0.91, 0.88), (64, 64), 0.03, 4)
+    ring = (rr > 26) & (rr < 29) & (np.sin(np.arctan2(yy - 32, xx - 32) * 10) > 0.3)
+    pl[ring] = (0.70, 0.45, 0.42)                                         # цветочки по краю
+    put("plate", pl)
     to_img(atlas).save(OUT / "kt_smalls.png")
     json.dump({k: list(v) for k, v in SMALL.items()},
               open(ROOT / "blender/kitchen_smalls_atlas.json", "w", encoding="utf-8"), indent=1)

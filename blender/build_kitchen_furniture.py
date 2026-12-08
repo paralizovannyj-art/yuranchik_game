@@ -97,25 +97,7 @@ def sink_cabinet():
     door(m, 0.5, 1.0, LEG, TOP - 0.045, yf)
     handle(m, 0.45, TOP - 0.16, yf - DT, 0.14, True)
     handle(m, 0.55, TOP - 0.16, yf - DT, 0.14, True)
-    # стальная мойка: плита с вырезом, чаша слева, сушилка с рёбрами справа, бортик у стены
-    z1, z0 = TOP, TOP - 0.03
-    bx0, bx1, by0, by1, bd = 0.08, 0.48, -0.50, -0.12, 0.16
-    m.rbox(0, bx0, -DEPTH - 0.01, 0, z0, z1, 0.0, "steel")
-    m.rbox(bx1, w, -DEPTH - 0.01, 0, z0, z1, 0.0, "steel", top="drainer")
-    m.rbox(bx0, bx1, -DEPTH - 0.01, by0, z0, z1, 0.0, "steel")
-    m.rbox(bx0, bx1, by1, 0, z0, z1, 0.0, "steel")
-    m.rbox(0, w, -DEPTH - 0.025, -DEPTH - 0.005, z0 - 0.012, z1 + 0.004, 0.008, "steel")   # завёрнутый край
-    m.rbox(0, w, -0.02, 0, z1, z1 + 0.035, 0.006, "steel")                                  # бортик
-    zb = z1 - bd
-    walls = [((bx0, by0), (bx1, by0)), ((bx1, by0), (bx1, by1)), ((bx1, by1), (bx0, by1)), ((bx0, by1), (bx0, by0))]
-    for (ax, ay), (cx, cy) in walls:      # стенки чаши смотрят внутрь
-        m.face([(cx, cy, zb), (ax, ay, zb), (ax, ay, z1), (cx, cy, z1)], "bowl", [(1, 0), (0, 0), (0, 1), (1, 1)])
-    m.face([(bx0, by0, zb), (bx1, by0, zb), (bx1, by1, zb), (bx0, by1, zb)], "drain",
-           [(0, 0), (1, 0), (1, 1), (0, 1)])
-    # белый смеситель-водонагреватель (фото 4)
-    m.rbox(0.30, 0.37, -0.09, -0.02, z1, z1 + 0.15, 0.015, "white")
-    m.rbox(0.315, 0.355, -0.24, -0.08, z1 + 0.105, z1 + 0.13, 0.008, "white")
-    m.rbox(0.325, 0.345, -0.24, -0.22, z1 + 0.07, z1 + 0.11, 0.004, "handle")
+    # мойка сверху — отдельная модель kt_sink (build_kitchen_smalls.py)
     return m, w
 
 

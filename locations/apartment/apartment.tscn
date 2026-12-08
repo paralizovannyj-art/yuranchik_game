@@ -20,6 +20,7 @@
 [ext_resource type="Material" uid="uid://bv8e513c8m3rv" path="res://locations/apartment/materials/kt_backsplash_hood.tres" id="72_4l1ij"]
 [ext_resource type="PackedScene" uid="uid://op8cty6m2i48" path="res://locations/apartment/models/kitchen_door.gltf" id="73_sw1xv"]
 [ext_resource type="PackedScene" uid="uid://dnu54ufkmadws" path="res://locations/apartment/models/kt_door_towel.gltf" id="75_38oga"]
+[ext_resource type="PackedScene" uid="uid://d4avwdnft7fnl" path="res://locations/apartment/models/kt_sink.gltf" id="77_a4j5b"]
 [ext_resource type="PackedScene" uid="uid://d4nw2sqoi5d57" path="res://locations/apartment/models/kt_door_bag.gltf" id="77_ocef8"]
 [ext_resource type="PackedScene" uid="uid://cqpawkm81fwow" path="res://locations/apartment/models/kt_sink_cabinet.gltf" id="81_q8bcv"]
 [ext_resource type="PackedScene" uid="uid://eihyshjhfcia" path="res://locations/apartment/models/kt_drawers.gltf" id="83_6dk7w"]
@@ -54,7 +55,7 @@
 [ext_resource type="PackedScene" uid="uid://ds82lnwtf0mep" path="res://locations/apartment/models/kt_hood_light.gltf" id="112_y46js"]
 [ext_resource type="PackedScene" uid="uid://cmofd3cv2g3gy" path="res://locations/apartment/models/kt_saucepans.gltf" id="113_crhrv"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_hood_lamp.tres" id="113_ptxgx"]
-[ext_resource type="Material" path="res://locations/apartment/materials/kt_hood_glow.tres" id="114_ffp5k"]
+[ext_resource type="Material" uid="uid://bs11gcsv1vnns" path="res://locations/apartment/materials/kt_hood_glow.tres" id="114_ffp5k"]
 [ext_resource type="PackedScene" uid="uid://cg02tpcd2rnx7" path="res://locations/apartment/models/kt_risers.gltf" id="118_s5fc0"]
 [ext_resource type="PackedScene" uid="uid://bi5874ofsx3qc" path="res://locations/apartment/models/kt_gas_pipe.gltf" id="119_01sfl"]
 [ext_resource type="PackedScene" uid="uid://4xccijoqggq1" path="res://locations/apartment/models/kt_knife_rack.gltf" id="120_2ahru"]
@@ -656,6 +657,9 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.3940003, 8.400001, 3.6099
 [node name="SinkCabinet" parent="Kitchen/Furniture" unique_id=306079487 instance=ExtResource("81_q8bcv")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 0.25)
 
+[node name="Sink" parent="Kitchen/Furniture" unique_id=1752563912 instance=ExtResource("77_a4j5b")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 0.25)
+
 [node name="Drawers" parent="Kitchen/Furniture" unique_id=863386278 instance=ExtResource("83_6dk7w")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 1.25)
 
@@ -825,6 +829,7 @@ surface_material_override/1 = ExtResource("114_ffp5k")
 [editable path="Kitchen/Windows/KitchenWindow"]
 [editable path="Kitchen/Heating/Radiator"]
 [editable path="Kitchen/Furniture/SinkCabinet"]
+[editable path="Kitchen/Furniture/Sink"]
 [editable path="Kitchen/Furniture/Drawers"]
 [editable path="Kitchen/Furniture/BaseCabinet"]
 [editable path="Kitchen/Furniture/UpperCabinets"]

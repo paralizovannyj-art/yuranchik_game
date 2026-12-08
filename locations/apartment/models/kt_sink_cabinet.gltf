@@ -87,10 +87,10 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":1142,
+			"count":666,
 			"max":[
 				1,
-				1.0299999713897705,
+				0.8420000076293945,
 				0.6309999823570251
 			],
 			"min":[
@@ -103,19 +103,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":1142,
+			"count":666,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":1142,
+			"count":666,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":1908,
+			"count":1074,
 			"type":"SCALAR"
 		},
 		{
@@ -124,7 +124,7 @@
 			"count":24,
 			"max":[
 				1,
-				1.0299999713897705,
+				0.8420000076293945,
 				0.6309999823570251
 			],
 			"min":[
@@ -150,44 +150,44 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":13704,
+			"byteLength":7992,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":13704,
-			"byteOffset":13704,
+			"byteLength":7992,
+			"byteOffset":7992,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":9136,
-			"byteOffset":27408,
+			"byteLength":5328,
+			"byteOffset":15984,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3816,
-			"byteOffset":36544,
+			"byteLength":2148,
+			"byteOffset":21312,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":40360,
+			"byteOffset":23460,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":40648,
+			"byteOffset":23748,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":40936,
+			"byteOffset":24036,
 			"target":34963
 		}
 	],
@@ -199,7 +199,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":41008,
+			"byteLength":24108,
 			"uri":"kt_sink_cabinet.bin"
 		}
 	]

@@ -15,7 +15,9 @@
   kt_ceiling_lamp  — люстра-тарелка из кремового стекла;
   kt_hood_light    — три лампочки под вытяжкой и тёплые пятна их света на плитке и боку шкафа
                      (карточки света; материалы в Godot: kt_hood_lamp.tres и kt_hood_glow.tres);
-  kt_stove_lid     — стеклянная крышка плиты, откинута к стене, стальная кромка сверху (стекло — kt_stove_glass.tres).
+  kt_stove_lid     — стеклянная крышка плиты, откинута к стене, стальная кромка сверху (стекло — kt_stove_glass.tres);
+  kt_sink          — стальная мойка: скруглённая чаша со сливом, сушилка с рёбрами, кран-водонагреватель,
+                     в чаше коврик, миска с ложкой и тарелка (стоит на тумбе SinkCabinet).
 
 Атлас locations/apartment/textures/kt_smalls.png (прямоугольники — blender/kitchen_smalls_atlas.json,
 делает build_kitchen_textures.py → make_smalls). Модели собраны из помощников build_kitchen_details.py.
@@ -59,6 +61,7 @@ PLACES = {
     "kt_ceiling_lamp": ("Lights/CeilingLamp", (-2.575, 11.0, 1.95), 0),
     "kt_hood_light": ("Lights/HoodLight", (-0.95, 10.1, 1.65), -90),     # там же, где вытяжка
     "kt_stove_lid": ("Appliances/StoveLid", (-0.95, 8.4, 1.65), -90),    # там же, где плита
+    "kt_sink": ("Furniture/Sink", (-0.95, 8.4, 0.25), -90),             # там же, где тумба под мойку
 }
 
 
@@ -445,6 +448,127 @@ def build_stove_lid():
     print(f"kt_stove_lid: {tris(me)} tris")
 
 
+# ---------------------------------------------------------------- мойка
+def rrect(x0, x1, y0, y1, r, n=4, grow=0.0, square=False):
+    """Скруглённый прямоугольник против часовой (вид сверху). grow — раздуть наружу;
+    square — те же точки, но спроецированы на углы прямоугольника (для перехода к плоскости)."""
+    pts = []
+    for (cx, cy), a0 in (((x1 - r, y0 + r), -90), ((x1 - r, y1 - r), 0), ((x0 + r, y1 - r), 90), ((x0 + r, y0 + r), 180)):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90 * k / n)
+            c, sn = math.cos(a), math.sin(a)
+            rr = r + grow
+            if square:
+                rr /= max(abs(c), abs(sn))
+            pts.append((cx + rr * c, cy + rr * sn))
+    return pts
+
+
+def sink():
+    """Стальная мойка на тумбу 1 м (фото автора): скруглённая чаша слева со сливом и наклонными стенками,
+    отбортовка вокруг чаши, справа сушилка с выдавленными рёбрами, бортик у стены, завёрнутый передний край;
+    белый кран-водонагреватель; в чаше плетёный коврик, миска с ложкой и тарелка.
+    Начало — как у тумбы SinkCabinet (левый задний нижний угол), ставится в ту же точку."""
+    m, w, d, z1 = Model(), 1.00, 0.60, 0.88
+    yf = -d - 0.01                                           # передний край мойки
+    bx0, bx1, by0, by1, br, bd = 0.07, 0.50, -0.51, -0.11, 0.07, 0.17
+
+    def top(x0, x1, y0, y1, reg="sink_steel", z=z1):
+        m.face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], reg,
+               [((x0) / w, (y0 - yf) / -yf), (x1 / w, (y0 - yf) / -yf), (x1 / w, (y1 - yf) / -yf), (x0 / w, (y1 - yf) / -yf)])
+
+    # чаша: кольца сверху вниз, стенки смотрят внутрь
+    fl = 0.025                                               # отбортовка вокруг чаши
+    rings = [(z1 + 0.004, rrect(bx0, bx1, by0, by1, br)),
+             (z1 - 0.012, rrect(bx0, bx1, by0, by1, br)),
+             (z1 - bd + 0.025, rrect(bx0 + 0.012, bx1 - 0.012, by0 + 0.012, by1 - 0.012, br - 0.012)),
+             (z1 - bd, rrect(bx0 + 0.03, bx1 - 0.03, by0 + 0.03, by1 - 0.03, br - 0.03))]
+    vs = [0.0, 0.1, 0.85, 1.0]
+    for (za, ra), (zb, rb), va, vb in zip(rings, rings[1:], vs, vs[1:]):
+        n = len(ra)
+        for k in range(n):
+            k1 = (k + 1) % n
+            u0, u1 = k / n, (k + 1) / n
+            m.face([(ra[k][0], ra[k][1], za), (ra[k1][0], ra[k1][1], za), (rb[k1][0], rb[k1][1], zb), (rb[k][0], rb[k][1], zb)],
+                   "sink_bowl", [(u0, 1 - va), (u1, 1 - va), (u1, 1 - vb), (u0, 1 - vb)])
+    zb_, rb_ = rings[-1]
+    xs = [p[0] for p in rb_]
+    ys = [p[1] for p in rb_]
+    m.face([(x, y, zb_) for x, y in rb_], "sink_drain",
+           [((x - min(xs)) / (max(xs) - min(xs)), (y - min(ys)) / (max(ys) - min(ys))) for x, y in rb_])
+    # отбортовка: от края чаши (чуть выпуклая) к прямоугольнику
+    r0 = rings[0][1]
+    mid = rrect(bx0, bx1, by0, by1, br, grow=fl * 0.5)
+    sq = rrect(bx0, bx1, by0, by1, br, grow=fl, square=True)
+    for ra, za, rb, zb in ((r0, z1 + 0.004, mid, z1 + 0.006), (mid, z1 + 0.006, sq, z1)):
+        n = len(ra)
+        for k in range(n):
+            k1 = (k + 1) % n
+            pts = [(rb[k][0], rb[k][1], zb), (rb[k1][0], rb[k1][1], zb), (ra[k1][0], ra[k1][1], za), (ra[k][0], ra[k][1], za)]
+            m.face(pts, "sink_steel", [(p[0] / w, (p[1] - yf) / -yf) for p in pts])
+    qx0, qx1, qy0, qy1 = bx0 - fl, bx1 + fl, by0 - fl, by1 + fl
+    top(0, qx0, yf, 0)                                       # слева от чаши
+    top(qx0, qx1, yf, qy0)                                   # перед чашей
+    top(qx0, qx1, qy1, 0)                                    # за чашей
+    # сушилка справа: вдавленная площадка с рёбрами
+    dx0, dx1, dy0, dy1, dd = 0.57, 0.96, -0.52, -0.10, 0.006
+    top(qx1, dx0, yf, 0)
+    top(dx1, w, yf, 0)
+    top(dx0, dx1, yf, dy0)
+    top(dx0, dx1, dy1, 0)
+    m.face([(dx0, dy0, z1 - dd), (dx1, dy0, z1 - dd), (dx1, dy1, z1 - dd), (dx0, dy1, z1 - dd)], "sink_drainer",
+           [(0, 0), (1, 0), (1, 1), (0, 1)])
+    for a, b in (((dx0, dy0), (dx1, dy0)), ((dx1, dy0), (dx1, dy1)), ((dx1, dy1), (dx0, dy1)), ((dx0, dy1), (dx0, dy0))):
+        m.face([(b[0], b[1], z1 - dd), (a[0], a[1], z1 - dd), (a[0], a[1], z1), (b[0], b[1], z1)], "sink_bowl",
+               [(0, 0), (1, 0), (1, 1), (0, 1)])
+    for k in range(9):                                       # рёбра сушилки
+        y = dy0 + 0.03 + k * (dy1 - dy0 - 0.06) / 8
+        m.rbox(dx0 + 0.03, dx1 - 0.03, y - 0.006, y + 0.006, z1 - dd, z1 - dd + 0.004, 0.002, "sink_steel")
+    # кромки: завёрнутый передний край, бортик у стены, правый торец
+    m.rbox(0, w, yf - 0.018, yf + 0.002, z1 - 0.04, z1 + 0.004, 0.008, "sink_steel")
+    m.rbox(0, w, -0.022, 0, z1, z1 + 0.035, 0.008, "sink_steel")
+    m.face([(w, yf, z1 - 0.03), (w, 0, z1 - 0.03), (w, 0, z1), (w, yf, z1)], "sink_steel", [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # кран-водонагреватель: белый корпус на ножке, изогнутый носик над чашей, ручка сверху, серая ручка сбоку
+    fx, fy = 0.285, -0.075
+    m.lathe([(0.026, 0.0, "white", 0), (0.026, 0.010, "white", 0.1), (0.016, 0.022, "white", 0.2),
+             (0.016, 0.035, "white", 0.3), (0.032, 0.045, "white", 0.4), (0.034, 0.120, "white", 0.9),
+             (0.026, 0.138, "white", 1.0), (0.0, 0.142, "white", 1.0)], 12, xf=T(fx, fy, z1))
+    tube(m, [(fx, fy - 0.02, z1 + 0.115), (fx, fy - 0.06, z1 + 0.125), (fx - 0.01, fy - 0.10, z1 + 0.118),
+             (fx - 0.02, fy - 0.125, z1 + 0.09)], 0.010, "white", seg=6, rv=[0.012, 0.011, 0.010, 0.008])
+    m.rbox(fx - 0.008, fx + 0.008, fy - 0.02, fy + 0.035, z1 + 0.138, z1 + 0.150, 0.004, "white",
+           xf=T(0, 0, 0) @ Matrix.Identity(4))
+    tube(m, [(fx + 0.032, fy - 0.005, z1 + 0.075), (fx + 0.055, fy - 0.005, z1 + 0.075)], 0.010, "steel", seg=8)
+    # в чаше: коврик, миска с ложкой, тарелка
+    zf = z1 - bd
+    m.rbox(bx0 + 0.07, bx1 - 0.07, by0 + 0.06, by1 - 0.06, zf, zf + 0.004, 0.0, "mat")
+    bowl_xf = T(0.25, -0.29, zf + 0.004) @ rot("Y", 18) @ rot("X", -10)
+    m.lathe([(0.0, 0.0, "plate", 0), (0.035, 0.0, "plate", 0), (0.040, 0.008, "plate", 0.2), (0.080, 0.050, "plate", 0.8),
+             (0.088, 0.062, "plate", 1.0), (0.083, 0.062, "plate", 1.0), (0.075, 0.052, "plate", 0.8),
+             (0.032, 0.012, "plate", 0.2), (0.0, 0.012, "plate", 0)], 14, xf=bowl_xf, planar=())
+    tube(m, [(bowl_xf @ Vector((0.0, 0.0, 0.015)))[:], (bowl_xf @ Vector((0.08, 0.02, 0.07)))[:],
+             (bowl_xf @ Vector((0.16, 0.035, 0.11)))[:]], 0.004, "steel", seg=4)
+    m.lathe([(0.0, 0.0, "plate", 0), (0.05, 0.0, "plate", 0), (0.095, 0.014, "plate", 1.0), (0.090, 0.016, "plate", 1.0),
+             (0.0, 0.006, "plate", 0)], 14, xf=T(0.36, -0.42, zf + 0.012) @ rot("X", 12), planar=())
+    return m
+
+
+def build_sink():
+    vis = "KtSink_nocol"
+    remove(vis)
+    me = sink().finish(vis, sharp=50)
+    me.materials.append(material())
+    ob = bpy.data.objects.new(vis, me)
+    bpy.data.collections["KitchenSmalls"].objects.link(ob)
+    for o in bpy.context.scene.objects:
+        o.select_set(o is ob)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.gltf(filepath=os.path.join(MODELS, "kt_sink.gltf"), export_format="GLTF_SEPARATE",
+                              use_selection=True, use_active_scene=True, export_keep_originals=True,
+                              export_apply=True, export_yup=True)
+    ob.location = (1.2, -15.0, 0)
+    print(f"kt_sink: {tris(me)} tris")
+
+
 
 ITEMS = [
     ("kt_microwave", "KtMicrowave", microwave),
@@ -510,6 +634,7 @@ def build():
     print("\n".join(report))
     build_hood_light()
     build_stove_lid()
+    build_sink()
 
 
 if __name__ == "__main__":
