@@ -1,5 +1,5 @@
 """Мелочи кухни квартиры 47: стояки, газовая труба со счётчиком, ножи, картинка, миски Хьюги,
-шторы, цветок, люстра, розетки, вещи на столешнице, диване и столе, полотенце и пакет на двери
+шторы, цветок, люстра, розетки, вещи на столешнице и столе, полотенце и пакет на двери
 (фото docs/references/kitchen/).
 
 Каждая вещь — отдельная модель locations/apartment/models/kt_<имя>.gltf на атласе
@@ -175,26 +175,6 @@ def saucepans():
     return m
 
 
-def sofa_bags():
-    m = Mesh()
-    wbox(m, -3.98, -3.72, 0.44, 0.66, 1.45, 1.75, "bag")
-    wbox(m, -3.95, -3.70, 0.44, 0.62, 3.05, 3.35, "bag")
-    return m
-
-
-def blue_bag():
-    m = Mesh()
-    wbox(m, -4.00, -3.70, 0.44, 0.70, 2.25, 2.60, "navy")
-    wbox(m, -3.87, -3.83, 0.70, 0.86, 2.27, 2.58, "black")                  # ручка
-    return m
-
-
-def sofa_pot():
-    m = Mesh()
-    wcyl(m, -3.80, 2.85, 0.44, 0.54, 0.10, "steel", seg=8)
-    return m
-
-
 def bowl_bottles():
     m = Mesh()
     wcyl(m, -3.35, 2.25, 0.753, 0.81, 0.13, "yellow", seg=10)
@@ -232,9 +212,6 @@ ITEMS = [  # файл, объект, функция, к чему привяза�
     ("kt_spice_jars", "KtSpiceJars", spice_jars, "world"),
     ("kt_mugs", "KtMugs", mugs, "world"),
     ("kt_saucepans", "KtSaucepans", saucepans, "world"),
-    ("kt_sofa_bags", "KtSofaBags", sofa_bags, "world"),
-    ("kt_blue_bag", "KtBlueBag", blue_bag, "world"),
-    ("kt_sofa_pot", "KtSofaPot", sofa_pot, "world"),
     ("kt_bowl_bottles", "KtBowlBottles", bowl_bottles, "world"),
     ("kt_door_towel", "KtDoorTowel", door_towel, "door"),
     ("kt_door_bag", "KtDoorBag", door_bag, "door"),

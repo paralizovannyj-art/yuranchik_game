@@ -1,4 +1,4 @@
-"""Угловой диван, стол, скатерть, доска, стул, табурет и мультиварка кухни квартиры 47
+"""Диван, стол, скатерть, доска, стул, табурет и мультиварка кухни квартиры 47
 (фото docs/references/kitchen/01, 02, 03).
 
 Каждая вещь — отдельная модель locations/apartment/models/kt_<имя>.gltf, все на атласе
@@ -6,8 +6,8 @@ locations/apartment/textures/kt_soft.png (прямоугольники — blend
 Помощники (Mesh, коробки, цилиндры) берутся из build_kitchen_set.py.
 
 Оси Blender: X = X мира Godot, -Y = +Z Godot (вперёд), Z — вверх.
-Диван построен от внутреннего угла «западная стена × стена окна» (мир Godot -4.20, пол, 3.70):
-длинная часть уходит к двери (+Y Blender = -Z Godot), короткая — вдоль окна (+X).
+Диван построен от заднего угла у западной стены со стороны окна (мир Godot -4.20, пол, 3.30):
+длина уходит к двери (+Y Blender = -Z Godot).
 У остальных вещей начало — центр низа, перед смотрит на -Y Blender (= +Z Godot).
 
 Запуск в живом Blender через Blender MCP (сцена «Kitchen»):
@@ -28,34 +28,26 @@ Mesh = lib["Mesh"]
 MODELS = lib["MODELS"]
 
 SEAT = 0.42       # высота сиденья дивана
-LONG = 2.30       # длинная часть дивана (вдоль западной стены)
-SHORT = 0.80      # короткая часть (вдоль окна, до батареи)
+LONG = 1.60       # длина дивана вдоль западной стены, с подлокотниками (по просьбе автора — прямой и короткий)
+ARM = 0.12        # подлокотник
 D = 0.62          # глубина дивана
 
 
 def sofa():
+    """Прямой бежевый диван вдоль западной стены (2026-12-08: угол, синяя рама и вещи убраны).
+    Начало — задний угол у стены со стороны окна; длина уходит к двери (+Y Blender = -Z Godot)."""
     m = Mesh()
-    nv, fb = "navy", "fabric"
-    # основа
-    m.box(0, D, 0, LONG, 0, SEAT - 0.06, front=nv, side=nv)
-    m.box(D, SHORT, 0, D, 0, SEAT - 0.06, front=nv, side=nv)
-    # подлокотники на концах (синие)
-    m.box(0, D, LONG, LONG + 0.12, 0, 0.62, front=nv, side=nv)
-    m.box(SHORT, SHORT + 0.10, 0, D, 0, 0.62, front=nv, side=nv)
-    # спинки (синяя рама)
-    m.box(0, 0.14, 0, LONG, SEAT - 0.06, 0.72, front=nv, side=nv)
-    m.box(0.14, SHORT, 0, 0.14, SEAT - 0.06, 0.72, front=nv, side=nv)
-    # сиденья
-    m.box(0.14, D, 0.14, LONG, SEAT - 0.06, SEAT + 0.02, front=fb, side=fb)
-    m.box(D, SHORT, 0.14, D, SEAT - 0.06, SEAT + 0.02, front=fb, side=fb)
-    # подушки спинки: длинная часть — три, угол — одна, короткая — одна
-    for y0, y1 in ((0.14, 0.62), (0.62, 1.18), (1.18, 1.74), (1.74, LONG)):
+    fb = "fabric"
+    m.box(0, D, ARM, LONG - ARM, 0, SEAT - 0.06, front=fb, side=fb)                  # основа
+    for y0 in (0, LONG - ARM):                                                     # подлокотники
+        m.box(0, D, y0, y0 + ARM, 0, 0.62, front=fb, side=fb)
+    m.box(0, 0.14, ARM, LONG - ARM, SEAT - 0.06, 0.72, front=fb, side=fb)            # рама спинки
+    m.box(0.14, D, ARM, LONG - ARM, SEAT - 0.06, SEAT + 0.02, front=fb, side=fb)     # сиденье
+    mid = LONG / 2                                                                 # две подушки спинки
+    for y0, y1 in ((ARM, mid), (mid, LONG - ARM)):
         m.box(0.12, 0.32, y0 + 0.01, y1 - 0.01, SEAT + 0.02, 0.90, front=fb, side=fb)
-    m.box(0.32, SHORT, 0.12, 0.32, SEAT + 0.02, 0.88, front=fb, side=fb)
-    # маленькие подушки (у окна и у дальнего края)
-    m.box(0.30, 0.42, 0.30, 0.68, SEAT + 0.02, SEAT + 0.38, front="pillow", side="pillow")
-    m.box(0.30, 0.42, LONG - 0.42, LONG - 0.04, SEAT + 0.02, SEAT + 0.36, front="pillow", side="pillow")
-    return m, [(0, D, 0, LONG + 0.12, 0, 0.90), (D, SHORT + 0.10, 0, D, 0, 0.90)]
+    m.box(0.30, 0.42, ARM + 0.05, ARM + 0.43, SEAT + 0.02, SEAT + 0.36, front="pillow", side="pillow")
+    return m, [(0, D, 0, LONG, 0, 0.90)]
 
 
 TW, TD, TH = 0.70, 1.00, 0.75   # стол: ширина (X), длина (Y), высота
@@ -129,7 +121,7 @@ def multicooker():
 
 
 ITEMS = [
-    ("kt_corner_sofa", "KtCornerSofa", sofa),
+    ("kt_sofa", "KtSofa", sofa),
     ("kt_table", "KtTable", table),
     ("kt_tablecloth", "KtTablecloth", tablecloth),
     ("kt_cutting_board", "KtCuttingBoard", cutting_board),
@@ -158,7 +150,8 @@ def material():
 
 def build():
     sc = bpy.data.scenes.get("Kitchen") or bpy.data.scenes.new("Kitchen")
-    bpy.context.window.scene = sc
+    if bpy.context.window:                 # в фоновом Blender (-b) окна нет
+        bpy.context.window.scene = sc
     if bpy.context.scene != sc:
         raise RuntimeError("Сцена Kitchen включена — запустите скрипт ещё раз")
     mat = material()
@@ -195,7 +188,7 @@ def build():
             o.location = (x_show, -6.0, 0)
             if o is not ob:
                 o.hide_set(True)
-        x_show += 1.4 if fname == "kt_corner_sofa" else 1.0
+        x_show += 1.4 if fname == "kt_sofa" else 1.0
     print("\n".join(report))
 
 

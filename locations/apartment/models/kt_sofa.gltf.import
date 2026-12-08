@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://brlalmfc5tryy"
-path="res://.godot/imported/kt_corner_sofa.gltf-3c441dc4132f32d1a1588bf6312b00fa.scn"
+uid="uid://dfv81wv7tk0xy"
+path="res://.godot/imported/kt_sofa.gltf-25b61054c4771aae2d801a497588ec57.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/kt_corner_sofa.gltf"
-dest_files=["res://.godot/imported/kt_corner_sofa.gltf-3c441dc4132f32d1a1588bf6312b00fa.scn"]
+source_file="res://locations/apartment/models/kt_sofa.gltf"
+dest_files=["res://.godot/imported/kt_sofa.gltf-25b61054c4771aae2d801a497588ec57.scn"]
 
 [params]
 

@@ -379,7 +379,9 @@ def make_soft():
     # обивка — кусок спинки, бесшовно
     fab = arr(quad(p1, (1290, 680, 1290, 800, 1410, 800, 1410, 680), (128, 128)))
     fab = flatten_light(fab, 30)
-    put("fabric", seamless(fab) * 0.95)
+    fab = seamless(fab)
+    fab = fab / fab.reshape(-1, 3).mean(0)                 # рисунок ткани с фото, цвет — бежевый (просьба автора)
+    put("fabric", np.array([0.74, 0.64, 0.50], np.float32) * (1 + (fab - 1) * 0.7))
     nav = arr(quad(p1, (1300, 940, 1300, 1060, 1440, 1060, 1440, 940), size("navy")))
     nav = nav / nav.reshape(-1, 3).mean(0)                 # рисунок ткани с фото, цвет — синий
     put("navy", np.array([0.13, 0.18, 0.34], np.float32) * (1 + (nav - 1) * 0.6))
