@@ -23,13 +23,12 @@
 	],
 	"materials":[
 		{
-			"doubleSided":true,
 			"extensions":{
 				"KHR_materials_specular":{
 					"specularFactor":0
 				}
 			},
-			"name":"KtSoft",
+			"name":"KtDetails",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -63,18 +62,18 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"kt_soft.png",
-			"uri":"../textures/kt_soft.png"
+			"name":"kt_details.png",
+			"uri":"../textures/kt_details.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":24,
+			"count":120,
 			"max":[
 				0.15000000596046448,
-				0.014999999664723873,
+				0.017999999225139618,
 				0.2199999988079071
 			],
 			"min":[
@@ -87,45 +86,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":24,
+			"count":120,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":24,
+			"count":120,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":36,
+			"count":360,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":288,
+			"byteLength":1440,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":288,
-			"byteOffset":288,
+			"byteLength":1440,
+			"byteOffset":1440,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":192,
-			"byteOffset":576,
+			"byteLength":960,
+			"byteOffset":2880,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":72,
-			"byteOffset":768,
+			"byteLength":720,
+			"byteOffset":3840,
 			"target":34963
 		}
 	],
@@ -137,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":840,
+			"byteLength":4560,
 			"uri":"kt_cutting_board.bin"
 		}
 	]

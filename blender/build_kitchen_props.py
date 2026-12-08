@@ -81,17 +81,6 @@ def picture():
     return m
 
 
-def dog_bowls():
-    """Две миски Хьюги на подставке (фото 2)."""
-    m = Mesh()
-    wbox(m, -2.84, -2.36, 0.0, 0.03, 0.42, 0.48, "black")
-    wbox(m, -2.61, -2.59, 0.0, 0.30, 0.44, 0.46, "black")
-    wbox(m, -2.80, -2.40, 0.25, 0.27, 0.44, 0.46, "black")
-    for x in (-2.72, -2.48):
-        wcyl(m, x, 0.45, 0.25, 0.32, 0.10, "steel", seg=8)
-    return m
-
-
 def curtains():
     m = Mesh()
     wbox(m, -3.95, -1.95, 2.43, 2.46, 3.535, 3.565, "amber")                  # штанга
@@ -201,7 +190,6 @@ ITEMS = [  # файл, объект, функция, к чему привяза�
     ("kt_gas_pipe", "KtGasPipe", gas_pipe, "world"),
     ("kt_knife_rack", "KtKnifeRack", knife_rack, "world"),
     ("kt_picture", "KtPicture", picture, "world"),
-    ("kt_dog_bowls", "KtDogBowls", dog_bowls, "world"),
     ("kt_curtains", "KtCurtains", curtains, "world"),
     ("kt_plant", "KtPlant", plant, "world"),
     ("kt_ceiling_lamp", "KtCeilingLamp", ceiling_lamp, "world"),

@@ -23,13 +23,12 @@
 	],
 	"materials":[
 		{
-			"doubleSided":true,
 			"extensions":{
 				"KHR_materials_specular":{
 					"specularFactor":0
 				}
 			},
-			"name":"KtSoft",
+			"name":"KtDetails",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -63,69 +62,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"kt_soft.png",
-			"uri":"../textures/kt_soft.png"
+			"name":"kt_details.png",
+			"uri":"../textures/kt_details.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":96,
+			"count":749,
 			"max":[
-				0.14000000059604645,
-				0.27000001072883606,
-				0.1599999964237213
+				0.1720000058412552,
+				0.47959426045417786,
+				0.16099999845027924
 			],
 			"min":[
-				-0.14000000059604645,
+				-0.1720000058412552,
 				0,
-				-0.14000000059604645
+				-0.2456406056880951
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":96,
+			"count":749,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":96,
+			"count":749,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":150,
+			"count":2148,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1152,
+			"byteLength":8988,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1152,
-			"byteOffset":1152,
+			"byteLength":8988,
+			"byteOffset":8988,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":768,
-			"byteOffset":2304,
+			"byteLength":5992,
+			"byteOffset":17976,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":300,
-			"byteOffset":3072,
+			"byteLength":4296,
+			"byteOffset":23968,
 			"target":34963
 		}
 	],
@@ -137,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":3372,
+			"byteLength":28264,
 			"uri":"kt_multicooker.bin"
 		}
 	]

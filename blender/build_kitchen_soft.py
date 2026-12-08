@@ -1,5 +1,6 @@
-"""Стол, доска, табурет и мультиварка кухни квартиры 47
-(диван и стул — в build_kitchen_seats.py, скатерть — в build_kitchen_tablecloth.py)
+"""Стол и табурет кухни квартиры 47
+(диван и стул — в build_kitchen_seats.py, скатерть — в build_kitchen_tablecloth.py,
+доска и мультиварка — в build_kitchen_details.py)
 (фото docs/references/kitchen/01, 02, 03).
 
 Каждая вещь — отдельная модель locations/apartment/models/kt_<имя>.gltf, все на атласе
@@ -43,12 +44,6 @@ def table():
     return m, [(-TW / 2, TW / 2, -TD / 2, TD / 2, 0, TH)]
 
 
-def cutting_board():
-    m = Mesh()
-    m.box(-0.15, 0.15, -0.22, 0.22, 0, 0.015, front="wood", side="wood", top="board")
-    return m, []
-
-
 def stool():
     m = Mesh()
     m.box(-0.16, 0.16, -0.16, 0.16, 0.42, 0.45, front="wood", side="wood")
@@ -61,25 +56,9 @@ def stool():
     return m, [(-0.16, 0.16, -0.16, 0.16, 0, 0.45)]
 
 
-def multicooker():
-    m, r, seg = Mesh(), 0.15, 8
-    ring = [(r * math.cos(2 * math.pi * (i + 0.5) / seg - math.pi / 2),
-             r * math.sin(2 * math.pi * (i + 0.5) / seg - math.pi / 2)) for i in range(seg)]
-    for i in range(seg):
-        j = (i + 1) % seg
-        (x0, y0), (x1, y1) = ring[i], ring[j]
-        rect = "cooker" if i == seg - 1 else "cookerw"     # панель — на грани, что смотрит вперёд (-Y)
-        m.quad([(x0, y0, 0), (x1, y1, 0), (x1, y1, 0.22), (x0, y0, 0.22)], rect)
-    m.cylinder(0, 0, 0.22, 0.27, 0.14, "black", seg=8)        # крышка
-    m.box(-0.03, 0.03, -0.16, -0.12, 0.20, 0.25, front="black", side="black")    # кнопка крышки
-    return m, []
-
-
 ITEMS = [
     ("kt_table", "KtTable", table),
-    ("kt_cutting_board", "KtCuttingBoard", cutting_board),
     ("kt_stool", "KtStool", stool),
-    ("kt_multicooker", "KtMulticooker", multicooker),
 ]
 
 

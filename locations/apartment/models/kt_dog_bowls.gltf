@@ -28,7 +28,7 @@
 					"specularFactor":0
 				}
 			},
-			"name":"KtProps",
+			"name":"KtDetails",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -62,69 +62,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"kt_props.png",
-			"uri":"../textures/kt_props.png"
+			"name":"kt_details.png",
+			"uri":"../textures/kt_details.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":152,
+			"count":1118,
 			"max":[
-				0.24000000953674316,
-				0.3199999928474426,
-				0.10000002384185791
+				0.2120000123977661,
+				0.3499999940395355,
+				0.12999999523162842
 			],
 			"min":[
-				-0.24000000953674316,
+				-0.2120000123977661,
 				0,
-				-0.09999999403953552
+				-0.10999999940395355
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":152,
+			"count":1118,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":152,
+			"count":1118,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":240,
+			"count":2976,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1824,
+			"byteLength":13416,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1824,
-			"byteOffset":1824,
+			"byteLength":13416,
+			"byteOffset":13416,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1216,
-			"byteOffset":3648,
+			"byteLength":8944,
+			"byteOffset":26832,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":480,
-			"byteOffset":4864,
+			"byteLength":5952,
+			"byteOffset":35776,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":5344,
+			"byteLength":41728,
 			"uri":"kt_dog_bowls.bin"
 		}
 	]

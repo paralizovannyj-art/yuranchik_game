@@ -245,41 +245,6 @@ def kettle():
     return m, 0.18
 
 
-def vent_grille():
-    m = Mesh()
-    m.box(0, 0.22, -0.02, 0, 0, 0.30, front="grille", side="wood")
-    return m, 0.22
-
-
-def duct():
-    """Гофра от вытяжки над шкафами к решётке. Точки — мировые координаты Godot
-    (x, высота над полом кухни, z); в Blender (x, -z, высота)."""
-    path = [(-1.12, 2.10, 1.90), (-1.12, 2.26, 1.55), (-1.13, 2.22, 1.05), (-1.14, 2.28, 0.60),
-            (-1.25, 2.36, 0.36), (-1.65, 2.40, 0.33), (-2.10, 2.42, 0.33), (-2.50, 2.38, 0.33),
-            (-2.85, 2.48, 0.32), (-3.05, 2.53, 0.30)]      # кухня шире на 0,5 м (гарнитур у x −0,95)
-    pts = [(x, -z, y) for x, y, z in path]
-    m, r, seg = Mesh(), 0.06, 6
-    rings = []
-    for i, p in enumerate(pts):
-        a = pts[max(i - 1, 0)]
-        b = pts[min(i + 1, len(pts) - 1)]
-        t = [b[k] - a[k] for k in range(3)]
-        ln = math.sqrt(sum(c * c for c in t)) or 1
-        t = [c / ln for c in t]
-        up = (0, 0, 1)
-        n1 = [up[1] * t[2] - up[2] * t[1], up[2] * t[0] - up[0] * t[2], up[0] * t[1] - up[1] * t[0]]
-        l1 = math.sqrt(sum(c * c for c in n1)) or 1
-        n1 = [c / l1 for c in n1]
-        n2 = [t[1] * n1[2] - t[2] * n1[1], t[2] * n1[0] - t[0] * n1[2], t[0] * n1[1] - t[1] * n1[0]]
-        rings.append([tuple(p[k] + r * (math.cos(2 * math.pi * s / seg) * n1[k] + math.sin(2 * math.pi * s / seg) * n2[k])
-                            for k in range(3)) for s in range(seg)])
-    for i in range(len(rings) - 1):
-        for s in range(seg):
-            q = (s + 1) % seg
-            m.quad([rings[i][s], rings[i + 1][s], rings[i + 1][q], rings[i][q]], "duct")
-    return m, 0
-
-
 ITEMS = [  # имя файла, объект, функция, нужен ли блок столкновений
     ("kt_sink_cabinet", "KtSinkCabinet", sink_cabinet, True),
     ("kt_drawers", "KtDrawers", drawers, True),
@@ -293,8 +258,6 @@ ITEMS = [  # имя файла, объект, функция, нужен ли б
     ("kt_microwave", "KtMicrowave", microwave, False),
     ("kt_breadbox", "KtBreadbox", breadbox, False),
     ("kt_kettle", "KtKettle", kettle, False),
-    ("kt_vent_grille", "KtVentGrille", vent_grille, False),
-    ("kt_duct", "KtDuct", duct, False),
 ]
 
 

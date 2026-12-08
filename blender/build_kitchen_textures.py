@@ -650,3 +650,69 @@ def make_tablecloth():
     to_img(atlas).save(OUT / "kt_tablecloth.png")
     json.dump({k: list(v) for k, v in CLOTH.items()},
               open(ROOT / "blender/kitchen_tablecloth_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
+# ---------------------------------------------------------------- мелочи получше (фото 02 и 03)
+DETAILS = {
+    "board_top":    (0, 0, 128, 192),     # доска сверху (фото 3)
+    "board_edge":   (128, 0, 192, 32),    # торец доски
+    "panel":        (192, 0, 256, 64),    # панель мультиварки: чёрная с серебристой рамкой и кнопкой
+    "cooker_black": (256, 0, 384, 128),   # чаша и изнанка крышки (фото 2)
+    "cream":        (384, 0, 448, 64),    # кремовый пластик решётки (фото 2)
+    "clamp":        (448, 0, 512, 64),    # хомут гофры
+    "cooker_white": (128, 64, 256, 192),  # корпус мультиварки: к низу темнее
+    "metal_black":  (384, 64, 448, 128),  # стойка мисок
+    "dark":         (448, 64, 512, 128),  # глубина, изнанки
+    "grille":       (256, 128, 384, 256), # жалюзи решётки (фото 2)
+    "steel_in":     (0, 192, 128, 320),   # миска внутри (фото 2)
+    "steel_out":    (128, 192, 256, 256), # миска снаружи
+    "duct":         (256, 256, 512, 320), # гофра: u — по кругу, v — кусок 4 см вдоль
+}
+
+
+def make_details():
+    import json
+    rng = np.random.default_rng(202)
+    p2 = load("02_from_window_to_door.jpg")
+    p3 = load("03_sofa_table.jpg")
+    atlas = np.zeros((512, 512, 3), np.float32)
+
+    def put(name, a):
+        x0, y0, x1, y1 = DETAILS[name]
+        atlas[y0:y1, x0:x1] = arr(to_img(a).resize((x1 - x0, y1 - y0), Image.LANCZOS))
+
+    def ramp(a, lo, hi):
+        return a * np.linspace(hi, lo, a.shape[0], dtype=np.float32)[:, None, None]
+
+    def crop(src, box, radius=None):
+        a = arr(src.crop(box))
+        return flatten_light(a, radius) if radius else a
+
+    board = arr(quad(p3, (1050, 1305, 1115, 1595, 1390, 1598, 1272, 1308), (128, 192))) * 0.92
+    put("board_top", board)
+    put("board_edge", np.rot90(board, 1)[:40] * 0.72)
+    white = crop(p2, (198, 1358, 282, 1400), 15)
+    white = tint(white, (0.86, 0.86, 0.84), 0.55)
+    put("cooker_white", ramp(white, 0.62, 1.0))
+    put("cooker_black", crop(p2, (150, 1202, 228, 1274)) * 0.9)
+    panel = crop(p2, (291, 1310, 354, 1382))
+    put("panel", panel)
+    cream = crop(p2, (523, 260, 537, 340), 10)
+    put("cream", cream * 1.05)
+    put("grille", crop(p2, (540, 265, 620, 345), 20) * 1.02)
+    put("clamp", flat((0.48, 0.47, 0.45), (64, 64), 0.08, 6))
+    put("metal_black", flat((0.10, 0.09, 0.085), (64, 64), 0.05, 4))
+    put("dark", flat((0.05, 0.045, 0.04), (64, 64), 0.03, 4))
+    put("steel_in", crop(p2, (765, 1362, 815, 1396), 10))
+    put("steel_out", ramp(crop(p2, (757, 1383, 820, 1407), 10), 0.55, 1.0))
+    # гофра: серебристые кольца (цвета с фото 2) — 4 гребня на кусок, свет по гребню нарисован
+    base = arr(p2.crop((730, 280, 880, 380))).reshape(-1, 3).mean(0)
+    v = np.linspace(0, 1, 64, dtype=np.float32)
+    ridge = 0.75 + 0.45 * np.clip(np.sin(v * np.pi * 8), -0.6, 1.0)
+    base = base * 0.5 + base.mean() * 0.5                # серебро, тёплый свет с фото приглушён
+    duct = np.ones((64, 256, 3), np.float32) * base * 1.15 * ridge[:, None, None]
+    duct *= 1 + rng.normal(0, 0.04, (64, 256, 1)).astype(np.float32)
+    put("duct", duct)
+    to_img(atlas).save(OUT / "kt_details.png")
+    json.dump({k: list(v) for k, v in DETAILS.items()},
+              open(ROOT / "blender/kitchen_details_atlas.json", "w", encoding="utf-8"), indent=1)
