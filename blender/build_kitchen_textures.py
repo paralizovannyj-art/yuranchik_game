@@ -159,7 +159,7 @@ def make_floor():
 # ---------------------------------------------------------------- фартук
 def make_backsplash():
     w, h = 256, 128                    # 1,2 × 0,6 м
-    cols, rows = 10, 5                 # плитка 12 × 12 см
+    cols, rows = 8, 4                  # плитка 15 × 15 см: зелёный ряд, два белых, зелёный (фото 4)
     tw, th = w / cols, h / rows
     src = arr(load("04_kitchen_set.jpg").crop((250, 1095, 320, 1150)))  # одна чистая белая плитка
     src = flatten_light(src, 15)
@@ -168,13 +168,15 @@ def make_backsplash():
     green = np.array([0.62, 0.72, 0.63], np.float32)   # бледно-зелёный ряд (фото 4)
     g = np.array([0.55, 0.55, 0.52], np.float32)
     img = np.zeros((h, w, 3), np.float32)
+    trng = np.random.default_rng(160)  # свой шум плитки; общий RNG сдвигаем как раньше (50 плиток),
+    RNG.uniform(-0.03, 0.03, 50)       # чтобы остальные текстуры не поменялись
     for r in range(rows):
         col = green if r in (0, rows - 1) else white
         y0, y1 = int(round(r * th)), int(round((r + 1) * th))
         for c in range(cols):
             x0, x1 = int(round(c * tw)), int(round((c + 1) * tw))
             d = arr(to_img(detail * 0.5).resize((x1 - x0, y1 - y0), Image.LANCZOS)) * 2.0
-            tone = 1.0 + RNG.uniform(-0.03, 0.03)
+            tone = 1.0 + trng.uniform(-0.03, 0.03)
             cell = col * d * tone
             # мягкий блик-градиент сверху вниз нарисован (света в игре нет)
             cell *= np.linspace(1.03, 0.95, y1 - y0)[:, None, None]
