@@ -28,13 +28,12 @@
 	],
 	"materials":[
 		{
-			"doubleSided":true,
 			"extensions":{
 				"KHR_materials_specular":{
 					"specularFactor":0
 				}
 			},
-			"name":"KtSet",
+			"name":"KtFurniture",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -64,10 +63,9 @@
 				{
 					"attributes":{
 						"POSITION":4,
-						"NORMAL":5,
-						"TEXCOORD_0":6
+						"NORMAL":5
 					},
-					"indices":7
+					"indices":6
 				}
 			]
 		}
@@ -81,19 +79,19 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"kt_set.png",
-			"uri":"../textures/kt_set.png"
+			"name":"kt_furniture.png",
+			"uri":"../textures/kt_furniture.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":164,
+			"count":567,
 			"max":[
 				0.6000000238418579,
 				0.8799999952316284,
-				0.6100000143051147
+				0.6309999823570251
 			],
 			"min":[
 				0,
@@ -105,19 +103,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":164,
+			"count":567,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":164,
+			"count":567,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":246,
+			"count":906,
 			"type":"SCALAR"
 		},
 		{
@@ -127,7 +125,7 @@
 			"max":[
 				0.6000000238418579,
 				0.8799999952316284,
-				0.6100000143051147
+				0.6309999823570251
 			],
 			"min":[
 				0,
@@ -144,12 +142,6 @@
 		},
 		{
 			"bufferView":6,
-			"componentType":5126,
-			"count":24,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":7,
 			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
@@ -158,50 +150,44 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1968,
+			"byteLength":6804,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1968,
-			"byteOffset":1968,
+			"byteLength":6804,
+			"byteOffset":6804,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1312,
-			"byteOffset":3936,
+			"byteLength":4536,
+			"byteOffset":13608,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":492,
-			"byteOffset":5248,
+			"byteLength":1812,
+			"byteOffset":18144,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":5740,
+			"byteOffset":19956,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":6028,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":192,
-			"byteOffset":6316,
+			"byteOffset":20244,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":6508,
+			"byteOffset":20532,
 			"target":34963
 		}
 	],
@@ -213,7 +199,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":6580,
+			"byteLength":20604,
 			"uri":"kt_base_cabinet.bin"
 		}
 	]

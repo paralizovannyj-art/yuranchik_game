@@ -716,3 +716,71 @@ def make_details():
     to_img(atlas).save(OUT / "kt_details.png")
     json.dump({k: list(v) for k, v in DETAILS.items()},
               open(ROOT / "blender/kitchen_details_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
+# ---------------------------------------------------------------- мебель кухни подробнее (фото 01 и 04)
+FURN = {
+    "door":     (0, 0, 128, 256),     # кремовая дверца (фото 4)
+    "beech":    (128, 0, 192, 256),   # светлое дерево: боковины, торцы дверей, стол, табурет (фото 4)
+    "glass":    (192, 0, 256, 128),   # рифлёное коричневое стекло шкафа (фото 4)
+    "black":    (192, 128, 256, 192), # ножки тумб
+    "white":    (192, 192, 256, 256), # водонагреватель над мойкой
+    "counter":  (256, 0, 384, 64),    # столешница сверху — тёмная коричневая
+    "c_edge":   (384, 0, 448, 64),    # кромка столешницы
+    "handle":   (448, 0, 512, 64),    # стальные ручки-скобы
+    "steel":    (256, 64, 384, 192),  # мойка: гладкая сталь (фото 4)
+    "drainer":  (256, 192, 384, 320), # сушилка мойки с рёбрами (фото 4)
+    "bowl":     (384, 64, 448, 128),  # чаша мойки — темнее
+    "drain":    (448, 64, 512, 128),  # дно чаши со сливом
+    "dark":     (384, 128, 448, 192), # щели, изнанка
+}
+
+
+def make_furniture():
+    import json
+    rng = np.random.default_rng(404)
+    p4 = load("04_kitchen_set.jpg")
+    atlas = np.zeros((512, 512, 3), np.float32)
+
+    def put(name, a):
+        x0, y0, x1, y1 = FURN[name]
+        atlas[y0:y1, x0:x1] = arr(to_img(a).resize((x1 - x0, y1 - y0), Image.LANCZOS))
+
+    def crop(box, radius=None):
+        a = arr(p4.crop(box))
+        return flatten_light(a, radius) if radius else a
+
+    door = crop((360, 680, 500, 880), 40) * 0.95
+    door[:3] *= 1.06; door[-3:] *= 0.82                     # верхний край светлее, нижний в тени
+    put("door", door)
+    wood = arr(p4.crop((294, 760, 301, 940))).reshape(-1, 3).mean(0)   # цвет торца с фото 4
+    gx = rng.random((4, 24)).astype(np.float32)
+    grain = arr(to_img(np.repeat(gx[..., None], 3, 2)).resize((64, 256), Image.BICUBIC))[..., :1]
+    beech = np.ones((256, 64, 3), np.float32) * wood * (0.88 + 0.22 * grain)    # волокна вдоль
+    beech *= 1 + rng.normal(0, 0.03, (256, 64, 1)).astype(np.float32)
+    put("beech", beech)
+    put("glass", crop((960, 747, 1025, 880)) * 0.95)
+    put("black", flat((0.07, 0.07, 0.075), (64, 64), 0.10, 6))
+    put("white", flat((0.86, 0.86, 0.83), (64, 64), 0.04, 8))
+    c = flat((0.29, 0.18, 0.115), (128, 64), 0.10, 5)
+    c *= 1 + rng.normal(0, 0.035, (64, 128, 1)).astype(np.float32)     # мелкая крапинка пластика
+    put("counter", c)
+    put("c_edge", c[:, :64] * np.linspace(1.05, 0.62, 64, dtype=np.float32)[:, None, None])
+    h = flat((0.70, 0.70, 0.69), (64, 64), 0.03, 8)
+    h *= (0.75 + 0.45 * np.sin(np.linspace(0, np.pi, 64, dtype=np.float32)))[:, None, None]   # блик по скобе
+    put("handle", h)
+    steel = crop((360, 1305, 430, 1380), 20)
+    steel = steel * 0.5 + steel.reshape(-1, 3).mean(0) * 0.5
+    put("steel", steel * 1.35)
+    put("drainer", crop((360, 1305, 555, 1380), 25) * 1.25)
+    put("bowl", steel * 0.85)
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    dr = np.ones((64, 64, 3), np.float32) * steel.reshape(-1, 3).mean(0) * 0.8
+    r = np.hypot(xx - 32, yy - 32)
+    dr[r < 9] *= 0.45
+    dr[r < 6] = (0.06, 0.06, 0.06)
+    put("drain", dr)
+    put("dark", flat((0.10, 0.085, 0.07), (64, 64), 0.05, 4))
+    to_img(atlas).save(OUT / "kt_furniture.png")
+    json.dump({k: list(v) for k, v in FURN.items()},
+              open(ROOT / "blender/kitchen_furniture_atlas.json", "w", encoding="utf-8"), indent=1)

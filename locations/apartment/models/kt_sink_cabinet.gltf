@@ -28,13 +28,12 @@
 	],
 	"materials":[
 		{
-			"doubleSided":true,
 			"extensions":{
 				"KHR_materials_specular":{
 					"specularFactor":0
 				}
 			},
-			"name":"KtSet",
+			"name":"KtFurniture",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -64,10 +63,9 @@
 				{
 					"attributes":{
 						"POSITION":4,
-						"NORMAL":5,
-						"TEXCOORD_0":6
+						"NORMAL":5
 					},
-					"indices":7
+					"indices":6
 				}
 			]
 		}
@@ -81,19 +79,19 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"kt_set.png",
-			"uri":"../textures/kt_set.png"
+			"name":"kt_furniture.png",
+			"uri":"../textures/kt_furniture.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":232,
+			"count":1142,
 			"max":[
 				1,
-				1.0199999809265137,
-				0.6100000143051147
+				1.0299999713897705,
+				0.6309999823570251
 			],
 			"min":[
 				0,
@@ -105,19 +103,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":232,
+			"count":1142,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":232,
+			"count":1142,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":348,
+			"count":1908,
 			"type":"SCALAR"
 		},
 		{
@@ -126,8 +124,8 @@
 			"count":24,
 			"max":[
 				1,
-				1.0199999809265137,
-				0.6100000143051147
+				1.0299999713897705,
+				0.6309999823570251
 			],
 			"min":[
 				0,
@@ -144,12 +142,6 @@
 		},
 		{
 			"bufferView":6,
-			"componentType":5126,
-			"count":24,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":7,
 			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
@@ -158,50 +150,44 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":2784,
+			"byteLength":13704,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2784,
-			"byteOffset":2784,
+			"byteLength":13704,
+			"byteOffset":13704,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1856,
-			"byteOffset":5568,
+			"byteLength":9136,
+			"byteOffset":27408,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":696,
-			"byteOffset":7424,
+			"byteLength":3816,
+			"byteOffset":36544,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":8120,
+			"byteOffset":40360,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":8408,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":192,
-			"byteOffset":8696,
+			"byteOffset":40648,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":8888,
+			"byteOffset":40936,
 			"target":34963
 		}
 	],
@@ -213,7 +199,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":8960,
+			"byteLength":41008,
 			"uri":"kt_sink_cabinet.bin"
 		}
 	]

@@ -1,4 +1,4 @@
-"""Кухонный гарнитур и техника квартиры 47 (фото docs/references/kitchen/, в основном 04).
+"""Техника кухни квартиры 47 (шкафы и тумбы — в build_kitchen_furniture.py) (фото docs/references/kitchen/, в основном 04).
 
 Каждая вещь — отдельная модель в locations/apartment/models/kt_<имя>.gltf.
 Все на одном атласе locations/apartment/textures/kt_set.png
@@ -125,32 +125,6 @@ def door(m, x0, x1, z0, z1, y_front, rect="door", flip_u=False, flip_v=False, t=
 
 
 # ---------------------------------------------------------------- вещи
-def sink_cabinet():
-    m, w = Mesh(), 1.00
-    base_carcass(m, w)
-    y = -DEPTH + 0.02
-    door(m, 0.0, 0.5, LEG + 0.01, TOP - 0.05, y, flip_u=True, flip_v=True)
-    door(m, 0.5, 1.0, LEG + 0.01, TOP - 0.05, y, flip_v=True)
-    counter(m, w, rect="sink", edge="steel")
-    # белый смеситель-водонагреватель (фото 4)
-    m.box(0.30, 0.36, -0.08, -0.02, TOP, TOP + 0.14, front="white", side="white")
-    m.box(0.31, 0.35, -0.22, -0.08, TOP + 0.10, TOP + 0.13, front="white", side="white")
-    return m, w
-
-
-def drawers():
-    m, w = Mesh(), 0.40
-    base_carcass(m, w)
-    y = -DEPTH + 0.02
-    z = TOP - 0.05
-    for h in (0.17, 0.17, 0.17):
-        door(m, 0, w, z - h, z, y, rect="drawer")
-        z -= h
-    door(m, 0, w, LEG + 0.01, z, y, rect="drawer")
-    counter(m, w)
-    return m, w
-
-
 def stove():
     m, w = Mesh(), 0.50
     legs(m, w, DEPTH)
@@ -158,41 +132,9 @@ def stove():
     return m, w
 
 
-def base_cabinet():
-    m, w = Mesh(), 0.60
-    base_carcass(m, w)
-    door(m, 0, w, LEG + 0.01, TOP - 0.05, -DEPTH + 0.02, rect="basecab")
-    counter(m, w)
-    return m, w
-
-
-def upper_cabinets():
-    m, w = Mesh(), 1.40
-    m.box(0, w, -UP_D + 0.02, 0, 0, UP_H)
-    dw = w / 3
-    for i in range(3):
-        door(m, i * dw, (i + 1) * dw, 0.0, UP_H, -UP_D + 0.02, flip_u=(i == 0))
-    return m, w
-
-
-def hood_cabinet():
-    m, w = Mesh(), 0.50
-    m.box(0, w, -UP_D + 0.02, 0, 0, 0.40)
-    door(m, 0, w, 0, 0.40, -UP_D + 0.02, rect="hoodcab")
-    return m, w
-
-
 def hood():
     m, w = Mesh(), 0.50
     m.box(0, w, -0.45, 0, 0, 0.08, front="hood", side="black")
-    return m, w
-
-
-def glass_cabinet():
-    m, w = Mesh(), 0.60
-    m.box(0, w, -UP_D + 0.02, 0, 0, UP_H)
-    door(m, 0, 0.3, 0, UP_H, -UP_D + 0.02, rect="glassdoor", flip_u=True)
-    door(m, 0.3, 0.6, 0, UP_H, -UP_D + 0.02, rect="glassdoor")
     return m, w
 
 
@@ -246,14 +188,8 @@ def kettle():
 
 
 ITEMS = [  # имя файла, объект, функция, нужен ли блок столкновений
-    ("kt_sink_cabinet", "KtSinkCabinet", sink_cabinet, True),
-    ("kt_drawers", "KtDrawers", drawers, True),
     ("kt_stove", "KtStove", stove, True),
-    ("kt_base_cabinet", "KtBaseCabinet", base_cabinet, True),
-    ("kt_upper_cabinets", "KtUpperCabinets", upper_cabinets, True),
-    ("kt_hood_cabinet", "KtHoodCabinet", hood_cabinet, True),
     ("kt_hood", "KtHood", hood, False),
-    ("kt_glass_cabinet", "KtGlassCabinet", glass_cabinet, True),
     ("kt_fridge", "KtFridge", fridge, True),
     ("kt_microwave", "KtMicrowave", microwave, False),
     ("kt_breadbox", "KtBreadbox", breadbox, False),
