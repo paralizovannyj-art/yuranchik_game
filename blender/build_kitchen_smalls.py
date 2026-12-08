@@ -14,7 +14,8 @@
   kt_plant         — цветок в горшке: длинные дугой листья (видны с обеих сторон);
   kt_ceiling_lamp  — люстра-тарелка из кремового стекла;
   kt_hood_light    — три лампочки под вытяжкой и тёплые пятна их света на плитке и боку шкафа
-                     (карточки света; материалы в Godot: kt_hood_lamp.tres и kt_hood_glow.tres).
+                     (карточки света; материалы в Godot: kt_hood_lamp.tres и kt_hood_glow.tres);
+  kt_stove_lid     — стеклянная крышка плиты, откинута к стене, стальная кромка сверху (стекло — kt_stove_glass.tres).
 
 Атлас locations/apartment/textures/kt_smalls.png (прямоугольники — blender/kitchen_smalls_atlas.json,
 делает build_kitchen_textures.py → make_smalls). Модели собраны из помощников build_kitchen_details.py.
@@ -57,6 +58,7 @@ PLACES = {
     "kt_plant": ("Decor/Plant", (-2.2, 9.31, 3.58), 0),
     "kt_ceiling_lamp": ("Lights/CeilingLamp", (-2.575, 11.0, 1.95), 0),
     "kt_hood_light": ("Lights/HoodLight", (-0.95, 10.1, 1.65), -90),     # там же, где вытяжка
+    "kt_stove_lid": ("Appliances/StoveLid", (-0.95, 8.4, 1.65), -90),    # там же, где плита
 }
 
 
@@ -402,6 +404,47 @@ def build_hood_light():
     ob.location = (0, -15.0, 0)
     print(f"kt_hood_light: {tris(me)} tris")
 
+# ---------------------------------------------------------------- стеклянная крышка плиты
+def stove_lid():
+    """Крышка плиты откинута и стоит у стены (фото автора): стекло, сверху стальная кромка, внизу петли.
+    Начало — как у плиты (левый задний нижний угол), ставится в ту же точку. Материал 0 — сталь (атлас),
+    1 — стекло (в Godot прозрачное, kt_stove_glass.tres)."""
+    m = Model()
+    w, top, ln, lean = 0.50, 0.89, 0.47, 3.0               # ширина, верх плиты, длина крышки, наклон к стене
+    xf = T(0, -0.042, top + 0.03) @ rot("X", -lean)          # петли на заднем бортике, верх крышки у самой плитки
+    for x0, x1 in ((0.03, 0.07), (w - 0.07, w - 0.03)):     # петли
+        m.rbox(x0, x1, -0.006, 0.006, -0.004, 0.03, 0.002, "steel", xf=xf)
+    m.rbox(0.004, w - 0.004, -0.007, 0.007, ln - 0.024, ln, 0.003, "steel", xf=xf)   # стальная кромка сверху
+    for x0, x1 in ((0.004, 0.010), (w - 0.010, w - 0.004)):  # тонкие бока
+        m.rbox(x0, x1, -0.004, 0.004, 0.01, ln - 0.024, 0.0, "steel", xf=xf)
+    g = [xf @ Vector(p) for p in ((0.010, 0.0, 0.01), (w - 0.010, 0.0, 0.01), (w - 0.010, 0.0, ln - 0.024),
+                                  (0.010, 0.0, ln - 0.024))]
+    f = m.face(g, "white", [(0, 0), (1, 0), (1, 1), (0, 1)])
+    f.material_index = 1
+    f = m.face([p + Vector((0, 0.0005, 0)) for p in reversed(g)], "white", [(0, 1), (1, 1), (1, 0), (0, 0)])
+    f.material_index = 1                                     # стекло видно с обеих сторон
+    return m
+
+
+def build_stove_lid():
+    vis = "KtStoveLid_nocol"
+    remove(vis)
+    me = stove_lid().finish(vis, sharp=50)
+    me.materials.append(material())
+    glass = bpy.data.materials.get("KtStoveGlass") or bpy.data.materials.new("KtStoveGlass")
+    me.materials.append(glass)
+    ob = bpy.data.objects.new(vis, me)
+    bpy.data.collections["KitchenSmalls"].objects.link(ob)
+    for o in bpy.context.scene.objects:
+        o.select_set(o is ob)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.gltf(filepath=os.path.join(MODELS, "kt_stove_lid.gltf"), export_format="GLTF_SEPARATE",
+                              use_selection=True, use_active_scene=True, export_keep_originals=True,
+                              export_apply=True, export_yup=True)
+    ob.location = (0.6, -15.0, 0)
+    print(f"kt_stove_lid: {tris(me)} tris")
+
+
 
 ITEMS = [
     ("kt_microwave", "KtMicrowave", microwave),
@@ -466,6 +509,7 @@ def build():
         ob.location = (i * 0.6, -14.0, 0)
     print("\n".join(report))
     build_hood_light()
+    build_stove_lid()
 
 
 if __name__ == "__main__":

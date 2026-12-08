@@ -16,8 +16,8 @@
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_floor.tres" id="68_gk6bp"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_ceiling.tres" id="69_edr5j"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_wall.tres" id="70_knho5"]
-[ext_resource type="Material" path="res://locations/apartment/materials/kt_backsplash.tres" id="71_5dfxj"]
-[ext_resource type="Material" path="res://locations/apartment/materials/kt_backsplash_hood.tres" id="72_4l1ij"]
+[ext_resource type="Material" uid="uid://cxsa7pwg0htct" path="res://locations/apartment/materials/kt_backsplash.tres" id="71_5dfxj"]
+[ext_resource type="Material" uid="uid://bv8e513c8m3rv" path="res://locations/apartment/materials/kt_backsplash_hood.tres" id="72_4l1ij"]
 [ext_resource type="PackedScene" uid="uid://op8cty6m2i48" path="res://locations/apartment/models/kitchen_door.gltf" id="73_sw1xv"]
 [ext_resource type="PackedScene" uid="uid://dnu54ufkmadws" path="res://locations/apartment/models/kt_door_towel.gltf" id="75_38oga"]
 [ext_resource type="PackedScene" uid="uid://d4nw2sqoi5d57" path="res://locations/apartment/models/kt_door_bag.gltf" id="77_ocef8"]
@@ -27,7 +27,9 @@
 [ext_resource type="PackedScene" uid="uid://b06uv273pemwh" path="res://locations/apartment/models/kt_upper_cabinets.gltf" id="85_tcegc"]
 [ext_resource type="PackedScene" uid="uid://car8db8uppmxj" path="res://locations/apartment/models/kt_hood_cabinet.gltf" id="86_oyis1"]
 [ext_resource type="PackedScene" uid="uid://p3ljsu465y5v" path="res://locations/apartment/models/kt_glass_cabinet.gltf" id="87_wmn0l"]
+[ext_resource type="PackedScene" uid="uid://d57ousqkqcan" path="res://locations/apartment/models/kt_stove_lid.gltf" id="88_ffp5k"]
 [ext_resource type="PackedScene" uid="uid://dkia5juxtmu0h" path="res://locations/apartment/models/kt_stove.gltf" id="88_ldwlh"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_stove_glass.tres" id="89_a4j5b"]
 [ext_resource type="PackedScene" uid="uid://bpynyqa27efhm" path="res://locations/apartment/models/kt_hood.gltf" id="89_t7l5b"]
 [ext_resource type="PackedScene" uid="uid://bu0wjb0ioy1xd" path="res://locations/apartment/models/kt_table.gltf" id="90_aqrub"]
 [ext_resource type="PackedScene" uid="uid://dkjdthwrg6gux" path="res://locations/apartment/models/kt_fridge.gltf" id="90_d8hdx"]
@@ -710,6 +712,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.47701928)
 [node name="Stove" parent="Kitchen/Appliances" unique_id=1146928547 instance=ExtResource("88_ldwlh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 1.65)
 
+[node name="StoveLid" parent="Kitchen/Appliances" unique_id=1638195698 instance=ExtResource("88_ffp5k")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95, 8.4, 1.65)
+
+[node name="KtStoveLid_nocol" parent="Kitchen/Appliances/StoveLid" index="0" unique_id=367678114]
+surface_material_override/1 = ExtResource("89_a4j5b")
+
 [node name="Hood" parent="Kitchen/Appliances" unique_id=1495040985 instance=ExtResource("89_t7l5b")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 10.1, 1.65)
 
@@ -829,6 +837,7 @@ surface_material_override/1 = ExtResource("114_ffp5k")
 [editable path="Kitchen/Furniture/Chair2"]
 [editable path="Kitchen/Furniture/Stool"]
 [editable path="Kitchen/Appliances/Stove"]
+[editable path="Kitchen/Appliances/StoveLid"]
 [editable path="Kitchen/Appliances/Hood"]
 [editable path="Kitchen/Appliances/Fridge"]
 [editable path="Kitchen/Appliances/Microwave"]
