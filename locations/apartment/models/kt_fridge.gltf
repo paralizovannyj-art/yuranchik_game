@@ -28,13 +28,12 @@
 	],
 	"materials":[
 		{
-			"doubleSided":true,
 			"extensions":{
 				"KHR_materials_specular":{
 					"specularFactor":0
 				}
 			},
-			"name":"KtSet",
+			"name":"KtAppliances",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -64,10 +63,9 @@
 				{
 					"attributes":{
 						"POSITION":4,
-						"NORMAL":5,
-						"TEXCOORD_0":6
+						"NORMAL":5
 					},
-					"indices":7
+					"indices":6
 				}
 			]
 		}
@@ -81,19 +79,19 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"kt_set.png",
-			"uri":"../textures/kt_set.png"
+			"name":"kt_appliances.png",
+			"uri":"../textures/kt_appliances.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":48,
+			"count":339,
 			"max":[
 				0.6000000238418579,
 				1.850000023841858,
-				0.6200000047683716
+				0.6269999742507935
 			],
 			"min":[
 				0,
@@ -105,19 +103,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":48,
+			"count":339,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":48,
+			"count":339,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":72,
+			"count":600,
 			"type":"SCALAR"
 		},
 		{
@@ -127,7 +125,7 @@
 			"max":[
 				0.6000000238418579,
 				1.850000023841858,
-				0.6200000047683716
+				0.6269999742507935
 			],
 			"min":[
 				0,
@@ -144,12 +142,6 @@
 		},
 		{
 			"bufferView":6,
-			"componentType":5126,
-			"count":24,
-			"type":"VEC2"
-		},
-		{
-			"bufferView":7,
 			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
@@ -158,50 +150,44 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":576,
+			"byteLength":4068,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":576,
-			"byteOffset":576,
+			"byteLength":4068,
+			"byteOffset":4068,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":384,
-			"byteOffset":1152,
+			"byteLength":2712,
+			"byteOffset":8136,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":144,
-			"byteOffset":1536,
+			"byteLength":1200,
+			"byteOffset":10848,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":1680,
+			"byteOffset":12048,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":1968,
-			"target":34962
-		},
-		{
-			"buffer":0,
-			"byteLength":192,
-			"byteOffset":2256,
+			"byteOffset":12336,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":2448,
+			"byteOffset":12624,
 			"target":34963
 		}
 	],
@@ -213,7 +199,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":2520,
+			"byteLength":12696,
 			"uri":"kt_fridge.bin"
 		}
 	]

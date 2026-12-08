@@ -1,4 +1,5 @@
-"""Техника кухни квартиры 47 (шкафы и тумбы — в build_kitchen_furniture.py) (фото docs/references/kitchen/, в основном 04).
+"""Техника кухни квартиры 47 (шкафы и тумбы — в build_kitchen_furniture.py,
+холодильник и плита — в build_kitchen_appliances.py) (фото docs/references/kitchen/, в основном 04).
 
 Каждая вещь — отдельная модель в locations/apartment/models/kt_<имя>.gltf.
 Все на одном атласе locations/apartment/textures/kt_set.png
@@ -125,23 +126,9 @@ def door(m, x0, x1, z0, z1, y_front, rect="door", flip_u=False, flip_v=False, t=
 
 
 # ---------------------------------------------------------------- вещи
-def stove():
-    m, w = Mesh(), 0.50
-    legs(m, w, DEPTH)
-    m.box(0, w, -DEPTH, 0, LEG, TOP - 0.02, front="oven", side="steel", top="hob")
-    return m, w
-
-
 def hood():
     m, w = Mesh(), 0.50
     m.box(0, w, -0.45, 0, 0, 0.08, front="hood", side="black")
-    return m, w
-
-
-def fridge():
-    m, w = Mesh(), 0.60
-    m.box(0.03, w - 0.03, -0.58, -0.03, 0, 0.03, front="black", side="black")
-    m.box(0, w, -0.62, 0, 0.03, 1.85, front="fridge", side="white")
     return m, w
 
 
@@ -188,9 +175,7 @@ def kettle():
 
 
 ITEMS = [  # имя файла, объект, функция, нужен ли блок столкновений
-    ("kt_stove", "KtStove", stove, True),
     ("kt_hood", "KtHood", hood, False),
-    ("kt_fridge", "KtFridge", fridge, True),
     ("kt_microwave", "KtMicrowave", microwave, False),
     ("kt_breadbox", "KtBreadbox", breadbox, False),
     ("kt_kettle", "KtKettle", kettle, False),

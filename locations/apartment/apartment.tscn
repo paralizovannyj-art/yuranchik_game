@@ -756,7 +756,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, 9.28, 1.42)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3900001, 9.28, 1.49)
 
 [node name="Saucepans" parent="Kitchen/Props" unique_id=1432439317 instance=ExtResource("113_crhrv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 9.28, 1.855)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 9.296, 1.855)
 
 [node name="Pipes" type="Node3D" parent="Kitchen" unique_id=1712262229]
 

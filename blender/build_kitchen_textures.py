@@ -14,6 +14,9 @@
                      512×512 (фото 1 и 3); прямоугольники — blender/kitchen_soft_atlas.json
   kt_props.png       атлас мелочей 512×512 с прозрачностью (ножи, картинка, шторы, цветок,
                      цвета мелочей); прямоугольники — blender/kitchen_props_atlas.json
+  kt_seats.png, kt_tablecloth.png, kt_details.png, kt_furniture.png, kt_appliances.png —
+                     атласы дивана и стульев, скатерти, мелочей, мебели, холодильника и плиты
+                     (у каждого свой blender/kitchen_*_atlas.json)
   kt_backsplash.png  фартук, плитка 12 см, 5 рядов (зелёный, 3 белых, зелёный),
                      256×128 px = 1,2 × 0,6 м (цвета из фото 4)
 """
@@ -270,6 +273,13 @@ def make_set():
     for name, q in QUADS.items():
         a = arr(quad(photo4, q, size(name)))
         a = a * 0.92                                   # фото солнечное — чуть приглушить
+        if name == "hood":
+            # вытяжка чёрная: убрать тёплый свет лампы и цветную наклейку с фото — оставить яркость
+            lum = a.mean(2, keepdims=True)
+            a = np.clip(lum, 0, 0.5) * np.array([0.95, 0.97, 1.05], np.float32)
+            a[:3] *= 0.6
+            a[-3:] *= 0.6
+            a[:, int(a.shape[1] * 0.76):] *= 0.5        # светлое пятно справа (блик и наклейка)
         put(name, a)
     # решётка: на фото её наполовину закрывает гофра — рисуем деревянные планки
     w, h = size("grille")
@@ -587,17 +597,6 @@ def make_seats():
               open(ROOT / "blender/kitchen_seats_atlas.json", "w", encoding="utf-8"), indent=1)
 
 
-if __name__ == "__main__":
-    make_wall()
-    make_ceiling()
-    make_floor()
-    make_backsplash()
-    make_door()
-    make_set()
-    make_soft()
-    make_props()
-    make_seats()
-    print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])
 
 
 # ---------------------------------------------------------------- скатерть в два слоя (референс 08)
@@ -613,6 +612,8 @@ CLOTH = {
 
 def make_tablecloth():
     import json
+    global RNG
+    RNG = np.random.default_rng(47)        # свой шум, не зависит от того, что запускалось раньше
     p3 = load("03_sofa_table.jpg")
     ref = load("08_tablecloth_ref.webp")
     atlas = np.zeros((256, 512, 3), np.float32)
@@ -672,6 +673,8 @@ DETAILS = {
 
 def make_details():
     import json
+    global RNG
+    RNG = np.random.default_rng(47)        # свой шум, не зависит от того, что запускалось раньше
     rng = np.random.default_rng(202)
     p2 = load("02_from_window_to_door.jpg")
     p3 = load("03_sofa_table.jpg")
@@ -738,6 +741,8 @@ FURN = {
 
 def make_furniture():
     import json
+    global RNG
+    RNG = np.random.default_rng(47)        # свой шум, не зависит от того, что запускалось раньше
     rng = np.random.default_rng(404)
     p4 = load("04_kitchen_set.jpg")
     atlas = np.zeros((512, 512, 3), np.float32)
@@ -784,3 +789,87 @@ def make_furniture():
     to_img(atlas).save(OUT / "kt_furniture.png")
     json.dump({k: list(v) for k, v in FURN.items()},
               open(ROOT / "blender/kitchen_furniture_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
+# ---------------------------------------------------------------- холодильник и плита подробнее (фото 04)
+APPL = {
+    "fr_top":    (0, 0, 128, 256),     # верхняя дверь холодильника с магнитами
+    "fr_bottom": (128, 0, 256, 192),   # нижняя дверь
+    "fr_side":   (256, 0, 320, 256),   # белые бока: к низу темнее
+    "st_door":   (320, 0, 448, 160),   # дверца духовки: чёрная со стеклом
+    "st_panel":  (320, 160, 448, 192), # панель с ручками (ручки — ещё и геометрией)
+    "st_drawer": (320, 192, 448, 224), # ящик под духовкой
+    "steel":     (448, 0, 512, 128),   # шлифованная сталь
+    "hob":       (0, 256, 128, 384),   # стол плиты сверху: сталь, темнее вокруг конфорок
+    "black":     (128, 256, 192, 320), # решётки, ручки, ножки
+    "burner":    (192, 256, 256, 320), # рассекатель конфорки
+    "dark":      (256, 256, 320, 320), # щели
+    "fr_white":  (128, 192, 256, 256), # белый пластик (уплотнитель, верх)
+}
+
+
+def make_appliances():
+    import json
+    global RNG
+    RNG = np.random.default_rng(47)        # свой шум, не зависит от того, что запускалось раньше
+    rng = np.random.default_rng(505)
+    p4 = load("04_kitchen_set.jpg")
+    atlas = np.zeros((512, 512, 3), np.float32)
+
+    def put(name, a):
+        x0, y0, x1, y1 = APPL[name]
+        atlas[y0:y1, x0:x1] = arr(to_img(a).resize((x1 - x0, y1 - y0), Image.LANCZOS))
+
+    def q(corners, size, radius=None):
+        a = arr(quad(p4, corners, size))
+        return flatten_light(a, radius) if radius else a
+
+    def ramp(a, lo, hi):
+        return a * np.linspace(hi, lo, a.shape[0], dtype=np.float32)[:, None, None]
+
+    put("fr_top", q((1330, 890, 1335, 1235, 1490, 1245, 1495, 895), (128, 256), 60) * 0.95)
+    warm = (0.90, 0.89, 0.85)                       # на фото белый ушёл в голубой — вернуть тёплый белый
+    put("fr_bottom", ramp(tint(q((1333, 1262, 1336, 1500, 1472, 1512, 1480, 1268), (128, 192), 60), warm, 0.55), 0.80, 0.97))
+    white = tint(arr(p4.crop((1380, 1300, 1440, 1460))).reshape(-1, 3).mean(0), warm, 0.6)
+    side = np.ones((256, 64, 3), np.float32) * white * 0.9
+    side *= 1 + rng.normal(0, 0.015, (256, 64, 1)).astype(np.float32)
+    put("fr_side", ramp(side, 0.70, 1.0))
+    put("fr_white", np.ones((64, 128, 3), np.float32) * white * 0.85)
+    put("st_door", q((775, 1365, 778, 1552, 968, 1538, 970, 1350), (128, 160)) * 0.95)
+    put("st_panel", q((775, 1305, 777, 1362, 970, 1350, 972, 1290), (128, 32)) * 0.95)
+    put("st_drawer", q((782, 1572, 784, 1640, 965, 1610, 965, 1545), (128, 32), 20))
+    st = flat((0.58, 0.58, 0.57), (64, 128), 0.05, 4)
+    st *= (1 + 0.04 * np.sin(np.arange(64) * 2.3))[None, :, None]           # шлифовка
+    put("steel", st)
+    hob = flat((0.50, 0.50, 0.49), (128, 128), 0.05, 6)
+    yy, xx = np.mgrid[0:128, 0:128].astype(np.float32)
+    for cx, cy in ((33, 37), (95, 37), (33, 93), (95, 93)):                  # копоть вокруг конфорок
+        r = np.hypot(xx - cx, yy - cy)
+        hob *= (1 - 0.45 * np.clip(1 - (r - 12) / 16, 0, 1))[..., None]
+    put("hob", hob)
+    put("black", flat((0.06, 0.06, 0.065), (64, 64), 0.12, 6))
+    bur = flat((0.16, 0.15, 0.14), (64, 64), 0.08, 4)
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    bur[np.abs(np.hypot(xx - 32, yy - 32) - 22) < 2] *= 0.5                  # отверстия по кругу
+    put("burner", bur)
+    put("dark", flat((0.04, 0.04, 0.045), (64, 64), 0.05, 4))
+    to_img(atlas).save(OUT / "kt_appliances.png")
+    json.dump({k: list(v) for k, v in APPL.items()},
+              open(ROOT / "blender/kitchen_appliances_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
+if __name__ == "__main__":
+    make_wall()
+    make_ceiling()
+    make_floor()
+    make_backsplash()
+    make_door()
+    make_set()
+    make_soft()
+    make_props()
+    make_seats()
+    make_tablecloth()
+    make_details()
+    make_furniture()
+    make_appliances()
+    print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])
