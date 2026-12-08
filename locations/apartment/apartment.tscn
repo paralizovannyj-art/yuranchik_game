@@ -671,19 +671,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.22, 8.4, 2.04)
 [node name="Chair" parent="Kitchen/Furniture" unique_id=1158214 instance=ExtResource("92_kl3bw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 8.4, 1.29)
 
-[node name="KtChair_nocol" parent="Kitchen/Furniture/Chair" index="0" unique_id=1510570417]
+[node name="KtChair_nocol" parent="Kitchen/Furniture/Chair" index="0" unique_id=357268992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09272289)
 
-[node name="CollisionShape3D" parent="Kitchen/Furniture/Chair/KtChairCol0" parent_id_path=PackedInt32Array(1158214, 2123565301) index="0" unique_id=2073109475]
+[node name="CollisionShape3D" parent="Kitchen/Furniture/Chair/KtChairCol0" parent_id_path=PackedInt32Array(1158214, 172339149) index="0" unique_id=1675475296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03279054)
 
 [node name="Chair2" parent="Kitchen/Furniture" unique_id=1086330714 instance=ExtResource("92_kl3bw")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.22, 8.4, 2.78)
 
-[node name="KtChair_nocol" parent="Kitchen/Furniture/Chair2" index="0" unique_id=1510570417]
+[node name="KtChair_nocol" parent="Kitchen/Furniture/Chair2" index="0" unique_id=357268992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12364173)
 
-[node name="CollisionShape3D" parent="Kitchen/Furniture/Chair2/KtChairCol0" parent_id_path=PackedInt32Array(1086330714, 2123565301) index="0" unique_id=2073109475]
+[node name="CollisionShape3D" parent="Kitchen/Furniture/Chair2/KtChairCol0" parent_id_path=PackedInt32Array(1086330714, 172339149) index="0" unique_id=1675475296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.060186148)
 
 [node name="Stool" parent="Kitchen/Furniture" unique_id=1430651215 instance=ExtResource("93_tjguw")]

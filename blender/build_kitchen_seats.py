@@ -1,11 +1,11 @@
 """Диван и стул в чехле для кухни квартиры 47 — по референсам автора
 docs/references/kitchen/07_sofa_ref.webp (коричневый двухместный диван) и 06_chair_ref.webp (стул в тёмно-синем
-чехле до пола с арками между ножками).
+чехле до пола; по просьбе автора без вырезов — чехол просто накинут).
 
 Модели: locations/apartment/models/kt_sofa.gltf и kt_chair.gltf, атлас locations/apartment/textures/kt_seats.png
 (прямоугольники — blender/kitchen_seats_atlas.json, делает build_kitchen_textures.py).
 
-Форма — скруглённые коробки (bevel) и юбка чехла с арками; свет нарисован в текстуре: верх светлее,
+Форма — скруглённые коробки (bevel) и юбка чехла до пола (без вырезов, складками); свет нарисован в текстуре: верх светлее,
 грани к полу темнее, низ и изнанка тёмные. UV каждой грани берётся из прямоугольника атласа по её
 направлению (верх / бок / низ), в пределах всей детали — чтобы рисунок шёл без разрывов по скруглениям.
 
@@ -161,25 +161,44 @@ def chair():
     m = Model()
     hw, hd = CH_W / 2, CH_D / 2
     top = CH_H - 0.035
-    flare = 0.018                                     # юбка к полу чуть шире
-    ts = [0.0, 0.05, 0.2, 0.5, 0.8, 0.95, 1.0]        # по стороне: углы — «ножки», между ними арка
-    arch = [0.0, 0.0, 0.11, 0.17, 0.11, 0.0, 0.0]
+    flare = 0.022                                     # чехол к полу чуть шире
+    # чехол просто накинут: ткань висит до пола без вырезов, мягкими складками,
+    # на углах свисает чуть ниже и отходит наружу
+    ts = [i / 8 for i in range(9)]
     sides = [((-hw, -hd), (hw, -hd)), ((hw, -hd), (hw, hd)), ((hw, hd), (-hw, hd)), ((-hw, hd), (-hw, -hd))]
-    for (ax, ay), (bx, by) in sides:
+    for k, ((ax, ay), (bx, by)) in enumerate(sides):
         nx, ny = (by - ay), -(bx - ax)                # наружная нормаль стороны (по часовой — наружу)
         ln = math.hypot(nx, ny)
         nx, ny = nx / ln, ny / ln
+
+        pn = sides[k - 1]                              # соседние стороны — их нормали на углах
+        nn = sides[(k + 1) % 4]
+        n_prev = ((pn[1][1] - pn[0][1]), -(pn[1][0] - pn[0][0]))
+        n_next = ((nn[1][1] - nn[0][1]), -(nn[1][0] - nn[0][0]))
+        n_prev = (n_prev[0] / math.hypot(*n_prev), n_prev[1] / math.hypot(*n_prev))
+        n_next = (n_next[0] / math.hypot(*n_next), n_next[1] / math.hypot(*n_next))
+
+        def hem(t):
+            corner = max(0.0, 1 - min(t, 1 - t) / 0.18)            # 1 на углу, 0 к середине
+            soft = 1 - corner
+            fold = 0.008 * math.sin(t * math.pi * 6 + k * 1.3) * soft    # складки
+            o = flare + fold + 0.012 * corner
+            z = 0.014 + 0.006 * math.sin(t * math.pi * 4 + k) * soft - 0.012 * corner
+            adj = n_prev if t < 0.5 else n_next
+            w = 1.0 if t in (0.0, 1.0) else 0.0                     # на самом углу — наружу по диагонали
+            return (nx * o + adj[0] * o * w, ny * o + adj[1] * o * w), z
+
         for i in range(len(ts) - 1):
             t0, t1 = ts[i], ts[i + 1]
             p = [(ax + (bx - ax) * t, ay + (by - ay) * t) for t in (t0, t1)]
-            b0 = (p[0][0] + nx * flare, p[0][1] + ny * flare, arch[i])
-            b1 = (p[1][0] + nx * flare, p[1][1] + ny * flare, arch[i + 1])
+            (d0, z0), (d1, z1) = hem(t0), hem(t1)
+            b0 = (p[0][0] + d0[0], p[0][1] + d0[1], z0)
+            b1 = (p[1][0] + d1[0], p[1][1] + d1[1], z1)
             u0, u1 = t0, t1
-            v0, v1 = arch[i] / top, arch[i + 1] / top
             outer = [b0, b1, (p[1][0], p[1][1], top), (p[0][0], p[0][1], top)]
-            m.quad(outer, "chair_side", [(u0, v0), (u1, v1), (u1, 1), (u0, 1)])
-            m.quad(outer[::-1], "chair_dark", [(u0, 1), (u1, 1), (u1, v1), (u0, v0)])   # изнанка
-    # дно сиденья (видно в арках)
+            m.quad(outer, "chair_side", [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
+            m.quad(outer[::-1], "chair_dark", [(u0, 1), (u1, 1), (u1, 0), (u0, 0)])   # изнанка
+    # дно сиденья (видно снизу)
     m.quad([(-hw, hd, top - 0.03), (hw, hd, top - 0.03), (hw, -hd, top - 0.03), (-hw, -hd, top - 0.03)],
            "chair_dark", [(0, 0), (1, 0), (1, 1), (0, 1)])
     # мягкое сиденье поверх юбки
