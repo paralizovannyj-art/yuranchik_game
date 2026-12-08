@@ -598,3 +598,55 @@ if __name__ == "__main__":
     make_props()
     make_seats()
     print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])
+
+
+# ---------------------------------------------------------------- скатерть в два слоя (референс 08)
+CLOTH = {
+    "top":     (0, 0, 256, 256),     # верх скатерти — рисунок с фото 3 (настоящая скатерть)
+    "side":    (256, 0, 512, 64),    # свисающий край узорной скатерти (референс 08)
+    "frill":   (256, 64, 512, 96),   # рюша по низу края
+    "blue":    (256, 96, 512, 192),  # синяя нижняя скатерть, к низу темнее, по краю — подрубка
+    "side_in": (256, 192, 384, 256), # изнанка узорного края — тёмная
+    "blue_in": (384, 192, 512, 256), # изнанка синей — тёмная
+}
+
+
+def make_tablecloth():
+    import json
+    p3 = load("03_sofa_table.jpg")
+    ref = load("08_tablecloth_ref.webp")
+    atlas = np.zeros((256, 512, 3), np.float32)
+
+    def put(name, a):
+        x0, y0, x1, y1 = CLOTH[name]
+        atlas[y0:y1, x0:x1] = arr(to_img(a).resize((x1 - x0, y1 - y0), Image.LANCZOS))
+
+    def ramp(a, lo, hi):
+        return a * np.linspace(hi, lo, a.shape[0], dtype=np.float32)[:, None, None]
+
+    patch = arr(quad(p3, (945, 1370, 945, 1500, 1045, 1500, 1045, 1370), (100, 130)))
+    tile = np.concatenate([patch, patch[:, ::-1]], 1)
+    tile = np.concatenate([tile, tile[::-1]], 0)
+    put("top", np.tile(tile, (2, 2, 1)) * 0.9)
+    side = flatten_light(arr(ref.crop((585, 300, 925, 455))), 40)
+    side = np.concatenate([side, side[:, ::-1]], 1)   # зеркально — на углах края сходятся без шва
+    put("side", ramp(side, 0.80, 0.97))
+    frill = flatten_light(arr(quad(ref, (505, 488, 505, 522, 790, 541, 790, 508), (285, 34))), 30)
+    put("frill", ramp(np.concatenate([frill, frill[:, ::-1]], 1), 0.62, 0.92))
+    blue = flatten_light(arr(quad(ref, (560, 552, 560, 586, 760, 593, 760, 566), (200, 34))), 12)
+    mean = blue.reshape(-1, 3).mean(0)
+    blue = mean + (blue - mean) * 0.45                 # ткань ровнее, без пятен
+    blue = np.concatenate([blue, blue[:, ::-1]], 1)
+    blue = arr(to_img(np.concatenate([blue, blue[::-1]], 0)).resize((256, 96), Image.LANCZOS))
+    x = np.linspace(0, 1, 256, dtype=np.float32)
+    folds = 1 + 0.10 * np.sin(x * np.pi * 14) + 0.05 * np.sin(x * np.pi * 34 + 1.3)
+    depth = np.linspace(0.3, 1.0, 96, dtype=np.float32)[:, None]   # складки сильнее к низу
+    blue = blue * (1 + (folds[None, :] - 1) * depth)[..., None]
+    blue = ramp(blue, 0.62, 0.95)
+    blue[-4:] *= 0.7                                   # подрубка по краю
+    put("blue", blue)
+    put("side_in", side * 0.42)
+    put("blue_in", blue * 0.40)
+    to_img(atlas).save(OUT / "kt_tablecloth.png")
+    json.dump({k: list(v) for k, v in CLOTH.items()},
+              open(ROOT / "blender/kitchen_tablecloth_atlas.json", "w", encoding="utf-8"), indent=1)

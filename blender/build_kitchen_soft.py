@@ -1,5 +1,5 @@
-"""Стол, скатерть, доска, табурет и мультиварка кухни квартиры 47
-(диван и стул — в build_kitchen_seats.py)
+"""Стол, доска, табурет и мультиварка кухни квартиры 47
+(диван и стул — в build_kitchen_seats.py, скатерть — в build_kitchen_tablecloth.py)
 (фото docs/references/kitchen/01, 02, 03).
 
 Каждая вещь — отдельная модель locations/apartment/models/kt_<имя>.gltf, все на атласе
@@ -43,17 +43,6 @@ def table():
     return m, [(-TW / 2, TW / 2, -TD / 2, TD / 2, 0, TH)]
 
 
-def tablecloth():
-    m = Mesh()
-    hw, hd, z, drop = TW / 2 + 0.06, TD / 2 + 0.06, TH + 0.003, 0.17
-    m.quad([(-hw, -hd, z), (hw, -hd, z), (hw, hd, z), (-hw, hd, z)], "cloth_top")
-    # свисающие края: четыре полосы, рисунок — снаружи
-    sides = [((-hw, -hd), (hw, -hd)), ((hw, -hd), (hw, hd)), ((hw, hd), (-hw, hd)), ((-hw, hd), (-hw, -hd))]
-    for (x0, y0), (x1, y1) in sides:
-        m.quad([(x0, y0, z - drop), (x1, y1, z - drop), (x1, y1, z), (x0, y0, z)], "cloth_side")
-    return m, []
-
-
 def cutting_board():
     m = Mesh()
     m.box(-0.15, 0.15, -0.22, 0.22, 0, 0.015, front="wood", side="wood", top="board")
@@ -88,7 +77,6 @@ def multicooker():
 
 ITEMS = [
     ("kt_table", "KtTable", table),
-    ("kt_tablecloth", "KtTablecloth", tablecloth),
     ("kt_cutting_board", "KtCuttingBoard", cutting_board),
     ("kt_stool", "KtStool", stool),
     ("kt_multicooker", "KtMulticooker", multicooker),
