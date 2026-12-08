@@ -1,4 +1,5 @@
-"""Диван, стол, скатерть, доска, стул, табурет и мультиварка кухни квартиры 47
+"""Стол, скатерть, доска, табурет и мультиварка кухни квартиры 47
+(диван и стул — в build_kitchen_seats.py)
 (фото docs/references/kitchen/01, 02, 03).
 
 Каждая вещь — отдельная модель locations/apartment/models/kt_<имя>.gltf, все на атласе
@@ -6,9 +7,7 @@ locations/apartment/textures/kt_soft.png (прямоугольники — blend
 Помощники (Mesh, коробки, цилиндры) берутся из build_kitchen_set.py.
 
 Оси Blender: X = X мира Godot, -Y = +Z Godot (вперёд), Z — вверх.
-Диван построен от заднего угла у западной стены со стороны окна (мир Godot -4.20, пол, 3.30):
-длина уходит к двери (+Y Blender = -Z Godot).
-У остальных вещей начало — центр низа, перед смотрит на -Y Blender (= +Z Godot).
+У вещей начало — центр низа, перед смотрит на -Y Blender (= +Z Godot).
 
 Запуск в живом Blender через Blender MCP (сцена «Kitchen»):
     exec(open(r"<проект>/blender/build_kitchen_soft.py", encoding="utf-8").read(), {"__name__": "__main__"})
@@ -26,29 +25,6 @@ lib["ATLAS"] = json.load(open(os.path.join(ROOT, "blender", "kitchen_soft_atlas.
 lib["TEX"] = os.path.join(ROOT, "locations", "apartment", "textures", "kt_soft.png")
 Mesh = lib["Mesh"]
 MODELS = lib["MODELS"]
-
-SEAT = 0.42       # высота сиденья дивана
-LONG = 1.60       # длина дивана вдоль западной стены, с подлокотниками (по просьбе автора — прямой и короткий)
-ARM = 0.12        # подлокотник
-D = 0.62          # глубина дивана
-
-
-def sofa():
-    """Прямой бежевый диван вдоль западной стены (2026-12-08: угол, синяя рама и вещи убраны).
-    Начало — задний угол у стены со стороны окна; длина уходит к двери (+Y Blender = -Z Godot)."""
-    m = Mesh()
-    fb = "fabric"
-    m.box(0, D, ARM, LONG - ARM, 0, SEAT - 0.06, front=fb, side=fb)                  # основа
-    for y0 in (0, LONG - ARM):                                                     # подлокотники
-        m.box(0, D, y0, y0 + ARM, 0, 0.62, front=fb, side=fb)
-    m.box(0, 0.14, ARM, LONG - ARM, SEAT - 0.06, 0.72, front=fb, side=fb)            # рама спинки
-    m.box(0.14, D, ARM, LONG - ARM, SEAT - 0.06, SEAT + 0.02, front=fb, side=fb)     # сиденье
-    mid = LONG / 2                                                                 # две подушки спинки
-    for y0, y1 in ((ARM, mid), (mid, LONG - ARM)):
-        m.box(0.12, 0.32, y0 + 0.01, y1 - 0.01, SEAT + 0.02, 0.90, front=fb, side=fb)
-    m.box(0.30, 0.42, ARM + 0.05, ARM + 0.43, SEAT + 0.02, SEAT + 0.36, front="pillow", side="pillow")
-    return m, [(0, D, 0, LONG, 0, 0.90)]
-
 
 TW, TD, TH = 0.70, 1.00, 0.75   # стол: ширина (X), длина (Y), высота
 
@@ -84,16 +60,6 @@ def cutting_board():
     return m, []
 
 
-def chair():
-    """Стул в синем чехле до пола (фото 2) и жёлтое полотенце на спинке."""
-    m = Mesh()
-    c = "chairblue"
-    m.box(-0.21, 0.21, -0.21, 0.21, 0, 0.46, front=c, side=c)                 # сиденье в чехле
-    m.box(-0.21, 0.21, 0.17, 0.21, 0.46, 0.92, front=c, side=c)               # спинка
-    m.box(-0.18, 0.12, 0.13, 0.25, 0.70, 0.93, front="towel", side="towel")   # полотенце
-    return m, [(-0.21, 0.21, -0.21, 0.21, 0, 0.92)]
-
-
 def stool():
     m = Mesh()
     m.box(-0.16, 0.16, -0.16, 0.16, 0.42, 0.45, front="wood", side="wood")
@@ -121,11 +87,9 @@ def multicooker():
 
 
 ITEMS = [
-    ("kt_sofa", "KtSofa", sofa),
     ("kt_table", "KtTable", table),
     ("kt_tablecloth", "KtTablecloth", tablecloth),
     ("kt_cutting_board", "KtCuttingBoard", cutting_board),
-    ("kt_chair", "KtChair", chair),
     ("kt_stool", "KtStool", stool),
     ("kt_multicooker", "KtMulticooker", multicooker),
 ]
@@ -188,7 +152,7 @@ def build():
             o.location = (x_show, -6.0, 0)
             if o is not ob:
                 o.hide_set(True)
-        x_show += 1.4 if fname == "kt_sofa" else 1.0
+        x_show += 1.0
     print("\n".join(report))
 
 

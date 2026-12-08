@@ -532,6 +532,61 @@ def make_props():
 
 
 
+SEATS = {  # атлас kt_seats.png: диван и стул в чехле по референсам автора (фото 06 и 07)
+    "sofa_top":   (0, 0, 256, 128),     # верх подушек и подлокотников — светлее, с кантом
+    "sofa_front": (256, 0, 512, 128),   # вертикальные грани: сверху светлее, к полу темнее
+    "sofa_back":  (0, 128, 256, 256),   # перед спинки — складки ткани с фото
+    "sofa_dark":  (256, 128, 384, 256), # низ, зад, щели между подушками
+    "feet":       (384, 128, 448, 192), # тёмные ножки
+    "chair_top":  (0, 256, 256, 384),   # сиденье и верх спинки
+    "chair_side": (256, 256, 512, 384), # юбка чехла и спинка — к полу темнее
+    "chair_dark": (0, 384, 128, 512),   # изнанка юбки, видна в арках
+}
+
+
+def make_seats():
+    import json
+    sofa = load("07_sofa_ref.webp")
+    chair = load("06_chair_ref.webp")
+    atlas = np.zeros((512, 512, 3), np.float32)
+
+    def put(name, a):
+        x0, y0, x1, y1 = SEATS[name]
+        atlas[y0:y1, x0:x1] = arr(to_img(a).resize((x1 - x0, y1 - y0), Image.LANCZOS))
+
+    def ramp(a, lo, hi):
+        """Нарисованный свет: верх грани светлее, низ темнее."""
+        h = a.shape[0]
+        return a * np.linspace(hi, lo, h, dtype=np.float32)[:, None, None]
+
+    def piping(a, k=0.72, w=3):
+        """Кант по краю подушки — тёмная полоска шва."""
+        a = a.copy()
+        a[:w] *= k; a[-w:] *= k; a[:, :w] *= k; a[:, -w:] *= k
+        return a
+
+    def fabric(src, box, radius=25):
+        a = arr(src.crop(box))
+        return flatten_light(a, radius)            # грань берёт прямоугольник целиком — тайлить не нужно
+
+    top = fabric(sofa, (330, 395, 510, 485))             # сиденье левой подушки
+    put("sofa_top", piping(top * 1.08))
+    front = fabric(sofa, (300, 630, 520, 740))          # перед основы
+    put("sofa_front", ramp(front, 0.62, 1.02))
+    back = arr(sofa.crop((500, 80, 980, 320)))         # спинка: оставляем свет и складки фото
+    put("sofa_back", ramp(back, 0.80, 1.05))
+    put("sofa_dark", front * 0.42)
+    put("feet", flat((0.12, 0.09, 0.07), (64, 64), 0.05, 4))
+    ch = fabric(chair, (440, 640, 840, 700), 20)
+    put("chair_top", piping(ch * 1.10, 0.75, 2))
+    side = fabric(chair, (660, 760, 940, 900), 20)
+    put("chair_side", ramp(side, 0.70, 1.05))
+    put("chair_dark", side * 0.35)
+    to_img(atlas).save(OUT / "kt_seats.png")
+    json.dump({k: list(v) for k, v in SEATS.items()},
+              open(ROOT / "blender/kitchen_seats_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
 if __name__ == "__main__":
     make_wall()
     make_ceiling()
@@ -541,4 +596,5 @@ if __name__ == "__main__":
     make_set()
     make_soft()
     make_props()
+    make_seats()
     print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])
