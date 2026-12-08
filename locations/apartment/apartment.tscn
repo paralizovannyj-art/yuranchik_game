@@ -17,6 +17,7 @@
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_ceiling.tres" id="69_edr5j"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_wall.tres" id="70_knho5"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_backsplash.tres" id="71_5dfxj"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_backsplash_hood.tres" id="72_4l1ij"]
 [ext_resource type="PackedScene" uid="uid://op8cty6m2i48" path="res://locations/apartment/models/kitchen_door.gltf" id="73_sw1xv"]
 [ext_resource type="PackedScene" uid="uid://dnu54ufkmadws" path="res://locations/apartment/models/kt_door_towel.gltf" id="75_38oga"]
 [ext_resource type="PackedScene" uid="uid://d4nw2sqoi5d57" path="res://locations/apartment/models/kt_door_bag.gltf" id="77_ocef8"]
@@ -588,6 +589,11 @@ material = ExtResource("70_knho5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08000004, -0.17000008, -0.20000005)
 size = Vector3(0.01, 0.6, 2.5)
 material = ExtResource("71_5dfxj")
+
+[node name="BacksplashHood" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenEast" unique_id=886161631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.28, 0.2)
+size = Vector3(0.01, 0.3, 0.5)
+material = ExtResource("72_4l1ij")
 
 [node name="Wall_KitchenWindow" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=109670536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 9.75, 3.775)

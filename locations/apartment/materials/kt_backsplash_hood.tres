@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://locations/apartment/textures/kt_backsplash.png" id="1_tex"]
+
+[resource]
+resource_name = "kt_backsplash_hood"
+specular_mode = 2
+albedo_texture = ExtResource("1_tex")
+uv1_scale = Vector3(0.833, 1.667, 0.833)
+uv1_offset = Vector3(0, 0.7, 0)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0
+uv1_world_triplanar = false

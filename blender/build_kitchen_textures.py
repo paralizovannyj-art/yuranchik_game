@@ -935,7 +935,23 @@ def make_smalls():
         mf[yb:yb + 3, int(w * 0.84):int(w * 0.98)] = (0.20, 0.20, 0.22)
     put("micro_front", mf)
     put("micro_side", flat((0.07, 0.07, 0.08), (128, 64), 0.12, 6))
-    put("bread", c((958, 1026, 1142, 1094), 1.05))
+    # хлебница: на фото снята сбоку и криво — рисуем ровную шлифованную сталь купола:
+    # цвет с фото, шлифовка вдоль, светлая полоса отражения сверху, к низу темнее, тёмный край крышки
+    steel_c = arr(p4.crop((1000, 1040, 1100, 1070))).reshape(-1, 3).mean(0)
+    steel_c = tint(steel_c / steel_c.mean() * 0.58, (0.60, 0.60, 0.59), 0.6)
+    bh, bw = 96, 192
+    br = np.ones((bh, bw, 3), np.float32) * steel_c
+    rng_b = np.random.default_rng(77)
+    streak = rng_b.normal(0, 0.035, (bh, 1)).astype(np.float32)          # шлифовка — полосы вдоль
+    br *= 1 + streak[..., None] + rng_b.normal(0, 0.012, (bh, bw, 1)).astype(np.float32)
+    v = np.linspace(1, 0, bh, dtype=np.float32)                           # 1 — верх купола
+    light = 0.72 + 0.30 * v + 0.28 * np.exp(-((v - 0.70) / 0.08) ** 2) + 0.12 * np.exp(-((v - 0.30) / 0.05) ** 2)
+    br *= light[:, None, None]
+    xs = np.linspace(0, 1, bw, dtype=np.float32)
+    br *= (0.90 + 0.10 * np.sin(np.pi * xs))[None, :, None]               # к бокам чуть темнее
+    br[-4:] *= 0.45                                                        # край крышки у доски
+    br[-5] *= 1.25
+    put("bread", br)
     # стекло чайника: на фото полосы от отражений — рисуем светлое стекло, вода до 60 %, блики
     kg = flat((0.60, 0.64, 0.62), (64, 128), 0.04, 4)
     u = np.linspace(0, 1, 64, dtype=np.float32)
