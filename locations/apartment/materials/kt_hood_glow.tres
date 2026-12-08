@@ -1,13 +1,12 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bs11gcsv1vnns"]
 
-[ext_resource type="Texture2D" path="res://locations/apartment/textures/kt_hood_glow.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://cl3njfddj3idc" path="res://locations/apartment/textures/kt_hood_glow.png" id="1_tex"]
 
 [resource]
 resource_name = "kt_hood_glow"
-transparency = 0
 blend_mode = 1
 cull_mode = 2
 shading_mode = 0
-disable_receive_shadows = true
 albedo_color = Color(0.95, 0.64, 0.34, 1)
 albedo_texture = ExtResource("1_tex")
+disable_receive_shadows = true
