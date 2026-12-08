@@ -1031,6 +1031,26 @@ def make_smalls():
               open(ROOT / "blender/kitchen_smalls_atlas.json", "w", encoding="utf-8"), indent=1)
 
 
+# ---------------------------------------------------------------- свет лампочек вытяжки (фото автора)
+def make_hood_glow():
+    """Карточка света: слева — пятно на плитке под тремя лампочками, справа — отсвет на боку шкафа.
+    Чёрное = нет света (материал складывает, режим Add)."""
+    h, w = 128, 256
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    g = np.zeros((h, w), np.float32)
+    v = yy / h                                             # 0 — у вытяжки, 1 — низ карточки
+    for cx in (0.2, 0.5, 0.8):                             # три лампочки
+        u = xx / 128
+        g += np.exp(-((u - cx) / 0.16) ** 2) * np.exp(-v / 0.45) * (xx < 128)
+        g += 0.9 * np.exp(-((u - cx) ** 2 + v ** 2) / 0.004) * (xx < 128)   # яркое пятно прямо под лампой
+    u = (xx - 128) / 128                                   # бок шкафа: свет от ближней лампы (у стены, сверху)
+    g += 0.9 * np.exp(-u / 0.35) * np.exp(-v / 0.6) * (xx >= 128)
+    g = np.clip(g / 1.1, 0, 1)
+    g[:, 126:130] = 0                                       # шов между половинами
+    a = np.repeat(g[..., None], 3, 2)
+    to_img(a).save(OUT / "kt_hood_glow.png")
+
+
 if __name__ == "__main__":
     make_wall()
     make_ceiling()
@@ -1046,4 +1066,5 @@ if __name__ == "__main__":
     make_furniture()
     make_appliances()
     make_smalls()
+    make_hood_glow()
     print("ok:", [p.name for p in sorted(OUT.glob("kt_*.png"))])

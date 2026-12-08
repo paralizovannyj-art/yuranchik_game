@@ -12,7 +12,9 @@
   kt_knife_rack    — рейлинг на стене: оранжевые половник и шумовка, тёрка, три ножа с красными ручками;
   kt_picture       — маленькая картинка с домиком в рамке;
   kt_plant         — цветок в горшке: длинные дугой листья (видны с обеих сторон);
-  kt_ceiling_lamp  — люстра-тарелка из кремового стекла.
+  kt_ceiling_lamp  — люстра-тарелка из кремового стекла;
+  kt_hood_light    — три лампочки под вытяжкой и тёплые пятна их света на плитке и боку шкафа
+                     (карточки света; материалы в Godot: kt_hood_lamp.tres и kt_hood_glow.tres).
 
 Атлас locations/apartment/textures/kt_smalls.png (прямоугольники — blender/kitchen_smalls_atlas.json,
 делает build_kitchen_textures.py → make_smalls). Модели собраны из помощников build_kitchen_details.py.
@@ -54,6 +56,7 @@ PLACES = {
     "kt_picture": ("Decor/Picture", (-2.61, 10.08, 0.256), 0),
     "kt_plant": ("Decor/Plant", (-2.2, 9.31, 3.58), 0),
     "kt_ceiling_lamp": ("Lights/CeilingLamp", (-2.575, 11.0, 1.95), 0),
+    "kt_hood_light": ("Lights/HoodLight", (-0.95, 10.1, 1.65), -90),     # там же, где вытяжка
 }
 
 
@@ -346,6 +349,60 @@ def ceiling_lamp():
     return m
 
 
+# ---------------------------------------------------------------- лампочки вытяжки и их свет
+def hood_light():
+    """Три круглые лампочки под вытяжкой у стены и две карточки света: на плитке под вытяжкой и на боку
+    шкафа со стеклом. Начало — как у вытяжки (левый задний нижний угол, ставится в ту же точку).
+    Материал 0 — лампочки (в Godot светятся, без теней), 1 — карточки (складываются со сценой)."""
+    import bmesh
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.verify()
+
+    def face(pts, uvs, mat):
+        f = bm.faces.new([bm.verts.new(p) for p in pts])
+        f.material_index = mat
+        for lp, t in zip(f.loops, uvs):
+            lp[uvl].uv = t
+        return f
+
+    for x in (0.10, 0.25, 0.40):
+        ring = [(x + 0.018 * math.cos(2 * math.pi * k / 8), -0.08 + 0.018 * math.sin(2 * math.pi * k / 8))
+                for k in range(8)]
+        for k in range(8):                                   # бортик
+            (xa, ya), (xb, yb) = ring[k], ring[(k + 1) % 8]
+            face([(xa, ya, -0.006), (xb, yb, -0.006), (xb, yb, 0.0), (xa, ya, 0.0)], [(0.5, 0.5)] * 4, 0)
+        face([(px, py, -0.006) for px, py in reversed(ring)], [(0.5, 0.5)] * 8, 0)   # стекло смотрит вниз
+    yw = -0.012                                              # плитка под вытяжкой (стена чуть позади)
+    face([(0.0, yw, -0.45), (0.5, yw, -0.45), (0.5, yw, 0.0), (0.0, yw, 0.0)],
+         [(0.0, 0.0), (0.496, 0.0), (0.496, 1.0), (0.0, 1.0)], 1)
+    xs = 0.497                                               # бок шкафа со стеклом (справа от вытяжки)
+    face([(xs, yw, -0.22), (xs, -0.32, -0.22), (xs, -0.32, 0.0), (xs, yw, 0.0)],
+         [(0.504, 0.0), (1.0, 0.0), (1.0, 1.0), (0.504, 1.0)], 1)
+    me = bpy.data.meshes.new("KtHoodLight_nocol")
+    bm.to_mesh(me)
+    bm.free()
+    return me
+
+
+def build_hood_light():
+    vis = "KtHoodLight_nocol"
+    remove(vis)
+    me = hood_light()
+    for name in ("KtHoodLamp", "KtHoodGlow"):
+        mt = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+        me.materials.append(mt)
+    ob = bpy.data.objects.new(vis, me)
+    bpy.data.collections["KitchenSmalls"].objects.link(ob)
+    for o in bpy.context.scene.objects:
+        o.select_set(o is ob)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.export_scene.gltf(filepath=os.path.join(MODELS, "kt_hood_light.gltf"), export_format="GLTF_SEPARATE",
+                              use_selection=True, use_active_scene=True, export_keep_originals=True,
+                              export_apply=True, export_yup=True)
+    ob.location = (0, -15.0, 0)
+    print(f"kt_hood_light: {tris(me)} tris")
+
+
 ITEMS = [
     ("kt_microwave", "KtMicrowave", microwave),
     ("kt_breadbox", "KtBreadbox", breadbox),
@@ -408,6 +465,7 @@ def build():
                                   export_apply=True, export_yup=True)
         ob.location = (i * 0.6, -14.0, 0)
     print("\n".join(report))
+    build_hood_light()
 
 
 if __name__ == "__main__":

@@ -49,7 +49,10 @@
 [ext_resource type="PackedScene" uid="uid://wlulk3wdpfh3" path="res://locations/apartment/models/kt_utensil_crock.gltf" id="110_h8gf3"]
 [ext_resource type="PackedScene" uid="uid://b2hadexi8lq1j" path="res://locations/apartment/models/kt_spice_jars.gltf" id="111_c3k53"]
 [ext_resource type="PackedScene" uid="uid://bqdrs5i1vbaxe" path="res://locations/apartment/models/kt_mugs.gltf" id="112_05oxl"]
+[ext_resource type="PackedScene" uid="uid://ds82lnwtf0mep" path="res://locations/apartment/models/kt_hood_light.gltf" id="112_y46js"]
 [ext_resource type="PackedScene" uid="uid://cmofd3cv2g3gy" path="res://locations/apartment/models/kt_saucepans.gltf" id="113_crhrv"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_hood_lamp.tres" id="113_ptxgx"]
+[ext_resource type="Material" path="res://locations/apartment/materials/kt_hood_glow.tres" id="114_ffp5k"]
 [ext_resource type="PackedScene" uid="uid://cg02tpcd2rnx7" path="res://locations/apartment/models/kt_risers.gltf" id="118_s5fc0"]
 [ext_resource type="PackedScene" uid="uid://bi5874ofsx3qc" path="res://locations/apartment/models/kt_gas_pipe.gltf" id="119_01sfl"]
 [ext_resource type="PackedScene" uid="uid://4xccijoqggq1" path="res://locations/apartment/models/kt_knife_rack.gltf" id="120_2ahru"]
@@ -722,6 +725,9 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1
 [node name="Kettle" parent="Kitchen/Appliances" unique_id=1292868198 instance=ExtResource("93_kl3bw")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.4, 9.28, 2.215)
 
+[node name="KtKettle_nocol" parent="Kitchen/Appliances/Kettle" index="0" unique_id=434612337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037319183, 0, -0.023958206)
+
 [node name="Multicooker" parent="Kitchen/Appliances" unique_id=722056464 instance=ExtResource("100_fkipb")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.97, 8.85, 0.42)
 
@@ -795,6 +801,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 9.31, 3.58)
 [node name="CeilingLamp" parent="Kitchen/Lights" unique_id=199434789 instance=ExtResource("125_22h3j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.575, 11, 1.95)
 
+[node name="HoodLight" parent="Kitchen/Lights" unique_id=1601371529 instance=ExtResource("112_y46js")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95, 10.1, 1.65)
+
+[node name="KtHoodLight_nocol" parent="Kitchen/Lights/HoodLight" index="0" unique_id=18372386]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("113_ptxgx")
+surface_material_override/1 = ExtResource("114_ffp5k")
+
 [editable path="Kitchen/Doors/DoorFrameKitchen"]
 [editable path="Kitchen/Doors/DoorFrameHall"]
 [editable path="Kitchen/Doors/KitchenDoor"]
@@ -839,3 +853,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.575, 11, 1.95)
 [editable path="Kitchen/Decor/Curtains"]
 [editable path="Kitchen/Decor/Plant"]
 [editable path="Kitchen/Lights/CeilingLamp"]
+[editable path="Kitchen/Lights/HoodLight"]
