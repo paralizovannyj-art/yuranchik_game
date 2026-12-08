@@ -129,12 +129,15 @@ def breadbox():
     yt, zt = arc[-1]
     m.face([(-w, yt, zt), (w, yt, zt), (w, back, zt), (-w, back, zt)], "steel", [(0, 0), (1, 0), (1, 1), (0, 1)])
     m.face([(w, back, z0), (-w, back, z0), (-w, back, zt), (w, back, zt)], "steel", [(0, 0), (1, 0), (1, 1), (0, 1)])
-    for sx in (-1, 1):                                                  # боковины-полукруги
-        pts = [(sx * w, back, z0)] + [(sx * w, y, z) for y, z in arc] + [(sx * w, back, zt)]
-        if sx < 0:
-            pts = list(reversed(pts))
+    for sx in (-1, 1):                                                  # боковины-четверть круга
+        pts = [(sx * w, back, z0)] + [(sx * w, y, z) for y, z in arc]  # последняя точка дуги — верх сзади
+        if sx > 0:
+            pts = list(reversed(pts))                                   # лицом наружу с обеих сторон
         m.face(pts, "steel", [((p[1] - y0) / (back - y0), (p[2] - z0) / (zt - z0)) for p in pts])
-    m.rbox(-0.05, 0.05, y0 + 0.012, y0 + 0.024, 0.040, 0.052, 0.003, "steel")      # ручка
+    # простая ручка: прямая планка на двух ножках у нижнего края крышки
+    m.rbox(-0.050, 0.050, y0 - 0.022, y0 - 0.012, 0.040, 0.050, 0.003, "steel")
+    for x in (-0.042, 0.042):
+        m.rbox(x - 0.005, x + 0.005, y0 - 0.014, y0 + 0.006, 0.041, 0.049, 0.0, "steel")
     return m
 
 
