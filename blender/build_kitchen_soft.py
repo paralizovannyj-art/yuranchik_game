@@ -26,7 +26,7 @@ lib["TEX"] = os.path.join(ROOT, "locations", "apartment", "textures", "kt_soft.p
 Mesh = lib["Mesh"]
 MODELS = lib["MODELS"]
 
-TW, TD, TH = 0.70, 1.00, 0.75   # стол: ширина (X), длина (Y), высота
+TW, TD, TH = 0.70, 0.80, 0.75   # стол: ширина (X), длина (Y), высота
 
 
 def table():

@@ -48,14 +48,12 @@
 [ext_resource type="PackedScene" uid="uid://b2hadexi8lq1j" path="res://locations/apartment/models/kt_spice_jars.gltf" id="111_c3k53"]
 [ext_resource type="PackedScene" uid="uid://bqdrs5i1vbaxe" path="res://locations/apartment/models/kt_mugs.gltf" id="112_05oxl"]
 [ext_resource type="PackedScene" uid="uid://cmofd3cv2g3gy" path="res://locations/apartment/models/kt_saucepans.gltf" id="113_crhrv"]
-[ext_resource type="PackedScene" uid="uid://ded8cu38cp23c" path="res://locations/apartment/models/kt_bowl_bottles.gltf" id="117_5rxtm"]
 [ext_resource type="PackedScene" uid="uid://cg02tpcd2rnx7" path="res://locations/apartment/models/kt_risers.gltf" id="118_s5fc0"]
 [ext_resource type="PackedScene" uid="uid://bi5874ofsx3qc" path="res://locations/apartment/models/kt_gas_pipe.gltf" id="119_01sfl"]
 [ext_resource type="PackedScene" uid="uid://4xccijoqggq1" path="res://locations/apartment/models/kt_knife_rack.gltf" id="120_2ahru"]
 [ext_resource type="PackedScene" uid="uid://cy7i6gutru1k1" path="res://locations/apartment/models/kt_picture.gltf" id="121_hdlhs"]
 [ext_resource type="PackedScene" uid="uid://cqugurs71ey4n" path="res://locations/apartment/models/kt_curtains.gltf" id="122_3w0r3"]
 [ext_resource type="PackedScene" uid="uid://ilw804r62m5s" path="res://locations/apartment/models/kt_plant.gltf" id="123_5ce0g"]
-[ext_resource type="PackedScene" uid="uid://cx8um3ly5hxel" path="res://locations/apartment/models/kt_sockets.gltf" id="124_7so20"]
 [ext_resource type="PackedScene" uid="uid://c83f78iyxw25y" path="res://locations/apartment/models/kt_ceiling_lamp.gltf" id="125_22h3j"]
 [ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://locations/apartment/models/apartment_trim.gltf" id="ap_apartment_trim"]
 [ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://locations/apartment/models/basket.gltf" id="ap_basket"]
@@ -573,7 +571,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.275, 9.75, 1.7)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenWest" unique_id=2088076008]
-size = Vector3(0.15, 2.9, 4.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.014209032)
+size = Vector3(0.15, 2.9, 4.271582)
 material = ExtResource("70_knho5")
 
 [node name="Wall_KitchenEast" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=1872356823]
@@ -599,9 +598,9 @@ size = Vector3(3.55, 2.9, 0.15)
 material = ExtResource("70_knho5")
 
 [node name="Opening1" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenWindow" unique_id=519694221]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.27000046, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.26598644, 0)
 operation = 2
-size = Vector3(1.37, 1.44, 0.25)
+size = Vector3(1.37, 1.4480274, 0.25)
 material = ExtResource("70_knho5")
 
 [node name="Block_Vent" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=415678429]
@@ -670,10 +669,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.22, 8.4, 2.04)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.22, 8.4, 2.04)
 
 [node name="Chair" parent="Kitchen/Furniture" unique_id=1158214 instance=ExtResource("92_kl3bw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 8.4, 1.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 8.4, 1.35)
 
 [node name="Chair2" parent="Kitchen/Furniture" unique_id=1086330714 instance=ExtResource("92_kl3bw")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.22, 8.4, 2.66)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.22, 8.4, 2.72)
 
 [node name="Stool" parent="Kitchen/Furniture" unique_id=1430651215 instance=ExtResource("93_tjguw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.97, 8.4, 0.42)
@@ -721,7 +720,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, 0)
 [node name="Props" type="Node3D" parent="Kitchen" unique_id=1755761639]
 
 [node name="CuttingBoard" parent="Kitchen/Props" unique_id=890684543 instance=ExtResource("103_ebhgg")]
-transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -3.1, 9.153, 2.2924213)
+transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -3.1, 9.153, 2.15)
 
 [node name="DogBowls" parent="Kitchen/Props" unique_id=1988815423 instance=ExtResource("107_fccr5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 8.4, 0.45)
@@ -744,9 +743,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3900001, 9.28, 1.49)
 [node name="Saucepans" parent="Kitchen/Props" unique_id=1432439317 instance=ExtResource("113_crhrv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 9.28, 1.855)
 
-[node name="BowlBottles" parent="Kitchen/Props" unique_id=487796272 instance=ExtResource("117_5rxtm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 9.153, 1.8230002)
-
 [node name="Pipes" type="Node3D" parent="Kitchen" unique_id=1712262229]
 
 [node name="Risers" parent="Kitchen/Pipes" unique_id=1353961699 instance=ExtResource("118_s5fc0")]
@@ -768,9 +764,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 9, 3.5325)
 
 [node name="Plant" parent="Kitchen/Decor" unique_id=628905463 instance=ExtResource("123_5ce0g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1999998, 9.31, 3.58)
-
-[node name="Sockets" parent="Kitchen/Decor" unique_id=1865039353 instance=ExtResource("124_7so20")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 9.28, 1.96)
 
 [node name="Lights" type="Node3D" parent="Kitchen" unique_id=509949222]
 
@@ -813,12 +806,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.575, 11, 1.95)
 [editable path="Kitchen/Props/SpiceJars"]
 [editable path="Kitchen/Props/Mugs"]
 [editable path="Kitchen/Props/Saucepans"]
-[editable path="Kitchen/Props/BowlBottles"]
 [editable path="Kitchen/Pipes/Risers"]
 [editable path="Kitchen/Pipes/GasPipe"]
 [editable path="Kitchen/Decor/KnifeRack"]
 [editable path="Kitchen/Decor/Picture"]
 [editable path="Kitchen/Decor/Curtains"]
 [editable path="Kitchen/Decor/Plant"]
-[editable path="Kitchen/Decor/Sockets"]
 [editable path="Kitchen/Lights/CeilingLamp"]
