@@ -28,12 +28,13 @@
 	],
 	"materials":[
 		{
+			"doubleSided":true,
 			"extensions":{
 				"KHR_materials_specular":{
 					"specularFactor":0
 				}
 			},
-			"name":"KtFurniture",
+			"name":"KtSoft",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -63,9 +64,10 @@
 				{
 					"attributes":{
 						"POSITION":4,
-						"NORMAL":5
+						"NORMAL":5,
+						"TEXCOORD_0":6
 					},
-					"indices":6
+					"indices":7
 				}
 			]
 		}
@@ -79,15 +81,15 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"kt_furniture.png",
-			"uri":"../textures/kt_furniture.png"
+			"name":"kt_soft.png",
+			"uri":"../textures/kt_soft.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":638,
+			"count":168,
 			"max":[
 				0.1599999964237213,
 				0.44999998807907104,
@@ -103,19 +105,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":638,
+			"count":168,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":638,
+			"count":168,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":1224,
+			"count":252,
 			"type":"SCALAR"
 		},
 		{
@@ -142,6 +144,12 @@
 		},
 		{
 			"bufferView":6,
+			"componentType":5126,
+			"count":24,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
 			"componentType":5123,
 			"count":36,
 			"type":"SCALAR"
@@ -150,44 +158,50 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":7656,
+			"byteLength":2016,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":7656,
-			"byteOffset":7656,
+			"byteLength":2016,
+			"byteOffset":2016,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5104,
-			"byteOffset":15312,
+			"byteLength":1344,
+			"byteOffset":4032,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2448,
-			"byteOffset":20416,
+			"byteLength":504,
+			"byteOffset":5376,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":22864,
+			"byteOffset":5880,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":23152,
+			"byteOffset":6168,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":192,
+			"byteOffset":6456,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":23440,
+			"byteOffset":6648,
 			"target":34963
 		}
 	],
@@ -199,7 +213,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":23512,
+			"byteLength":6720,
 			"uri":"kt_stool.bin"
 		}
 	]

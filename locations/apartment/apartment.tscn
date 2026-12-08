@@ -689,10 +689,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.060186148)
 [node name="Stool" parent="Kitchen/Furniture" unique_id=1430651215 instance=ExtResource("93_tjguw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.97, 8.4, 0.42)
 
-[node name="KtStool_nocol" parent="Kitchen/Furniture/Stool" index="0" unique_id=1963740615]
+[node name="KtStool_nocol" parent="Kitchen/Furniture/Stool" index="0" unique_id=409450701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.47530505)
 
-[node name="CollisionShape3D" parent="Kitchen/Furniture/Stool/KtStoolCol0" parent_id_path=PackedInt32Array(1430651215, 51252153) index="0" unique_id=2047376557]
+[node name="CollisionShape3D" parent="Kitchen/Furniture/Stool/KtStoolCol0" parent_id_path=PackedInt32Array(1430651215, 831911460) index="0" unique_id=29959206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.47701928)
 
 [node name="Appliances" type="Node3D" parent="Kitchen" unique_id=1251178731]
