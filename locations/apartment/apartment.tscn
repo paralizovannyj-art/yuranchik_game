@@ -2740,7 +2740,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 8.35, 1.7)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Floors/Floor_Kitchen" unique_id=483779604]
-size = Vector3(3.05, 0.1, 4.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+size = Vector3(3.55, 0.1, 4.3)
 material = ExtResource("68_gk6bp")
 
 [node name="Ceilings" type="Node3D" parent="Kitchen/Structure" unique_id=2046600860]
@@ -2750,7 +2751,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 11.15, 1.7)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Ceilings/Ceiling_Kitchen" unique_id=1789644845]
-size = Vector3(3.05, 0.1, 4.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+size = Vector3(3.55, 0.1, 4.3)
 material = ExtResource("69_edr5j")
 
 [node name="Walls" type="Node3D" parent="Kitchen/Structure" unique_id=1446276211]
@@ -2776,7 +2778,7 @@ size = Vector3(0.15, 2.9, 4.3)
 material = ExtResource("70_knho5")
 
 [node name="Wall_KitchenEast" type="CSGCombiner3D" parent="Kitchen/Structure/Walls" unique_id=1872356823]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.375, 9.75, 1.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.875, 9.75, 1.7)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenEast" unique_id=30648277]
@@ -2793,11 +2795,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 9.75, 3.775)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenWindow" unique_id=1966969348]
-size = Vector3(3.05, 2.9, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+size = Vector3(3.55, 2.9, 0.15)
 material = ExtResource("70_knho5")
 
 [node name="Opening1" type="CSGBox3D" parent="Kitchen/Structure/Walls/Wall_KitchenWindow" unique_id=519694221]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.125, 0.27000046, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 0.27000046, 0)
 operation = 2
 size = Vector3(1.37, 1.44, 0.25)
 material = ExtResource("70_knho5")
@@ -2807,7 +2810,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.275, 9.75, -0.1)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Block_Vent" unique_id=1079163580]
-size = Vector3(1.95, 2.9, 0.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+size = Vector3(2.45, 2.9, 0.7)
 material = ExtResource("70_knho5")
 
 [node name="Doors" type="Node3D" parent="Kitchen" unique_id=504432201]
@@ -2845,23 +2849,21 @@ mesh = SubResource("ArrayMesh_u7d5y")
 [node name="Windows" type="Node3D" parent="Kitchen" unique_id=2128432266]
 
 [node name="KitchenWindow" parent="Kitchen/Windows" unique_id=1512717266 instance=ExtResource("rwindow")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.2650006, 9.300001, 3.6999998)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0150006, 9.300001, 3.6999998)
 
 [node name="RoomWindow" parent="Kitchen/Windows/KitchenWindow" index="0" unique_id=190103703]
 mesh = SubResource("ArrayMesh_e1ydv")
 
 [node name="RoomWindowSash_nocol" parent="Kitchen/Windows/KitchenWindow" index="1" unique_id=253979830]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.142, 0, -1.322)
 mesh = SubResource("ArrayMesh_1t4bc")
 
 [node name="RoomWindowHandle_nocol" parent="Kitchen/Windows/KitchenWindow/RoomWindowSash_nocol" index="0" unique_id=1023708260]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.004000008, 0.667, 0.56915003)
 mesh = SubResource("ArrayMesh_2jwye")
 
 [node name="Heating" type="Node3D" parent="Kitchen" unique_id=113573949]
 
 [node name="Radiator" parent="Kitchen/Heating" unique_id=950696552 instance=ExtResource("yr_radiator")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.6440003, 8.400001, 3.6099997)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.3940003, 8.400001, 3.6099997)
 
 [node name="Radiator_nocol" parent="Kitchen/Heating/Radiator" index="0" unique_id=1820633125]
 mesh = SubResource("ArrayMesh_em3bv")
@@ -2872,7 +2874,7 @@ shape = SubResource("ConcavePolygonShape3D_26q0o")
 [node name="Furniture" type="Node3D" parent="Kitchen" unique_id=2144278437]
 
 [node name="SinkCabinet" parent="Kitchen/Furniture" unique_id=306079487 instance=ExtResource("81_q8bcv")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 8.4, 0.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 0.25)
 
 [node name="KtSinkCabinet_nocol" parent="Kitchen/Furniture/SinkCabinet" index="0" unique_id=279056311]
 mesh = SubResource("ArrayMesh_asade")
@@ -2881,7 +2883,7 @@ mesh = SubResource("ArrayMesh_asade")
 shape = SubResource("ConcavePolygonShape3D_gfc8a")
 
 [node name="Drawers" parent="Kitchen/Furniture" unique_id=863386278 instance=ExtResource("83_6dk7w")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 8.4, 1.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 1.25)
 
 [node name="KtDrawers_nocol" parent="Kitchen/Furniture/Drawers" index="0" unique_id=1437314428]
 mesh = SubResource("ArrayMesh_tixdy")
@@ -2890,7 +2892,7 @@ mesh = SubResource("ArrayMesh_tixdy")
 shape = SubResource("ConcavePolygonShape3D_7g884")
 
 [node name="BaseCabinet" parent="Kitchen/Furniture" unique_id=795119810 instance=ExtResource("84_k8qra")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 8.4, 2.15)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 2.15)
 
 [node name="KtBaseCabinet_nocol" parent="Kitchen/Furniture/BaseCabinet" index="0" unique_id=601310440]
 mesh = SubResource("ArrayMesh_ha36i")
@@ -2899,7 +2901,7 @@ mesh = SubResource("ArrayMesh_ha36i")
 shape = SubResource("ConcavePolygonShape3D_qqvbl")
 
 [node name="UpperCabinets" parent="Kitchen/Furniture" unique_id=1165485778 instance=ExtResource("85_tcegc")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 9.88, 0.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 9.88, 0.25)
 
 [node name="KtUpperCabinets_nocol" parent="Kitchen/Furniture/UpperCabinets" index="0" unique_id=1333959298]
 mesh = SubResource("ArrayMesh_35cax")
@@ -2908,7 +2910,7 @@ mesh = SubResource("ArrayMesh_35cax")
 shape = SubResource("ConcavePolygonShape3D_7hx1l")
 
 [node name="HoodCabinet" parent="Kitchen/Furniture" unique_id=126615434 instance=ExtResource("86_oyis1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 10.18, 1.65)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 10.18, 1.65)
 
 [node name="KtHoodCabinet_nocol" parent="Kitchen/Furniture/HoodCabinet" index="0" unique_id=1872111509]
 mesh = SubResource("ArrayMesh_g6rd7")
@@ -2917,7 +2919,7 @@ mesh = SubResource("ArrayMesh_g6rd7")
 shape = SubResource("ConcavePolygonShape3D_g4of2")
 
 [node name="GlassCabinet" parent="Kitchen/Furniture" unique_id=220773364 instance=ExtResource("87_wmn0l")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 9.88, 2.15)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 9.88, 2.15)
 
 [node name="KtGlassCabinet_nocol" parent="Kitchen/Furniture/GlassCabinet" index="0" unique_id=675569969]
 mesh = SubResource("ArrayMesh_i5dv0")
@@ -2973,7 +2975,7 @@ shape = SubResource("ConcavePolygonShape3D_sddi7")
 [node name="Appliances" type="Node3D" parent="Kitchen" unique_id=1251178731]
 
 [node name="Stove" parent="Kitchen/Appliances" unique_id=1146928547 instance=ExtResource("88_ldwlh")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 8.4, 1.65)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 1.65)
 
 [node name="KtStove_nocol" parent="Kitchen/Appliances/Stove" index="0" unique_id=1137848919]
 mesh = SubResource("ArrayMesh_j2dnl")
@@ -2982,13 +2984,13 @@ mesh = SubResource("ArrayMesh_j2dnl")
 shape = SubResource("ConcavePolygonShape3D_lvum6")
 
 [node name="Hood" parent="Kitchen/Appliances" unique_id=1495040985 instance=ExtResource("89_t7l5b")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 10.1, 1.65)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 10.1, 1.65)
 
 [node name="KtHood_nocol" parent="Kitchen/Appliances/Hood" index="0" unique_id=1687404076]
 mesh = SubResource("ArrayMesh_ljyuq")
 
 [node name="Fridge" parent="Kitchen/Appliances" unique_id=1317083917 instance=ExtResource("90_d8hdx")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.45, 8.4, 2.77)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95000005, 8.4, 2.77)
 
 [node name="KtFridge_nocol" parent="Kitchen/Appliances/Fridge" index="0" unique_id=1674221315]
 mesh = SubResource("ArrayMesh_sx53i")
@@ -2997,19 +2999,19 @@ mesh = SubResource("ArrayMesh_sx53i")
 shape = SubResource("ConcavePolygonShape3D_sdvnk")
 
 [node name="Microwave" parent="Kitchen/Appliances" unique_id=1514740800 instance=ExtResource("91_aqrub")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.48, 9.28, 2.29)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.98, 9.28, 2.29)
 
 [node name="KtMicrowave_nocol" parent="Kitchen/Appliances/Microwave" index="0" unique_id=238064696]
 mesh = SubResource("ArrayMesh_27sl1")
 
 [node name="Breadbox" parent="Kitchen/Appliances" unique_id=213443235 instance=ExtResource("92_c86d1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.49, 9.54, 2.32)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.99, 9.54, 2.32)
 
 [node name="KtBreadbox_nocol" parent="Kitchen/Appliances/Breadbox" index="0" unique_id=1974817289]
 mesh = SubResource("ArrayMesh_l8iy8")
 
 [node name="Kettle" parent="Kitchen/Appliances" unique_id=1292868198 instance=ExtResource("93_kl3bw")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.75, 9.28, 2.17)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.25, 9.28, 2.17)
 
 [node name="KtKettle_nocol" parent="Kitchen/Appliances/Kettle" index="0" unique_id=1866408829]
 mesh = SubResource("ArrayMesh_hj304")
@@ -3031,7 +3033,7 @@ mesh = SubResource("ArrayMesh_auolj")
 [node name="Duct" parent="Kitchen/Vent" unique_id=1616590538 instance=ExtResource("95_fkipb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, 0)
 
-[node name="KtDuct_nocol" parent="Kitchen/Vent/Duct" index="0" unique_id=1834877953]
+[node name="KtDuct_nocol" parent="Kitchen/Vent/Duct" index="0" unique_id=1063932640]
 mesh = SubResource("ArrayMesh_ors16")
 
 [node name="Props" type="Node3D" parent="Kitchen" unique_id=1755761639]
@@ -3043,43 +3045,43 @@ transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.9902
 mesh = SubResource("ArrayMesh_op711")
 
 [node name="DogBowls" parent="Kitchen/Props" unique_id=1988815423 instance=ExtResource("107_fccr5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 8.4, 0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 8.4, 0.45)
 
 [node name="KtDogBowls_nocol" parent="Kitchen/Props/DogBowls" index="0" unique_id=743215893]
 mesh = SubResource("ArrayMesh_1ky4i")
 
 [node name="DishBasket" parent="Kitchen/Props" unique_id=1922456580 instance=ExtResource("108_31m4i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 9.28, 0.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 9.28, 0.85)
 
 [node name="KtDishBasket_nocol" parent="Kitchen/Props/DishBasket" index="0" unique_id=1431846300]
 mesh = SubResource("ArrayMesh_apgaf")
 
 [node name="Soap" parent="Kitchen/Props" unique_id=1672340127 instance=ExtResource("109_h2nyp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, 9.28, 1.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 9.28, 1.02)
 
 [node name="KtSoap_nocol" parent="Kitchen/Props/Soap" index="0" unique_id=1736781218]
 mesh = SubResource("ArrayMesh_hlxug")
 
 [node name="UtensilCrock" parent="Kitchen/Props" unique_id=1069391165 instance=ExtResource("110_h8gf3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 9.28, 1.1700001)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 9.28, 1.1700001)
 
 [node name="KtUtensilCrock_nocol" parent="Kitchen/Props/UtensilCrock" index="0" unique_id=846068384]
 mesh = SubResource("ArrayMesh_q8qk4")
 
 [node name="SpiceJars" parent="Kitchen/Props" unique_id=6751831 instance=ExtResource("111_c3k53")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.565, 9.28, 1.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.065, 9.28, 1.42)
 
 [node name="KtSpiceJars_nocol" parent="Kitchen/Props/SpiceJars" index="0" unique_id=707323566]
 mesh = SubResource("ArrayMesh_myk62")
 
 [node name="Mugs" parent="Kitchen/Props" unique_id=575318287 instance=ExtResource("112_05oxl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8900001, 9.28, 1.49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3900001, 9.28, 1.49)
 
 [node name="KtMugs_nocol" parent="Kitchen/Props/Mugs" index="0" unique_id=221916775]
 mesh = SubResource("ArrayMesh_8r74n")
 
 [node name="Saucepans" parent="Kitchen/Props" unique_id=1432439317 instance=ExtResource("113_crhrv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 9.28, 1.855)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.23, 9.28, 1.855)
 
 [node name="KtSaucepans_nocol" parent="Kitchen/Props/Saucepans" index="0" unique_id=1428219906]
 mesh = SubResource("ArrayMesh_ir7wf")
@@ -3111,13 +3113,13 @@ mesh = SubResource("ArrayMesh_b1lq7")
 [node name="Pipes" type="Node3D" parent="Kitchen" unique_id=1712262229]
 
 [node name="Risers" parent="Kitchen/Pipes" unique_id=1353961699 instance=ExtResource("118_s5fc0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5350001, 8.4, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0350001, 8.4, 0.3)
 
 [node name="KtRisers_nocol" parent="Kitchen/Pipes/Risers" index="0" unique_id=501821892]
 mesh = SubResource("ArrayMesh_2ueyu")
 
 [node name="GasPipe" parent="Kitchen/Pipes" unique_id=752466456 instance=ExtResource("119_01sfl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5205, 9.35, 3.210196)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0205, 9.35, 3.210196)
 
 [node name="KtGasPipe_nocol" parent="Kitchen/Pipes/GasPipe" index="0" unique_id=1595932810]
 mesh = SubResource("ArrayMesh_cmotg")
@@ -3125,25 +3127,25 @@ mesh = SubResource("ArrayMesh_cmotg")
 [node name="Decor" type="Node3D" parent="Kitchen" unique_id=1632027]
 
 [node name="KnifeRack" parent="Kitchen/Decor" unique_id=847457003 instance=ExtResource("120_2ahru")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 9.6, 0.253)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 9.6, 0.253)
 
 [node name="KtKnifeRack_nocol" parent="Kitchen/Decor/KnifeRack" index="0" unique_id=1953279567]
 mesh = SubResource("ArrayMesh_1s05f")
 
 [node name="Picture" parent="Kitchen/Decor" unique_id=494999968 instance=ExtResource("121_hdlhs")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8600001, 10.08, 0.25599998)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6100001, 10.08, 0.25599998)
 
 [node name="KtPicture_nocol" parent="Kitchen/Decor/Picture" index="0" unique_id=881948704]
 mesh = SubResource("ArrayMesh_mk7i5")
 
 [node name="Curtains" parent="Kitchen/Decor" unique_id=52462569 instance=ExtResource("122_3w0r3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 9, 3.5325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 9, 3.5325)
 
 [node name="KtCurtains_nocol" parent="Kitchen/Decor/Curtains" index="0" unique_id=730781197]
 mesh = SubResource("ArrayMesh_n2dun")
 
 [node name="Plant" parent="Kitchen/Decor" unique_id=628905463 instance=ExtResource("123_5ce0g")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4499998, 9.31, 3.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1999998, 9.31, 3.58)
 
 [node name="KtPlant_nocol" parent="Kitchen/Decor/Plant" index="0" unique_id=2005140892]
 mesh = SubResource("ArrayMesh_adr3v")
@@ -3157,7 +3159,7 @@ mesh = SubResource("ArrayMesh_hj5ol")
 [node name="Lights" type="Node3D" parent="Kitchen" unique_id=509949222]
 
 [node name="CeilingLamp" parent="Kitchen/Lights" unique_id=199434789 instance=ExtResource("125_22h3j")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 11, 1.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.575, 11, 1.95)
 
 [node name="KtCeilingLamp_nocol" parent="Kitchen/Lights/CeilingLamp" index="0" unique_id=104214953]
 mesh = SubResource("ArrayMesh_bs8g2")
