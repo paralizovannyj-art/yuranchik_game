@@ -137,100 +137,88 @@
   448,
   192
  ],
- "blue_bucket": [
+ "dark_bucket": [
   448,
   128,
   512,
   192
  ],
- "dark_bucket": [
+ "spray_white": [
   0,
   192,
   64,
   256
  ],
- "spray_white": [
+ "loofah_white": [
   64,
   192,
   128,
   256
  ],
- "loofah_white": [
+ "loofah_pink": [
   128,
   192,
   192,
   256
  ],
- "loofah_pink": [
+ "net_brown": [
   192,
   192,
   256,
   256
  ],
- "net_brown": [
+ "wicker": [
   256,
   192,
   320,
   256
  ],
- "wicker": [
+ "can_white": [
   320,
   192,
   384,
   256
  ],
- "can_white": [
+ "mug_black": [
   384,
   192,
   448,
   256
  ],
- "mug_black": [
+ "bottle_blue": [
   448,
   192,
   512,
   256
  ],
- "bottle_blue": [
+ "wipes": [
   0,
   256,
   64,
   320
  ],
- "wipes": [
+ "cardboard": [
   64,
   256,
   128,
   320
  ],
- "perforated": [
+ "tissue": [
   128,
   256,
   192,
   320
  ],
- "cardboard": [
+ "pills": [
   192,
   256,
   256,
   320
  ],
- "tissue": [
-  256,
-  256,
-  320,
-  320
- ],
- "pills": [
-  320,
-  256,
-  384,
-  320
- ],
  "rag": [
-  384,
   256,
-  448,
+  256,
+  320,
   320
  ],
  "s_white": [

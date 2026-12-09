@@ -432,7 +432,7 @@ MISC_SWATCH = {
     "m_white": (0.86, 0.86, 0.84), "m_dark": (0.12, 0.12, 0.13), "m_grey": (0.50, 0.50, 0.50),
     "m_blue": (0.18, 0.30, 0.55), "m_red": (0.78, 0.16, 0.16), "m_black": (0.05, 0.05, 0.05),
     "m_mop": (0.62, 0.62, 0.58), "m_stick": (0.55, 0.55, 0.60), "m_glass": (0.20, 0.22, 0.24),
-    "m_plastic": (0.80, 0.78, 0.72),
+    "m_plastic": (0.80, 0.78, 0.72), "m_tip": (0.85, 0.55, 0.62),
 }
 
 
@@ -675,8 +675,6 @@ SMALLS_SPEC = [
     ("soap_red", lambda: wrap_label((0.78, 0.13, 0.16), None, (0.3, 0.7), (0.7, 0.1, 0.1), 0, None)),
     ("soap_bar", lambda: wrap_label((0.93, 0.86, 0.70), None, (0.3, 0.7), (0.9, 0.8, 0.7), 0, None)),
     ("plastic", lambda: wrap_label((0.86, 0.84, 0.78), None, (0.3, 0.7), (0.8, 0.8, 0.8), 0, None)),
-    ("blue_bucket", lambda: wrap_label((0.18, 0.32, 0.62), None, (0.3, 0.7), (0.2, 0.3, 0.6), 0, None,
-                                       ((0.14, 0.26, 0.52), 0.90, 0.96))),
     ("dark_bucket", lambda: wrap_label((0.14, 0.14, 0.16), None, (0.3, 0.7), (0.1, 0.1, 0.1), 0, None)),
     ("spray_white", lambda: wrap_label((0.94, 0.94, 0.94), (0.30, 0.60, 0.85), (0.20, 0.55), (0.95, 0.95, 0.95), 3,
                                        (0.95, 0.30, 0.25))),
@@ -691,20 +689,9 @@ SMALLS_SPEC = [
                                        (0.90, 0.25, 0.30))),
     ("wipes", lambda: wrap_label((0.92, 0.95, 0.98), (0.25, 0.50, 0.85), (0.20, 0.80), (0.95, 0.97, 1.0), 2,
                                  (0.95, 0.97, 1.0))),
-    ("perforated", lambda: perforated()),
     ("cardboard", lambda: wrap_label((0.62, 0.46, 0.30), (0.92, 0.88, 0.80), (0.35, 0.75), (0.30, 0.22, 0.15), 3,
                                      None)),
 ]
-
-
-def perforated(size=64):
-    """Бежевая плетёная пластиковая коробочка с дырочками (фото 03, на стиралке справа)."""
-    a = np.ones((size, size, 3), np.float32) * np.array([0.84, 0.78, 0.66], np.float32)
-    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
-    holes = (((xx % 10) - 5) ** 2 / 9 + ((yy % 12) - 6) ** 2 / 16) < 1
-    a[holes] = np.array([0.30, 0.22, 0.16], np.float32)
-    a *= 0.85 + 0.3 * soft_noise(size, size, 8, 0.4)[..., None]
-    return np.clip(a, 0, 1)
 
 
 def tissue_box(size=64):

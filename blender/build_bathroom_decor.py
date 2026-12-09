@@ -37,15 +37,15 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_decor.png")
 # узел в Godot: (путь в Bathroom, позиция x, y, z, поворот по Y). 0 — на стене с раковиной (смотрит в +Z),
 # 90 — на стене за ванной (смотрит в +X), -90 — на стене у двери (смотрит в -X)
 PLACES = {
-    "bt_mirror": ("Decor/Mirror", (-9.40, 8.40, -0.71), 0),
-    "bt_wall_lamp": ("Lights/WallLamp", (-9.33, 8.40, -0.71), 0),
-    "bt_vent_grille": ("Decor/VentGrille", (-10.01, 8.40, -0.71), 0),
-    "bt_corner_shelf": ("Decor/CornerShelf", (-10.45, 8.40, -0.71), 0),
-    "bt_sink_shelf": ("Decor/SinkShelf", (-9.40, 8.40, -0.71), 0),
+    "bt_mirror": ("Decor/Mirror", (-9.20, 8.40, -0.71), 0),
+    "bt_wall_lamp": ("Lights/WallLamp", (-9.14, 8.40, -0.71), 0),
+    "bt_vent_grille": ("Decor/VentGrille", (-9.82, 8.40, -0.71), 0),
+    "bt_corner_shelf": ("Decor/CornerShelf", (-10.15, 8.40, -0.71), 0),
+    "bt_sink_shelf": ("Decor/SinkShelf", (-9.20, 8.40, -0.71), 0),
     "bt_towel_rail": ("Decor/TowelRail", (-8.70, 8.40, -0.71), -90),
     "bt_towel_green": ("Decor/TowelGreen", (-8.70, 8.40, -0.71), -90),
     "bt_towel_grey": ("Decor/TowelGrey", (-8.70, 8.40, -0.71), -90),
-    "bt_hook_sponges": ("Decor/HookSponges", (-10.45, 8.40, 0.05), 90),
+    "bt_hook_sponges": ("Decor/HookSponges", (-10.15, 8.40, 0.05), 90),
 }
 
 
@@ -60,7 +60,7 @@ def panel(m, x0, x1, z0, z1, d, reg, side="white"):
 # ---------------------------------------------------------------- зеркало, плафон, решётка
 def mirror():
     m = Model()
-    panel(m, -0.45, 0.45, 1.165, 1.835, 0.022, "mirror", side="c_white")   # 0,90 × 0,67, середина на верхе плитки (фото 01)
+    panel(m, -0.40, 0.40, 1.20, 1.80, 0.022, "mirror", side="c_white")   # 0,80 × 0,60, середина на верхе плитки (фото 01)
     return m
 
 

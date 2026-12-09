@@ -70,61 +70,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":207,
+			"count":243,
 			"max":[
 				0.14138419926166534,
-				1.3015919923782349,
+				1.1341789960861206,
 				0.07706017792224884
 			],
 			"min":[
-				-0.14000000059604645,
+				-0.32568350434303284,
 				-0.004413575865328312,
-				-0.18189391493797302
+				-0.16086478531360626
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":207,
+			"count":243,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":207,
+			"count":243,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":372,
+			"count":432,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":2484,
+			"byteLength":2916,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2484,
-			"byteOffset":2484,
+			"byteLength":2916,
+			"byteOffset":2916,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1656,
-			"byteOffset":4968,
+			"byteLength":1944,
+			"byteOffset":5832,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":744,
-			"byteOffset":6624,
+			"byteLength":864,
+			"byteOffset":7776,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":7368,
+			"byteLength":8640,
 			"uri":"bt_mop.bin"
 		}
 	]

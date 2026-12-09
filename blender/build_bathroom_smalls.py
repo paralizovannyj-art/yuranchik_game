@@ -5,7 +5,7 @@ build_bathroom_textures.py), без вырезок из фото — решен�
 Что есть: баллончики (красный, бордовый, золотой, чёрные), бутылки шампуня и геля, дозатор мыла, тюбики
 (крем стоймя, паста лёжа), банки крема, банка ватных дисков, кружки, стаканы, зубные щётки пяти цветов,
 бокал, свеча в красном стакане, стакан с ручками, мыльницы с мылом, пачка салфеток, коробка таблеток,
-косметичка, мочалки-«пионы», сетка-авоська, пульверизатор, таз-сушилка, плетёная корзинка с проводами,
+косметичка, мочалки-«пионы», сетка-авоська, пульверизатор, плетёная корзинка с проводами,
 тряпка в тазу.
 
 Оси Blender: X = X Godot, -Y = +Z Godot (перед вещи), Z — вверх; начало — в центре дна вещи.
@@ -252,14 +252,6 @@ def spray_bottle():
     return m
 
 
-def drying_basin():
-    """Пластиковый таз-сушилка с прорезями по борту (прорези — в цвете борта)."""
-    m = Model()
-    m.lathe([(0.0, 0.0, "plastic", 0), (0.11, 0.0, "plastic", 0), (0.15, 0.10, "plastic", 1.0), (0.155, 0.105, "plastic", 1.0),
-             (0.143, 0.105, "plastic", 1.0), (0.103, 0.01, "plastic", 0.1), (0.0, 0.01, "plastic", 0)], 12)
-    return m
-
-
 def wicker_basket():
     """Плетёная корзинка: витые стенки, внутри смотанный провод, коробочка, свёрток."""
     m = Model()
@@ -303,18 +295,6 @@ def brush_holder():
     for x in (-0.045, 0.045):
         m.lathe([(0.0, 0.02, "cup_white", 0), (0.024, 0.02, "cup_white", 0), (0.03, 0.10, "cup_white", 1.0),
                  (0.026, 0.10, "s_grey", 1.0), (0.020, 0.03, "s_grey", 0.0), (0.0, 0.03, "s_grey", 0.0)], 10, xf=T(x, 0, 0))
-    return m
-
-
-def open_box(reg, w, d, h, inside="s_black"):
-    """Открытая коробочка (стенки с двух сторон, дно) и тряпьё внутри."""
-    m = Model()
-    top = rrect(-w / 2, w / 2, -d / 2, d / 2, 0.01, n=2)
-    strip(m, top, h, top, 0.0, reg, 1.0, 0.0, outward=True)
-    strip(m, top, h, top, 0.004, reg, 1.0, 0.0, outward=False)
-    cap(m, top, 0.004, reg, lambda x, y: (0.5 + x / w, 0.5 + y / d))
-    m.rbox(-w / 2 + 0.01, w / 2 - 0.01, -d / 2 + 0.01, d / 2 - 0.01, 0.004, h * 0.8, 0.02, inside)
-    tube(m, [(-0.02, 0.0, h * 0.8), (0.0, -0.02, h + 0.04), (0.02, 0.01, h + 0.07)], 0.003, "s_black", seg=4)
     return m
 
 
@@ -377,11 +357,9 @@ ITEMS = {
     "bt_mug_black": lambda: mug("mug_black", 0.04, 0.10),
     "bt_wipes_pack": wipes_pack,
     "bt_small_box": small_box,
-    "bt_perforated_box": lambda: open_box("perforated", 0.12, 0.09, 0.20),
     "bt_scrub_brush": scrub_brush,
     "bt_soap_dish_mint": lambda: soap_dish("s_mint", "soap_bar", 0.12, 0.08),
     "bt_trash_bin": lambda: bucket("cup_white", "s_grey", 0.10, 0.12, 0.28, handle=False),
-    "bt_bucket_blue": lambda: bucket("blue_bucket", "s_navy", 0.10, 0.12, 0.24),
     "bt_plunger": plunger,
     "bt_cleaner_bottle": lambda: bottle("bottle_blue", "s_white", 0.045, 0.26, 0.7, flip=False),
     "bt_cup_mint": lambda: cup("cup_mint"),
@@ -403,15 +381,14 @@ ITEMS = {
     "bt_loofah_pink": lambda: loofah("loofah_pink", 0.055, (-0.045, 0.04, 0.12)),
     "bt_net_bag": net_bag,
     "bt_spray_bottle": spray_bottle,
-    "bt_drying_basin": drying_basin,
     "bt_wicker_basket": wicker_basket,
     "bt_rag": rag,
 }
 
 # рамки: начало и поворот по Y узла в Godot (те же, что у полок/стиралки/крючка/таза)
 FRAMES = {
-    "corner": ((-10.45, 8.40, -0.71), 0), "sink": ((-9.40, 8.40, -0.71), 0), "wood": ((-8.70, 8.40, 1.34), 180),
-    "hook": ((-10.45, 8.40, 0.05), 90), "basin": ((-10.12, 8.40, 1.07), 0), "door": ((-8.70, 8.40, -0.71), -90),
+    "corner": ((-10.15, 8.40, -0.71), 0), "sink": ((-9.20, 8.40, -0.71), 0), "wood": ((-8.70, 8.40, 1.34), 180),
+    "hook": ((-10.15, 8.40, 0.05), 90), "basin": ((-9.82, 8.40, 1.07), 0), "door": ((-8.70, 8.40, -0.71), -90),
 }
 Z1, Z2, Z3 = 0.956, 1.166, 1.376                   # ярусы угловой полки
 S1, S2 = 0.916, 1.096                              # ярусы полочки над раковиной
@@ -453,8 +430,8 @@ PLACES = [
     ("Sink", "SoapDishMint", "bt_soap_dish_mint", "sink", (-0.175, -0.065, SK), (0, 0, 20)),
     ("Sink", "SoapDishWhite", "bt_soap_dish_white", "sink", (0.165, -0.06, SK), (0, 0, -6)),
     ("Sink", "ScrubBrush", "bt_scrub_brush", "sink", (-0.06, -0.045, SK + 0.004), (0, 0, 14)),
-    ("Sink", "TrashBin", "bt_trash_bin", "sink", (-0.15, -0.20, 0.0), (0, 0, 0)),
-    ("Sink", "BucketBlue", "bt_bucket_blue", "sink", (0.15, -0.17, 0.0), (0, 0, 30)),
+    ("Sink", "TrashBin", "bt_trash_bin", "sink", (-0.10, -0.20, 0.0), (0, 0, 0)),
+    ("Sink", "BlueBottle", "bt_cleaner_bottle", "sink", (0.07, -0.13, 0.0), (0, 0, -40)),
     # деревянная полка над стиралкой (фото 03), слева направо от угла у двери
     ("WoodShelf", "CosmeticBag", "bt_cosmetic_bag", "wood", (0.085, -0.075, WS), (0, 0, 8)),
     ("WoodShelf", "Candle", "bt_candle_glass", "wood", (0.05, -0.16, WS), (0, 0, 0)),
@@ -472,11 +449,9 @@ PLACES = [
     ("WoodShelf", "WipesPack", "bt_wipes_pack", "wood", (0.625, -0.16, WS), (0, 0, 4)),
     ("WoodShelf", "CreamTub", "bt_cream_tub", "wood", (0.715, -0.125, WS), (0, 0, 20)),
     ("WoodShelf", "PenCup", "bt_pen_cup", "wood", (0.72, -0.035, WS), (0, 0, 0)),
-    # крышка стиралки (фото 03): таз-сушилка спереди у двери, за ним корзинка, пульверизатор, коробочка с дырками
-    ("Washer", "DryingBasin", "bt_drying_basin", "wood", (0.175, -0.28, WT), (0, 8, 0)),
+    # крышка стиралки (фото 03): корзинка и пульверизатор (таз-сушилку и коробочку автор убрал 2026-12-09)
     ("Washer", "WickerBasket", "bt_wicker_basket", "wood", (0.24, -0.075, WT), (0, 0, 8)),
     ("Washer", "SprayBottle", "bt_spray_bottle", "wood", (0.37, -0.10, WT), (0, 0, -25)),
-    ("Washer", "PerforatedBox", "bt_perforated_box", "wood", (0.52, -0.11, WT), (0, 0, -6)),
     # крючок над ванной
     ("Hook", "LoofahWhite", "bt_loofah_white", "hook", (-0.03, -0.07, 0.97), (0, 0, 0)),
     ("Hook", "LoofahPink", "bt_loofah_pink", "hook", (0.045, -0.075, 1.01), (0, 0, 0)),
