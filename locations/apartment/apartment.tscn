@@ -134,6 +134,7 @@
 [ext_resource type="PackedScene" uid="uid://cb72lrnxc1hgb" path="res://locations/apartment/models/bt_scrub_brush.gltf" id="185_ua35u"]
 [ext_resource type="PackedScene" uid="uid://dmjogf4yspk62" path="res://locations/apartment/models/bt_trash_bin.gltf" id="186_sviux"]
 [ext_resource type="PackedScene" uid="uid://bewm3pool6dfo" path="res://locations/apartment/models/bt_cleaner_bottle.gltf" id="188_myhoq"]
+[ext_resource type="Script" uid="uid://d4cchaft5umdy" path="res://graphics/grade_zone.gd" id="189_6vik1"]
 [ext_resource type="PackedScene" uid="uid://dhf8h407m4g83" path="res://locations/apartment/models/bt_plunger.gltf" id="189_uryu7"]
 [ext_resource type="Environment" path="res://locations/apartment/lighting/apartment_env.tres" id="190_hhule"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/apartment_grade.tres" id="191_gh0wr"]
@@ -208,13 +209,16 @@ size = Vector2(0.35, 0.35)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_myhoq"]
 render_priority = 0
 shader = ExtResource("26_loear")
-shader_parameter/color = Color(1, 0.72, 0.42, 1)
+shader_parameter/color = Color(0.88, 1, 0.7, 1)
 shader_parameter/intensity = 0.3
 shader_parameter/falloff = 2.5
 shader_parameter/billboard = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_uryu7"]
 size = Vector2(0.32, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hhule"]
+size = Vector3(1.6, 2.6, 2.2)
 
 [sub_resource type="QuadMesh" id="QuadMesh_icb2r"]
 size = Vector2(34, 17)
@@ -1139,7 +1143,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.14, 8.4, -0.71)
 
 [node name="WallLampLight" type="OmniLight3D" parent="Bathroom/Lights" unique_id=1319127139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.14, 10.3, -0.3)
-light_color = Color(1, 0.88, 0.7, 1)
+light_color = Color(0.86, 1, 0.74, 1)
 light_energy = 0.5
 light_specular = 0.0
 shadow_enabled = true
@@ -1341,6 +1345,16 @@ transform = Transform3D(0.49999997, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, 0.4999
 
 [node name="Plunger" parent="Bathroom/Smalls/Floor" unique_id=2026950838 instance=ExtResource("189_uryu7")]
 transform = Transform3D(-4.371139e-08, -0.17364818, -0.9848077, 0, 0.9848077, -0.17364818, 1, -7.590403e-09, -4.304731e-08, -8.7699995, 8.4, -0.109999955)
+
+[node name="GradeZone" type="Area3D" parent="Bathroom" unique_id=532646197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.425, 9.7, 0.315)
+collision_layer = 0
+monitorable = false
+script = ExtResource("189_6vik1")
+grade = NodePath("../../Atmosphere/Grade/Screen")
+
+[node name="Shape" type="CollisionShape3D" parent="Bathroom/GradeZone" unique_id=1002490168]
+shape = SubResource("BoxShape3D_hhule")
 
 [node name="Player" parent="." unique_id=1960748267 instance=ExtResource("player_scene")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.25, 8.45, -1.25)
