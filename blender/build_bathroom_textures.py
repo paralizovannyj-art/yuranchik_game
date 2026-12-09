@@ -13,6 +13,9 @@
   bt_decor.png      атлас 512×512 навесного и мелочей: зеркало, решётка, плафон, стекло полок, полотенца,
                     мочалки, баллончики, бутылки, цвета мелочей (фото 01, 02); прямоугольники —
                     blender/bathroom_decor_atlas.json
+  bt_misc.png       атлас 512×512 вещей у стиралки и на полу: стиралка, полка и мелочи на ней, розетка,
+                    таз, корзина для белья, цвета мелочей (фото 01, 03, 04); прямоугольники —
+                    blender/bathroom_misc_atlas.json
 """
 import json
 from pathlib import Path
@@ -402,6 +405,53 @@ def make_decor():
     json.dump(DECOR, open(ROOT / "blender/bathroom_decor_atlas.json", "w", encoding="utf-8"), indent=1)
 
 
+# ---------------------------------------------------------------- атлас стиралки и вещей на полу
+MISC = {
+    "washer_front": (0, 0, 192, 272), "shelf_items": (192, 0, 512, 96), "shelf_wood": (192, 96, 512, 128),
+    "socket": (192, 128, 256, 160), "basin": (256, 128, 384, 256), "laundry_lid": (384, 128, 512, 224),
+    "laundry_side": (384, 224, 512, 288), "basket": (192, 160, 256, 256),
+}
+MISC_SWATCH = {
+    "m_white": (0.86, 0.86, 0.84), "m_dark": (0.12, 0.12, 0.13), "m_grey": (0.50, 0.50, 0.50),
+    "m_blue": (0.18, 0.30, 0.55), "m_red": (0.78, 0.16, 0.16), "m_black": (0.05, 0.05, 0.05),
+    "m_mop": (0.62, 0.62, 0.58), "m_stick": (0.55, 0.55, 0.60), "m_glass": (0.20, 0.22, 0.24),
+    "m_plastic": (0.80, 0.78, 0.72),
+}
+
+
+def washer_front(w, h):
+    """Перед стиралки (фото 03): пульт, люк, цоколь — целиком с фото, низ чуть темнее у пола."""
+    out = photo_patch("03_washer_shelf.webp", (58, 795, 330, 1024), (w, h))
+    out[-10:] *= 0.85
+    out *= 1.0 + soft_noise(h, w, 16, 0.04)[..., None]
+    return out
+
+
+def make_misc():
+    img = np.zeros((512, 512, 3), np.float32) + 0.5
+    p1, p3, p4 = "01_sink_mirror.webp", "03_washer_shelf.webp", "04_door_towels.webp"
+
+    def put(name, a):
+        x0, y0, x1, y1 = MISC[name]
+        img[y0:y1, x0:x1] = a[:y1 - y0, :x1 - x0]
+
+    put("washer_front", washer_front(192, 272))
+    put("shelf_items", photo_patch(p3, (0, 445, 385, 560), (320, 96)))
+    put("shelf_wood", photo_patch(p3, (0, 560, 385, 590), (320, 32)))
+    put("socket", photo_patch(p3, (105, 628, 172, 662), (64, 32)))
+    put("basin", photo_patch(p3, (432, 692, 578, 800), (128, 128)))
+    put("laundry_lid", photo_patch(p4, (30, 850, 200, 960), (128, 96)))
+    put("laundry_side", photo_patch(p1, (520, 940, 640, 1000), (128, 64), radius=15))
+    put("basket", photo_patch(p3, (250, 615, 318, 740), (64, 96)))
+    for k, name in enumerate(MISC_SWATCH):
+        x0, y0 = 192 + (k % 10) * 32, 256 + (k // 10) * 32
+        MISC[name] = (x0, y0, x0 + 32, y0 + 32)
+        img[y0:y0 + 32, x0:x0 + 32] = np.array(MISC_SWATCH[name], np.float32) *             (0.85 + 0.3 * np.linspace(1, 0, 32))[:, None, None]
+    img = arr(to_img(img).filter(ImageFilter.GaussianBlur(0.4)))
+    to_img(img).save(OUT / "bt_misc.png")
+    json.dump(MISC, open(ROOT / "blender/bathroom_misc_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
 if __name__ == "__main__":
     make_plaster()
     make_tile_wall()
@@ -409,4 +459,5 @@ if __name__ == "__main__":
     make_ceiling()
     make_fixtures()
     make_decor()
+    make_misc()
     print("готово:", ", ".join(f"bt_{n}.png" for n in ("plaster", "tile_wall", "floor", "ceiling")))

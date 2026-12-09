@@ -81,7 +81,13 @@
 [ext_resource type="PackedScene" uid="uid://ce6xmvtten0tr" path="res://locations/apartment/models/bt_towel_green.gltf" id="132_01sfl"]
 [ext_resource type="PackedScene" uid="uid://dcjg3tu0nvkh8" path="res://locations/apartment/models/bt_towel_grey.gltf" id="133_2ahru"]
 [ext_resource type="PackedScene" uid="uid://ha76aclbqq20" path="res://locations/apartment/models/bt_hook_sponges.gltf" id="134_hdlhs"]
+[ext_resource type="PackedScene" uid="uid://dmsmcut6x5tf5" path="res://locations/apartment/models/bt_wood_shelf.gltf" id="135_2ahru"]
 [ext_resource type="PackedScene" uid="uid://6j317c4tqjec" path="res://locations/apartment/models/bt_wall_lamp.gltf" id="135_3w0r3"]
+[ext_resource type="PackedScene" uid="uid://dljje7j40415c" path="res://locations/apartment/models/bt_socket.gltf" id="136_hdlhs"]
+[ext_resource type="PackedScene" uid="uid://dwtax850esd41" path="res://locations/apartment/models/bt_washer.gltf" id="138_3w0r3"]
+[ext_resource type="PackedScene" uid="uid://bxaoirbidj7ut" path="res://locations/apartment/models/bt_basin.gltf" id="139_5ce0g"]
+[ext_resource type="PackedScene" uid="uid://dvk3603oxfs5d" path="res://locations/apartment/models/bt_mop.gltf" id="140_7so20"]
+[ext_resource type="PackedScene" uid="uid://dkg3w16vfcujx" path="res://locations/apartment/models/bt_laundry_box.gltf" id="141_22h3j"]
 [ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://locations/apartment/models/apartment_trim.gltf" id="ap_apartment_trim"]
 [ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://locations/apartment/models/basket.gltf" id="ap_basket"]
 [ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://locations/apartment/models/desk_lamp.gltf" id="ap_desk_lamp"]
@@ -956,10 +962,32 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7
 [node name="HookSponges" parent="Bathroom/Decor" unique_id=1123705843 instance=ExtResource("134_hdlhs")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.45, 8.4, 0.05)
 
+[node name="WoodShelf" parent="Bathroom/Decor" unique_id=400331186 instance=ExtResource("135_2ahru")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
+
+[node name="Socket" parent="Bathroom/Decor" unique_id=1299291204 instance=ExtResource("136_hdlhs")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
+
 [node name="Lights" type="Node3D" parent="Bathroom" unique_id=1338783942]
 
 [node name="WallLamp" parent="Bathroom/Lights" unique_id=1980365974 instance=ExtResource("135_3w0r3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 8.4, -0.71)
+
+[node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
+
+[node name="Washer" parent="Bathroom/Appliances" unique_id=47630119 instance=ExtResource("138_3w0r3")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
+
+[node name="Props" type="Node3D" parent="Bathroom" unique_id=796966384]
+
+[node name="Basin" parent="Bathroom/Props" unique_id=311623577 instance=ExtResource("139_5ce0g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 8.4, 1.07)
+
+[node name="Mop" parent="Bathroom/Props" unique_id=1690301771 instance=ExtResource("140_7so20")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.5, 8.4, 1.16)
+
+[node name="LaundryBox" parent="Bathroom/Props" unique_id=1046354009 instance=ExtResource("141_22h3j")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7, 8.4, -0.71)
 
 [editable path="Kitchen/Doors/DoorFrameKitchen"]
 [editable path="Kitchen/Doors/DoorFrameHall"]
@@ -1022,4 +1050,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 8.4, -0.71)
 [editable path="Bathroom/Decor/TowelGreen"]
 [editable path="Bathroom/Decor/TowelGrey"]
 [editable path="Bathroom/Decor/HookSponges"]
+[editable path="Bathroom/Decor/WoodShelf"]
+[editable path="Bathroom/Decor/Socket"]
 [editable path="Bathroom/Lights/WallLamp"]
+[editable path="Bathroom/Appliances/Washer"]
+[editable path="Bathroom/Props/Basin"]
+[editable path="Bathroom/Props/Mop"]
+[editable path="Bathroom/Props/LaundryBox"]
