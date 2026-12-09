@@ -1,0 +1,17 @@
+[gd_resource type="Environment" format=3]
+
+; Окружение квартиры: вечер/ночь. Фон чёрный, рассеянного света почти нет —
+; где нет ламп, темно. Простой bloom (glow) для ламп и экранов. SSAO/SSIL не используются (PS2-правило).
+[resource]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.22, 0.3, 0.45, 1)
+ambient_light_energy = 0.03
+tonemap_mode = 2
+tonemap_white = 1.5
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.0
+glow_blend_mode = 1
+glow_hdr_threshold = 0.9

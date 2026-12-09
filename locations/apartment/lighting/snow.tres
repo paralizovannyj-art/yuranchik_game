@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+; Снежинки за окном: светятся сами, всегда смотрят в камеру.
+[resource]
+shading_mode = 0
+albedo_color = Color(0.42, 0.47, 0.58, 1)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
