@@ -1,5 +1,6 @@
 extends "res://characters/player/player.gd"
-## Игрок тестовой карты: передвижение Cry of Fear (characters/player/player.gd) + отладка.
+## Игрок тестовой карты: обычный игрок (characters/player/player.tscn) + отладка.
+## Само управление и телефон — в characters/player/player.gd, здесь только тестовые клавиши.
 ## WASD — ходьба, Shift — спринт, Ctrl/C — присесть, Пробел — прыжок,
 ## L — день/ночь, R — вернуться на старт, Esc — отпустить мышь.
 ## Телефон: Tab — взять в режиме управления (ближе, с меню), F — взять фонариком (как в CoF),
@@ -11,7 +12,6 @@ extends "res://characters/player/player.gd"
 @export var night_ambient := 0.02
 
 @onready var hud: Label = $HUD/Info
-@onready var phone: Node3D = $Head/Camera3D/Phone
 
 var _spawn: Transform3D
 var _night := false
@@ -21,7 +21,6 @@ var _hud_t := 0.0 # HUD обновляется 10 раз в секунду, а �
 func _ready() -> void:
 	super._ready()
 	_spawn = global_transform
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_apply_day_night()
 
 
@@ -34,28 +33,10 @@ const TEST_SMS := [
 var _test_sms := 0
 
 
-## Пока меню телефона открыто, клавиши сначала идут в него (мышь вертит камерой как обычно).
-func _input(event: InputEvent) -> void:
-	if phone.ui_input(event):
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
-		phone.take_menu()
-		get_viewport().set_input_as_handled()
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
-	if event is InputEventMouseButton and event.pressed:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			phone.secondary()
-	elif event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
-			KEY_ESCAPE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			KEY_F:
-				phone.take_flash()
 			KEY_L:
 				_night = not _night
 				_apply_day_night()

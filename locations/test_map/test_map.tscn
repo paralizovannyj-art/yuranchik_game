@@ -17,8 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://cqa12rsq16drl" path="res://props/kamaz/kamaz_container.png" id="16_5flgk"]
 [ext_resource type="Texture2D" uid="uid://d3r238rplw34j" path="res://props/kamaz/kamaz_container_in.png" id="17_luxfq"]
 [ext_resource type="Script" uid="uid://bnpg3mn8ox65b" path="res://locations/test_map/test_player.gd" id="18_2d1oc"]
-[ext_resource type="PackedScene" path="res://props/phone/phone_viewmodel.tscn" id="19_phone"]
-[ext_resource type="Script" uid="uid://56mnga5sgaik" path="res://characters/player/fp_body.gd" id="20_fpbody"]
+[ext_resource type="PackedScene" path="res://characters/player/player.tscn" id="21_player"]
 
 [sub_resource type="Environment" id="Environment_yv76w"]
 background_mode = 1
@@ -27275,10 +27274,6 @@ size = Vector3(3, 0.02, 0.08)
 [sub_resource type="BoxMesh" id="BoxMesh_rstsi"]
 size = Vector3(3, 0.02, 0.08)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_5unnm"]
-radius = 0.3
-height = 1.8
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_pad"]
 size = Vector3(2.8, 0.04, 2.8)
 
@@ -29541,24 +29536,8 @@ pixel_size = 0.006
 text = "30 м"
 font_size = 64
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1729798946]
+[node name="Player" parent="." unique_id=1729798946 instance=ExtResource("21_player")]
 script = ExtResource("18_2d1oc")
-
-[node name="Collision" type="CollisionShape3D" parent="Player" unique_id=754041755]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("CylinderShape3D_5unnm")
-
-[node name="Head" type="Node3D" parent="Player" unique_id=584071966]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
-
-[node name="Camera3D" type="Camera3D" parent="Player/Head" unique_id=354172428]
-current = true
-fov = 70.0
-
-[node name="Phone" parent="Player/Head/Camera3D" instance=ExtResource("19_phone")]
-
-[node name="Body" type="Node3D" parent="Player" unique_id=1904417263]
-script = ExtResource("20_fpbody")
 
 [node name="HUD" type="CanvasLayer" parent="Player" unique_id=352284527]
 
