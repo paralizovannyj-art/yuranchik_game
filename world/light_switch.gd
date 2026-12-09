@@ -6,6 +6,7 @@ extends Area3D
 ## Сам узел — зона нажатия (Area3D на слое взаимодействия, форма — дочерний CollisionShape3D).
 
 const INTERACT_LAYER := 8
+const CLICK := preload("res://sounds/world/light_switch.wav")
 
 @export var lights: Array[NodePath] = []
 ## Модели плафонов и карточки-ореолы, которые светятся, пока лампа горит.
@@ -41,7 +42,7 @@ func _ready() -> void:
 			_collect(g)
 	_key_node = get_node_or_null(key) as Node3D
 	_snd = AudioStreamPlayer3D.new()
-	_snd.stream = load("res://sounds/world/light_switch.wav")
+	_snd.stream = CLICK
 	_snd.unit_size = 2.0
 	_snd.volume_db = -4.0
 	add_child(_snd)

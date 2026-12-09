@@ -355,12 +355,19 @@ func _tilted(rot: Quaternion, n: Vector3, up_l: Vector3, inv: Transform3D) -> Qu
 	return Quaternion(up_l.cross(nl).normalized(), ang) * rot
 
 
+var _q: PhysicsRayQueryParameters3D ## один запрос луча на все лучи стоп
+
+
 ## Луч вниз через точку p (по высоте — от ног игрока) на слоях ray_mask, без самого игрока
 func _ray(space: PhysicsDirectSpaceState3D, p: Vector3, base_y: float) -> Dictionary:
 	var top := maxf(p.y, base_y) + ray_up
-	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, minf(p.y, base_y) - ray_down, p.z), ray_mask)
-	q.exclude = [player.get_rid()]
-	var hit := space.intersect_ray(q)
+	if _q == null:
+		_q = PhysicsRayQueryParameters3D.new()
+		_q.exclude = [player.get_rid()]
+	_q.collision_mask = ray_mask
+	_q.from = Vector3(p.x, top, p.z)
+	_q.to = Vector3(p.x, minf(p.y, base_y) - ray_down, p.z)
+	var hit := space.intersect_ray(_q)
 	if hit.is_empty() or (hit.normal as Vector3).y < 0.5:
 		return {} # стена, а не пол
 	return hit

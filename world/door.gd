@@ -23,10 +23,10 @@ extends Node3D
 @export var hint_locked := "Заперто"
 
 ## Открыть и закрыть — записи автора настоящей двери (sounds/world/CREDITS.txt).
-const OPEN_SOUNDS := ["res://sounds/world/door_open.wav"]
-const CLOSE_SOUNDS := ["res://sounds/world/door_close.wav"]
-const CREAK_SOUNDS := ["res://sounds/world/door_creak1.wav", "res://sounds/world/door_creak2.wav"]
-const LOCKED_SOUNDS := ["res://sounds/world/door_locked1.wav", "res://sounds/world/door_locked2.wav"]
+const OPEN_SOUNDS := [preload("res://sounds/world/door_open.wav")]
+const CLOSE_SOUNDS := [preload("res://sounds/world/door_close.wav")]
+const CREAK_SOUNDS := [preload("res://sounds/world/door_creak1.wav"), preload("res://sounds/world/door_creak2.wav")]
+const LOCKED_SOUNDS := [preload("res://sounds/world/door_locked1.wav"), preload("res://sounds/world/door_locked2.wav")]
 ## Через сколько секунд от начала звука хлопка — сам удар (пик громкости), чтобы совпал с касанием коробки.
 const CLOSE_HIT := [0.47]
 ## В записи открывания: щелчок ручки в начале, защёлка отходит через OPEN_RELEASE секунд —
@@ -56,6 +56,7 @@ func _ready() -> void:
 	add_child(_creak)
 	_creak.position = _snd.position
 	_make_body()
+	set_physics_process(false) # коллизия догоняет створку, только пока та движется
 
 
 ## Коробка створки в своих координатах (по всем мешам модели, ручка обрезается до leaf_thickness).
@@ -91,8 +92,7 @@ func _make_body() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _body and not _body.global_transform.is_equal_approx(global_transform):
-		_body.global_transform = global_transform
+	_body.global_transform = global_transform
 
 
 func get_hint() -> String:
@@ -112,17 +112,25 @@ func interact(_player: Node) -> void:
 
 func _play(list: Array, from := 0.0) -> int:
 	var i := randi() % list.size()
-	_snd.stream = load(list[i])
+	_snd.stream = list[i]
 	_snd.pitch_scale = randf_range(0.94, 1.04)
 	_snd.play(from)
 	return i
 
 
+## Новое движение створки: пока оно идёт, коллизия каждый тик физики встаёт по створке.
 func _yaw_tween() -> Tween:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
+	set_physics_process(true)
+	_tween.finished.connect(_on_moved)
 	return _tween
+
+
+func _on_moved() -> void:
+	_body.global_transform = global_transform
+	set_physics_process(false)
 
 
 func _open() -> void:
@@ -138,7 +146,7 @@ func _open() -> void:
 	# скрип петель, пока створка идёт (тише щелчка защёлки)
 	get_tree().create_timer(OPEN_RELEASE + 0.05 if latched else 0.0).timeout.connect(func() -> void:
 		if is_open:
-			_creak.stream = load(CREAK_SOUNDS[randi() % CREAK_SOUNDS.size()])
+			_creak.stream = CREAK_SOUNDS[randi() % CREAK_SOUNDS.size()]
 			_creak.pitch_scale = randf_range(0.9, 1.05)
 			_creak.play())
 	# ручка нажата — створка стоит, защёлка отходит — створка чуть подаётся и идёт
@@ -163,7 +171,7 @@ func _close() -> void:
 	var i := randi() % CLOSE_SOUNDS.size()
 	t.tween_property(self, "rotation:y", c, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_callback(func() -> void:
-		_snd.stream = load(CLOSE_SOUNDS[i])
+		_snd.stream = CLOSE_SOUNDS[i]
 		_snd.pitch_scale = randf_range(0.94, 1.04)
 		# быстрее, чем до удара в записи, — запись с середины, чтобы удар совпал с касанием
 		_snd.play(maxf(CLOSE_HIT[i] - time, 0.0))).set_delay(maxf(time - CLOSE_HIT[i], 0.0))
@@ -176,10 +184,8 @@ func _close() -> void:
 func _rattle() -> void:
 	_tried = true
 	_play(LOCKED_SOUNDS)
-	if _tween:
-		_tween.kill()
 	transform = _base_xf
-	_tween = create_tween()
+	_yaw_tween()
 	var base := _base_xf.basis.get_euler().y
 	for a: float in [0.5, -0.35, 0.45, -0.2, 0.25, 0.0]:
 		_tween.tween_property(self, "rotation:y", base + deg_to_rad(a), 0.045).set_trans(Tween.TRANS_SINE)

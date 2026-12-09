@@ -142,6 +142,7 @@
 [ext_resource type="Material" path="res://locations/apartment/lighting/apartment_grade.tres" id="191_gh0wr"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/window_view.tres" id="192_iaeyk"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/snow.tres" id="193_ua35u"]
+[ext_resource type="Script" uid="uid://2wvj2j2q5pq3" path="res://graphics/shadow_casters.gd" id="197_iaeyk"]
 [ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://locations/apartment/models/apartment_trim.gltf" id="ap_apartment_trim"]
 [ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://locations/apartment/models/basket.gltf" id="ap_basket"]
 [ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://locations/apartment/models/desk_lamp.gltf" id="ap_desk_lamp"]
@@ -2685,6 +2686,7 @@ can_jump = false
 can_duck = false
 exhausted_speed = 18.0
 step_size = 6.0
+hull_radius = 0.25
 exhausted_step_ms = 720
 walk_step_ms = 560
 
@@ -2765,6 +2767,12 @@ spread = 25.0
 gravity = Vector3(0.12, -0.45, 0)
 initial_velocity_min = 0.15
 initial_velocity_max = 0.35
+
+[node name="ShadowCasters" type="Node" parent="Atmosphere" unique_id=1269841344]
+script = ExtResource("197_iaeyk")
+lights = Array[NodePath]([NodePath("../../Kvartira/Lights/SconceLight"), NodePath("../../Kvartira/Lights/DeskLampLight"), NodePath("../../YurchikRoom/Lights/ChandelierLight"), NodePath("../../YurchikRoom/Lights/MonitorLight"), NodePath("../../Kitchen/Lights/HoodLampLight"), NodePath("../../Bathroom/Lights/WallLampLight"), NodePath("../Outside/YardLampRoom"), NodePath("../Outside/YardLampKitchen")])
+shared = Array[NodePath]([NodePath("../../Kvartira/Trim"), NodePath("../../YurchikRoom/DoorFrame"), NodePath("../../YurchikRoom/RoomWindow"), NodePath("../../Kitchen/Doors"), NodePath("../../Kitchen/Windows"), NodePath("../../Bathroom/Doors")])
+areas = Array[NodePath]([NodePath("../../Kvartira"), NodePath("../../YurchikRoom"), NodePath("../../Kitchen"), NodePath("../../Bathroom")])
 
 [editable path="YurchikRoom/RoomWindow"]
 [editable path="Kitchen/Doors/DoorFrameKitchen"]

@@ -82,6 +82,9 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var air_accelerate := 10.0
 @export var friction := 4.0
 @export var step_size := 18.0
+## Радиус тела-цилиндра, м. 0.3 — шире плеч живого человека; в тесной квартире с мебелью — 0.25,
+## иначе между тумбочкой и стеной коридора (61 см) не пройти.
+@export var hull_radius := 0.3
 ## Высота прыжка, u (16 ≈ 0.41 м — как прыгает худой парень в зимней куртке с сумкой;
 ## в HL 45 ≈ 1.14 м). В воздухе ~0.58 с
 @export var jump_height := 16.0
@@ -277,6 +280,8 @@ var _snd_voice: AudioStreamPlayer
 var _snd_auto: Array[AudioStreamPlayer] = []
 var _sounds := {}
 var _last_sound := {} ## группа → последний сыгранный звук
+var _ray_q: PhysicsRayQueryParameters3D ## общий запрос луча (_ray_query)
+var _zone_query: PhysicsPointQueryParameters3D ## поиск ковра под ногами (_surface)
 
 
 func _ready() -> void:
@@ -292,6 +297,8 @@ func _ready() -> void:
 	for i in 4:
 		_snd_auto.append(_make_player())
 	_load_sounds()
+	shape.shape = shape.shape.duplicate() # своя форма: радиус у каждой локации свой
+	shape.shape.set("radius", hull_radius)
 	_set_hull(STAND_HEIGHT)
 	head.position.y = STAND_EYE
 	# камера сама считает своё положение каждый кадр — плавно при любом FPS
@@ -836,14 +843,23 @@ func _detect_stairs() -> void:
 		n = n.get_parent()
 
 
+## Один запрос луча на всю игру (без самого игрока): пол под ногами, голова у стены.
+func _ray_query(from: Vector3, to: Vector3) -> PhysicsRayQueryParameters3D:
+	if _ray_q == null:
+		_ray_q = PhysicsRayQueryParameters3D.new()
+		_ray_q.exclude = [get_rid()]
+	_ray_q.from = from
+	_ray_q.to = to
+	return _ray_q
+
+
 ## Что под ногами: луч вниз из центра (как трассировка HL под игроком).
 ## Один луч на положение: лестница, звук шага и HUD берут готовый ответ.
 func _floor_node() -> Node:
 	if _floor_valid:
 		return _floor_hit
 	var from := global_position + Vector3.UP * 0.1
-	var q := PhysicsRayQueryParameters3D.create(from, from - Vector3.UP * (0.1 + step_size * U))
-	q.exclude = [get_rid()]
+	var q := _ray_query(from, from - Vector3.UP * (0.1 + step_size * U))
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	_floor_hit = hit.get("collider") as Node if hit else null
 	_floor_valid = true
@@ -979,12 +995,13 @@ func _low_health_think() -> void:
 # ---------------------------------------------------------------- шаги (PM_UpdateStepSound)
 
 func _surface() -> String:
-	var zq := PhysicsPointQueryParameters3D.new()
-	zq.position = global_position + Vector3.UP * 0.05
-	zq.collide_with_areas = true
-	zq.collide_with_bodies = false
-	zq.collision_mask = 1 << (SURFACE_ZONE_LAYER - 1)
-	for z: Dictionary in get_world_3d().direct_space_state.intersect_point(zq, 4):
+	if _zone_query == null:
+		_zone_query = PhysicsPointQueryParameters3D.new()
+		_zone_query.collide_with_areas = true
+		_zone_query.collide_with_bodies = false
+		_zone_query.collision_mask = 1 << (SURFACE_ZONE_LAYER - 1)
+	_zone_query.position = global_position + Vector3.UP * 0.05
+	for z: Dictionary in get_world_3d().direct_space_state.intersect_point(_zone_query, 4):
 		if z.collider.has_meta("surface"):
 			return str(z.collider.get_meta("surface"))
 	var n := _floor_node()
@@ -1213,9 +1230,7 @@ func neck_offset() -> Vector3:
 	# вплотную к стене голова вперёд не проходит: камера не заглядывает в стену
 	if f > 0.0 and is_inside_tree():
 		var from := global_position + Vector3(0.0, head.position.y + u, 0.0)
-		var q := PhysicsRayQueryParameters3D.create(from, from + fwd * (f + 0.1))
-		q.exclude = [get_rid()]
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		var hit := get_world_3d().direct_space_state.intersect_ray(_ray_query(from, from + fwd * (f + 0.1)))
 		if hit:
 			f = maxf(minf(f, from.distance_to(hit.position) - 0.1), 0.0)
 	return fwd * f + Vector3(0.0, u, 0.0)

@@ -17,11 +17,18 @@ var _ui: Control
 var _hint: Label
 var _shown := false
 var _fade: Tween
+var _query: PhysicsRayQueryParameters3D ## один запрос луча на всю игру
+var _last_collider: Object             ## во что луч попал в прошлый раз…
+var _last_target: Node                 ## …и какая у этого цель (не ищем заново, пока смотришь туда же)
 
 
 func _ready() -> void:
 	_player = get_parent() as CharacterBody3D
 	_cam = _player.get_node("Head/Camera3D") as Camera3D
+	_query = PhysicsRayQueryParameters3D.new()
+	_query.collision_mask = 1 | (1 << (INTERACT_LAYER - 1))
+	_query.collide_with_areas = true
+	_query.exclude = [_player.get_rid()]
 	_build_ui()
 
 
@@ -69,14 +76,21 @@ func _physics_process(_delta: float) -> void:
 
 
 func _find_target() -> Node:
-	var from := _cam.global_position
-	var to := from - _cam.global_basis.z * reach
-	var q := PhysicsRayQueryParameters3D.create(from, to, 1 | (1 << (INTERACT_LAYER - 1)), [_player.get_rid()])
-	q.collide_with_areas = true
-	var hit := _player.get_world_3d().direct_space_state.intersect_ray(q)
+	_query.from = _cam.global_position
+	_query.to = _query.from - _cam.global_basis.z * reach
+	var hit := _player.get_world_3d().direct_space_state.intersect_ray(_query)
 	if hit.is_empty():
+		_last_collider = null
 		return null
-	var n: Node = hit.collider
+	if hit.collider == _last_collider and (_last_target == null or is_instance_valid(_last_target)):
+		return _last_target
+	_last_collider = hit.collider
+	_last_target = _target_of(hit.collider)
+	return _last_target
+
+
+## Узел с interact() — сам объект луча, его предок или кнопка «Use» рядом.
+func _target_of(n: Node) -> Node:
 	for i in 4:
 		if n == null:
 			break
