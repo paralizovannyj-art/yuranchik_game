@@ -92,6 +92,10 @@ const CLIP_SPEED := {
 @export_group("Ноги")
 ## Быстрее этого (м/с) ноги переходят с шага на бег; обратно — на 0.4 м/с медленнее
 @export var run_from_speed := 3.0
+## Медленный шаг — короче и чаще, как у человека: клип ходьбы медленнее своей скорости
+## замедляется не пропорционально, а в степени walk_cadence_power (1 — как раньше, шаг той же
+## длины; 0.6 — на 1.3 м/с ≈ 103 шага в минуту вместо 90). Стопа чуть проскальзывает, из глаз не видно.
+@export_range(0.3, 1.0, 0.05) var walk_cadence_power := 0.6
 ## Медленнее этого (м/с) — стоит на месте
 @export var idle_below := 0.25
 ## Плавный переход между клипами, с
@@ -554,6 +558,8 @@ func _animate(delta: float) -> void:
 			gait = "run_"
 	var clip: String = gait + DIRS[idx]
 	var rate := clampf(hs / CLIP_SPEED[clip], 0.3, 2.5)
+	if gait == "walk_" and rate < 1.0:
+		rate = pow(rate, walk_cadence_power)
 	_play(clip, rate)
 
 

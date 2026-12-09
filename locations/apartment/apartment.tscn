@@ -1476,6 +1476,10 @@ shape = SubResource("BoxShape3D_hhule")
 
 [node name="Player" parent="." unique_id=1960748267 instance=ExtResource("player_scene")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.25, 8.45, -1.25)
+primary_speed = 26.0
+exhausted_speed = 18.0
+exhausted_step_ms = 720
+walk_step_ms = 560
 
 [node name="Atmosphere" type="Node3D" parent="." unique_id=1863255149]
 

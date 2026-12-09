@@ -272,6 +272,7 @@ var _snd_body: AudioStreamPlayer
 var _snd_voice: AudioStreamPlayer
 var _snd_auto: Array[AudioStreamPlayer] = []
 var _sounds := {}
+var _last_sound := {} ## группа → последний сыгранный звук
 
 
 func _ready() -> void:
@@ -339,7 +340,12 @@ func play(group: String, vol: float, pitch := 100, channel := "auto") -> void:
 				if not a.playing:
 					p = a
 					break
-	p.stream = list[randi() % list.size()]
+	# один и тот же звук два раза подряд не звучит (шаги «щёлкают» одинаково — слышно)
+	var i := randi() % list.size()
+	if list.size() > 1 and list[i] == _last_sound.get(group):
+		i = (i + 1 + randi() % (list.size() - 1)) % list.size()
+	_last_sound[group] = list[i]
+	p.stream = list[i]
 	p.volume_db = linear_to_db(vol)
 	p.pitch_scale = pitch / 100.0
 	p.play()
