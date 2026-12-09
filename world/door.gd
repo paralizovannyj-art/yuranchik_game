@@ -23,6 +23,7 @@ extends Node3D
 
 const OPEN_SOUNDS := ["res://sounds/world/door_open1.wav", "res://sounds/world/door_open2.wav"]
 const CLOSE_SOUNDS := ["res://sounds/world/door_close1.wav", "res://sounds/world/door_close2.wav"]
+const CREAK_SOUNDS := ["res://sounds/world/door_creak1.wav", "res://sounds/world/door_creak2.wav"]
 const LOCKED_SOUNDS := ["res://sounds/world/door_locked1.wav", "res://sounds/world/door_locked2.wav"]
 ## Через сколько секунд от начала звука хлопка — сам удар (пик громкости), чтобы совпал с касанием коробки.
 const CLOSE_HIT := [0.3, 0.2]
@@ -31,6 +32,7 @@ var is_open := false
 var _tried := false
 var _body: AnimatableBody3D
 var _snd: AudioStreamPlayer3D
+var _creak: AudioStreamPlayer3D
 var _tween: Tween
 var _base_xf: Transform3D
 
@@ -43,6 +45,11 @@ func _ready() -> void:
 	_snd.max_db = 3.0
 	add_child(_snd)
 	_snd.position = _leaf_box().get_center() # звук от середины створки
+	_creak = AudioStreamPlayer3D.new()
+	_creak.unit_size = 2.5
+	_creak.volume_db = -6.0
+	add_child(_creak)
+	_creak.position = _snd.position
 	_make_body()
 
 
@@ -120,6 +127,12 @@ func _open() -> void:
 	var o := deg_to_rad(open_yaw)
 	var dir := signf(o - c)
 	var t := _yaw_tween()
+	# скрип петель, пока створка идёт (тише щелчка защёлки)
+	get_tree().create_timer(0.15).timeout.connect(func() -> void:
+		if is_open:
+			_creak.stream = load(CREAK_SOUNDS[randi() % CREAK_SOUNDS.size()])
+			_creak.pitch_scale = randf_range(0.9, 1.05)
+			_creak.play())
 	# защёлка: створка чуть подаётся и на миг замирает
 	if absf(angle_difference(rotation.y, c)) < deg_to_rad(2.0):
 		t.tween_property(self, "rotation:y", c + dir * deg_to_rad(2.5), 0.12).set_trans(Tween.TRANS_SINE)
@@ -137,6 +150,7 @@ func _close() -> void:
 	# время по оставшемуся углу: приоткрытую дверь не закрываешь целую секунду
 	var share := clampf(absf(angle_difference(rotation.y, c)) / absf(deg_to_rad(open_yaw - closed_yaw)), 0.3, 1.0)
 	var time := close_time * share
+	_creak.stop()
 	var t := _yaw_tween()
 	var i := randi() % CLOSE_SOUNDS.size()
 	t.tween_property(self, "rotation:y", c, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
