@@ -18,7 +18,7 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"BtCupWhite_nocol"
+			"name":"BtHairsprayWhite_nocol"
 		}
 	],
 	"materials":[
@@ -39,7 +39,7 @@
 	],
 	"meshes":[
 		{
-			"name":"BtCupWhite_nocol",
+			"name":"BtHairsprayWhite_nocol",
 			"primitives":[
 				{
 					"attributes":{
@@ -70,61 +70,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":128,
+			"count":174,
 			"max":[
-				0.03400000184774399,
-				0.09000000357627869,
-				0.03400000184774399
+				0.029999999329447746,
+				0.23399999737739563,
+				0.028531694784760475
 			],
 			"min":[
-				-0.03400000184774399,
+				-0.029999999329447746,
 				0,
-				-0.03400000184774399
+				-0.028531694784760475
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":128,
+			"count":174,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":128,
+			"count":174,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":288,
+			"count":480,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1536,
+			"byteLength":2088,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1536,
-			"byteOffset":1536,
+			"byteLength":2088,
+			"byteOffset":2088,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1024,
-			"byteOffset":3072,
+			"byteLength":1392,
+			"byteOffset":4176,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":576,
-			"byteOffset":4096,
+			"byteLength":960,
+			"byteOffset":5568,
 			"target":34963
 		}
 	],
@@ -136,8 +136,8 @@
 	],
 	"buffers":[
 		{
-			"byteLength":4672,
-			"uri":"bt_cup_white.bin"
+			"byteLength":6528,
+			"uri":"bt_hairspray_white.bin"
 		}
 	]
 }

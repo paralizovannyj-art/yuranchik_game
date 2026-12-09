@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bt456c00chrxv"
-path="res://.godot/imported/bt_cotton_jar.gltf-383bad409a9c170da50a019fc87f3da4.scn"
+uid="uid://dhf8h407m4g83"
+path="res://.godot/imported/bt_plunger.gltf-f4bf5caf06380b2747c9305ce672d119.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/bt_cotton_jar.gltf"
-dest_files=["res://.godot/imported/bt_cotton_jar.gltf-383bad409a9c170da50a019fc87f3da4.scn"]
+source_file="res://locations/apartment/models/bt_plunger.gltf"
+dest_files=["res://.godot/imported/bt_plunger.gltf-f4bf5caf06380b2747c9305ce672d119.scn"]
 
 [params]
 

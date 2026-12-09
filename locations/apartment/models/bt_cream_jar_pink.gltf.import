@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cvpsewb2gxwxw"
-path="res://.godot/imported/bt_cup_white.gltf-97167f50a3311a0a75ac4cad66637bb9.scn"
+uid="uid://bmdhb0dbha4aq"
+path="res://.godot/imported/bt_cream_jar_pink.gltf-e828d92d816b01463c023bc74499462f.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/bt_cup_white.gltf"
-dest_files=["res://.godot/imported/bt_cup_white.gltf-97167f50a3311a0a75ac4cad66637bb9.scn"]
+source_file="res://locations/apartment/models/bt_cream_jar_pink.gltf"
+dest_files=["res://.godot/imported/bt_cream_jar_pink.gltf-e828d92d816b01463c023bc74499462f.scn"]
 
 [params]
 

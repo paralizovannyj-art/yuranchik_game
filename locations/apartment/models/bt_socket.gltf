@@ -70,15 +70,15 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":62,
+			"count":66,
 			"max":[
 				0.27000001072883606,
-				1.0499999523162842,
+				0.9900000095367432,
 				0.017999999225139618
 			],
 			"min":[
 				0.11999999731779099,
-				0.9800000190734863,
+				0.9200000166893005,
 				0
 			],
 			"type":"VEC3"
@@ -86,13 +86,13 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":62,
+			"count":66,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":62,
+			"count":66,
 			"type":"VEC2"
 		},
 		{
@@ -105,26 +105,26 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":744,
+			"byteLength":792,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":744,
-			"byteOffset":744,
+			"byteLength":792,
+			"byteOffset":792,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":496,
-			"byteOffset":1488,
+			"byteLength":528,
+			"byteOffset":1584,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":264,
-			"byteOffset":1984,
+			"byteOffset":2112,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":2248,
+			"byteLength":2376,
 			"uri":"bt_socket.bin"
 		}
 	]

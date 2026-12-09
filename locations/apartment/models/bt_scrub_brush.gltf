@@ -18,7 +18,7 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"BtTissueBox_nocol"
+			"name":"BtScrubBrush_nocol"
 		}
 	],
 	"materials":[
@@ -39,7 +39,7 @@
 	],
 	"meshes":[
 		{
-			"name":"BtTissueBox_nocol",
+			"name":"BtScrubBrush_nocol",
 			"primitives":[
 				{
 					"attributes":{
@@ -70,61 +70,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":48,
+			"count":100,
 			"max":[
-				0.05999999865889549,
-				0.17000000178813934,
-				0.05999999865889549
+				0.07999999821186066,
+				0.03500000014901161,
+				0.02500000037252903
 			],
 			"min":[
-				-0.05999999865889549,
+				-0.07999999821186066,
 				0,
-				-0.05999999865889549
+				-0.02500000037252903
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":48,
+			"count":100,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":48,
+			"count":100,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":138,
+			"count":264,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":576,
+			"byteLength":1200,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":576,
-			"byteOffset":576,
+			"byteLength":1200,
+			"byteOffset":1200,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":384,
-			"byteOffset":1152,
+			"byteLength":800,
+			"byteOffset":2400,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":276,
-			"byteOffset":1536,
+			"byteLength":528,
+			"byteOffset":3200,
 			"target":34963
 		}
 	],
@@ -136,8 +136,8 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1812,
-			"uri":"bt_tissue_box.bin"
+			"byteLength":3728,
+			"uri":"bt_scrub_brush.bin"
 		}
 	]
 }

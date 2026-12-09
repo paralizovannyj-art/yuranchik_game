@@ -125,9 +125,9 @@ def make_plaster():
 
 # ---------------------------------------------------------------- плитка на стене
 def make_tile_wall():
-    w, h = 240, 200                      # 1,2 × 1,0 м: 3 плитки 40 см в ряд, 2 ряда по 50 см
-    cols, rows = 3, 2
-    tw, th = w // cols, h // rows        # 80 × 100 px
+    w, h = 240, 240                      # 1,0 × 1,0 м: 3 плитки 33 см в ряд, 2 ряда по 50 см (фото 02, 04:
+    cols, rows = 3, 2                    #  плитка высокая, примерно 1 : 1,5; над ванной 5 плиток по длине)
+    tw, th = w // cols, h // rows        # 80 × 120 px
     src = arr(load("02_bath.webp").crop((260, 395, 355, 560)))  # одна чистая плитка над ванной
     src = flatten_light(src, 18)
     detail = src / src.reshape(-1, 3).mean(0)
@@ -156,7 +156,7 @@ def make_tile_wall():
     for _ in range(5):
         x = int(trng.choice([k * tw for k in range(cols)])) + int(trng.integers(-1, 3))
         y0 = int(trng.integers(0, h))
-        ln = int(trng.integers(40, 140))
+        ln = int(trng.integers(50, 170))
         for y in range(y0, y0 + ln):
             yy = y % h
             fade = 1.0 - (y - y0) / ln
@@ -377,8 +377,15 @@ def make_decor():
     mr = photo_patch(p1, (206, 309, 577, 591), (256, 192), keep=1.0)
     gy = np.linspace(0, 1, 192)[:, None, None]
     gx = np.linspace(0, 1, 256)[None, :, None]
-    glass = np.array([0.20, 0.23, 0.24], np.float32) * (1.25 - 0.5 * gy) * (1.05 - 0.15 * gx)
-    glass = glass + 0.10 * np.exp(-((gx - 0.25 - 0.4 * gy) / 0.05) ** 2)          # косой блик
+    # в стекле — размытое отражение комнаты (фото 01): светлая стена, справа косяк двери и тёмный проём,
+    # внизу тёмная полоса — отражение полочки с баночками; человека с фото не берём
+    glass = np.array([0.50, 0.53, 0.50], np.float32) * (1.10 - 0.25 * gy) * (1.0 - 0.10 * gx)
+    door = (gx > 0.78) & (gx < 0.90)
+    glass = np.where(door, glass * 0.55, glass)
+    glass = np.where((gx > 0.76) & (gx < 0.79) | (gx > 0.90) & (gx < 0.92), glass * 1.12, glass)
+    glass = np.where(gy > 0.82, glass * 0.70, glass)
+    glass = glass + 0.06 * np.exp(-((gx - 0.25 - 0.4 * gy) / 0.05) ** 2)          # косой блик
+    glass = arr(to_img(np.clip(glass, 0, 1)).filter(ImageFilter.GaussianBlur(2.0)))
     m = 18
     mr[m:-m, m:-m] = glass[m:-m, m:-m]
     mr[m:m + 2, m:-m] *= 0.7
@@ -393,7 +400,15 @@ def make_decor():
     gl[:, -6:] *= 0.75
     put("glass", gl)
     put("towel_green", tint(photo_patch(p1, (598, 640, 622, 690), (128, 192), radius=20, keep=1.4) * 1.25, (0.62, 0.82, 0.74), 0.8))
-    put("towel_grey", photo_patch(p1, (660, 560, 760, 780), (128, 192), keep=1.1))
+    # серое вафельное полотенце — нарисовано (фото 01, 04): клетка ~1,7 см, светлые рёбра, тёмные ямки,
+    # кайма по краю; на фото-вырезке клетка выходила в 3 раза крупнее
+    yy, xx = np.mgrid[0:192, 0:128].astype(np.float32)
+    rib = ((xx % 4) < 1.2) | ((yy % 4) < 1.2)
+    tg = np.where(rib[..., None], np.array([0.50, 0.51, 0.53], np.float32), np.array([0.29, 0.30, 0.32], np.float32))
+    tg = tg * (1.0 + soft_noise(192, 128, 24, 0.10)[..., None])
+    hem = (yy < 8) | (yy > 183) | (xx < 4) | (xx > 123)
+    tg = np.where(hem[..., None], np.array([0.44, 0.45, 0.47], np.float32), tg)
+    put("towel_grey", arr(to_img(np.clip(tg, 0, 1)).filter(ImageFilter.GaussianBlur(0.4))))
     keys = list(SWATCH)
     for k, name in enumerate(keys):                  # плашки цветов 32×32 под атласом полотенец
         x0, y0 = 256 + (k % 8) * 32, 320 + (k // 8) * 32
@@ -521,13 +536,15 @@ def socket_face():
 
 
 def laundry_lid():
-    """Крышка корзины для белья (рисованная): белый пластик, косые прорези, грязь по краю."""
+    """Крышка корзины для белья (рисованная, по фото 01, 04): белый пластик, выпуклая середина,
+    пять косых прорезей у переднего левого края, грязь по краю. Низ картинки — перед корзины."""
     im = Image.new("RGB", (512, 384), _rgb((0.90, 0.90, 0.88)))
     d = ImageDraw.Draw(im)
-    for r in range(3):
-        for c in range(6):
-            x, y = 60 + c * 70, 70 + r * 95
-            d.rounded_rectangle((x, y, x + 34, y + 60), 12, fill=_rgb((0.25, 0.25, 0.26)))
+    d.rounded_rectangle((40, 40, 472, 344), 40, outline=_rgb((0.76, 0.76, 0.74)), width=6)     # выпуклая панель
+    d.rounded_rectangle((300, 120, 440, 300), 30, fill=_rgb((0.86, 0.86, 0.84)))              # углубление под руку
+    for k in range(5):
+        x, y = 70 + k * 14, 210 + k * 22
+        d.polygon([(x, y), (x + 150, y - 26), (x + 150, y - 14), (x, y + 12)], fill=_rgb((0.20, 0.20, 0.21)))
     d.rectangle((0, 0, 511, 383), outline=_rgb((0.72, 0.72, 0.70)), width=12)
     a = arr(im.resize((128, 96), Image.LANCZOS))
     return a * (1.0 + soft_noise(96, 128, 8, 0.05)[..., None])
@@ -665,9 +682,29 @@ SMALLS_SPEC = [
                                        (0.95, 0.30, 0.25))),
     ("loofah_white", lambda: net_pattern((0.80, 0.78, 0.74), (0.97, 0.96, 0.93))),
     ("loofah_pink", lambda: net_pattern((0.75, 0.25, 0.48), (0.96, 0.52, 0.70))),
-    ("net_brown", lambda: net_pattern((0.30, 0.20, 0.16), (0.68, 0.48, 0.40), cell=8)),
+    ("net_brown", lambda: net_pattern((0.42, 0.24, 0.20), (0.80, 0.55, 0.48), cell=8)),
     ("wicker", weave),
+    ("can_white", lambda: wrap_label((0.94, 0.93, 0.90), None, (0.2, 0.85), (0.80, 0.62, 0.25), 4, (0.85, 0.68, 0.30),
+                                     ((0.85, 0.68, 0.30), 0.85, 0.92), metal=True)),
+    ("mug_black", lambda: wrap_label((0.08, 0.08, 0.09), None, (0.3, 0.7), (0.1, 0.1, 0.1), 0, None)),
+    ("bottle_blue", lambda: wrap_label((0.12, 0.35, 0.50), (0.92, 0.95, 0.96), (0.25, 0.60), (0.10, 0.30, 0.60), 3,
+                                       (0.90, 0.25, 0.30))),
+    ("wipes", lambda: wrap_label((0.92, 0.95, 0.98), (0.25, 0.50, 0.85), (0.20, 0.80), (0.95, 0.97, 1.0), 2,
+                                 (0.95, 0.97, 1.0))),
+    ("perforated", lambda: perforated()),
+    ("cardboard", lambda: wrap_label((0.62, 0.46, 0.30), (0.92, 0.88, 0.80), (0.35, 0.75), (0.30, 0.22, 0.15), 3,
+                                     None)),
 ]
+
+
+def perforated(size=64):
+    """Бежевая плетёная пластиковая коробочка с дырочками (фото 03, на стиралке справа)."""
+    a = np.ones((size, size, 3), np.float32) * np.array([0.84, 0.78, 0.66], np.float32)
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    holes = (((xx % 10) - 5) ** 2 / 9 + ((yy % 12) - 6) ** 2 / 16) < 1
+    a[holes] = np.array([0.30, 0.22, 0.16], np.float32)
+    a *= 0.85 + 0.3 * soft_noise(size, size, 8, 0.4)[..., None]
+    return np.clip(a, 0, 1)
 
 
 def tissue_box(size=64):

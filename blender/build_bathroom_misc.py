@@ -119,7 +119,7 @@ def washer():
 
 
 # ---------------------------------------------------------------- полка над стиралкой
-SH_Z, SH_L, SH_D = 1.18, 0.85, 0.20
+SH_Z, SH_L, SH_D = 1.10, 0.78, 0.20                       # по фото 03: на ладонь выше розетки
 
 
 def wood_shelf():
@@ -134,7 +134,7 @@ def wood_shelf():
 
 def socket():
     m = Model()
-    x0, x1, z0, z1, d = 0.12, 0.27, 0.98, 1.05, 0.018
+    x0, x1, z0, z1, d = 0.12, 0.27, 0.92, 0.99, 0.018
     m.rbox(x0, x1, -d, 0.0, z0, z1, 0.004, "m_white", front="socket")
     return m
 
@@ -142,7 +142,7 @@ def socket():
 # ---------------------------------------------------------------- корзина для белья
 def laundry_box():
     m = Model()
-    x0, x1, d, h = 0.03, 0.43, 0.34, 0.42
+    x0, x1, d, h = 0.03, 0.43, 0.34, 0.50
     ring = rrect(x0, x1, -d, -0.01, 0.04, n=2)
     bot = rrect(x0 + 0.02, x1 - 0.02, -d + 0.02, -0.03, 0.03, n=2)
     strip(m, ring, h - 0.03, bot, 0.0, "m_white", 1.0, 0.0, outward=True)
@@ -155,7 +155,7 @@ def laundry_box():
 # ---------------------------------------------------------------- таз на вёдрах
 def basin():
     m = Model()
-    for z0, r0, r1, h, reg in ((0.0, 0.13, 0.15, 0.28, "m_blue"), (0.22, 0.14, 0.16, 0.20, "m_dark")):
+    for z0, r0, r1, h, reg in ((0.0, 0.13, 0.15, 0.28, "m_dark"), (0.22, 0.14, 0.16, 0.20, "m_red")):   # сверху красное ведро (фото 02, 03)
         m.lathe([(0.0, z0, reg, 0), (r0, z0, reg, 0), (r1, z0 + h, reg, 1), (r1 - 0.01, z0 + h, reg, 1),
                  (0.0, z0 + h - 0.03, reg, 1)], 10)
     zt = 0.42
@@ -187,7 +187,7 @@ ITEMS = [
     ("bt_washer", "BtWasher", washer, (WX0, WX1, -WD, 0.0, 0.0, WH)),
     ("bt_wood_shelf", "BtWoodShelf", wood_shelf, None),
     ("bt_socket", "BtSocket", socket, None),
-    ("bt_laundry_box", "BtLaundryBox", laundry_box, (0.03, 0.43, -0.34, 0.0, 0.0, 0.42)),
+    ("bt_laundry_box", "BtLaundryBox", laundry_box, (0.03, 0.43, -0.34, 0.0, 0.0, 0.50)),
     ("bt_basin", "BtBasin", basin, (-0.27, 0.27, -0.27, 0.27, 0.0, 0.60)),
     ("bt_mop", "BtMop", mop, None),
 ]

@@ -4,7 +4,7 @@ build_bathroom_textures.py), без вырезок из фото — решен�
 
 Что есть: баллончики (красный, бордовый, золотой, чёрные), бутылки шампуня и геля, дозатор мыла, тюбики
 (крем стоймя, паста лёжа), банки крема, банка ватных дисков, кружки, стаканы, зубные щётки пяти цветов,
-бокал, свеча в красном стакане, стакан с ручками, мыльницы с мылом, коробка салфеток, коробка таблеток,
+бокал, свеча в красном стакане, стакан с ручками, мыльницы с мылом, пачка салфеток, коробка таблеток,
 косметичка, мочалки-«пионы», сетка-авоська, пульверизатор, таз-сушилка, плетёная корзинка с проводами,
 тряпка в тазу.
 
@@ -194,15 +194,6 @@ def soap_dish(dish="soap_red", bar="soap_bar", w=0.12, d=0.085):
     return m
 
 
-def tissue_box():
-    m = Model()
-    m.rbox(-0.06, 0.06, -0.06, 0.06, 0.0, 0.12, 0.004, "tissue", front="tissue", top="tissue")
-    for a in (0.0, 1.0):                                                       # торчащая салфетка, две стороны
-        m.face([(-0.03, 0.0, 0.12), (0.03, 0.0, 0.12), (0.02, 0.01, 0.17), (-0.025, -0.01, 0.165)][::(1 if a else -1)],
-               "s_paper", [(0, 0), (1, 0), (1, 1), (0, 1)])
-    return m
-
-
 def pill_box():
     m = Model()
     m.rbox(-0.045, 0.045, -0.015, 0.015, 0.0, 0.055, 0.002, "s_white", front="pills")
@@ -238,8 +229,9 @@ def net_bag():
     m = Model()
 
     def f(t, a):
-        rr = (0.045 * math.sin(math.pi * t) ** 0.8) * (1 + 0.12 * math.sin(4 * a + 5 * t))
-        return (rr * math.cos(a), rr * 0.8 * math.sin(a), -0.30 * (1 - t))
+        # плоская сетка-тряпочка (фото 01, 02): широкая внизу, стянута у бортика полки, длиной ~0,3 м
+        rr = (0.065 * math.sin(math.pi * (0.15 + 0.85 * t)) ** 0.5) * (1 + 0.12 * math.sin(4 * a + 5 * t))
+        return (rr * math.cos(a), rr * 0.3 * math.sin(a), -0.32 * (1 - t))
     revolve(m, f, 6, 8, "net_brown")
     tube(m, [(0, 0, 0.0), (0.0, 0.0, 0.03)], 0.003, "s_brown", seg=3, caps=False)
     return m
@@ -303,6 +295,66 @@ def rag():
     return m
 
 
+# ---------------------------------------------------------------- добавлено по фото 2026-12-09
+def brush_holder():
+    """Белая подставка с двумя стаканчиками для щёток (фото 01, нижний ярус над раковиной)."""
+    m = Model()
+    m.rbox(-0.085, 0.085, -0.04, 0.04, 0.0, 0.02, 0.012, "s_white")
+    for x in (-0.045, 0.045):
+        m.lathe([(0.0, 0.02, "cup_white", 0), (0.024, 0.02, "cup_white", 0), (0.03, 0.10, "cup_white", 1.0),
+                 (0.026, 0.10, "s_grey", 1.0), (0.020, 0.03, "s_grey", 0.0), (0.0, 0.03, "s_grey", 0.0)], 10, xf=T(x, 0, 0))
+    return m
+
+
+def open_box(reg, w, d, h, inside="s_black"):
+    """Открытая коробочка (стенки с двух сторон, дно) и тряпьё внутри."""
+    m = Model()
+    top = rrect(-w / 2, w / 2, -d / 2, d / 2, 0.01, n=2)
+    strip(m, top, h, top, 0.0, reg, 1.0, 0.0, outward=True)
+    strip(m, top, h, top, 0.004, reg, 1.0, 0.0, outward=False)
+    cap(m, top, 0.004, reg, lambda x, y: (0.5 + x / w, 0.5 + y / d))
+    m.rbox(-w / 2 + 0.01, w / 2 - 0.01, -d / 2 + 0.01, d / 2 - 0.01, 0.004, h * 0.8, 0.02, inside)
+    tube(m, [(-0.02, 0.0, h * 0.8), (0.0, -0.02, h + 0.04), (0.02, 0.01, h + 0.07)], 0.003, "s_black", seg=4)
+    return m
+
+
+def wipes_pack():
+    m = Model()
+    m.rbox(-0.055, 0.055, -0.035, 0.035, 0.0, 0.045, 0.015, "wipes", front="wipes", top="wipes")
+    return m
+
+
+def small_box():
+    m = Model()
+    m.rbox(-0.03, 0.03, -0.025, 0.025, 0.0, 0.09, 0.002, "cardboard", front="cardboard")
+    return m
+
+
+def scrub_brush():
+    """Щётка-«утюжок»: чёрная колодка, рыжая щетина снизу (фото 01, лежит на раковине у смесителя)."""
+    m = Model()
+    m.rbox(-0.08, 0.08, -0.025, 0.025, 0.012, 0.035, 0.008, "s_black")
+    m.rbox(-0.075, 0.075, -0.022, 0.022, 0.0, 0.012, 0.003, "s_orange")
+    return m
+
+
+def bucket(label, inner, r0, r1, h, handle=True):
+    m = cup(label, r0, r1, h, 0.004, 12, inner)
+    if handle:
+        tube(m, [(-r1, 0, h - 0.02), (-r1 * 0.7, 0, h + 0.06), (0, 0, h + 0.09), (r1 * 0.7, 0, h + 0.06), (r1, 0, h - 0.02)],
+             0.003, "s_grey", seg=3, caps=False)
+    return m
+
+
+def plunger():
+    """Вантуз: чёрная резиновая чаша, деревянная ручка (фото 04, на полу у корзины)."""
+    m = Model()
+    m.lathe([(0.065, 0.0, "s_black", 0), (0.06, 0.04, "s_black", 0.5), (0.03, 0.07, "s_black", 1.0),
+             (0.012, 0.075, "s_black", 1.0)], 10)
+    tube(m, [(0.0, 0.0, 0.07), (0.0, 0.0, 0.52)], 0.012, "s_brown", seg=6)
+    return m
+
+
 # ---------------------------------------------------------------- список моделей
 ITEMS = {
     "bt_can_red": lambda: spray_can("can_red", "s_white", 0.026, 0.19),
@@ -317,9 +369,21 @@ ITEMS = {
     "bt_cream_tube": lambda: tube_standing("tube_white", "s_white"),
     "bt_toothpaste": lambda: tube_lying("tube_paste", "s_red"),
     "bt_cream_jar": lambda: jar("jar_cream", "s_white", 0.035, 0.04),
-    "bt_cream_tub": lambda: jar("jar_cream", "s_white", 0.05, 0.08, 0.02),
-    "bt_cotton_jar": lambda: jar("jar_pink", "s_white", 0.04, 0.09),
-    "bt_cup_white": lambda: cup("cup_white"),
+    "bt_cream_tub": lambda: jar("jar_cream", "s_white", 0.05, 0.10, 0.02),
+    "bt_cream_jar_pink": lambda: jar("jar_pink", "s_pink", 0.028, 0.04),
+    "bt_glass_jar": lambda: cup("glass", 0.036, 0.04, 0.10, 0.003, 10, "glass"),
+    "bt_hairspray_white": lambda: spray_can("can_white", "s_gold", 0.03, 0.23),
+    "bt_brush_holder": brush_holder,
+    "bt_mug_black": lambda: mug("mug_black", 0.04, 0.10),
+    "bt_wipes_pack": wipes_pack,
+    "bt_small_box": small_box,
+    "bt_perforated_box": lambda: open_box("perforated", 0.12, 0.09, 0.20),
+    "bt_scrub_brush": scrub_brush,
+    "bt_soap_dish_mint": lambda: soap_dish("s_mint", "soap_bar", 0.12, 0.08),
+    "bt_trash_bin": lambda: bucket("cup_white", "s_grey", 0.10, 0.12, 0.28, handle=False),
+    "bt_bucket_blue": lambda: bucket("blue_bucket", "s_navy", 0.10, 0.12, 0.24),
+    "bt_plunger": plunger,
+    "bt_cleaner_bottle": lambda: bottle("bottle_blue", "s_white", 0.045, 0.26, 0.7, flip=False),
     "bt_cup_mint": lambda: cup("cup_mint"),
     "bt_mug_picture": lambda: mug("mug_pic"),
     "bt_mug_blue": lambda: mug("mug_blue", 0.038, 0.09),
@@ -333,7 +397,6 @@ ITEMS = {
     "bt_toothbrush_red": lambda: toothbrush("s_red"),
     "bt_soap_dish_white": lambda: soap_dish("s_white", "soap_bar", 0.11, 0.075),
     "bt_soap_dish_red": lambda: soap_dish("soap_red", None, 0.13, 0.09),
-    "bt_tissue_box": tissue_box,
     "bt_pill_box": pill_box,
     "bt_cosmetic_bag": cosmetic_bag,
     "bt_loofah_white": lambda: loofah("loofah_white", 0.065, (0.03, 0.035, 0.16)),
@@ -348,60 +411,80 @@ ITEMS = {
 # рамки: начало и поворот по Y узла в Godot (те же, что у полок/стиралки/крючка/таза)
 FRAMES = {
     "corner": ((-10.45, 8.40, -0.71), 0), "sink": ((-9.40, 8.40, -0.71), 0), "wood": ((-8.70, 8.40, 1.34), 180),
-    "hook": ((-10.45, 8.40, 0.05), 90), "basin": ((-10.12, 8.40, 1.07), 0),
+    "hook": ((-10.45, 8.40, 0.05), 90), "basin": ((-10.12, 8.40, 1.07), 0), "door": ((-8.70, 8.40, -0.71), -90),
 }
-Z1, Z2, Z3 = 1.006, 1.206, 1.406                   # ярусы угловой полки
-S1, S2 = 1.125, 1.305                              # ярусы полочки над раковиной
-WS, WT = 1.18, 0.85                                # деревянная полка, крышка стиралки
+Z1, Z2, Z3 = 0.956, 1.166, 1.376                   # ярусы угловой полки
+S1, S2 = 0.916, 1.096                              # ярусы полочки над раковиной
+WS, WT, SK = 1.10, 0.85, 0.82                      # деревянная полка, крышка стиралки, край раковины
 
+# Порядок и места — по фото 01–04 (2026-12-09, сверка с референсами). В угловой рамке x — вдоль стены
+# с раковиной, -y — вдоль стены за ванной; в рамке «wood» x — от угла у двери вдоль стены со стиралкой.
 PLACES = [
-    # угловая полка: верх — баллончики (фото 02), середина — ватные диски и мыльница, низ — бутылки
-    ("CornerShelf", "CanRed", "bt_can_red", "corner", (0.06, -0.15, Z3), (0, 0, 20)),
-    ("CornerShelf", "CanPlum", "bt_can_plum", "corner", (0.115, -0.095, Z3), (0, 0, -30)),
-    ("CornerShelf", "CanGold", "bt_can_gold", "corner", (0.17, -0.045, Z3), (0, 0, 60)),
-    ("CornerShelf", "CottonJar", "bt_cotton_jar", "corner", (0.07, -0.08, Z2), (0, 0, 10)),
-    ("CornerShelf", "SoapDish", "bt_soap_dish_white", "corner", (0.17, -0.14, Z2), (0, 0, -45)),
-    ("CornerShelf", "Shampoo", "bt_shampoo_navy", "corner", (0.045, -0.17, Z1), (0, 0, -10)),
-    ("CornerShelf", "CreamTube", "bt_cream_tube", "corner", (0.11, -0.12, Z1), (0, 0, 25)),
-    ("CornerShelf", "Gel", "bt_gel_red", "corner", (0.17, -0.05, Z1), (0, 0, 40)),
-    ("CornerShelf", "SoapPump", "bt_soap_pump", "corner", (0.055, -0.06, Z1), (0, 0, -20)),
-    ("CornerShelf", "NetBag", "bt_net_bag", "corner", (0.20, -0.165, Z1 + 0.035), (0, 0, 0)),
-    # полочка над раковиной: стаканы со щётками, паста; сверху чёрные баллончики, тюбик, баночка (фото 01)
-    ("SinkShelf", "CupWhite", "bt_cup_white", "sink", (-0.07, -0.06, S1), (0, 0, 0)),
-    ("SinkShelf", "CupMint", "bt_cup_mint", "sink", (0.06, -0.06, S1), (0, 0, 0)),
-    ("SinkShelf", "BrushBlue", "bt_toothbrush_blue", "sink", (-0.078, -0.055, S1 + 0.006), (-8, 12, 0)),
-    ("SinkShelf", "BrushMint", "bt_toothbrush_mint", "sink", (-0.064, -0.068, S1 + 0.006), (12, -6, 30)),
-    ("SinkShelf", "BrushPink", "bt_toothbrush_pink", "sink", (-0.062, -0.052, S1 + 0.006), (-4, -14, -40)),
-    ("SinkShelf", "BrushYellow", "bt_toothbrush_yellow", "sink", (0.053, -0.058, S1 + 0.006), (6, 12, 10)),
-    ("SinkShelf", "BrushRed", "bt_toothbrush_red", "sink", (0.068, -0.063, S1 + 0.006), (10, -12, -25)),
-    ("SinkShelf", "Toothpaste", "bt_toothpaste", "sink", (0.0, -0.108, S1), (0, 0, 4)),
-    ("SinkShelf", "CanBlack1", "bt_can_black", "sink", (-0.135, -0.06, S2), (0, 0, 30)),
+    # угловая полка (фото 02, слева направо): белый лак, красный, бордовый, золотой баллончики
+    ("CornerShelf", "HairsprayWhite", "bt_hairspray_white", "corner", (0.035, -0.20, Z3), (0, 0, 10)),
+    ("CornerShelf", "CanRed", "bt_can_red", "corner", (0.075, -0.14, Z3), (0, 0, 20)),
+    ("CornerShelf", "CanPlum", "bt_can_plum", "corner", (0.12, -0.09, Z3), (0, 0, -30)),
+    ("CornerShelf", "CanGold", "bt_can_gold", "corner", (0.175, -0.04, Z3), (0, 0, 60)),
+    # средний ярус: пластиковая мыльница-миска, пустая стеклянная банка, коробочка
+    ("CornerShelf", "SoapDish", "bt_soap_dish_white", "corner", (0.05, -0.17, Z2), (0, 0, -40)),
+    ("CornerShelf", "GlassJar", "bt_glass_jar", "corner", (0.12, -0.09, Z2), (0, 0, 0)),
+    ("CornerShelf", "SmallBox", "bt_small_box", "corner", (0.185, -0.035, Z2), (0, 0, 35)),
+    # нижний ярус: шампунь с жёлтой этикеткой, белый тюбик, дозатор, красная бутылка
+    ("CornerShelf", "Shampoo", "bt_shampoo_navy", "corner", (0.035, -0.19, Z1), (0, 0, -10)),
+    ("CornerShelf", "CreamTube", "bt_cream_tube", "corner", (0.075, -0.135, Z1), (0, 0, 25)),
+    ("CornerShelf", "SoapPump", "bt_soap_pump", "corner", (0.115, -0.085, Z1), (0, 0, -20)),
+    ("CornerShelf", "Gel", "bt_gel_red", "corner", (0.17, -0.04, Z1), (0, 0, 40)),
+    ("CornerShelf", "NetBag", "bt_net_bag", "corner", (0.10, -0.245, Z1 + 0.035), (0, 0, 0)),
+    # полочка над раковиной (фото 01): внизу подставка с двумя стаканчиками и щётками, паста спереди слева
+    ("SinkShelf", "BrushHolder", "bt_brush_holder", "sink", (0.0, -0.06, S1), (0, 0, 0)),
+    ("SinkShelf", "BrushBlue", "bt_toothbrush_blue", "sink", (-0.05, -0.055, S1 + 0.03), (-8, 12, 0)),
+    ("SinkShelf", "BrushMint", "bt_toothbrush_mint", "sink", (-0.04, -0.066, S1 + 0.03), (12, -6, 30)),
+    ("SinkShelf", "BrushYellow", "bt_toothbrush_yellow", "sink", (0.04, -0.056, S1 + 0.03), (6, 12, 10)),
+    ("SinkShelf", "BrushRed", "bt_toothbrush_red", "sink", (0.05, -0.064, S1 + 0.03), (10, -12, -25)),
+    ("SinkShelf", "BrushPink", "bt_toothbrush_pink", "sink", (0.045, -0.05, S1 + 0.03), (-6, 4, -40)),
+    ("SinkShelf", "Toothpaste", "bt_toothpaste", "sink", (-0.06, -0.112, S1), (0, 0, 12)),
+    # верх: чёрный баллончик, тёмный баллончик, белый тюбик на крышке, розовая баночка, большой чёрный
+    ("SinkShelf", "CanBlack1", "bt_can_black", "sink", (-0.13, -0.06, S2), (0, 0, 30)),
     ("SinkShelf", "CanBlack2", "bt_can_black", "sink", (-0.085, -0.065, S2), (0, 0, -50)),
-    ("SinkShelf", "CanFoam", "bt_can_foam", "sink", (0.125, -0.06, S2), (0, 0, 15)),
-    ("SinkShelf", "CreamTube", "bt_cream_tube", "sink", (-0.02, -0.07, S2), (0, 0, -15)),
-    ("SinkShelf", "CreamJar", "bt_cream_jar", "sink", (0.05, -0.06, S2), (0, 0, 0)),
-    # деревянная полка над стиралкой (фото 03), слева направо от двери
-    ("WoodShelf", "CosmeticBag", "bt_cosmetic_bag", "wood", (0.085, -0.11, WS), (0, 0, 8)),
-    ("WoodShelf", "Candle", "bt_candle_glass", "wood", (0.20, -0.13, WS), (0, 0, 0)),
-    ("WoodShelf", "BottleTeal", "bt_bottle_teal", "wood", (0.21, -0.05, WS), (0, 0, -20)),
-    ("WoodShelf", "CreamTub", "bt_cream_tub", "wood", (0.30, -0.12, WS), (0, 0, 20)),
-    ("WoodShelf", "MugPicture", "bt_mug_picture", "wood", (0.37, -0.06, WS), (0, 0, -35)),
-    ("WoodShelf", "PillBox", "bt_pill_box", "wood", (0.45, -0.13, WS), (0, 0, -10)),
-    ("WoodShelf", "SoapPump", "bt_soap_pump", "wood", (0.475, -0.05, WS), (0, 0, 30)),
-    ("WoodShelf", "WineGlass", "bt_wine_glass", "wood", (0.555, -0.10, WS), (0, 0, 0)),
-    ("WoodShelf", "SoapDishRed", "bt_soap_dish_red", "wood", (0.635, -0.13, WS), (0, 0, -12)),
-    ("WoodShelf", "MugBlue", "bt_mug_blue", "wood", (0.665, -0.05, WS), (0, 0, 120)),
-    ("WoodShelf", "TissueBox", "bt_tissue_box", "wood", (0.755, -0.12, WS), (0, 0, 6)),
-    ("WoodShelf", "PenCup", "bt_pen_cup", "wood", (0.80, -0.04, WS), (0, 0, 0)),
-    # крышка стиралки
-    ("Washer", "DryingBasin", "bt_drying_basin", "wood", (0.47, -0.24, WT), (0, 10, 0)),
-    ("Washer", "SprayBottle", "bt_spray_bottle", "wood", (0.30, -0.30, WT), (0, 0, -25)),
-    ("Washer", "WickerBasket", "bt_wicker_basket", "wood", (0.11, -0.09, WT), (0, 0, 8)),
+    ("SinkShelf", "CreamTube", "bt_cream_tube", "sink", (-0.03, -0.07, S2), (0, 0, -15)),
+    ("SinkShelf", "CreamJarPink", "bt_cream_jar_pink", "sink", (0.03, -0.06, S2), (0, 0, 0)),
+    ("SinkShelf", "CanFoam", "bt_can_foam", "sink", (0.115, -0.06, S2), (0, 0, 15)),
+    # раковина (фото 01): мятная мыльница слева, белая с мылом справа, щётка у смесителя; под ней мусорка и ведро
+    ("Sink", "SoapDishMint", "bt_soap_dish_mint", "sink", (-0.175, -0.065, SK), (0, 0, 20)),
+    ("Sink", "SoapDishWhite", "bt_soap_dish_white", "sink", (0.165, -0.06, SK), (0, 0, -6)),
+    ("Sink", "ScrubBrush", "bt_scrub_brush", "sink", (-0.06, -0.045, SK + 0.004), (0, 0, 14)),
+    ("Sink", "TrashBin", "bt_trash_bin", "sink", (-0.15, -0.20, 0.0), (0, 0, 0)),
+    ("Sink", "BucketBlue", "bt_bucket_blue", "sink", (0.15, -0.17, 0.0), (0, 0, 30)),
+    # деревянная полка над стиралкой (фото 03), слева направо от угла у двери
+    ("WoodShelf", "CosmeticBag", "bt_cosmetic_bag", "wood", (0.085, -0.075, WS), (0, 0, 8)),
+    ("WoodShelf", "Candle", "bt_candle_glass", "wood", (0.05, -0.16, WS), (0, 0, 0)),
+    ("WoodShelf", "SoapDishRed", "bt_soap_dish_red", "wood", (0.195, -0.155, WS), (0, 0, -12)),
+    ("WoodShelf", "SmallBox", "bt_small_box", "wood", (0.19, -0.045, WS), (0, 0, 5)),
+    ("WoodShelf", "CreamJar", "bt_cream_jar", "wood", (0.255, -0.075, WS), (0, 0, 20)),
+    ("WoodShelf", "CupTeal", "bt_cup_mint", "wood", (0.30, -0.03, WS), (0, 0, 0)),
+    ("WoodShelf", "MugPicture", "bt_mug_picture", "wood", (0.335, -0.115, WS), (0, 0, -35)),
+    ("WoodShelf", "MugBlue", "bt_mug_blue", "wood", (0.395, -0.05, WS), (0, 0, 120)),
+    ("WoodShelf", "SoapPump", "bt_soap_pump", "wood", (0.45, -0.035, WS), (0, 0, 30)),
+    ("WoodShelf", "PillBox", "bt_pill_box", "wood", (0.455, -0.14, WS), (0, 0, -10)),
+    ("WoodShelf", "CanBlack", "bt_can_black", "wood", (0.51, -0.04, WS), (0, 0, 0)),
+    ("WoodShelf", "WineGlass", "bt_wine_glass", "wood", (0.55, -0.125, WS), (0, 0, 0)),
+    ("WoodShelf", "MugBlack", "bt_mug_black", "wood", (0.605, -0.065, WS), (0, 0, 70)),
+    ("WoodShelf", "WipesPack", "bt_wipes_pack", "wood", (0.625, -0.16, WS), (0, 0, 4)),
+    ("WoodShelf", "CreamTub", "bt_cream_tub", "wood", (0.715, -0.125, WS), (0, 0, 20)),
+    ("WoodShelf", "PenCup", "bt_pen_cup", "wood", (0.72, -0.035, WS), (0, 0, 0)),
+    # крышка стиралки (фото 03): таз-сушилка спереди у двери, за ним корзинка, пульверизатор, коробочка с дырками
+    ("Washer", "DryingBasin", "bt_drying_basin", "wood", (0.175, -0.28, WT), (0, 8, 0)),
+    ("Washer", "WickerBasket", "bt_wicker_basket", "wood", (0.24, -0.075, WT), (0, 0, 8)),
+    ("Washer", "SprayBottle", "bt_spray_bottle", "wood", (0.37, -0.10, WT), (0, 0, -25)),
+    ("Washer", "PerforatedBox", "bt_perforated_box", "wood", (0.52, -0.11, WT), (0, 0, -6)),
     # крючок над ванной
-    ("Hook", "LoofahWhite", "bt_loofah_white", "hook", (-0.03, -0.07, 1.09), (0, 0, 0)),
-    ("Hook", "LoofahPink", "bt_loofah_pink", "hook", (0.045, -0.075, 1.13), (0, 0, 0)),
+    ("Hook", "LoofahWhite", "bt_loofah_white", "hook", (-0.03, -0.07, 0.97), (0, 0, 0)),
+    ("Hook", "LoofahPink", "bt_loofah_pink", "hook", (0.045, -0.075, 1.01), (0, 0, 0)),
     # таз на вёдрах
     ("Basin", "Rag", "bt_rag", "basin", (0.0, 0.0, 0.435), (0, 0, 25)),
+    # пол у корзины для белья (фото 04): синяя бутылка и вантуз
+    ("Floor", "CleanerBottle", "bt_cleaner_bottle", "door", (0.50, -0.10, 0.0), (0, 0, 30)),
+    ("Floor", "Plunger", "bt_plunger", "door", (0.60, -0.07, 0.0), (10, 0, 0)),
 ]
 
 B2G = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))    # оси Blender → Godot

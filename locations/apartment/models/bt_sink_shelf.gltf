@@ -70,15 +70,15 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":674,
+			"count":678,
 			"max":[
 				0.20800000429153442,
-				1.3799999952316284,
+				1.1699999570846558,
 				0.12999999523162842
 			],
 			"min":[
 				-0.20800000429153442,
-				1.0800000429153442,
+				0.8700000047683716,
 				-0.003499033860862255
 			],
 			"type":"VEC3"
@@ -86,13 +86,13 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":674,
+			"count":678,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":674,
+			"count":678,
 			"type":"VEC2"
 		},
 		{
@@ -105,26 +105,26 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":8088,
+			"byteLength":8136,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":8088,
-			"byteOffset":8088,
+			"byteLength":8136,
+			"byteOffset":8136,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5392,
-			"byteOffset":16176,
+			"byteLength":5424,
+			"byteOffset":16272,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":2256,
-			"byteOffset":21568,
+			"byteOffset":21696,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":23824,
+			"byteLength":23952,
 			"uri":"bt_sink_shelf.bin"
 		}
 	]

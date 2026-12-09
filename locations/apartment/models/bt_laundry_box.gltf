@@ -87,10 +87,10 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":66,
+			"count":64,
 			"max":[
 				0.4350000023841858,
-				0.41999998688697815,
+				0.5,
 				0.3449999988079071
 			],
 			"min":[
@@ -103,13 +103,13 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":66,
+			"count":64,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":66,
+			"count":64,
 			"type":"VEC2"
 		},
 		{
@@ -124,7 +124,7 @@
 			"count":24,
 			"max":[
 				0.4300000071525574,
-				0.41999998688697815,
+				0.5,
 				0.3400000035762787
 			],
 			"min":[
@@ -150,44 +150,44 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":792,
+			"byteLength":768,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":792,
-			"byteOffset":792,
+			"byteLength":768,
+			"byteOffset":768,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":528,
-			"byteOffset":1584,
+			"byteLength":512,
+			"byteOffset":1536,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":348,
-			"byteOffset":2112,
+			"byteOffset":2048,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":2460,
+			"byteOffset":2396,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":2748,
+			"byteOffset":2684,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":3036,
+			"byteOffset":2972,
 			"target":34963
 		}
 	],
@@ -199,7 +199,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":3108,
+			"byteLength":3044,
 			"uri":"bt_laundry_box.bin"
 		}
 	]

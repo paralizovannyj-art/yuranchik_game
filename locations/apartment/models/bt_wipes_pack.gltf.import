@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cmuyd1c74448m"
-path="res://.godot/imported/bt_tissue_box.gltf-f95717f4508668ca5be247f62e52fa40.scn"
+uid="uid://upjxwv32mdbr"
+path="res://.godot/imported/bt_wipes_pack.gltf-2e1a83a379ff8e91fd6110a0dd51f352.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/bt_tissue_box.gltf"
-dest_files=["res://.godot/imported/bt_tissue_box.gltf-f95717f4508668ca5be247f62e52fa40.scn"]
+source_file="res://locations/apartment/models/bt_wipes_pack.gltf"
+dest_files=["res://.godot/imported/bt_wipes_pack.gltf-2e1a83a379ff8e91fd6110a0dd51f352.scn"]
 
 [params]
 
