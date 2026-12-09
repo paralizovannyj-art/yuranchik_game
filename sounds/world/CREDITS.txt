@@ -1,0 +1,11 @@
+Звуки дверей и выключателя — из Cry of Fear (Team Psykskallar), папка cryoffear/sound.
+Игра частная, для друзей (решение автора: копирайт не ограничивает).
+door_open1  = doors/asy_door_open2.wav
+door_open2  = doors/asy_door_open.wav
+door_creak1 = doors/doormove3.wav
+door_creak2 = doors/doormove11.wav
+door_close1 = doors/asy_door_close3.wav
+door_close2 = doors/asy_door_close2.wav
+door_locked1 = buttons/latchlocked1.wav
+door_locked2 = buttons/latchlocked2.wav
+light_switch = buttons/lightswitch2.wav

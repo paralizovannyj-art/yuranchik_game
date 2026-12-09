@@ -5,6 +5,8 @@
 [ext_resource type="Material" uid="uid://2yarm40sap4o" path="res://locations/apartment/materials/ap_wall.tres" id="3_47orh"]
 [ext_resource type="Material" uid="uid://c6pmhkerh4x5b" path="res://locations/apartment/materials/ap_trim.tres" id="4_gk6bp"]
 [ext_resource type="Material" uid="uid://bll1xwfissioi" path="res://locations/apartment/materials/ap_niche_back.tres" id="5_edr5j"]
+[ext_resource type="Script" uid="uid://byyp5me6gnfpg" path="res://world/door.gd" id="9_gh0wr"]
+[ext_resource type="Script" uid="uid://c60sb46ustu2e" path="res://world/light_switch.gd" id="14_iaeyk"]
 [ext_resource type="PackedScene" uid="uid://b2v10hwbmdio1" path="res://locations/apartment/models/gaming_chair.gltf" id="14_x75pi"]
 [ext_resource type="Shader" uid="uid://dgaqnm0jkuana" path="res://graphics/light_card.gdshader" id="26_loear"]
 [ext_resource type="Material" uid="uid://beswrjaiijuui" path="res://locations/apartment/materials/yr_floor.tres" id="28_knho5"]
@@ -195,6 +197,15 @@
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_ua35u"]
+size = Vector3(0.3, 0.38, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sviux"]
+size = Vector3(0.06, 0.13, 0.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fjsdw"]
+size = Vector3(0.06, 0.14, 0.14)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sviux"]
 render_priority = 0
 shader = ExtResource("26_loear")
@@ -205,6 +216,12 @@ shader_parameter/billboard = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_fjsdw"]
 size = Vector2(0.35, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myhoq"]
+size = Vector3(0.06, 0.14, 0.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uryu7"]
+size = Vector3(0.54, 0.5, 0.36)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_myhoq"]
 render_priority = 0
@@ -406,9 +423,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.175, 8.406, -1.325)
 
 [node name="DoubleDoor" parent="Kvartira" unique_id=1621886321 instance=ExtResource("ap_double_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.725, 8.4, -0.38)
+script = ExtResource("9_gh0wr")
+open_yaw = 0.0
+locked = true
 
 [node name="DoorWhiteA" parent="Kvartira" unique_id=1641534841 instance=ExtResource("ap_door_white_a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.463, 8.4, -1.552)
+script = ExtResource("9_gh0wr")
+open_yaw = 0.0
+locked = true
 
 [node name="Wardrobe" parent="Kvartira" unique_id=607661271 instance=ExtResource("ap_wardrobe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7594776, 8.4, -1.86)
@@ -418,6 +441,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.013463, 8.4, -1.9975796)
 
 [node name="DeskLamp" parent="Kvartira" unique_id=1636886567 instance=ExtResource("ap_desk_lamp")]
 transform = Transform3D(0.9251732, 0, -0.3795451, 0, 1, 0, 0.3795451, 0, 0.9251732, -6.262902, 9.02, -1.9726261)
+
+[node name="Use" type="Area3D" parent="Kvartira/DeskLamp" unique_id=2035084146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
+script = ExtResource("14_iaeyk")
+lights = Array[NodePath]([NodePath("../../Lights/DeskLampLight")])
+glows = Array[NodePath]([NodePath("../../Lights/DeskLampGlow")])
+hint_on = "Выключить лампу"
+hint_off = "Включить лампу"
+
+[node name="Shape" type="CollisionShape3D" parent="Kvartira/DeskLamp/Use" unique_id=1959485740]
+shape = SubResource("BoxShape3D_ua35u")
 
 [node name="Painting" parent="Kvartira" unique_id=1110862198 instance=ExtResource("ap_painting")]
 transform = Transform3D(0.8653003, 0, 0, 0, 1, 0, 0, 0, 1, -5.9965124, 9.9136305, -2.188)
@@ -443,6 +477,18 @@ transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -3.315, 10.75, -1.25)
 [node name="SwitchCorridor" parent="Kvartira" unique_id=525894925 instance=ExtResource("ap_switch_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, -0.12)
 
+[node name="Use" type="Area3D" parent="Kvartira/SwitchCorridor" unique_id=2061481362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0)
+script = ExtResource("14_iaeyk")
+lights = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLampLight")])
+glows = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLampGlow")])
+flicker_on = true
+hint_on = "Выключить свет в ванной"
+hint_off = "Включить свет в ванной"
+
+[node name="Shape" type="CollisionShape3D" parent="Kvartira/SwitchCorridor/Use" unique_id=1611339716]
+shape = SubResource("BoxShape3D_sviux")
+
 [node name="HooksUmbrella" parent="Kvartira" unique_id=186545803 instance=ExtResource("ap_hooks_umbrella")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5922546, 9.648601, -0.52)
 
@@ -454,9 +500,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9489055, 8.357588, -0.6813
 
 [node name="EntryDoorIn" parent="Kvartira" unique_id=799014981 instance=ExtResource("ap_entry_door_in")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.0343672, -3.2295928, 8.399082, -1.25)
+script = ExtResource("9_gh0wr")
+open_yaw = 0.0
+locked = true
 
 [node name="HallSwitch" parent="Kvartira" unique_id=1594578098 instance=ExtResource("wall_switch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 9.84, -0.64)
+
+[node name="Use" type="Area3D" parent="Kvartira/HallSwitch" unique_id=598574613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0)
+script = ExtResource("14_iaeyk")
+lights = Array[NodePath]([NodePath("../../Lights/SconceLight")])
+glows = Array[NodePath]([NodePath("../../Sconce/Sconce_nocol")])
+key = NodePath("../WallSwitch_nocol/WallSwitchKey_nocol")
+
+[node name="Shape" type="CollisionShape3D" parent="Kvartira/HallSwitch/Use" unique_id=1133221876]
+shape = SubResource("BoxShape3D_fjsdw")
 
 [node name="Lights" type="Node3D" parent="Kvartira" unique_id=1408638347]
 
@@ -664,8 +723,21 @@ surface_material_override/1 = ExtResource("66_6vik1")
 [node name="LightSwitch" parent="YurchikRoom" unique_id=1560873204 instance=ExtResource("wall_switch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 9.95, -2.1)
 
+[node name="Use" type="Area3D" parent="YurchikRoom/LightSwitch" unique_id=1911018369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0)
+script = ExtResource("14_iaeyk")
+lights = Array[NodePath]([NodePath("../../Lights/ChandelierLight"), NodePath("../../Lights/ChandelierCeiling")])
+glows = Array[NodePath]([NodePath("../../Chandelier/Chandelier_nocol")])
+key = NodePath("../WallSwitch_nocol/WallSwitchKey_nocol")
+
+[node name="Shape" type="CollisionShape3D" parent="YurchikRoom/LightSwitch/Use" unique_id=1432642242]
+shape = SubResource("BoxShape3D_myhoq")
+
 [node name="RoomDoor" parent="YurchikRoom" unique_id=1850132896 instance=ExtResource("rdoor")]
 transform = Transform3D(-1, 0, -9.045942e-08, 0, 1, 0, 8.742278e-08, 0, -1.0347352, -6.285, 8.4, -1.8993397)
+script = ExtResource("9_gh0wr")
+closed_yaw = 180.0
+open_yaw = 98.0
 
 [node name="GamingChair" parent="YurchikRoom" unique_id=2035755177 instance=ExtResource("14_x75pi")]
 transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, -6.7506647, 8.393679, -2.9252071)
@@ -802,6 +874,8 @@ transform = Transform3D(8.742278e-08, 0, -1, 0, 1, 0, 1, 0, 8.742278e-08, -2.755
 
 [node name="KitchenDoor" parent="Kitchen/Doors" unique_id=1684873706 instance=ExtResource("73_sw1xv")]
 transform = Transform3D(0.25881907, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, 0.25881907, -4.105, 8.4, -0.33)
+script = ExtResource("9_gh0wr")
+open_yaw = -82.0
 
 [node name="DoorTowel" parent="Kitchen/Doors/KitchenDoor" unique_id=258039400 instance=ExtResource("75_38oga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 1.45, 0)
@@ -994,6 +1068,17 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("113_ptxgx")
 surface_material_override/1 = ExtResource("114_ffp5k")
 
+[node name="Use" type="Area3D" parent="Kitchen/Lights/HoodLight" unique_id=1739586193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.225, 0.166)
+script = ExtResource("14_iaeyk")
+lights = Array[NodePath]([NodePath("../../HoodLampLight")])
+glows = Array[NodePath]([NodePath("../KtHoodLight_nocol")])
+hint_on = "Выключить подсветку"
+hint_off = "Включить подсветку"
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Lights/HoodLight/Use" unique_id=1978298277]
+shape = SubResource("BoxShape3D_uryu7")
+
 [node name="HoodLampLight" type="OmniLight3D" parent="Kitchen/Lights" unique_id=554958095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 9.6, 1.9)
 light_color = Color(1, 0.66, 0.36, 1)
@@ -1089,6 +1174,9 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.4
 
 [node name="Door" parent="Bathroom/Doors" unique_id=553705048 instance=ExtResource("122_ocef8")]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -8.47, 8.42, 0.8425)
+script = ExtResource("9_gh0wr")
+closed_yaw = 90.0
+open_yaw = 12.0
 
 [node name="Fixtures" type="Node3D" parent="Bathroom" unique_id=841359268]
 
