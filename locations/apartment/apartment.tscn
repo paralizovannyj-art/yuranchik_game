@@ -88,6 +88,44 @@
 [ext_resource type="PackedScene" uid="uid://bxaoirbidj7ut" path="res://locations/apartment/models/bt_basin.gltf" id="139_5ce0g"]
 [ext_resource type="PackedScene" uid="uid://dvk3603oxfs5d" path="res://locations/apartment/models/bt_mop.gltf" id="140_7so20"]
 [ext_resource type="PackedScene" uid="uid://dkg3w16vfcujx" path="res://locations/apartment/models/bt_laundry_box.gltf" id="141_22h3j"]
+[ext_resource type="PackedScene" uid="uid://biwxmw0ert3pu" path="res://locations/apartment/models/bt_can_red.gltf" id="142_j85ky"]
+[ext_resource type="PackedScene" uid="uid://bti58blwqnr6x" path="res://locations/apartment/models/bt_can_plum.gltf" id="143_1fmdq"]
+[ext_resource type="PackedScene" uid="uid://dsh65jv1hvore" path="res://locations/apartment/models/bt_can_gold.gltf" id="144_pjrbq"]
+[ext_resource type="PackedScene" uid="uid://bt456c00chrxv" path="res://locations/apartment/models/bt_cotton_jar.gltf" id="145_b2gw5"]
+[ext_resource type="PackedScene" uid="uid://1jwe0nw6dylp" path="res://locations/apartment/models/bt_soap_dish_white.gltf" id="146_adwq0"]
+[ext_resource type="PackedScene" uid="uid://daccmwyvcai31" path="res://locations/apartment/models/bt_shampoo_navy.gltf" id="147_d1ikn"]
+[ext_resource type="PackedScene" uid="uid://j4op8ls2uofp" path="res://locations/apartment/models/bt_cream_tube.gltf" id="148_3rw66"]
+[ext_resource type="PackedScene" uid="uid://b7hste24s0cbe" path="res://locations/apartment/models/bt_gel_red.gltf" id="149_r73dh"]
+[ext_resource type="PackedScene" uid="uid://df5rqqqcs7i3n" path="res://locations/apartment/models/bt_soap_pump.gltf" id="150_o533v"]
+[ext_resource type="PackedScene" uid="uid://cxupbxxfqnvx6" path="res://locations/apartment/models/bt_net_bag.gltf" id="151_mklg5"]
+[ext_resource type="PackedScene" uid="uid://cvpsewb2gxwxw" path="res://locations/apartment/models/bt_cup_white.gltf" id="152_dqd3d"]
+[ext_resource type="PackedScene" uid="uid://bl0xei8d7xxte" path="res://locations/apartment/models/bt_cup_mint.gltf" id="153_7vxja"]
+[ext_resource type="PackedScene" uid="uid://6s7pl2sdi37c" path="res://locations/apartment/models/bt_toothbrush_blue.gltf" id="154_4ifwn"]
+[ext_resource type="PackedScene" uid="uid://gf6p67vcwno8" path="res://locations/apartment/models/bt_toothbrush_mint.gltf" id="155_06c2t"]
+[ext_resource type="PackedScene" uid="uid://f0teltlmtokf" path="res://locations/apartment/models/bt_toothbrush_pink.gltf" id="156_loear"]
+[ext_resource type="PackedScene" uid="uid://nat3kpqvdmh0" path="res://locations/apartment/models/bt_toothbrush_yellow.gltf" id="157_6vik1"]
+[ext_resource type="PackedScene" uid="uid://cgv05agpn6jpp" path="res://locations/apartment/models/bt_toothbrush_red.gltf" id="158_hhule"]
+[ext_resource type="PackedScene" uid="uid://byf1ehm34rfvy" path="res://locations/apartment/models/bt_toothpaste.gltf" id="159_gh0wr"]
+[ext_resource type="PackedScene" uid="uid://dl2o74njay2p0" path="res://locations/apartment/models/bt_can_black.gltf" id="160_iaeyk"]
+[ext_resource type="PackedScene" uid="uid://y5exuqfgfr2g" path="res://locations/apartment/models/bt_can_foam.gltf" id="161_ua35u"]
+[ext_resource type="PackedScene" uid="uid://ohosw3w3km5f" path="res://locations/apartment/models/bt_cream_jar.gltf" id="162_sviux"]
+[ext_resource type="PackedScene" uid="uid://c0o2dnnr6nkc5" path="res://locations/apartment/models/bt_cosmetic_bag.gltf" id="163_fjsdw"]
+[ext_resource type="PackedScene" uid="uid://c54v7yrbgu1lo" path="res://locations/apartment/models/bt_candle_glass.gltf" id="164_myhoq"]
+[ext_resource type="PackedScene" uid="uid://c70yr013s68d2" path="res://locations/apartment/models/bt_bottle_teal.gltf" id="165_uryu7"]
+[ext_resource type="PackedScene" uid="uid://nm1epwjbftah" path="res://locations/apartment/models/bt_cream_tub.gltf" id="166_icb2r"]
+[ext_resource type="PackedScene" uid="uid://npnklhgin14m" path="res://locations/apartment/models/bt_mug_picture.gltf" id="167_rin8g"]
+[ext_resource type="PackedScene" uid="uid://1jrtln4rrpvc" path="res://locations/apartment/models/bt_pill_box.gltf" id="168_w4p3g"]
+[ext_resource type="PackedScene" uid="uid://b2ptvcgeqpao0" path="res://locations/apartment/models/bt_wine_glass.gltf" id="169_tkx5s"]
+[ext_resource type="PackedScene" uid="uid://bjwefybtfsstj" path="res://locations/apartment/models/bt_soap_dish_red.gltf" id="170_m0dam"]
+[ext_resource type="PackedScene" uid="uid://dprxc6hernwd0" path="res://locations/apartment/models/bt_mug_blue.gltf" id="171_vusrx"]
+[ext_resource type="PackedScene" uid="uid://cmuyd1c74448m" path="res://locations/apartment/models/bt_tissue_box.gltf" id="172_q1orn"]
+[ext_resource type="PackedScene" uid="uid://dnvxtylhgb5bh" path="res://locations/apartment/models/bt_pen_cup.gltf" id="173_o5wds"]
+[ext_resource type="PackedScene" uid="uid://cmyc5lhq5j3gb" path="res://locations/apartment/models/bt_drying_basin.gltf" id="174_n8amb"]
+[ext_resource type="PackedScene" uid="uid://ospbwkoy16ue" path="res://locations/apartment/models/bt_spray_bottle.gltf" id="175_w5r5i"]
+[ext_resource type="PackedScene" uid="uid://nkq2kjnu8qoc" path="res://locations/apartment/models/bt_wicker_basket.gltf" id="176_bb6p4"]
+[ext_resource type="PackedScene" uid="uid://gu7q112qc6er" path="res://locations/apartment/models/bt_loofah_white.gltf" id="177_qkqtx"]
+[ext_resource type="PackedScene" uid="uid://c1efc13khq2f6" path="res://locations/apartment/models/bt_loofah_pink.gltf" id="178_8mlqy"]
+[ext_resource type="PackedScene" uid="uid://6wbeqswsfow3" path="res://locations/apartment/models/bt_rag.gltf" id="179_hipyg"]
 [ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://locations/apartment/models/apartment_trim.gltf" id="ap_apartment_trim"]
 [ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://locations/apartment/models/basket.gltf" id="ap_basket"]
 [ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://locations/apartment/models/desk_lamp.gltf" id="ap_desk_lamp"]
@@ -944,10 +982,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 8.4, -0.71)
 [node name="VentGrille" parent="Bathroom/Decor" unique_id=1427941563 instance=ExtResource("128_olitv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 8.4, -0.71)
 
-[node name="CornerShelf" parent="Bathroom/Decor" unique_id=1469550985 instance=ExtResource("129_6u1pu")]
+[node name="CornerShelf" parent="Bathroom/Decor" unique_id=246985150 instance=ExtResource("129_6u1pu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.45, 8.4, -0.71)
 
-[node name="SinkShelf" parent="Bathroom/Decor" unique_id=2039909122 instance=ExtResource("130_5rxtm")]
+[node name="SinkShelf" parent="Bathroom/Decor" unique_id=1339619141 instance=ExtResource("130_5rxtm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 8.4, -0.71)
 
 [node name="TowelRail" parent="Bathroom/Decor" unique_id=1080837780 instance=ExtResource("131_s5fc0")]
@@ -959,13 +997,13 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7
 [node name="TowelGrey" parent="Bathroom/Decor" unique_id=1767170709 instance=ExtResource("133_2ahru")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7, 8.4, -0.71)
 
-[node name="HookSponges" parent="Bathroom/Decor" unique_id=1123705843 instance=ExtResource("134_hdlhs")]
+[node name="HookSponges" parent="Bathroom/Decor" unique_id=346248809 instance=ExtResource("134_hdlhs")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.45, 8.4, 0.05)
 
-[node name="WoodShelf" parent="Bathroom/Decor" unique_id=400331186 instance=ExtResource("135_2ahru")]
+[node name="WoodShelf" parent="Bathroom/Decor" unique_id=1306041060 instance=ExtResource("135_2ahru")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
-[node name="Socket" parent="Bathroom/Decor" unique_id=1299291204 instance=ExtResource("136_hdlhs")]
+[node name="Socket" parent="Bathroom/Decor" unique_id=729231573 instance=ExtResource("136_hdlhs")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
 [node name="Lights" type="Node3D" parent="Bathroom" unique_id=1338783942]
@@ -975,19 +1013,156 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 8.4, -0.71)
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
-[node name="Washer" parent="Bathroom/Appliances" unique_id=2068532046 instance=ExtResource("138_3w0r3")]
+[node name="Washer" parent="Bathroom/Appliances" unique_id=1822579898 instance=ExtResource("138_3w0r3")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
 [node name="Props" type="Node3D" parent="Bathroom" unique_id=796966384]
 
-[node name="Basin" parent="Bathroom/Props" unique_id=311623577 instance=ExtResource("139_5ce0g")]
+[node name="Basin" parent="Bathroom/Props" unique_id=1875956196 instance=ExtResource("139_5ce0g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.12, 8.4, 1.07)
 
 [node name="Mop" parent="Bathroom/Props" unique_id=1690301771 instance=ExtResource("140_7so20")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.5, 8.4, 1.16)
 
-[node name="LaundryBox" parent="Bathroom/Props" unique_id=1046354009 instance=ExtResource("141_22h3j")]
+[node name="LaundryBox" parent="Bathroom/Props" unique_id=925882261 instance=ExtResource("141_22h3j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7, 8.4, -0.71)
+
+[node name="Smalls" type="Node3D" parent="Bathroom" unique_id=1756731001]
+
+[node name="CornerShelf" type="Node3D" parent="Bathroom/Smalls" unique_id=561412628]
+
+[node name="CanRed" parent="Bathroom/Smalls/CornerShelf" unique_id=822751339 instance=ExtResource("142_j85ky")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -10.389999, 9.806, -0.55999994)
+
+[node name="CanPlum" parent="Bathroom/Smalls/CornerShelf" unique_id=157892730 instance=ExtResource("143_1fmdq")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -10.335, 9.806, -0.615)
+
+[node name="CanGold" parent="Bathroom/Smalls/CornerShelf" unique_id=1552193220 instance=ExtResource("144_pjrbq")]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -10.28, 9.806, -0.66499996)
+
+[node name="CottonJar" parent="Bathroom/Smalls/CornerShelf" unique_id=1767727503 instance=ExtResource("145_b2gw5")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -10.38, 9.606, -0.63)
+
+[node name="SoapDish" parent="Bathroom/Smalls/CornerShelf" unique_id=71396408 instance=ExtResource("146_adwq0")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -10.28, 9.606, -0.57)
+
+[node name="Shampoo" parent="Bathroom/Smalls/CornerShelf" unique_id=939734206 instance=ExtResource("147_d1ikn")]
+transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, -10.405, 9.406, -0.53999996)
+
+[node name="CreamTube" parent="Bathroom/Smalls/CornerShelf" unique_id=589614810 instance=ExtResource("148_3rw66")]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -10.34, 9.406, -0.59)
+
+[node name="Gel" parent="Bathroom/Smalls/CornerShelf" unique_id=1837744214 instance=ExtResource("149_r73dh")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -10.28, 9.406, -0.65999997)
+
+[node name="SoapPump" parent="Bathroom/Smalls/CornerShelf" unique_id=1799633318 instance=ExtResource("150_o533v")]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -10.3949995, 9.406, -0.65)
+
+[node name="NetBag" parent="Bathroom/Smalls/CornerShelf" unique_id=2113366843 instance=ExtResource("151_mklg5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 9.441, -0.54499996)
+
+[node name="SinkShelf" type="Node3D" parent="Bathroom/Smalls" unique_id=27895413]
+
+[node name="CupWhite" parent="Bathroom/Smalls/SinkShelf" unique_id=1801787530 instance=ExtResource("152_dqd3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.469999, 9.525, -0.65)
+
+[node name="CupMint" parent="Bathroom/Smalls/SinkShelf" unique_id=23451437 instance=ExtResource("153_7vxja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.339999, 9.525, -0.65)
+
+[node name="BrushBlue" parent="Bathroom/Smalls/SinkShelf" unique_id=449718856 instance=ExtResource("154_4ifwn")]
+transform = Transform3D(0.9781476, 0.20588832, 0.028935716, -0.2079117, 0.96862835, 0.13613184, 0, -0.1391731, 0.99026805, -9.478, 9.531, -0.655)
+
+[node name="BrushMint" parent="Bathroom/Smalls/SinkShelf" unique_id=1113954948 instance=ExtResource("155_06c2t")]
+transform = Transform3D(0.8612812, 0.015409718, 0.5078949, 0.104528464, 0.9727892, -0.20677273, -0.49726096, 0.23117894, 0.83623433, -9.464, 9.531, -0.64199996)
+
+[node name="BrushPink" parent="Bathroom/Smalls/SinkShelf" unique_id=276694970 instance=ExtResource("156_loear")]
+transform = Transform3D(0.74328965, -0.1400329, -0.6541493, 0.2419219, 0.9679321, 0.067684405, 0.62369406, -0.20856215, 0.75333095, -9.462, 9.531, -0.658)
+
+[node name="BrushYellow" parent="Bathroom/Smalls/SinkShelf" unique_id=1936217856 instance=ExtResource("157_6vik1")]
+transform = Transform3D(0.96328735, 0.22178257, 0.15129438, -0.2079117, 0.9727892, -0.102244265, -0.16985354, 0.06703474, 0.9831867, -9.346999, 9.531, -0.65199995)
+
+[node name="BrushRed" parent="Bathroom/Smalls/SinkShelf" unique_id=419296463 instance=ExtResource("158_hhule")]
+transform = Transform3D(0.8865028, -0.25895616, -0.38347688, 0.2079117, 0.96328735, -0.16985354, 0.41338304, 0.07084631, 0.9077969, -9.332, 9.531, -0.64699996)
+
+[node name="Toothpaste" parent="Bathroom/Smalls/SinkShelf" unique_id=120842598 instance=ExtResource("159_gh0wr")]
+transform = Transform3D(0.9975641, 0, 0.06975647, 0, 1, 0, -0.06975647, 0, 0.9975641, -9.4, 9.525, -0.602)
+
+[node name="CanBlack1" parent="Bathroom/Smalls/SinkShelf" unique_id=307744207 instance=ExtResource("160_iaeyk")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -9.535, 9.705, -0.65)
+
+[node name="CanBlack2" parent="Bathroom/Smalls/SinkShelf" unique_id=1904152218 instance=ExtResource("160_iaeyk")]
+transform = Transform3D(0.64278764, 0, -0.76604444, 0, 1, 0, 0.76604444, 0, 0.64278764, -9.485, 9.705, -0.645)
+
+[node name="CanFoam" parent="Bathroom/Smalls/SinkShelf" unique_id=194585151 instance=ExtResource("161_ua35u")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -9.275, 9.705, -0.65)
+
+[node name="CreamTube" parent="Bathroom/Smalls/SinkShelf" unique_id=1175251940 instance=ExtResource("148_3rw66")]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, -9.42, 9.705, -0.64)
+
+[node name="CreamJar" parent="Bathroom/Smalls/SinkShelf" unique_id=391295359 instance=ExtResource("162_sviux")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.349999, 9.705, -0.65)
+
+[node name="WoodShelf" type="Node3D" parent="Bathroom/Smalls" unique_id=788574457]
+
+[node name="CosmeticBag" parent="Bathroom/Smalls/WoodShelf" unique_id=606406970 instance=ExtResource("163_fjsdw")]
+transform = Transform3D(-0.99026805, 0, -0.1391732, 0, 1, 0, 0.1391732, 0, -0.99026805, -8.785, 9.58, 1.23)
+
+[node name="Candle" parent="Bathroom/Smalls/WoodShelf" unique_id=1703186219 instance=ExtResource("164_myhoq")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.9, 9.58, 1.21)
+
+[node name="BottleTeal" parent="Bathroom/Smalls/WoodShelf" unique_id=1885783281 instance=ExtResource("165_uryu7")]
+transform = Transform3D(-0.9396927, 0, 0.34202003, 0, 1, 0, -0.34202003, 0, -0.9396927, -8.91, 9.58, 1.2900001)
+
+[node name="CreamTub" parent="Bathroom/Smalls/WoodShelf" unique_id=1660250250 instance=ExtResource("166_icb2r")]
+transform = Transform3D(-0.93969256, 0, -0.3420202, 0, 1, 0, 0.3420202, 0, -0.93969256, -9, 9.58, 1.22)
+
+[node name="MugPicture" parent="Bathroom/Smalls/WoodShelf" unique_id=395397224 instance=ExtResource("167_rin8g")]
+transform = Transform3D(-0.8191521, 0, 0.5735764, 0, 1, 0, -0.5735764, 0, -0.8191521, -9.07, 9.58, 1.2800001)
+
+[node name="PillBox" parent="Bathroom/Smalls/WoodShelf" unique_id=2087536227 instance=ExtResource("168_w4p3g")]
+transform = Transform3D(-0.9848077, 0, 0.17364809, 0, 1, 0, -0.17364809, 0, -0.9848077, -9.15, 9.58, 1.21)
+
+[node name="SoapPump" parent="Bathroom/Smalls/WoodShelf" unique_id=1210279399 instance=ExtResource("150_o533v")]
+transform = Transform3D(-0.8660253, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660253, -9.175, 9.58, 1.2900001)
+
+[node name="WineGlass" parent="Bathroom/Smalls/WoodShelf" unique_id=1404977470 instance=ExtResource("169_tkx5s")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.255, 9.58, 1.2400001)
+
+[node name="SoapDishRed" parent="Bathroom/Smalls/WoodShelf" unique_id=1475727940 instance=ExtResource("170_m0dam")]
+transform = Transform3D(-0.9781476, 0, 0.20791161, 0, 1, 0, -0.20791161, 0, -0.9781476, -9.335, 9.58, 1.21)
+
+[node name="MugBlue" parent="Bathroom/Smalls/WoodShelf" unique_id=781444494 instance=ExtResource("171_vusrx")]
+transform = Transform3D(0.5000001, 0, -0.8660253, 0, 1, 0, 0.8660253, 0, 0.5000001, -9.365, 9.58, 1.2900001)
+
+[node name="TissueBox" parent="Bathroom/Smalls/WoodShelf" unique_id=1291090786 instance=ExtResource("172_q1orn")]
+transform = Transform3D(-0.9945219, 0, -0.104528554, 0, 1, 0, 0.104528554, 0, -0.9945219, -9.455, 9.58, 1.2200001)
+
+[node name="PenCup" parent="Bathroom/Smalls/WoodShelf" unique_id=1709291804 instance=ExtResource("173_o5wds")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.5, 9.58, 1.3000001)
+
+[node name="Washer" type="Node3D" parent="Bathroom/Smalls" unique_id=1598582058]
+
+[node name="DryingBasin" parent="Bathroom/Smalls/Washer" unique_id=277518153 instance=ExtResource("174_n8amb")]
+transform = Transform3D(-0.9848077, -0.17364818, -8.742278e-08, -0.17364818, 0.9848077, 0, 8.609462e-08, 1.5180806e-08, -1, -9.17, 9.25, 1.1000001)
+
+[node name="SprayBottle" parent="Bathroom/Smalls/Washer" unique_id=1222110268 instance=ExtResource("175_w5r5i")]
+transform = Transform3D(-0.9063078, 0, 0.42261818, 0, 1, 0, -0.42261818, 0, -0.9063078, -9, 9.25, 1.0400001)
+
+[node name="WickerBasket" parent="Bathroom/Smalls/Washer" unique_id=1672807284 instance=ExtResource("176_bb6p4")]
+transform = Transform3D(-0.99026805, 0, -0.1391732, 0, 1, 0, 0.1391732, 0, -0.99026805, -8.809999, 9.25, 1.25)
+
+[node name="Hook" type="Node3D" parent="Bathroom/Smalls" unique_id=246879310]
+
+[node name="LoofahWhite" parent="Bathroom/Smalls/Hook" unique_id=1764408976 instance=ExtResource("177_qkqtx")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.38, 9.49, 0.08)
+
+[node name="LoofahPink" parent="Bathroom/Smalls/Hook" unique_id=2019629139 instance=ExtResource("178_8mlqy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.375, 9.53, 0.004999995)
+
+[node name="Basin" type="Node3D" parent="Bathroom/Smalls" unique_id=999209729]
+
+[node name="Rag" parent="Bathroom/Smalls/Basin" unique_id=821499928 instance=ExtResource("179_hipyg")]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -10.12, 8.835, 1.07)
 
 [editable path="Kitchen/Doors/DoorFrameKitchen"]
 [editable path="Kitchen/Doors/DoorFrameHall"]
@@ -1057,3 +1232,44 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7
 [editable path="Bathroom/Props/Basin"]
 [editable path="Bathroom/Props/Mop"]
 [editable path="Bathroom/Props/LaundryBox"]
+[editable path="Bathroom/Smalls/CornerShelf/CanRed"]
+[editable path="Bathroom/Smalls/CornerShelf/CanPlum"]
+[editable path="Bathroom/Smalls/CornerShelf/CanGold"]
+[editable path="Bathroom/Smalls/CornerShelf/CottonJar"]
+[editable path="Bathroom/Smalls/CornerShelf/SoapDish"]
+[editable path="Bathroom/Smalls/CornerShelf/Shampoo"]
+[editable path="Bathroom/Smalls/CornerShelf/CreamTube"]
+[editable path="Bathroom/Smalls/CornerShelf/Gel"]
+[editable path="Bathroom/Smalls/CornerShelf/SoapPump"]
+[editable path="Bathroom/Smalls/CornerShelf/NetBag"]
+[editable path="Bathroom/Smalls/SinkShelf/CupWhite"]
+[editable path="Bathroom/Smalls/SinkShelf/CupMint"]
+[editable path="Bathroom/Smalls/SinkShelf/BrushBlue"]
+[editable path="Bathroom/Smalls/SinkShelf/BrushMint"]
+[editable path="Bathroom/Smalls/SinkShelf/BrushPink"]
+[editable path="Bathroom/Smalls/SinkShelf/BrushYellow"]
+[editable path="Bathroom/Smalls/SinkShelf/BrushRed"]
+[editable path="Bathroom/Smalls/SinkShelf/Toothpaste"]
+[editable path="Bathroom/Smalls/SinkShelf/CanBlack1"]
+[editable path="Bathroom/Smalls/SinkShelf/CanBlack2"]
+[editable path="Bathroom/Smalls/SinkShelf/CanFoam"]
+[editable path="Bathroom/Smalls/SinkShelf/CreamTube"]
+[editable path="Bathroom/Smalls/SinkShelf/CreamJar"]
+[editable path="Bathroom/Smalls/WoodShelf/CosmeticBag"]
+[editable path="Bathroom/Smalls/WoodShelf/Candle"]
+[editable path="Bathroom/Smalls/WoodShelf/BottleTeal"]
+[editable path="Bathroom/Smalls/WoodShelf/CreamTub"]
+[editable path="Bathroom/Smalls/WoodShelf/MugPicture"]
+[editable path="Bathroom/Smalls/WoodShelf/PillBox"]
+[editable path="Bathroom/Smalls/WoodShelf/SoapPump"]
+[editable path="Bathroom/Smalls/WoodShelf/WineGlass"]
+[editable path="Bathroom/Smalls/WoodShelf/SoapDishRed"]
+[editable path="Bathroom/Smalls/WoodShelf/MugBlue"]
+[editable path="Bathroom/Smalls/WoodShelf/TissueBox"]
+[editable path="Bathroom/Smalls/WoodShelf/PenCup"]
+[editable path="Bathroom/Smalls/Washer/DryingBasin"]
+[editable path="Bathroom/Smalls/Washer/SprayBottle"]
+[editable path="Bathroom/Smalls/Washer/WickerBasket"]
+[editable path="Bathroom/Smalls/Hook/LoofahWhite"]
+[editable path="Bathroom/Smalls/Hook/LoofahPink"]
+[editable path="Bathroom/Smalls/Basin/Rag"]

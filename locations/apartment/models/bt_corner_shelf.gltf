@@ -70,15 +70,15 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":1010,
+			"count":624,
 			"max":[
 				0.27196577191352844,
-				1.5959999561309814,
+				1.4800000190734863,
 				0.27196580171585083
 			],
 			"min":[
 				-0.003000000026077032,
-				0.6945568919181824,
+				0.949999988079071,
 				-0.003000000026077032
 			],
 			"type":"VEC3"
@@ -86,45 +86,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":1010,
+			"count":624,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":1010,
+			"count":624,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":1782,
+			"count":984,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":12120,
+			"byteLength":7488,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":12120,
-			"byteOffset":12120,
+			"byteLength":7488,
+			"byteOffset":7488,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":8080,
-			"byteOffset":24240,
+			"byteLength":4992,
+			"byteOffset":14976,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3564,
-			"byteOffset":32320,
+			"byteLength":1968,
+			"byteOffset":19968,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":35884,
+			"byteLength":21936,
 			"uri":"bt_corner_shelf.bin"
 		}
 	]

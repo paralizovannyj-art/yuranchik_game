@@ -87,10 +87,10 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":1269,
+			"count":956,
 			"max":[
-				0.6350859999656677,
-				1.090000033378601,
+				0.6230000257492065,
+				0.8659887313842773,
 				0.9459742307662964
 			],
 			"min":[
@@ -103,19 +103,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":1269,
+			"count":956,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":1269,
+			"count":956,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":3018,
+			"count":2286,
 			"type":"SCALAR"
 		},
 		{
@@ -150,44 +150,44 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":15228,
+			"byteLength":11472,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":15228,
-			"byteOffset":15228,
+			"byteLength":11472,
+			"byteOffset":11472,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":10152,
-			"byteOffset":30456,
+			"byteLength":7648,
+			"byteOffset":22944,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6036,
-			"byteOffset":40608,
+			"byteLength":4572,
+			"byteOffset":30592,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":46644,
+			"byteOffset":35164,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":46932,
+			"byteOffset":35452,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":47220,
+			"byteOffset":35740,
 			"target":34963
 		}
 	],
@@ -199,7 +199,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":47292,
+			"byteLength":35812,
 			"uri":"bt_washer.bin"
 		}
 	]

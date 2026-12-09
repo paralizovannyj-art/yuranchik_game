@@ -16,8 +16,12 @@
   bt_misc.png       атлас 512×512 вещей у стиралки и на полу: стиралка, полка и мелочи на ней, розетка,
                     таз, корзина для белья, цвета мелочей (фото 01, 03, 04); прямоугольники —
                     blender/bathroom_misc_atlas.json
+  bt_smalls.png     атлас 512×512 мелочей — НАРИСОВАН, без вырезок из фото (решение автора 2026-12-09):
+                    этикетки баллончиков, бутылок, тюбиков, банок, кружек; сетка мочалок, плетёнка корзинки,
+                    тряпка, салфетки, цвета крышек; прямоугольники — blender/bathroom_smalls_atlas.json
 """
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -350,9 +354,8 @@ def make_fixtures():
 # ---------------------------------------------------------------- атлас навесного и мелочей
 DECOR = {
     "mirror": (0, 0, 256, 192), "vent": (256, 0, 320, 112), "lamp": (320, 0, 384, 64),
-    "chrome": (384, 0, 448, 64), "glass": (448, 0, 512, 64), "sponges": (320, 64, 384, 128),
+    "chrome": (384, 0, 448, 64), "glass": (448, 0, 512, 64),
     "towel_green": (0, 192, 128, 384), "towel_grey": (128, 192, 256, 384),
-    "cans": (256, 192, 384, 320), "bottles": (384, 192, 512, 320),
 }
 SWATCH = {                                # цвета мелочей с фото 01 (стаканы, щётки, тюбики)
     "c_white": (0.88, 0.88, 0.85), "c_mint": (0.55, 0.80, 0.74), "c_pink": (0.88, 0.45, 0.62),
@@ -389,11 +392,8 @@ def make_decor():
     gl[:, :6] *= 0.75
     gl[:, -6:] *= 0.75
     put("glass", gl)
-    put("sponges", photo_patch(p2, (375, 545, 475, 655), (64, 64)))
     put("towel_green", tint(photo_patch(p1, (598, 640, 622, 690), (128, 192), radius=20, keep=1.4) * 1.25, (0.62, 0.82, 0.74), 0.8))
     put("towel_grey", photo_patch(p1, (660, 560, 760, 780), (128, 192), keep=1.1))
-    put("cans", photo_patch(p2, (645, 352, 762, 445), (128, 128)))
-    put("bottles", photo_patch(p2, (588, 528, 700, 622), (128, 128)))
     keys = list(SWATCH)
     for k, name in enumerate(keys):                  # плашки цветов 32×32 под атласом полотенец
         x0, y0 = 256 + (k % 8) * 32, 320 + (k // 8) * 32
@@ -410,9 +410,8 @@ MISC = {
     "w_panel": (0, 0, 192, 48), "w_body": (0, 48, 192, 224), "w_side": (0, 224, 64, 272),
     "w_ring": (64, 224, 192, 240), "w_rubber": (64, 240, 96, 272), "w_drum": (96, 240, 128, 272),
     "w_glass": (128, 240, 160, 272), "w_laundry": (160, 240, 192, 272), 
-    "w_drawer": (8, 6, 74, 44), "w_dial": (91, 11, 117, 37), "shelf_items": (192, 0, 512, 96), "shelf_wood": (192, 96, 512, 128),
-    "socket": (192, 128, 256, 160), "basin": (256, 128, 384, 256), "laundry_lid": (384, 128, 512, 224),
-    "laundry_side": (384, 224, 512, 288), "basket": (192, 160, 256, 256),
+    "w_drawer": (8, 6, 74, 44), "w_dial": (91, 11, 117, 37), "shelf_wood": (192, 96, 512, 128),
+    "socket": (192, 128, 256, 160), "laundry_lid": (384, 128, 512, 224),
 }
 MISC_SWATCH = {
     "m_white": (0.86, 0.86, 0.84), "m_dark": (0.12, 0.12, 0.13), "m_grey": (0.50, 0.50, 0.50),
@@ -494,6 +493,46 @@ def washer_parts():
     return out
 
 
+def wood_plank(w, h):
+    """Сосновая доска (рисованная): светлое дерево, волокна вдоль, пара сучков, темнее к краям."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    grain = np.sin(yy * 0.9 + 3 * np.sin(xx / 37.0) + 1.5 * np.sin(xx / 11.0)) * 0.5 + 0.5
+    base = np.array([0.74, 0.58, 0.40], np.float32)
+    a = base * (0.85 + 0.18 * grain)[..., None]
+    for kx, ky in ((70, 14), (230, 20)):
+        r2 = ((xx - kx) / 6.0) ** 2 + ((yy - ky) / 3.0) ** 2
+        a *= (1 - 0.35 * np.exp(-r2))[..., None]
+    a *= (1 - 0.15 * np.exp(-(np.minimum(yy, h - 1 - yy) / 2.0)))[..., None]
+    a *= 1.0 + soft_noise(h, w, 12, 0.05)[..., None]
+    return np.clip(a, 0, 1)
+
+
+def socket_face():
+    """Двойная розетка (рисованная): белая рамка, два гнезда с дырочками, тень по краю."""
+    im = Image.new("RGB", (256, 128), _rgb((0.90, 0.90, 0.87)))
+    d = ImageDraw.Draw(im)
+    d.rectangle((2, 2, 253, 125), outline=_rgb((0.70, 0.70, 0.68)), width=4)
+    for cx in (68, 188):
+        d.ellipse((cx - 46, 18, cx + 46, 110), fill=_rgb((0.80, 0.80, 0.78)), outline=_rgb((0.62, 0.62, 0.60)), width=3)
+        for dx in (-16, 16):
+            d.ellipse((cx + dx - 7, 57, cx + dx + 7, 71), fill=_rgb((0.10, 0.10, 0.10)))
+    a = arr(im.resize((64, 32), Image.LANCZOS))
+    return a * (1.0 + soft_noise(32, 64, 6, 0.04)[..., None])
+
+
+def laundry_lid():
+    """Крышка корзины для белья (рисованная): белый пластик, косые прорези, грязь по краю."""
+    im = Image.new("RGB", (512, 384), _rgb((0.90, 0.90, 0.88)))
+    d = ImageDraw.Draw(im)
+    for r in range(3):
+        for c in range(6):
+            x, y = 60 + c * 70, 70 + r * 95
+            d.rounded_rectangle((x, y, x + 34, y + 60), 12, fill=_rgb((0.25, 0.25, 0.26)))
+    d.rectangle((0, 0, 511, 383), outline=_rgb((0.72, 0.72, 0.70)), width=12)
+    a = arr(im.resize((128, 96), Image.LANCZOS))
+    return a * (1.0 + soft_noise(96, 128, 8, 0.05)[..., None])
+
+
 def make_misc():
     img = np.zeros((512, 512, 3), np.float32) + 0.5
     p1, p3, p4 = "01_sink_mirror.webp", "03_washer_shelf.webp", "04_door_towels.webp"
@@ -504,13 +543,9 @@ def make_misc():
 
     for name, a in washer_parts().items():
         put(name, a)
-    put("shelf_items", photo_patch(p3, (0, 445, 385, 560), (320, 96)))
-    put("shelf_wood", photo_patch(p3, (0, 560, 385, 590), (320, 32)))
-    put("socket", photo_patch(p3, (105, 628, 172, 662), (64, 32)))
-    put("basin", photo_patch(p3, (432, 692, 578, 800), (128, 128)))
-    put("laundry_lid", photo_patch(p4, (30, 850, 200, 960), (128, 96)))
-    put("laundry_side", photo_patch(p1, (520, 940, 640, 1000), (128, 64), radius=15))
-    put("basket", photo_patch(p3, (250, 615, 318, 740), (64, 96)))
+    put("shelf_wood", wood_plank(320, 32))
+    put("socket", socket_face())
+    put("laundry_lid", laundry_lid())
     for k, name in enumerate(MISC_SWATCH):
         x0, y0 = 192 + (k % 10) * 32, 256 + (k // 10) * 32
         MISC[name] = (x0, y0, x0 + 32, y0 + 32)
@@ -518,6 +553,182 @@ def make_misc():
     img = arr(to_img(img).filter(ImageFilter.GaussianBlur(0.4)))
     to_img(img).save(OUT / "bt_misc.png")
     json.dump(MISC, open(ROOT / "blender/bathroom_misc_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
+# ---------------------------------------------------------------- атлас мелочей (рисованный)
+def _rgb(c):
+    return tuple(int(255 * max(0.0, min(1.0, x))) for x in c)
+
+
+def wrap_label(base, label=None, band=(0.25, 0.75), text=(0.15, 0.15, 0.15), lines=4, logo=None, stripe=None,
+               metal=False, glass=False, size=64):
+    """Этикетка для тела вращения: u — по кругу (перед вещи — u = 0,75), v — снизу вверх.
+    База с мягким бликом слева от переда и тенью сзади, полоса этикетки, строки «текста», кружок-логотип."""
+    k = 4
+    n = size * k
+    im = Image.new("RGB", (n, n), _rgb(base))
+    d = ImageDraw.Draw(im)
+    row = lambda v: int((1 - v) * n)
+    col = lambda u: int(u * n)
+    if label:
+        d.rectangle((col(0.52), row(band[1]), col(0.98), row(band[0])), fill=_rgb(label))
+    if stripe:
+        c, v0, v1 = stripe
+        d.rectangle((0, row(v1), n, row(v0)), fill=_rgb(c))
+    if logo:
+        cy = (band[0] + band[1]) / 2 + (band[1] - band[0]) * 0.22
+        r = (band[1] - band[0]) * 0.16 * n
+        d.ellipse((col(0.75) - r, row(cy) - r, col(0.75) + r, row(cy) + r), fill=_rgb(logo))
+    for i in range(lines):                                       # строки текста под логотипом
+        v = band[0] + (band[1] - band[0]) * (0.18 + 0.12 * i)
+        w = 0.16 - 0.03 * (i % 2)
+        d.rectangle((col(0.75 - w / 2), row(v + 0.018), col(0.75 + w / 2), row(v)), fill=_rgb(text))
+    a = arr(im.resize((size, size), Image.LANCZOS))
+    u = np.linspace(0, 1, size)[None, :, None]
+    if metal or glass:
+        sh = 0.70 + 0.55 * np.exp(-((u - 0.66) / 0.05) ** 2) + 0.25 * np.exp(-((u - 0.86) / 0.04) ** 2) \
+            - 0.25 * np.exp(-(((u - 0.25) % 1.0) / 0.2) ** 2)
+    else:
+        sh = 0.82 + 0.30 * np.exp(-((u - 0.66) / 0.08) ** 2) - 0.15 * np.exp(-((u - 0.25) / 0.2) ** 2)
+    a = a * sh
+    a *= 1.0 + soft_noise(size, size, 8, 0.03)[..., None]
+    return np.clip(a, 0, 1)
+
+
+def net_pattern(base, line, size=64, cell=6, soft=True):
+    """Сетка мочалки/авоськи: ромбики, тени в ячейках."""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    a = ((xx + yy) % cell < 1.6) | ((xx - yy) % cell < 1.6)
+    out = np.ones((size, size, 3), np.float32) * np.array(line, np.float32)
+    out[~a] = np.array(base, np.float32)
+    out *= 0.85 + 0.3 * soft_noise(size, size, 10, 0.5)[..., None] if soft else 1
+    return np.clip(out, 0, 1)
+
+
+def weave(size=64):
+    """Плетёнка корзинки: ряды «прутьев», каждый второй сдвинут."""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    rowi = (yy // 6).astype(int)
+    ph = (xx + (rowi % 2) * 4) % 8
+    bump = 0.75 + 0.35 * np.sin(ph / 8 * math.pi) * np.sin((yy % 6) / 6 * math.pi)
+    base = np.array([0.62, 0.47, 0.30], np.float32)
+    out = base * bump[..., None]
+    out[(xx % 8 < 1)] *= 0.7
+    return np.clip(out, 0, 1)
+
+
+SMALLS_SPEC = [
+    # имя, функция-рисовалка
+    ("can_red", lambda: wrap_label((0.72, 0.10, 0.12), None, (0.2, 0.85), (0.95, 0.92, 0.85), 4, (0.95, 0.80, 0.35),
+                                   ((0.85, 0.70, 0.30), 0.05, 0.12), metal=True)),
+    ("can_plum", lambda: wrap_label((0.36, 0.08, 0.20), None, (0.2, 0.85), (0.85, 0.70, 0.40), 5, (0.85, 0.70, 0.40),
+                                    ((0.20, 0.05, 0.12), 0.0, 0.08), metal=True)),
+    ("can_gold", lambda: wrap_label((0.80, 0.64, 0.28), None, (0.2, 0.85), (0.25, 0.18, 0.10), 4, (0.95, 0.90, 0.80),
+                                    ((0.55, 0.40, 0.15), 0.85, 0.92), metal=True)),
+    ("can_black", lambda: wrap_label((0.09, 0.09, 0.10), None, (0.25, 0.85), (0.70, 0.72, 0.75), 3, (0.20, 0.45, 0.85),
+                                     ((0.55, 0.57, 0.60), 0.08, 0.12), metal=True)),
+    ("can_black2", lambda: wrap_label((0.12, 0.12, 0.13), None, (0.2, 0.8), (0.85, 0.30, 0.20), 4, (0.85, 0.85, 0.85),
+                                      metal=True)),
+    ("bottle_navy", lambda: wrap_label((0.08, 0.10, 0.26), (0.96, 0.78, 0.18), (0.18, 0.66), (0.15, 0.12, 0.10), 4,
+                                       (0.80, 0.20, 0.15))),
+    ("bottle_red", lambda: wrap_label((0.75, 0.12, 0.13), (0.95, 0.93, 0.90), (0.22, 0.70), (0.70, 0.12, 0.12), 4,
+                                      (0.20, 0.20, 0.25))),
+    ("bottle_teal", lambda: wrap_label((0.15, 0.55, 0.55), (0.92, 0.95, 0.95), (0.25, 0.70), (0.15, 0.40, 0.45), 3,
+                                       (0.95, 0.70, 0.20))),
+    ("pump_white", lambda: wrap_label((0.93, 0.93, 0.91), (0.92, 0.48, 0.62), (0.15, 0.60), (0.98, 0.95, 0.95), 4,
+                                      (0.35, 0.70, 0.40))),
+    ("tube_white", lambda: wrap_label((0.92, 0.92, 0.90), None, (0.3, 0.85), (0.20, 0.45, 0.55), 5, (0.20, 0.55, 0.65),
+                                      ((0.20, 0.55, 0.65), 0.0, 0.12))),
+    ("tube_paste", lambda: wrap_label((0.93, 0.93, 0.93), None, (0.25, 0.85), (0.15, 0.30, 0.70), 3, (0.85, 0.12, 0.15),
+                                      ((0.15, 0.35, 0.80), 0.40, 0.52))),
+    ("jar_cream", lambda: wrap_label((0.94, 0.94, 0.92), (0.14, 0.34, 0.74), (0.25, 0.80), (0.95, 0.95, 0.95), 3,
+                                     (0.95, 0.95, 0.95))),
+    ("jar_pink", lambda: wrap_label((0.90, 0.78, 0.74), (0.95, 0.95, 0.93), (0.30, 0.75), (0.70, 0.40, 0.45), 3, None)),
+    ("candle", lambda: wrap_label((0.55, 0.06, 0.08), None, (0.4, 0.6), (0.65, 0.10, 0.12), 0, None,
+                                  ((0.80, 0.25, 0.22), 0.85, 1.0), glass=True)),
+    ("mug_pic", lambda: wrap_label((0.96, 0.86, 0.38), (0.25, 0.50, 0.85), (0.15, 0.85), (0.95, 0.30, 0.25), 2,
+                                   (0.98, 0.95, 0.90))),
+    ("mug_blue", lambda: wrap_label((0.20, 0.36, 0.72), None, (0.3, 0.7), (0.20, 0.36, 0.72), 0, None,
+                                    ((0.95, 0.95, 0.95), 0.88, 0.94))),
+    ("cup_white", lambda: wrap_label((0.92, 0.92, 0.90), None, (0.3, 0.7), (0.9, 0.9, 0.9), 0, None)),
+    ("cup_mint", lambda: wrap_label((0.55, 0.82, 0.74), None, (0.3, 0.7), (0.5, 0.8, 0.7), 0, None)),
+    ("cup_orange", lambda: wrap_label((0.92, 0.48, 0.12), None, (0.3, 0.7), (0.9, 0.5, 0.1), 0, None,
+                                      ((0.20, 0.20, 0.25), 0.55, 0.65))),
+    ("glass", lambda: wrap_label((0.62, 0.68, 0.70), None, (0.3, 0.7), (0.6, 0.6, 0.6), 0, None, glass=True)),
+    ("soap_red", lambda: wrap_label((0.78, 0.13, 0.16), None, (0.3, 0.7), (0.7, 0.1, 0.1), 0, None)),
+    ("soap_bar", lambda: wrap_label((0.93, 0.86, 0.70), None, (0.3, 0.7), (0.9, 0.8, 0.7), 0, None)),
+    ("plastic", lambda: wrap_label((0.86, 0.84, 0.78), None, (0.3, 0.7), (0.8, 0.8, 0.8), 0, None)),
+    ("blue_bucket", lambda: wrap_label((0.18, 0.32, 0.62), None, (0.3, 0.7), (0.2, 0.3, 0.6), 0, None,
+                                       ((0.14, 0.26, 0.52), 0.90, 0.96))),
+    ("dark_bucket", lambda: wrap_label((0.14, 0.14, 0.16), None, (0.3, 0.7), (0.1, 0.1, 0.1), 0, None)),
+    ("spray_white", lambda: wrap_label((0.94, 0.94, 0.94), (0.30, 0.60, 0.85), (0.20, 0.55), (0.95, 0.95, 0.95), 3,
+                                       (0.95, 0.30, 0.25))),
+    ("loofah_white", lambda: net_pattern((0.80, 0.78, 0.74), (0.97, 0.96, 0.93))),
+    ("loofah_pink", lambda: net_pattern((0.75, 0.25, 0.48), (0.96, 0.52, 0.70))),
+    ("net_brown", lambda: net_pattern((0.30, 0.20, 0.16), (0.68, 0.48, 0.40), cell=8)),
+    ("wicker", weave),
+]
+
+
+def tissue_box(size=64):
+    im = Image.new("RGB", (size * 4, size * 4), _rgb((0.92, 0.88, 0.92)))
+    d = ImageDraw.Draw(im)
+    rng = np.random.default_rng(5)
+    for _ in range(26):                                            # цветочки
+        x, y = rng.uniform(0, size * 4, 2)
+        c = [(0.85, 0.45, 0.65), (0.55, 0.70, 0.90), (0.95, 0.80, 0.40)][int(rng.integers(3))]
+        for a in range(5):
+            dx, dy = 7 * math.cos(a * 1.256), 7 * math.sin(a * 1.256)
+            d.ellipse((x + dx - 6, y + dy - 6, x + dx + 6, y + dy + 6), fill=_rgb(c))
+        d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=_rgb((0.98, 0.95, 0.80)))
+    return arr(im.resize((size, size), Image.LANCZOS))
+
+
+def pill_box(size=64):
+    im = Image.new("RGB", (size * 4, size * 4), _rgb((0.95, 0.95, 0.94)))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 150, 256, 200), fill=_rgb((0.20, 0.62, 0.40)))
+    d.text((30, 40), "+", fill=_rgb((0.85, 0.15, 0.15)))
+    d.rectangle((30, 60, 70, 100), fill=_rgb((0.85, 0.15, 0.15)))
+    d.rectangle((44, 46, 56, 114), fill=_rgb((0.85, 0.15, 0.15)))
+    d.rectangle((16, 54, 84, 106), outline=_rgb((0.85, 0.15, 0.15)))
+    for i in range(4):
+        d.rectangle((110, 50 + 18 * i, 230 - 20 * (i % 2), 58 + 18 * i), fill=_rgb((0.35, 0.35, 0.38)))
+    return arr(im.resize((size, size), Image.LANCZOS))
+
+
+def rag(size=64):
+    a = np.ones((size, size, 3), np.float32) * np.array([0.72, 0.32, 0.28], np.float32)
+    yy, xx = np.mgrid[0:size, 0:size]
+    a[(xx % 16 < 3) | (yy % 16 < 3)] = np.array([0.88, 0.80, 0.70], np.float32)     # клетка
+    a *= 0.8 + 0.35 * soft_noise(size, size, 6, 0.6)[..., None]
+    return np.clip(a, 0, 1)
+
+
+def make_smalls():
+    img = np.zeros((512, 512, 3), np.float32) + 0.5
+    atlas = {}
+    spec = SMALLS_SPEC + [("tissue", tissue_box), ("pills", pill_box), ("rag", rag)]
+    for i, (name, fn) in enumerate(spec):
+        x0, y0 = (i % 8) * 64, (i // 8) * 64
+        atlas[name] = (x0, y0, x0 + 64, y0 + 64)
+        img[y0:y0 + 64, x0:x0 + 64] = fn()[:64, :64]
+    sw = {                                                         # крышки, ручки щёток, щетина — плашки 16×16
+        "s_white": (0.93, 0.93, 0.92), "s_black": (0.07, 0.07, 0.08), "s_grey": (0.50, 0.51, 0.53),
+        "s_chrome": (0.78, 0.80, 0.82), "s_red": (0.82, 0.14, 0.14), "s_blue": (0.20, 0.45, 0.85),
+        "s_mint": (0.45, 0.82, 0.70), "s_pink": (0.92, 0.45, 0.65), "s_yellow": (0.95, 0.80, 0.20),
+        "s_gold": (0.85, 0.68, 0.30), "s_orange": (0.95, 0.52, 0.15), "s_green": (0.30, 0.65, 0.35),
+        "s_purple": (0.55, 0.30, 0.65), "s_wax": (0.95, 0.90, 0.80), "s_paper": (0.98, 0.98, 0.97),
+        "s_teal": (0.15, 0.55, 0.55), "s_brown": (0.40, 0.26, 0.16), "s_navy": (0.08, 0.10, 0.26),
+        "s_cream": (0.86, 0.84, 0.78), "s_plum": (0.36, 0.08, 0.20),
+    }
+    y0 = 512 - 64
+    for i, (name, c) in enumerate(sw.items()):
+        x, y = (i % 32) * 16, y0 + (i // 32) * 16
+        atlas[name] = (x, y, x + 16, y + 16)
+        img[y:y + 16, x:x + 16] = np.array(c, np.float32) * (0.9 + 0.2 * np.linspace(1, 0, 16))[:, None, None]
+    to_img(img).save(OUT / "bt_smalls.png")
+    json.dump(atlas, open(ROOT / "blender/bathroom_smalls_atlas.json", "w", encoding="utf-8"), indent=1)
 
 
 if __name__ == "__main__":
@@ -528,4 +739,5 @@ if __name__ == "__main__":
     make_fixtures()
     make_decor()
     make_misc()
+    make_smalls()
     print("готово:", ", ".join(f"bt_{n}.png" for n in ("plaster", "tile_wall", "floor", "ceiling")))

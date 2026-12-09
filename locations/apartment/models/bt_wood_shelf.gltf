@@ -70,10 +70,10 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":472,
+			"count":144,
 			"max":[
 				0.8500000238418579,
-				1.4007844924926758,
+				1.1799999475479126,
 				0.20000000298023224
 			],
 			"min":[
@@ -86,45 +86,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":472,
+			"count":144,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":472,
+			"count":144,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":798,
+			"count":276,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":5664,
+			"byteLength":1728,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5664,
-			"byteOffset":5664,
+			"byteLength":1728,
+			"byteOffset":1728,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3776,
-			"byteOffset":11328,
+			"byteLength":1152,
+			"byteOffset":3456,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1596,
-			"byteOffset":15104,
+			"byteLength":552,
+			"byteOffset":4608,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":16700,
+			"byteLength":5160,
 			"uri":"bt_wood_shelf.bin"
 		}
 	]

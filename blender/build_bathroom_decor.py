@@ -2,13 +2,13 @@
   bt_mirror        — зеркало 0,80 × 0,60 в матовой рамке (отражения нет — тёмное стекло с бликом);
   bt_wall_lamp     — круглый плафон-«ракушка» над зеркалом (выключен; свет — вместе со светом квартиры);
   bt_vent_grille   — решётка вентиляции вверху стены с раковиной;
-  bt_corner_shelf  — угловая хромовая полка, 3 стеклянных яруса над изголовьем ванны: баллончики,
-                     бутылки, банка, мыльница, сетка-мочалка висит с нижнего яруса;
-  bt_sink_shelf    — хромовая полочка в два яруса над раковиной: стаканы со щётками, паста, баллончики;
+  bt_corner_shelf  — угловая хромовая полка, 3 стеклянных яруса над изголовьем ванны: мелочи на ней —
+                     отдельные модели (build_bathroom_smalls.py);
+  bt_sink_shelf    — хромовая полочка в два яруса над раковиной: мелочи — отдельные модели;
   bt_towel_rail    — хромовая штанга на стене у двери;
   bt_towel_green   — мятное махровое полотенце на штанге;
   bt_towel_grey    — тёмно-серое вафельное полотенце поверх него, длиннее;
-  bt_hook_sponges  — крючок на плитке над ванной, белая и розовая мочалки.
+  bt_hook_sponges  — крючок на плитке над ванной (мочалки — отдельные модели, build_bathroom_smalls.py).
 
 Атлас locations/apartment/textures/bt_decor.png (прямоугольники — blender/bathroom_decor_atlas.json,
 делает build_bathroom_textures.py → make_decor). Помощники — из build_bathroom_fixtures.py.
@@ -57,29 +57,6 @@ def panel(m, x0, x1, z0, z1, d, reg, side="white"):
         m.face(pts, side, [(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-def cyl(m, x, y, z, r, h, reg, seg=8, top=None):
-    """Цилиндр стоймя: бок — фото по кругу, верх — свой регион."""
-    prof = [(0.0, 0.0, top or reg, 0), (r, 0.0, reg, 0.0), (r, h, top or reg, 1.0), (0.0, h, top or reg, 1.0)]
-    m.lathe(prof, seg, xf=T(x, y, z), planar=(top,) if top else ())
-
-
-def can_strip(m, x, y, z, r, h, k, n=3, seg=8):
-    """Баллончик/бутылка с полосой фото: k-я из n полос региона по ширине."""
-    rows = []
-    for s in range(seg + 1):
-        a = 2 * math.pi * s / seg
-        rows.append((x + r * math.cos(a), y + r * math.sin(a)))
-    u0, u1 = k / n, (k + 1) / n
-    for s in range(seg):
-        (xa, ya), (xb, yb) = rows[s], rows[s + 1]
-        # перед (к -Y) — фото, зад — тоже фото (на полке крутят как угодно)
-        m.face([(xa, ya, z), (xb, yb, z), (xb, yb, z + h), (xa, ya, z + h)], "cans" if n == 3 else "bottles",
-               [(u0 + (u1 - u0) * s / seg, 0), (u0 + (u1 - u0) * (s + 1) / seg, 0),
-                (u0 + (u1 - u0) * (s + 1) / seg, 1), (u0 + (u1 - u0) * s / seg, 1)])
-    m.face([(x + r * math.cos(2 * math.pi * s / seg), y + r * math.sin(2 * math.pi * s / seg), z + h) for s in range(seg)],
-           "c_grey", [(0.5, 0.5)] * seg)
-
-
 # ---------------------------------------------------------------- зеркало, плафон, решётка
 def mirror():
     m = Model()
@@ -126,19 +103,7 @@ def corner_shelf():
         x, y = arc(r * 0.92, a)
         x, y = (x, -0.012) if a == 0 else (0.012, y)
         tube(m, [(x, y, tiers[0] - 0.05), (x, y, tiers[-1] + 0.08)], 0.007, "chrome", seg=6)
-    # верхний ярус: три баллончика (фото 02); средний: банка и мыльница; нижний: бутылки
-    z = tiers[2] + 0.006
-    for k, (x, y) in enumerate(((0.06, -0.15), (0.11, -0.09), (0.16, -0.04))):
-        can_strip(m, x, y, z, 0.027, 0.19, k)
-    z = tiers[1] + 0.006
-    cyl(m, 0.07, -0.08, z, 0.04, 0.09, "glass", top="glass")
-    m.rbox(0.12, 0.20, -0.16, -0.10, z, z + 0.025, 0.006, "c_white")
-    z = tiers[0] + 0.006
-    for k, (x, y, h) in enumerate(((0.05, -0.16, 0.17), (0.10, -0.10, 0.13), (0.16, -0.05, 0.15), (0.06, -0.06, 0.20))):
-        can_strip(m, x, y, z, 0.022, h, k, n=4)
-    # сетка-мочалка висит с нижнего яруса (фото 01, 02)
-    tube(m, [(0.20, -0.16, 1.00), (0.21, -0.17, 0.90), (0.20, -0.16, 0.78), (0.19, -0.15, 0.70)], 0.035, "c_net",
-         seg=5, caps=True)
+    # баллончики, бутылки, банка, мыльница, сетка — отдельные модели (build_bathroom_smalls.py)
     return m
 
 
@@ -156,24 +121,7 @@ def sink_shelf():
         tube(m, [(x, 0.0, 1.36), (x, -d + 0.03, 1.36)], 0.006, "chrome", seg=6)
         m.lathe([(0.018, 0.0, "chrome", 0), (0.018, 0.012, "chrome", 1), (0.0, 0.014, "chrome", 1)], 8,
                 xf=T(x, 0, 1.36) @ rot("X", 90))
-    # нижний ярус: два стакана со щётками и паста
-    z = 1.125
-    for cx, brushes in ((-0.07, ("c_blue", "c_mint", "c_pink")), (0.06, ("c_yellow", "c_red"))):
-        cyl(m, cx, -0.06, z, 0.032, 0.085, "c_white", seg=10, top="c_grey")
-        for k, col in enumerate(brushes):
-            a = 2 * math.pi * k / len(brushes)
-            bx, by = cx + 0.012 * math.cos(a), -0.06 + 0.012 * math.sin(a)
-            tube(m, [(bx, by, z + 0.03), (bx + 0.03 * math.cos(a), by + 0.03 * math.sin(a), z + 0.19)], 0.005, col,
-                 seg=4)
-    m.rbox(-0.03, 0.15, -0.115, -0.09, z, z + 0.022, 0.008, "c_white")    # тюбик пасты спереди
-    m.rbox(0.13, 0.155, -0.115, -0.09, z, z + 0.022, 0.004, "c_red")
-    # верхний ярус: чёрные баллончики, тюбик стоймя, баночка (фото 01)
-    z = 1.305
-    for k, (x, h) in enumerate(((-0.13, 0.17), (-0.09, 0.15))):
-        cyl(m, x, -0.06, z, 0.025, h, "c_black", seg=8, top="c_grey")
-    cyl(m, 0.12, -0.06, z, 0.035, 0.16, "c_black", seg=8, top="c_black")
-    m.rbox(-0.02, 0.02, -0.08, -0.05, z, z + 0.14, 0.006, "c_white")
-    cyl(m, 0.05, -0.05, z, 0.03, 0.045, "c_jar", seg=8, top="c_jar")
+    # стаканы, щётки, паста, баллончики, тюбик, баночка — отдельные модели (build_bathroom_smalls.py)
     return m
 
 
@@ -245,13 +193,7 @@ def hook_sponges():
     m.lathe([(0.018, 0.0, "chrome", 0), (0.018, 0.006, "chrome", 1), (0.0, 0.008, "chrome", 1)], 8,
             xf=T(0, 0, z) @ rot("X", 90))
     tube(m, [(0, -0.008, z), (0, -0.03, z - 0.005), (0, -0.04, z + 0.015)], 0.004, "chrome", seg=4)
-    for (x, y, zz, r, reg) in ((-0.03, -0.07, z - 0.16, 0.065, "sponges"), (0.045, -0.075, z - 0.12, 0.055, "c_pink")):
-        tube(m, [(0, -0.035, z), (x * 0.5, y * 0.7, zz + r * 0.9)], 0.002, "c_white", seg=3, caps=False)
-        # мочалка-«пион»: приплюснутый неровный шар
-        prof = [(0.0, -r * 0.8, reg, 0.0)] + [(r * math.sin(math.pi * k / 5) * (1 + 0.15 * (k % 2)),
-                                                -r * 0.8 * math.cos(math.pi * k / 5), reg, k / 5) for k in range(1, 5)] \
-            + [(0.0, r * 0.8, reg, 1.0)]
-        m.lathe(prof, 7, xf=T(x, y, zz) @ rot("X", 90), planar=())
+    # мочалки — отдельные модели bt_loofah_* (build_bathroom_smalls.py)
     return m
 
 
