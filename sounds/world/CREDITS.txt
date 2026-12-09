@@ -1,0 +1,13 @@
+Звуки дверей и выключателя — из Cry of Fear (Team Psykskallar), папка cryoffear/sound.
+Игра частная, для друзей (решение автора: копирайт не ограничивает).
+door_creak1 = doors/doormove3.wav
+door_creak2 = doors/doormove11.wav
+door_locked1 = buttons/latchlocked1.wav
+door_locked2 = buttons/latchlocked2.wav
+light_switch = buttons/lightswitch2.wav
+
+Записи автора (настоящая дверь, 2026-11-26), обработаны 2026-12-09:
+door_open  — ручка и защёлка: обрезка 0.20–0.84 с, моно, срез гула ниже 90 Гц, шумодав, 22 кГц, пик −1 дБ;
+             защёлка отходит на 0.28 с (door.gd OPEN_RELEASE).
+door_close — касание и хлопок: обрезка 2.06–3.56 с, моно, срез ниже 35 Гц, шумодав, затухание хвоста, 22 кГц, пик −1 дБ;
+             удар о коробку на 0.47 с (door.gd CLOSE_HIT).

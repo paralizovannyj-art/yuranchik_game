@@ -8,7 +8,7 @@ class_name CoFPlayer
 ##
 ## Управление (как в CoF): WASD — ходьба, Shift — спринт, Ctrl/C — присесть,
 ## Пробел — прыжок. Рывка нет (убран по решению автора 2026-12-07).
-## Телефон: Tab — меню, F — фонарик, ПКМ — удар; Esc — отпустить мышь.
+## Телефон: Tab — меню, F — фонарик, ПКМ — удар; E — двери и выключатели (узел Interact, interact.gd); Esc — отпустить мышь.
 ##
 ## Игрок — отдельная сцена characters/player/player.tscn (тело, камера, телефон):
 ## её ставят в каждую локацию, и управление везде одно и то же.
@@ -64,6 +64,10 @@ const U := 0.0254 # метров в одной единице Half-Life
 ## Шаг, % (в CoF 75; у нас 40 ≈ 2 м/с — как шаг в клипе ходьбы Юрчика)
 @export var primary_speed := 40.0
 @export var sprint_speed := 125.0
+## Что можно на этой локации (дома — только ходить: решение автора 2026-12-09)
+@export var can_sprint := true
+@export var can_jump := true
+@export var can_duck := true
 @export var stair_speed := 30.0 # ≈1.5 м/с — на лестнице чуть медленнее обычного шага (40)
 @export var exhausted_speed := 24.0
 @export var forward_speed := 300.0 # cl_forwardspeed
@@ -78,6 +82,9 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var air_accelerate := 10.0
 @export var friction := 4.0
 @export var step_size := 18.0
+## Радиус тела-цилиндра, м. 0.3 — шире плеч живого человека; в тесной квартире с мебелью — 0.25,
+## иначе между тумбочкой и стеной коридора (61 см) не пройти.
+@export var hull_radius := 0.3
 ## Высота прыжка, u (16 ≈ 0.41 м — как прыгает худой парень в зимней куртке с сумкой;
 ## в HL 45 ≈ 1.14 м). В воздухе ~0.58 с
 @export var jump_height := 16.0
@@ -200,7 +207,10 @@ const LAND_OMEGA := 8.0 # как быстро колени гасят призе
 ## (лучи стоп — fp_foot_ik.gd — и всё остальное видят настоящие ступеньки, слой 1)
 const STAIR_RAMP_LAYER := 2
 
-const SURFACES :=["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt", "carpet", "glass", "mud", "sand"]
+const SURFACES :=["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt", "carpet", "glass", "mud", "sand", "tile"]
+## Слой зон поверхности (Area3D с меткой surface): ковёр, половик — то, у чего нет своей коллизии.
+## Зона главнее пола под ней.
+const SURFACE_ZONE_LAYER := 9
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -269,6 +279,9 @@ var _snd_body: AudioStreamPlayer
 var _snd_voice: AudioStreamPlayer
 var _snd_auto: Array[AudioStreamPlayer] = []
 var _sounds := {}
+var _last_sound := {} ## группа → последний сыгранный звук
+var _ray_q: PhysicsRayQueryParameters3D ## общий запрос луча (_ray_query)
+var _zone_query: PhysicsPointQueryParameters3D ## поиск ковра под ногами (_surface)
 
 
 func _ready() -> void:
@@ -284,6 +297,8 @@ func _ready() -> void:
 	for i in 4:
 		_snd_auto.append(_make_player())
 	_load_sounds()
+	shape.shape = shape.shape.duplicate() # своя форма: радиус у каждой локации свой
+	shape.shape.set("radius", hull_radius)
 	_set_hull(STAND_HEIGHT)
 	head.position.y = STAND_EYE
 	# камера сама считает своё положение каждый кадр — плавно при любом FPS
@@ -302,7 +317,7 @@ func _make_player() -> AudioStreamPlayer:
 func _load_sounds() -> void:
 	var base := "res://sounds/player/"
 	for s: String in SURFACES:
-		_sounds[s] = _load_group(base + "footsteps/" + s + "%d.wav", 1, 4)
+		_sounds[s] = _load_group(base + "footsteps/" + s + "%d.wav", 1, 12)
 	_sounds["sprint_breathe"] = _load_group(base + "sprint/sprint_breathe%d.wav", 1, 5)
 	_sounds["out_of_breath"] = [load(base + "vocal/player_out_of_breath.wav")]
 	_sounds["fallpain"] = [load(base + "vocal/pl_fallpain.wav")]
@@ -336,7 +351,12 @@ func play(group: String, vol: float, pitch := 100, channel := "auto") -> void:
 				if not a.playing:
 					p = a
 					break
-	p.stream = list[randi() % list.size()]
+	# один и тот же звук два раза подряд не звучит (шаги «щёлкают» одинаково — слышно)
+	var i := randi() % list.size()
+	if list.size() > 1 and list[i] == _last_sound.get(group):
+		i = (i + 1 + randi() % (list.size() - 1)) % list.size()
+	_last_sound[group] = list[i]
+	p.stream = list[i]
 	p.volume_db = linear_to_db(vol)
 	p.pitch_scale = pitch / 100.0
 	p.play()
@@ -394,10 +414,10 @@ func _physics_process(delta: float) -> void:
 	# --- команда (CL_BaseMove) ---
 	var fmove := 0.0
 	var smove := 0.0
-	var run_btn := _key(KEY_SHIFT)
+	var run_btn := can_sprint and _key(KEY_SHIFT)
 	var back_btn := _key(KEY_S)
-	var duck_btn := _key(KEY_CTRL) or _key(KEY_C)
-	var jump_btn := _key(KEY_SPACE)
+	var duck_btn := can_duck and (_key(KEY_CTRL) or _key(KEY_C))
+	var jump_btn := can_jump and _key(KEY_SPACE)
 	if not fallen:
 		if _key(KEY_W): fmove += forward_speed * speed_scale
 		if back_btn: fmove -= back_speed * speed_scale
@@ -441,12 +461,12 @@ func _physics_process(delta: float) -> void:
 	# --- прыжок / трение / ходьба ---
 	var on_ground := is_on_floor()
 	if jump_btn:
-		var can_jump := on_ground
+		var jump_ok := on_ground
 		if (ducking or _in_duck or exhausted or stamina < jump_stamina):
-			can_jump = false # присев или без сил — не прыгнуть
+			jump_ok = false # присев или без сил — не прыгнуть
 		if _time - _land_time < jump_recover:
-			can_jump = false # только что приземлился — ноги ещё гасят удар
-		if not _jump_held and can_jump:
+			jump_ok = false # только что приземлился — ноги ещё гасят удар
+		if not _jump_held and jump_ok:
 			stamina = maxf(stamina - jump_stamina, 0.0)
 			_jump()
 			on_ground = false
@@ -823,14 +843,23 @@ func _detect_stairs() -> void:
 		n = n.get_parent()
 
 
+## Один запрос луча на всю игру (без самого игрока): пол под ногами, голова у стены.
+func _ray_query(from: Vector3, to: Vector3) -> PhysicsRayQueryParameters3D:
+	if _ray_q == null:
+		_ray_q = PhysicsRayQueryParameters3D.new()
+		_ray_q.exclude = [get_rid()]
+	_ray_q.from = from
+	_ray_q.to = to
+	return _ray_q
+
+
 ## Что под ногами: луч вниз из центра (как трассировка HL под игроком).
 ## Один луч на положение: лестница, звук шага и HUD берут готовый ответ.
 func _floor_node() -> Node:
 	if _floor_valid:
 		return _floor_hit
 	var from := global_position + Vector3.UP * 0.1
-	var q := PhysicsRayQueryParameters3D.create(from, from - Vector3.UP * (0.1 + step_size * U))
-	q.exclude = [get_rid()]
+	var q := _ray_query(from, from - Vector3.UP * (0.1 + step_size * U))
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	_floor_hit = hit.get("collider") as Node if hit else null
 	_floor_valid = true
@@ -966,6 +995,15 @@ func _low_health_think() -> void:
 # ---------------------------------------------------------------- шаги (PM_UpdateStepSound)
 
 func _surface() -> String:
+	if _zone_query == null:
+		_zone_query = PhysicsPointQueryParameters3D.new()
+		_zone_query.collide_with_areas = true
+		_zone_query.collide_with_bodies = false
+		_zone_query.collision_mask = 1 << (SURFACE_ZONE_LAYER - 1)
+	_zone_query.position = global_position + Vector3.UP * 0.05
+	for z: Dictionary in get_world_3d().direct_space_state.intersect_point(_zone_query, 4):
+		if z.collider.has_meta("surface"):
+			return str(z.collider.get_meta("surface"))
 	var n := _floor_node()
 	while n:
 		if n.has_meta("surface"):
@@ -1192,9 +1230,7 @@ func neck_offset() -> Vector3:
 	# вплотную к стене голова вперёд не проходит: камера не заглядывает в стену
 	if f > 0.0 and is_inside_tree():
 		var from := global_position + Vector3(0.0, head.position.y + u, 0.0)
-		var q := PhysicsRayQueryParameters3D.create(from, from + fwd * (f + 0.1))
-		q.exclude = [get_rid()]
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		var hit := get_world_3d().direct_space_state.intersect_ray(_ray_query(from, from + fwd * (f + 0.1)))
 		if hit:
 			f = maxf(minf(f, from.distance_to(hit.position) - 0.1), 0.0)
 	return fwd * f + Vector3(0.0, u, 0.0)
