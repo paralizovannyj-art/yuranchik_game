@@ -10,6 +10,9 @@
   bt_ceiling.png    белый потолок, жёлтые пятна сырости, 256 px = 2 м (фото 01/02)
   bt_fixtures.png   атлас 512×512 двери, коробки, ванны, раковины, смесителя и душа (фото 01, 02, 04);
                     прямоугольники атласа — blender/bathroom_fixtures_atlas.json
+  bt_decor.png      атлас 512×512 навесного и мелочей: зеркало, решётка, плафон, стекло полок, полотенца,
+                    мочалки, баллончики, бутылки, цвета мелочей (фото 01, 02); прямоугольники —
+                    blender/bathroom_decor_atlas.json
 """
 import json
 from pathlib import Path
@@ -341,10 +344,69 @@ def make_fixtures():
     json.dump(FIX, open(ROOT / "blender/bathroom_fixtures_atlas.json", "w", encoding="utf-8"), indent=1)
 
 
+# ---------------------------------------------------------------- атлас навесного и мелочей
+DECOR = {
+    "mirror": (0, 0, 256, 192), "vent": (256, 0, 320, 112), "lamp": (320, 0, 384, 64),
+    "chrome": (384, 0, 448, 64), "glass": (448, 0, 512, 64), "sponges": (320, 64, 384, 128),
+    "towel_green": (0, 192, 128, 384), "towel_grey": (128, 192, 256, 384),
+    "cans": (256, 192, 384, 320), "bottles": (384, 192, 512, 320),
+}
+SWATCH = {                                # цвета мелочей с фото 01 (стаканы, щётки, тюбики)
+    "c_white": (0.88, 0.88, 0.85), "c_mint": (0.55, 0.80, 0.74), "c_pink": (0.88, 0.45, 0.62),
+    "c_blue": (0.25, 0.55, 0.80), "c_red": (0.75, 0.15, 0.15), "c_yellow": (0.92, 0.80, 0.20),
+    "c_black": (0.08, 0.08, 0.09), "c_grey": (0.45, 0.46, 0.47), "c_jar": (0.85, 0.75, 0.70),
+    "c_teal": (0.20, 0.60, 0.60), "c_brown": (0.42, 0.28, 0.18), "c_net": (0.62, 0.42, 0.36),
+}
+
+
+def make_decor():
+    img = np.zeros((512, 512, 3), np.float32) + 0.5
+    p1, p2 = "01_sink_mirror.webp", "02_bath.webp"
+
+    def put(name, a):
+        x0, y0, x1, y1 = DECOR[name]
+        img[y0:y1, x0:x1] = a[:y1 - y0, :x1 - x0]
+
+    # зеркало: матовая рамка с фото, внутри — тёмное стекло (отражения нет, человека с фото не берём)
+    mr = photo_patch(p1, (206, 309, 577, 591), (256, 192), keep=1.0)
+    gy = np.linspace(0, 1, 192)[:, None, None]
+    gx = np.linspace(0, 1, 256)[None, :, None]
+    glass = np.array([0.20, 0.23, 0.24], np.float32) * (1.25 - 0.5 * gy) * (1.05 - 0.15 * gx)
+    glass = glass + 0.10 * np.exp(-((gx - 0.25 - 0.4 * gy) / 0.05) ** 2)          # косой блик
+    m = 18
+    mr[m:-m, m:-m] = glass[m:-m, m:-m]
+    mr[m:m + 2, m:-m] *= 0.7
+    mr[-m:] = mr[:m][::-1]                    # низ рамки закрыт баночками на фото — берём верх зеркально
+    put("mirror", mr)
+    put("vent", photo_patch(p1, (100, 75, 163, 188), (64, 112), keep=1.1))
+    lp = photo_patch(p1, (378, 178, 466, 272), (64, 64))
+    put("lamp", np.clip(0.55 + (lp - 0.55) * 0.6, 0, 0.92) * np.array([1.0, 0.98, 0.92], np.float32))  # выключен
+    put("chrome", chrome(64, 64))
+    gl = np.ones((64, 64, 3), np.float32) * np.array([0.72, 0.80, 0.80], np.float32)
+    gl[:, :6] *= 0.75
+    gl[:, -6:] *= 0.75
+    put("glass", gl)
+    put("sponges", photo_patch(p2, (375, 545, 475, 655), (64, 64)))
+    put("towel_green", tint(photo_patch(p1, (598, 640, 622, 690), (128, 192), radius=20, keep=1.4) * 1.25, (0.62, 0.82, 0.74), 0.8))
+    put("towel_grey", photo_patch(p1, (660, 560, 760, 780), (128, 192), keep=1.1))
+    put("cans", photo_patch(p2, (645, 352, 762, 445), (128, 128)))
+    put("bottles", photo_patch(p2, (588, 528, 700, 622), (128, 128)))
+    keys = list(SWATCH)
+    for k, name in enumerate(keys):                  # плашки цветов 32×32 под атласом полотенец
+        x0, y0 = 256 + (k % 8) * 32, 320 + (k // 8) * 32
+        DECOR[name] = (x0, y0, x0 + 32, y0 + 32)
+        col = np.array(SWATCH[name], np.float32)
+        img[y0:y0 + 32, x0:x0 + 32] = col * (0.85 + 0.3 * np.linspace(1, 0, 32))[:, None, None]
+    img = arr(to_img(img).filter(ImageFilter.GaussianBlur(0.4)))
+    to_img(img).save(OUT / "bt_decor.png")
+    json.dump(DECOR, open(ROOT / "blender/bathroom_decor_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
 if __name__ == "__main__":
     make_plaster()
     make_tile_wall()
     make_floor()
     make_ceiling()
     make_fixtures()
+    make_decor()
     print("готово:", ", ".join(f"bt_{n}.png" for n in ("plaster", "tile_wall", "floor", "ceiling")))
