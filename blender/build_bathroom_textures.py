@@ -4,7 +4,7 @@
 Нужны Pillow и numpy. Пишет в locations/apartment/textures/:
   bt_plaster.png    штукатурка «шуба» с пятнами сырости, 256 px = 1 м
                     (пятна и цвет — фото 02, рельеф — фото 04)
-  bt_tile_wall.png  бледно-зелёная плитка 25 × 35 см, 4 × 2 плитки, 256 × 224 px = 1,0 × 0,7 м
+  bt_tile_wall.png  бледно-зелёная плитка 40 × 50 см, 3 × 2 плитки, 240 × 200 px = 1,2 × 1,0 м
                     (фото 02 и 04), ржавые потёки по швам, сколы
   bt_floor.png      светлая плитка 30 см, 4 × 4 = 256 px = 1,2 м (поверхность — фото 04)
   bt_ceiling.png    белый потолок, жёлтые пятна сырости, 256 px = 2 м (фото 01/02)
@@ -112,10 +112,10 @@ def make_plaster():
 
 # ---------------------------------------------------------------- плитка на стене
 def make_tile_wall():
-    w, h = 256, 224                      # 1,0 × 0,7 м: 4 плитки 25 см в ряд, 2 ряда по 35 см
-    cols, rows = 4, 2
-    tw, th = w // cols, h // rows        # 64 × 112 px
-    src = arr(load("02_bath.webp").crop((165, 400, 232, 555)))  # одна чистая плитка над ванной
+    w, h = 240, 200                      # 1,2 × 1,0 м: 3 плитки 40 см в ряд, 2 ряда по 50 см
+    cols, rows = 3, 2
+    tw, th = w // cols, h // rows        # 80 × 100 px
+    src = arr(load("02_bath.webp").crop((260, 395, 355, 560)))  # одна чистая плитка над ванной
     src = flatten_light(src, 18)
     detail = src / src.reshape(-1, 3).mean(0)
     green = np.array([0.72, 0.78, 0.69], np.float32)           # бледно-зелёная (фото 02, 04)
@@ -143,7 +143,7 @@ def make_tile_wall():
     for _ in range(5):
         x = int(trng.choice([k * tw for k in range(cols)])) + int(trng.integers(-1, 3))
         y0 = int(trng.integers(0, h))
-        ln = int(trng.integers(30, 110))
+        ln = int(trng.integers(40, 140))
         for y in range(y0, y0 + ln):
             yy = y % h
             fade = 1.0 - (y - y0) / ln
@@ -151,7 +151,7 @@ def make_tile_wall():
             img[yy, xs] *= 1.0 - 0.45 * fade * np.array([0.85, 1.0, 1.1], np.float32)
             img[yy, (xs + 1) % w] *= 1.0 - 0.2 * fade
     # сколы на углах двух плиток
-    for (cx, cy) in ((tw * 2, th), (tw * 3, 0)):
+    for (cx, cy) in ((tw * 2, th), (tw, 0)):
         for dy in range(-3, 4):
             for dx in range(-3, 4):
                 if dx * dx + dy * dy < 9:
