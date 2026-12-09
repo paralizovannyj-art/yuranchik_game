@@ -56,9 +56,13 @@
 [ext_resource type="PackedScene" uid="uid://cmofd3cv2g3gy" path="res://locations/apartment/models/kt_saucepans.gltf" id="113_crhrv"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_hood_lamp.tres" id="113_ptxgx"]
 [ext_resource type="Material" uid="uid://bs11gcsv1vnns" path="res://locations/apartment/materials/kt_hood_glow.tres" id="114_ffp5k"]
+[ext_resource type="Material" path="res://locations/apartment/materials/bt_floor.tres" id="118_au6ve"]
 [ext_resource type="PackedScene" uid="uid://cg02tpcd2rnx7" path="res://locations/apartment/models/kt_risers.gltf" id="118_s5fc0"]
 [ext_resource type="PackedScene" uid="uid://bi5874ofsx3qc" path="res://locations/apartment/models/kt_gas_pipe.gltf" id="119_01sfl"]
+[ext_resource type="Material" path="res://locations/apartment/materials/bt_ceiling.tres" id="119_rpkex"]
 [ext_resource type="PackedScene" uid="uid://4xccijoqggq1" path="res://locations/apartment/models/kt_knife_rack.gltf" id="120_2ahru"]
+[ext_resource type="Material" path="res://locations/apartment/materials/bt_plaster.tres" id="120_aqi3v"]
+[ext_resource type="Material" path="res://locations/apartment/materials/bt_tile_wall.tres" id="121_gk0mo"]
 [ext_resource type="PackedScene" uid="uid://cy7i6gutru1k1" path="res://locations/apartment/models/kt_picture.gltf" id="121_hdlhs"]
 [ext_resource type="PackedScene" uid="uid://cqugurs71ey4n" path="res://locations/apartment/models/kt_curtains.gltf" id="122_3w0r3"]
 [ext_resource type="PackedScene" uid="uid://ilw804r62m5s" path="res://locations/apartment/models/kt_plant.gltf" id="123_5ce0g"]
@@ -251,16 +255,10 @@ size = Vector3(0.18500009, 2.046, 0.79599994)
 material = ExtResource("5_edr5j")
 
 [node name="Opening2" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_CorridorWest" unique_id=1668420163]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.046499968, -0.32500005, 1.1989999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, -0.32500005, 0.8189999)
 operation = 2
-size = Vector3(0.18300009, 2.05, 0.8000001)
+size = Vector3(0.26, 2.05, 0.8000001)
 material = ExtResource("4_gk6bp")
-
-[node name="Back2" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_CorridorWest" unique_id=1947949485]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04549997, -0.32500005, 1.1989999)
-operation = 2
-size = Vector3(0.18500009, 2.046, 0.79600006)
-material = ExtResource("5_edr5j")
 
 [node name="Threshold1" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_CorridorWest" unique_id=2122077075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.020999908, -1.36, -1.2030001)
@@ -268,7 +266,7 @@ size = Vector3(0.13199997, 0.04, 0.79999995)
 material = ExtResource("4_gk6bp")
 
 [node name="Threshold2" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_CorridorWest" unique_id=1791341456]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.020999908, -1.36, 1.1989999)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.020999908, -1.36, 0.8189999)
 size = Vector3(0.13199997, 0.04, 0.8000001)
 material = ExtResource("4_gk6bp")
 
@@ -304,7 +302,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.725, 8.4, -0.38)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.463, 8.4, -1.552)
 
 [node name="DoorWhiteB" parent="Kvartira" unique_id=803114689 instance=ExtResource("ap_door_white_b")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.469, 8.4, 0.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.469, 8.4, 0.47000003)
 
 [node name="Wardrobe" parent="Kvartira" unique_id=607661271 instance=ExtResource("ap_wardrobe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7594776, 8.4, -1.86)
@@ -337,7 +335,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.247, 9.02, -0.47443)
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, -3.315, 10.75, -1.25)
 
 [node name="SwitchCorridor" parent="Kvartira" unique_id=525894925 instance=ExtResource("ap_switch_corridor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, -0.12)
 
 [node name="HooksUmbrella" parent="Kvartira" unique_id=186545803 instance=ExtResource("ap_hooks_umbrella")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5922546, 9.648601, -0.52)
@@ -820,6 +818,84 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.9
 cast_shadow = 0
 surface_material_override/0 = ExtResource("113_ptxgx")
 surface_material_override/1 = ExtResource("114_ffp5k")
+
+[node name="Bathroom" type="Node3D" parent="." unique_id=1450708410]
+
+[node name="Structure" type="Node3D" parent="Bathroom" unique_id=442586679]
+
+[node name="Floors" type="Node3D" parent="Bathroom/Structure" unique_id=1804122554]
+
+[node name="Floor_Bathroom" type="CSGCombiner3D" parent="Bathroom/Structure/Floors" unique_id=1679286093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.525, 8.35, 0.49)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Bathroom/Structure/Floors/Floor_Bathroom" unique_id=53675353]
+size = Vector3(1.8499994, 0.09999943, 1.9000001)
+material = ExtResource("118_au6ve")
+
+[node name="Ceilings" type="Node3D" parent="Bathroom/Structure" unique_id=209293855]
+
+[node name="Ceiling_Bathroom" type="CSGCombiner3D" parent="Bathroom/Structure/Ceilings" unique_id=950166618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.525, 11.15, 0.49)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Bathroom/Structure/Ceilings/Ceiling_Bathroom" unique_id=999022096]
+size = Vector3(1.8499994, 0.09999943, 1.9000001)
+material = ExtResource("119_rpkex")
+
+[node name="Walls" type="Node3D" parent="Bathroom/Structure" unique_id=871130513]
+
+[node name="Wall_BathBack" type="CSGCombiner3D" parent="Bathroom/Structure/Walls" unique_id=153245310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 9.75, 0.49)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathBack" unique_id=1586427405]
+size = Vector3(0.09999943, 2.8999996, 1.9000001)
+material = ExtResource("120_aqi3v")
+
+[node name="TileBand" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathBack" unique_id=246830870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05499935, -0.6499996, 0)
+size = Vector3(0.010000229, 1.4000006, 1.7)
+material = ExtResource("121_gk0mo")
+
+[node name="Wall_BathSink" type="CSGCombiner3D" parent="Bathroom/Structure/Walls" unique_id=66349052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.475, 9.75, -0.41000003)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathSink" unique_id=1299831215]
+size = Vector3(1.75, 2.8999996, 0.099999994)
+material = ExtResource("120_aqi3v")
+
+[node name="TileBand" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathSink" unique_id=1135219275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.049999237, -0.6499996, 0.055000007)
+size = Vector3(1.6500006, 1.4000006, 0.01000002)
+material = ExtResource("121_gk0mo")
+
+[node name="Wall_BathDoor" type="CSGCombiner3D" parent="Bathroom/Structure/Walls" unique_id=2028696240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.65, 9.75, 0.49)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathDoor" unique_id=304665963]
+size = Vector3(0.09999943, 2.8999996, 1.7)
+material = ExtResource("120_aqi3v")
+
+[node name="TileBand" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathDoor" unique_id=419108048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055000305, -0.6499996, -0.665)
+size = Vector3(0.010000229, 1.4000006, 0.35)
+material = ExtResource("121_gk0mo")
+
+[node name="Opening1" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathDoor" unique_id=1171043104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32500076, -0.02000001)
+operation = 2
+size = Vector3(0.19999981, 2.0500002, 0.8)
+
+[node name="Wall_BathWasher" type="CSGCombiner3D" parent="Bathroom/Structure/Walls" unique_id=2073546047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.475, 9.75, 1.3900001)
+use_collision = true
+
+[node name="Body" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathWasher" unique_id=1290021001]
+size = Vector3(1.75, 2.8999996, 0.100000024)
+material = ExtResource("120_aqi3v")
 
 [editable path="Kitchen/Doors/DoorFrameKitchen"]
 [editable path="Kitchen/Doors/DoorFrameHall"]
