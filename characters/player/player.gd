@@ -64,6 +64,10 @@ const U := 0.0254 # метров в одной единице Half-Life
 ## Шаг, % (в CoF 75; у нас 40 ≈ 2 м/с — как шаг в клипе ходьбы Юрчика)
 @export var primary_speed := 40.0
 @export var sprint_speed := 125.0
+## Что можно на этой локации (дома — только ходить: решение автора 2026-12-09)
+@export var can_sprint := true
+@export var can_jump := true
+@export var can_duck := true
 @export var stair_speed := 30.0 # ≈1.5 м/с — на лестнице чуть медленнее обычного шага (40)
 @export var exhausted_speed := 24.0
 @export var forward_speed := 300.0 # cl_forwardspeed
@@ -403,10 +407,10 @@ func _physics_process(delta: float) -> void:
 	# --- команда (CL_BaseMove) ---
 	var fmove := 0.0
 	var smove := 0.0
-	var run_btn := _key(KEY_SHIFT)
+	var run_btn := can_sprint and _key(KEY_SHIFT)
 	var back_btn := _key(KEY_S)
-	var duck_btn := _key(KEY_CTRL) or _key(KEY_C)
-	var jump_btn := _key(KEY_SPACE)
+	var duck_btn := can_duck and (_key(KEY_CTRL) or _key(KEY_C))
+	var jump_btn := can_jump and _key(KEY_SPACE)
 	if not fallen:
 		if _key(KEY_W): fmove += forward_speed * speed_scale
 		if back_btn: fmove -= back_speed * speed_scale
@@ -450,12 +454,12 @@ func _physics_process(delta: float) -> void:
 	# --- прыжок / трение / ходьба ---
 	var on_ground := is_on_floor()
 	if jump_btn:
-		var can_jump := on_ground
+		var jump_ok := on_ground
 		if (ducking or _in_duck or exhausted or stamina < jump_stamina):
-			can_jump = false # присев или без сил — не прыгнуть
+			jump_ok = false # присев или без сил — не прыгнуть
 		if _time - _land_time < jump_recover:
-			can_jump = false # только что приземлился — ноги ещё гасят удар
-		if not _jump_held and can_jump:
+			jump_ok = false # только что приземлился — ноги ещё гасят удар
+		if not _jump_held and jump_ok:
 			stamina = maxf(stamina - jump_stamina, 0.0)
 			_jump()
 			on_ground = false

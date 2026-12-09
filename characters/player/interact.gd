@@ -82,6 +82,10 @@ func _find_target() -> Node:
 			break
 		if n.has_method("interact"):
 			return n
+		# коллизия предмета (лампа, выключатель) — кнопка «Use» лежит рядом в том же предмете
+		var use := n.get_node_or_null("Use")
+		if use and use.has_method("interact"):
+			return use
 		n = n.get_parent()
 	return null
 
