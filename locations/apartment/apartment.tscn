@@ -197,6 +197,9 @@
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_gh0wr"]
+size = Vector3(4.04, 0.30001, 1.55)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_ua35u"]
 size = Vector3(0.3, 0.38, 0.3)
 
@@ -216,6 +219,9 @@ shader_parameter/billboard = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_fjsdw"]
 size = Vector2(0.35, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iaeyk"]
+size = Vector3(0.41925144, 0.4353178, 0.39301682)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_myhoq"]
 size = Vector3(0.06, 0.14, 0.14)
@@ -260,6 +266,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.787, 8.37, -0.348)
 [node name="Floor_Hall" type="CSGCombiner3D" parent="Kvartira/Structure/Floors" unique_id=1160158451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.038000107, -0.02, -0.061999977)
 use_collision = true
+metadata/surface = "wood"
 
 [node name="Body" type="CSGBox3D" parent="Kvartira/Structure/Floors/Floor_Hall" unique_id=1347694717]
 size = Vector3(5.25, 0.1, 3.58)
@@ -421,6 +428,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.825, 8.4, -0.41)
 [node name="Runner" parent="Kvartira" unique_id=1431298043 instance=ExtResource("ap_runner")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.175, 8.406, -1.325)
 
+[node name="SurfaceZone" type="Area3D" parent="Kvartira/Runner" unique_id=1945624009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7683716e-06, 1.1920929e-07)
+collision_layer = 256
+collision_mask = 0
+monitoring = false
+metadata/surface = "carpet"
+
+[node name="Shape" type="CollisionShape3D" parent="Kvartira/Runner/SurfaceZone" unique_id=143748552]
+shape = SubResource("BoxShape3D_gh0wr")
+
 [node name="DoubleDoor" parent="Kvartira" unique_id=1621886321 instance=ExtResource("ap_double_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.725, 8.4, -0.38)
 script = ExtResource("9_gh0wr")
@@ -554,6 +571,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.35, 8.4, -2.425)
 [node name="Floor_Room" type="CSGCombiner3D" parent="YurchikRoom/Structure/Floors" unique_id=1188650924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 use_collision = true
+metadata/surface = "wood"
 
 [node name="Body" type="CSGBox3D" parent="YurchikRoom/Structure/Floors/Floor_Room" unique_id=1654881885]
 size = Vector3(4.3, 0.1, 2.95)
@@ -659,6 +677,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.901641, 8.554192, -3.45008
 
 [node name="FloorClothes" parent="YurchikRoom" unique_id=2137244502 instance=ExtResource("yr_floor_clothes")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.228529, 8.390604, -2.835948)
+
+[node name="SurfaceZone" type="Area3D" parent="YurchikRoom/FloorClothes" unique_id=1740509527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00034189224, 0.06718063, 0.00013256073)
+collision_layer = 256
+collision_mask = 0
+monitoring = false
+metadata/surface = "carpet"
+
+[node name="Shape" type="CollisionShape3D" parent="YurchikRoom/FloorClothes/SurfaceZone" unique_id=1777249928]
+shape = SubResource("BoxShape3D_iaeyk")
 
 [node name="Sofa" parent="YurchikRoom" unique_id=229604244 instance=ExtResource("yr_sofa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44, 8.4, -2.815)
@@ -782,6 +810,7 @@ spot_angle_attenuation = 1.5
 [node name="Floor_Kitchen" type="CSGCombiner3D" parent="Kitchen/Structure/Floors" unique_id=1830520178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.825, 8.35, 1.7)
 use_collision = true
+metadata/surface = "tile"
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Floors/Floor_Kitchen" unique_id=483779604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
@@ -1098,6 +1127,7 @@ omni_attenuation = 2.0
 [node name="Floor_Bathroom" type="CSGCombiner3D" parent="Bathroom/Structure/Floors" unique_id=1679286093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.425, 8.35, 0.31500003)
 use_collision = true
+metadata/surface = "tile"
 
 [node name="Body" type="CSGBox3D" parent="Bathroom/Structure/Floors/Floor_Bathroom" unique_id=53675353]
 size = Vector3(1.65, 0.09999943, 2.25)

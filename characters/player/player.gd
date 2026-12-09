@@ -200,7 +200,10 @@ const LAND_OMEGA := 8.0 # как быстро колени гасят призе
 ## (лучи стоп — fp_foot_ik.gd — и всё остальное видят настоящие ступеньки, слой 1)
 const STAIR_RAMP_LAYER := 2
 
-const SURFACES :=["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt", "carpet", "glass", "mud", "sand"]
+const SURFACES :=["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt", "carpet", "glass", "mud", "sand", "tile"]
+## Слой зон поверхности (Area3D с меткой surface): ковёр, половик — то, у чего нет своей коллизии.
+## Зона главнее пола под ней.
+const SURFACE_ZONE_LAYER := 9
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -302,7 +305,7 @@ func _make_player() -> AudioStreamPlayer:
 func _load_sounds() -> void:
 	var base := "res://sounds/player/"
 	for s: String in SURFACES:
-		_sounds[s] = _load_group(base + "footsteps/" + s + "%d.wav", 1, 4)
+		_sounds[s] = _load_group(base + "footsteps/" + s + "%d.wav", 1, 12)
 	_sounds["sprint_breathe"] = _load_group(base + "sprint/sprint_breathe%d.wav", 1, 5)
 	_sounds["out_of_breath"] = [load(base + "vocal/player_out_of_breath.wav")]
 	_sounds["fallpain"] = [load(base + "vocal/pl_fallpain.wav")]
@@ -966,6 +969,14 @@ func _low_health_think() -> void:
 # ---------------------------------------------------------------- шаги (PM_UpdateStepSound)
 
 func _surface() -> String:
+	var zq := PhysicsPointQueryParameters3D.new()
+	zq.position = global_position + Vector3.UP * 0.05
+	zq.collide_with_areas = true
+	zq.collide_with_bodies = false
+	zq.collision_mask = 1 << (SURFACE_ZONE_LAYER - 1)
+	for z: Dictionary in get_world_3d().direct_space_state.intersect_point(zq, 4):
+		if z.collider.has_meta("surface"):
+			return str(z.collider.get_meta("surface"))
 	var n := _floor_node()
 	while n:
 		if n.has_meta("surface"):
