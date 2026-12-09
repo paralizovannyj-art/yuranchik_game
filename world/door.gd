@@ -2,7 +2,8 @@ extends Node3D
 ## Дверь на петлях: E — открыть / закрыть. Скрипт висит на самой модели створки,
 ## начало координат модели — ось петель, створка поворачивается вокруг вертикали.
 ##
-## Как ощущается (звуки из Cry of Fear, sounds/world/):
+## Как ощущается (открыть/закрыть — записи автора настоящей двери, скрип и «заперто» — из Cry of Fear;
+## sounds/world/CREDITS.txt):
 ##  • открыть — щелчок защёлки и скрип: створка сперва чуть подаётся (защёлка), затем распахивается
 ##    с замедлением и в конце слегка качается на петлях;
 ##  • закрыть — створка разгоняется и хлопает о коробку (звук попадает точно в удар), отскакивает на
@@ -21,12 +22,16 @@ extends Node3D
 @export var hint_close := "Закрыть"
 @export var hint_locked := "Заперто"
 
-const OPEN_SOUNDS := ["res://sounds/world/door_open1.wav", "res://sounds/world/door_open2.wav"]
-const CLOSE_SOUNDS := ["res://sounds/world/door_close1.wav", "res://sounds/world/door_close2.wav"]
+## Открыть и закрыть — записи автора настоящей двери (sounds/world/CREDITS.txt).
+const OPEN_SOUNDS := ["res://sounds/world/door_open.wav"]
+const CLOSE_SOUNDS := ["res://sounds/world/door_close.wav"]
 const CREAK_SOUNDS := ["res://sounds/world/door_creak1.wav", "res://sounds/world/door_creak2.wav"]
 const LOCKED_SOUNDS := ["res://sounds/world/door_locked1.wav", "res://sounds/world/door_locked2.wav"]
 ## Через сколько секунд от начала звука хлопка — сам удар (пик громкости), чтобы совпал с касанием коробки.
-const CLOSE_HIT := [0.3, 0.2]
+const CLOSE_HIT := [0.47]
+## В записи открывания: щелчок ручки в начале, защёлка отходит через OPEN_RELEASE секунд —
+## в этот момент створка трогается с места.
+const OPEN_RELEASE := 0.28
 
 var is_open := false
 var _tried := false
@@ -122,21 +127,24 @@ func _yaw_tween() -> Tween:
 
 func _open() -> void:
 	is_open = true
-	_play(OPEN_SOUNDS)
 	var c := deg_to_rad(closed_yaw)
 	var o := deg_to_rad(open_yaw)
 	var dir := signf(o - c)
 	var t := _yaw_tween()
+	# закрытая дверь — сперва ручка и защёлка; приоткрытая просто идёт на петлях
+	var latched := absf(angle_difference(rotation.y, c)) < deg_to_rad(2.0)
+	if latched:
+		_play(OPEN_SOUNDS)
 	# скрип петель, пока створка идёт (тише щелчка защёлки)
-	get_tree().create_timer(0.15).timeout.connect(func() -> void:
+	get_tree().create_timer(OPEN_RELEASE + 0.05 if latched else 0.0).timeout.connect(func() -> void:
 		if is_open:
 			_creak.stream = load(CREAK_SOUNDS[randi() % CREAK_SOUNDS.size()])
 			_creak.pitch_scale = randf_range(0.9, 1.05)
 			_creak.play())
-	# защёлка: створка чуть подаётся и на миг замирает
-	if absf(angle_difference(rotation.y, c)) < deg_to_rad(2.0):
-		t.tween_property(self, "rotation:y", c + dir * deg_to_rad(2.5), 0.12).set_trans(Tween.TRANS_SINE)
-		t.tween_interval(0.07)
+	# ручка нажата — створка стоит, защёлка отходит — створка чуть подаётся и идёт
+	if latched:
+		t.tween_interval(OPEN_RELEASE - 0.04)
+		t.tween_property(self, "rotation:y", c + dir * deg_to_rad(2.5), 0.1).set_trans(Tween.TRANS_SINE)
 	# распахивается с замедлением, в конце качается на петлях
 	t.tween_property(self, "rotation:y", o + dir * deg_to_rad(2.0), open_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "rotation:y", o - dir * deg_to_rad(0.6), 0.35).set_trans(Tween.TRANS_SINE)
@@ -157,7 +165,8 @@ func _close() -> void:
 	t.parallel().tween_callback(func() -> void:
 		_snd.stream = load(CLOSE_SOUNDS[i])
 		_snd.pitch_scale = randf_range(0.94, 1.04)
-		_snd.play()).set_delay(maxf(time - CLOSE_HIT[i], 0.0))
+		# быстрее, чем до удара в записи, — запись с середины, чтобы удар совпал с касанием
+		_snd.play(maxf(CLOSE_HIT[i] - time, 0.0))).set_delay(maxf(time - CLOSE_HIT[i], 0.0))
 	# удар о коробку: отскок и посадка
 	t.tween_property(self, "rotation:y", c + dir * deg_to_rad(1.2), 0.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "rotation:y", c, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)

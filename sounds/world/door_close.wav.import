@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dd33g0wfby3y1"
-path="res://.godot/imported/door_open2.wav-cd5eff0e30b86e706db36883347c7a4a.sample"
+uid="uid://cfqgjag78tmhm"
+path="res://.godot/imported/door_close.wav-7e54583ab4f581ab0811d411bbe2b5af.sample"
 
 [deps]
 
-source_file="res://sounds/world/door_open2.wav"
-dest_files=["res://.godot/imported/door_open2.wav-cd5eff0e30b86e706db36883347c7a4a.sample"]
+source_file="res://sounds/world/door_close.wav"
+dest_files=["res://.godot/imported/door_close.wav-7e54583ab4f581ab0811d411bbe2b5af.sample"]
 
 [params]
 
