@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ce5frlufwlvpk"]
+
+[ext_resource type="Texture2D" uid="uid://dafu2qsf2ev8m" path="res://locations/apartment/textures/bt_plaster.png" id="1_tex"]
+
+[resource]
+resource_name = "bt_plaster"
+specular_mode = 2
+albedo_texture = ExtResource("1_tex")
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0
+uv1_world_triplanar = true

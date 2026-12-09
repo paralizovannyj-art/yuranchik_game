@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dj6p56yhb5dy8"]
+
+[ext_resource type="Texture2D" uid="uid://cl25e4jtsfwx4" path="res://locations/apartment/textures/bt_tile_wall.png" id="1_tex"]
+
+[resource]
+resource_name = "bt_tile_wall"
+specular_mode = 2
+albedo_texture = ExtResource("1_tex")
+uv1_scale = Vector3(0.8333, 1, 0.8333)
+uv1_offset = Vector3(0.15, 0.1, 0.0433)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 8.0
+uv1_world_triplanar = true
