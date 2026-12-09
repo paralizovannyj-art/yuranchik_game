@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://graphics/window_view.gdshader" id="view"]
+
+[resource]
+render_priority = -1
+shader = ExtResource("view")
+shader_parameter/brightness = 2.0
+shader_parameter/house = Vector4(0.08, 0.9, 0.3, 0.74)
+shader_parameter/house_grid = Vector2(30, 12)

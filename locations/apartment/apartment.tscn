@@ -6,6 +6,7 @@
 [ext_resource type="Material" uid="uid://c6pmhkerh4x5b" path="res://locations/apartment/materials/ap_trim.tres" id="4_gk6bp"]
 [ext_resource type="Material" uid="uid://bll1xwfissioi" path="res://locations/apartment/materials/ap_niche_back.tres" id="5_edr5j"]
 [ext_resource type="PackedScene" uid="uid://b2v10hwbmdio1" path="res://locations/apartment/models/gaming_chair.gltf" id="14_x75pi"]
+[ext_resource type="Shader" uid="uid://dgaqnm0jkuana" path="res://graphics/light_card.gdshader" id="26_loear"]
 [ext_resource type="Material" uid="uid://beswrjaiijuui" path="res://locations/apartment/materials/yr_floor.tres" id="28_knho5"]
 [ext_resource type="Material" uid="uid://b1k7stkpyamdr" path="res://locations/apartment/materials/yr_ceiling.tres" id="29_5dfxj"]
 [ext_resource type="Material" uid="uid://gqt1hmeaqkxh" path="res://locations/apartment/materials/yr_wall_panels.tres" id="30_8d0so"]
@@ -13,6 +14,7 @@
 [ext_resource type="Material" uid="uid://cweivw4o8ddvq" path="res://locations/apartment/materials/yr_wall_window.tres" id="32_ui6sj"]
 [ext_resource type="Material" uid="uid://bt33hgv3s4m6g" path="res://locations/apartment/materials/yr_wall_door.tres" id="33_7n8lh"]
 [ext_resource type="PackedScene" uid="uid://cywyelyw0mube" path="res://locations/apartment/models/room_door_frame.gltf" id="34_eo7vf"]
+[ext_resource type="Material" path="res://locations/apartment/lighting/rw_glass_lit.tres" id="66_6vik1"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_floor.tres" id="68_gk6bp"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_ceiling.tres" id="69_edr5j"]
 [ext_resource type="Material" path="res://locations/apartment/materials/kt_wall.tres" id="70_knho5"]
@@ -133,6 +135,10 @@
 [ext_resource type="PackedScene" uid="uid://dmjogf4yspk62" path="res://locations/apartment/models/bt_trash_bin.gltf" id="186_sviux"]
 [ext_resource type="PackedScene" uid="uid://bewm3pool6dfo" path="res://locations/apartment/models/bt_cleaner_bottle.gltf" id="188_myhoq"]
 [ext_resource type="PackedScene" uid="uid://dhf8h407m4g83" path="res://locations/apartment/models/bt_plunger.gltf" id="189_uryu7"]
+[ext_resource type="Environment" path="res://locations/apartment/lighting/apartment_env.tres" id="190_hhule"]
+[ext_resource type="Material" path="res://locations/apartment/lighting/apartment_grade.tres" id="191_gh0wr"]
+[ext_resource type="Material" path="res://locations/apartment/lighting/window_view.tres" id="192_iaeyk"]
+[ext_resource type="Material" path="res://locations/apartment/lighting/snow.tres" id="193_ua35u"]
 [ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://locations/apartment/models/apartment_trim.gltf" id="ap_apartment_trim"]
 [ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://locations/apartment/models/basket.gltf" id="ap_basket"]
 [ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://locations/apartment/models/desk_lamp.gltf" id="ap_desk_lamp"]
@@ -187,6 +193,39 @@
 [ext_resource type="PackedScene" uid="uid://croox3oqoauym" path="res://locations/apartment/models/speaker_right.gltf" id="yr_speaker_right"]
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sviux"]
+render_priority = 0
+shader = ExtResource("26_loear")
+shader_parameter/color = Color(1, 0.72, 0.42, 1)
+shader_parameter/intensity = 0.6
+shader_parameter/falloff = 2.5
+shader_parameter/billboard = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_fjsdw"]
+size = Vector2(0.35, 0.35)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_myhoq"]
+render_priority = 0
+shader = ExtResource("26_loear")
+shader_parameter/color = Color(1, 0.72, 0.42, 1)
+shader_parameter/intensity = 0.3
+shader_parameter/falloff = 2.5
+shader_parameter/billboard = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_uryu7"]
+size = Vector2(0.32, 0.32)
+
+[sub_resource type="QuadMesh" id="QuadMesh_icb2r"]
+size = Vector2(34, 17)
+
+[sub_resource type="QuadMesh" id="QuadMesh_rin8g"]
+material = ExtResource("193_ua35u")
+size = Vector2(0.025, 0.025)
+
+[sub_resource type="QuadMesh" id="QuadMesh_w4p3g"]
+material = ExtResource("193_ua35u")
+size = Vector2(0.025, 0.025)
 
 [node name="Apartment" type="Node3D" unique_id=1446495284]
 
@@ -415,6 +454,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.0343672, -3.2295928, 8.399082,
 [node name="HallSwitch" parent="Kvartira" unique_id=1594578098 instance=ExtResource("wall_switch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 9.84, -0.64)
 
+[node name="Lights" type="Node3D" parent="Kvartira" unique_id=1408638347]
+
+[node name="SconceLight" type="OmniLight3D" parent="Kvartira/Lights" unique_id=1948522844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 10.62, -1.25)
+light_color = Color(1, 0.7, 0.45, 1)
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_range = 6.0
+omni_attenuation = 2.0
+
+[node name="DeskLampLight" type="OmniLight3D" parent="Kvartira/Lights" unique_id=384743784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.26, 9.25, -1.97)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.8
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_attenuation = 2.0
+
+[node name="DeskLampGlow" type="MeshInstance3D" parent="Kvartira/Lights" unique_id=118294968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.26, 9.22, -1.97)
+material_override = SubResource("ShaderMaterial_sviux")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_fjsdw")
+
 [node name="YurchikRoom" type="Node3D" parent="." unique_id=292678709]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.5, 0, -4.82)
 
@@ -586,6 +651,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.325, 9.28, -2.91)
 [node name="RoomWindow" parent="YurchikRoom" unique_id=63527594 instance=ExtResource("rwindow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 9.3, -1.76)
 
+[node name="RoomWindow" parent="YurchikRoom/RoomWindow" index="0" unique_id=190103703]
+surface_material_override/1 = ExtResource("66_6vik1")
+
+[node name="RoomWindowSash_nocol" parent="YurchikRoom/RoomWindow" index="1" unique_id=253979830]
+surface_material_override/1 = ExtResource("66_6vik1")
+
 [node name="LightSwitch" parent="YurchikRoom" unique_id=1560873204 instance=ExtResource("wall_switch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 9.95, -2.1)
 
@@ -594,6 +665,37 @@ transform = Transform3D(-1, 0, -9.045942e-08, 0, 1, 0, 8.742278e-08, 0, -1.03473
 
 [node name="GamingChair" parent="YurchikRoom" unique_id=2035755177 instance=ExtResource("14_x75pi")]
 transform = Transform3D(0.997565, 0, -0.0697433, 0, 1, 0, 0.0697433, 0, 0.997565, -6.7506647, 8.393679, -2.9252071)
+
+[node name="Lights" type="Node3D" parent="YurchikRoom" unique_id=693583365]
+
+[node name="ChandelierLight" type="OmniLight3D" parent="YurchikRoom/Lights" unique_id=1675297164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.41, 10.7, -2.4799995)
+light_color = Color(1, 0.74, 0.48, 1)
+light_energy = 0.9
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_range = 7.0
+omni_attenuation = 2.0
+
+[node name="ChandelierCeiling" type="OmniLight3D" parent="YurchikRoom/Lights" unique_id=600282692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.41, 10.97, -2.4799995)
+light_color = Color(1, 0.74, 0.48, 1)
+light_energy = 0.3
+light_specular = 0.0
+shadow_blur = 2.0
+omni_range = 3.5
+omni_attenuation = 2.0
+
+[node name="MonitorLight" type="SpotLight3D" parent="YurchikRoom/Lights" unique_id=374376347]
+transform = Transform3D(-1, 7.537276e-09, -8.7097256e-08, 0, 0.99627644, 0.08621638, 8.742278e-08, 0.08621638, -0.99627644, -6.9500003, 9.38, -3.58)
+light_color = Color(0.5, 0.7, 1, 1)
+light_energy = 1.6
+light_specular = 0.0
+shadow_enabled = true
+spot_attenuation = 2.0
+spot_angle = 70.0
+spot_angle_attenuation = 1.5
 
 [node name="Kitchen" type="Node3D" parent="." unique_id=2082001385]
 
@@ -707,6 +809,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.70000005, 0.62, -0.08499999
 
 [node name="KitchenWindow" parent="Kitchen/Windows" unique_id=1512717266 instance=ExtResource("rwindow")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0150006, 9.300001, 3.6999998)
+
+[node name="RoomWindow" parent="Kitchen/Windows/KitchenWindow" index="0" unique_id=190103703]
+surface_material_override/1 = ExtResource("66_6vik1")
+
+[node name="RoomWindowSash_nocol" parent="Kitchen/Windows/KitchenWindow" index="1" unique_id=253979830]
+surface_material_override/1 = ExtResource("66_6vik1")
 
 [node name="Heating" type="Node3D" parent="Kitchen" unique_id=113573949]
 
@@ -882,6 +990,16 @@ cast_shadow = 0
 surface_material_override/0 = ExtResource("113_ptxgx")
 surface_material_override/1 = ExtResource("114_ffp5k")
 
+[node name="HoodLampLight" type="OmniLight3D" parent="Kitchen/Lights" unique_id=554958095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 9.6, 1.9)
+light_color = Color(1, 0.66, 0.36, 1)
+light_energy = 0.7
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_range = 4.0
+omni_attenuation = 2.0
+
 [node name="Bathroom" type="Node3D" parent="." unique_id=1450708410]
 
 [node name="Structure" type="Node3D" parent="Bathroom" unique_id=442586679]
@@ -1018,6 +1136,21 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7
 
 [node name="WallLamp" parent="Bathroom/Lights" unique_id=1980365974 instance=ExtResource("135_3w0r3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.14, 8.4, -0.71)
+
+[node name="WallLampLight" type="OmniLight3D" parent="Bathroom/Lights" unique_id=1319127139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.14, 10.3, -0.3)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 0.5
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_attenuation = 2.0
+
+[node name="WallLampGlow" type="MeshInstance3D" parent="Bathroom/Lights" unique_id=2110573116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.14, 10.42, -0.64)
+material_override = SubResource("ShaderMaterial_myhoq")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_uryu7")
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
@@ -1212,6 +1345,85 @@ transform = Transform3D(-4.371139e-08, -0.17364818, -0.9848077, 0, 0.9848077, -0
 [node name="Player" parent="." unique_id=1960748267 instance=ExtResource("player_scene")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.25, 8.45, -1.25)
 
+[node name="Atmosphere" type="Node3D" parent="." unique_id=1863255149]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Atmosphere" unique_id=1913817354]
+environment = ExtResource("190_hhule")
+
+[node name="Grade" type="CanvasLayer" parent="Atmosphere" unique_id=963866111]
+
+[node name="Screen" type="ColorRect" parent="Atmosphere/Grade" unique_id=935329239]
+material = ExtResource("191_gh0wr")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Outside" type="Node3D" parent="Atmosphere" unique_id=424799396]
+
+[node name="WindowView" type="MeshInstance3D" parent="Atmosphere/Outside" unique_id=2069990055]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5, 11, 16)
+material_override = ExtResource("192_iaeyk")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_icb2r")
+
+[node name="YardLampRoom" type="SpotLight3D" parent="Atmosphere/Outside" unique_id=789825755]
+transform = Transform3D(0.99813104, 0.02773148, 0.05445547, 0, 0.8911056, -0.45379603, -0.06111001, 0.4529479, 0.8894401, -8.3, 6, 13)
+light_color = Color(0.72, 0.84, 1, 1)
+light_energy = 14.0
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 1.5
+spot_range = 14.0
+spot_attenuation = 2.0
+spot_angle = 8.0
+spot_angle_attenuation = 0.5
+
+[node name="YardLampKitchen" type="SpotLight3D" parent="Atmosphere/Outside" unique_id=1224699968]
+transform = Transform3D(0.9978801, 0.031025253, 0.05720774, 0, 0.87904906, -0.47673127, -0.06507912, 0.47572064, 0.8771856, -2, 6, 11)
+light_color = Color(0.72, 0.84, 1, 1)
+light_energy = 14.0
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 1.5
+spot_range = 12.0
+spot_attenuation = 2.0
+spot_angle = 9.0
+spot_angle_attenuation = 0.5
+
+[node name="SnowRoom" type="CPUParticles3D" parent="Atmosphere/Outside" unique_id=2037296737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.95, 10, 7.2)
+cast_shadow = 0
+amount = 220
+lifetime = 7.0
+preprocess = 7.0
+visibility_aabb = AABB(-3, -6, -2, 6, 9, 4)
+mesh = SubResource("QuadMesh_rin8g")
+emission_shape = 3
+emission_box_extents = Vector3(2.2, 2.2, 1)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+gravity = Vector3(0.12, -0.45, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+
+[node name="SnowKitchen" type="CPUParticles3D" parent="Atmosphere/Outside" unique_id=1549785537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 10, 5.2)
+cast_shadow = 0
+amount = 220
+lifetime = 7.0
+preprocess = 7.0
+visibility_aabb = AABB(-3, -6, -2, 6, 9, 4)
+mesh = SubResource("QuadMesh_w4p3g")
+emission_shape = 3
+emission_box_extents = Vector3(2.2, 2.2, 1)
+direction = Vector3(0, -1, 0)
+spread = 25.0
+gravity = Vector3(0.12, -0.45, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.35
+
+[editable path="YurchikRoom/RoomWindow"]
 [editable path="Kitchen/Doors/DoorFrameKitchen"]
 [editable path="Kitchen/Doors/DoorFrameHall"]
 [editable path="Kitchen/Doors/KitchenDoor"]
