@@ -8,7 +8,10 @@
                     (фото 02 и 04), ржавые потёки по швам, сколы
   bt_floor.png      светлая плитка 30 см, 4 × 4 = 256 px = 1,2 м (поверхность — фото 04)
   bt_ceiling.png    белый потолок, жёлтые пятна сырости, 256 px = 2 м (фото 01/02)
+  bt_fixtures.png   атлас 512×512 двери, коробки, ванны, раковины, смесителя и душа (фото 01, 02, 04);
+                    прямоугольники атласа — blender/bathroom_fixtures_atlas.json
 """
+import json
 from pathlib import Path
 
 import numpy as np
@@ -214,9 +217,134 @@ def make_ceiling():
     to_img(a).save(OUT / "bt_ceiling.png")
 
 
+# ---------------------------------------------------------------- атлас сантехники и двери
+FIX = {
+    "door": (0, 0, 160, 400), "frame": (160, 0, 192, 400),
+    "enamel_in": (192, 0, 352, 160), "enamel_out": (352, 0, 512, 160),
+    "bath_rim": (192, 160, 352, 224), "sink_in": (352, 160, 512, 320), "sink_out": (192, 224, 352, 320),
+    "chrome": (192, 320, 256, 384), "hose": (256, 320, 320, 384), "drain": (320, 320, 384, 384),
+    "knob": (384, 320, 416, 352), "threshold": (416, 320, 512, 352),
+    "dark": (384, 352, 416, 384), "white": (416, 352, 448, 384), "rubber": (448, 352, 480, 384),
+}
+
+
+def photo_patch(name, box, size, radius=None, keep=1.0):
+    a = arr(load(name).crop(box))
+    if radius:
+        a = flatten_light(a, radius)
+    m = a.reshape(-1, 3).mean(0)
+    a = m + (a - m) * keep
+    return arr(to_img(a).resize(size, Image.LANCZOS))
+
+
+def chrome(w, h, horizontal=True):
+    """Хром на PS2: полосы отражения (светлая, тёмная, светлая) поперёк трубки, цвета с фото 01."""
+    t = np.linspace(0, 1, h if horizontal else w)
+    band = 0.55 + 0.30 * np.exp(-((t - 0.3) / 0.12) ** 2) - 0.25 * np.exp(-((t - 0.65) / 0.10) ** 2) \
+        + 0.15 * np.exp(-((t - 0.9) / 0.06) ** 2)
+    col = np.array([0.80, 0.82, 0.84], np.float32)
+    a = band[:, None, None] * col if horizontal else band[None, :, None] * col
+    return np.broadcast_to(a, (h, w, 3)).copy()
+
+
+def door_leaf(w, h):
+    """Белое филёнчатое полотно (фото 04): верхняя высокая филёнка с аркой, нижняя прямоугольная.
+    Филёнки нарисованы тенями, полотно в модели плоское. 200 px = 1 м, низ полотна — низ картинки."""
+    paint = photo_patch("04_door_towels.webp", (705, 520, 755, 600), (w, h), radius=25, keep=0.35)
+    paint = tint(paint, (0.90, 0.90, 0.87), 0.6)
+    paint *= 1.0 + soft_noise(h, w, 16, 0.05)[..., None]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    px = lambda z: h - z * h / 2.0                       # высота над низом (м) -> строка
+    st = 0.10 * w / 0.8                                  # боковой брусок 10 см
+    out = paint.copy()
+
+    def panel(mask, inner):
+        nonlocal out
+        out = np.where(inner[..., None], out * 0.95, out)               # филёнка чуть утоплена
+        edge = mask & ~inner
+        # тень сверху-слева, свет снизу-справа (свет в игре не рисует филёнки — рисуем мы)
+        gy = np.gradient(mask.astype(np.float32), axis=0)
+        gx = np.gradient(mask.astype(np.float32), axis=1)
+        shade = np.clip(-(gy + gx) * 4, -1, 1)
+        out = np.where(edge[..., None], out * (1.0 - 0.32 * (shade[..., None] > 0) + 0.08 * (shade[..., None] < 0)), out)
+
+    x0, x1 = st, w - st
+    # верхняя филёнка: 0,95…1,72 м, сверху арка до 1,86
+    zb, zs, za = 0.95, 1.72, 1.86
+    cx, rx = w / 2, (x1 - x0) / 2
+    arch = px(zs) - (px(zs) - px(za)) * np.sqrt(np.clip(1 - ((xx - cx) / rx) ** 2, 0, 1))
+    up = (xx >= x0) & (xx <= x1) & (yy >= arch) & (yy <= px(zb))
+    up_in = (xx >= x0 + 4) & (xx <= x1 - 4) & (yy >= arch + 4) & (yy <= px(zb) - 4)
+    panel(up, up_in)
+    lo = (xx >= x0) & (xx <= x1) & (yy >= px(0.78)) & (yy <= px(0.14))
+    lo_in = (xx >= x0 + 4) & (xx <= x1 - 4) & (yy >= px(0.78) + 4) & (yy <= px(0.14) - 4)
+    panel(lo, lo_in)
+    # грязь у ручки и внизу, края полотна темнее
+    kx, ky = w - 0.07 * w / 0.8, px(1.0)
+    out *= (1 - 0.12 * np.exp(-(((xx - kx) / 14) ** 2 + ((yy - ky) / 30) ** 2)))[..., None]
+    out *= (1 - 0.10 * np.clip((yy - px(0.25)) / (h - px(0.25)), 0, 1))[..., None]
+    out *= (1 - 0.08 * np.exp(-np.minimum(xx, w - 1 - xx) / 2))[..., None]
+    return out
+
+
+def enamel(box, w, h, grime=0.0, src="02_bath.webp"):
+    a = photo_patch(src, box, (w, h), radius=20, keep=0.9)
+    a = tint(a, (0.90, 0.90, 0.88), 0.5)
+    yy = np.linspace(0, 1, h)[:, None, None]
+    a *= 1.0 - grime * yy                                # к низу серее (подтёки к сливу)
+    a *= 1.0 + soft_noise(h, w, 12, 0.05)[..., None]
+    return a
+
+
+def make_fixtures():
+    img = np.zeros((512, 512, 3), np.float32) + 0.5
+
+    def put(name, a):
+        x0, y0, x1, y1 = FIX[name]
+        img[y0:y1, x0:x1] = a[:y1 - y0, :x1 - x0]
+
+    put("door", door_leaf(160, 400))
+    fr = photo_patch("04_door_towels.webp", (462, 150, 492, 380), (32, 400), radius=20, keep=0.9)
+    fr = tint(fr, (0.86, 0.85, 0.78), 0.5)
+    fr[:, :3] *= 0.85                                     # край наличника
+    put("frame", fr)
+    put("enamel_in", enamel((300, 760, 500, 900), 160, 160, grime=0.12))
+    eo = enamel((200, 935, 600, 975), 160, 160, grime=0.45)
+    eo *= (1 - 0.25 * np.clip(soft_noise(160, 160, 20, 1.5), 0, 1))[..., None]   # ржавые пятна снизу
+    put("enamel_out", eo)
+    put("bath_rim", enamel((200, 922, 600, 952), 160, 64, grime=0.15))
+    si = enamel((320, 800, 480, 880), 160, 160, grime=0.0, src="01_sink_mirror.webp")
+    yy, xx = np.mgrid[0:160, 0:160].astype(np.float32)
+    r = np.sqrt((xx - 80) ** 2 + (yy - 80) ** 2)
+    si *= (1 - 0.18 * np.clip(1 - r / 80, 0, 1))[..., None]                       # глубже к сливу
+    put("sink_in", si)
+    put("sink_out", enamel((440, 870, 500, 915), 160, 96, grime=0.2, src="01_sink_mirror.webp"))
+    put("chrome", chrome(64, 64))
+    hs = chrome(64, 64)
+    hs *= (0.85 + 0.15 * (np.arange(64) % 6 < 3))[None, :, None]                 # витой шланг
+    put("hose", hs)
+    dr = chrome(64, 64) * 0.9
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    rr = np.sqrt((xx - 32) ** 2 + (yy - 32) ** 2)
+    dr[(rr < 26) & ((np.abs(xx - 32) < 2) | (np.abs(yy - 32) < 2) | (np.abs(rr - 14) < 2))] *= 0.35
+    dr[rr > 29] *= 0.6
+    put("drain", dr)
+    put("knob", np.broadcast_to(np.array([0.60, 0.36, 0.20], np.float32), (32, 32, 3)) *
+        (0.8 + 0.4 * np.linspace(1, 0, 32))[:, None, None])
+    th = photo_patch("04_door_towels.webp", (430, 886, 590, 904), (96, 32), keep=0.9)
+    put("threshold", tint(th, (0.36, 0.20, 0.13), 0.4))
+    put("dark", np.full((32, 32, 3), 0.16, np.float32))
+    put("white", np.full((32, 32, 3), 0.86, np.float32) * (1 + soft_noise(32, 32, 8, 0.04)[..., None]))
+    put("rubber", np.full((32, 32, 3), 0.07, np.float32))
+    img = arr(to_img(img).filter(ImageFilter.GaussianBlur(0.4)))
+    to_img(img).save(OUT / "bt_fixtures.png")
+    json.dump(FIX, open(ROOT / "blender/bathroom_fixtures_atlas.json", "w", encoding="utf-8"), indent=1)
+
+
 if __name__ == "__main__":
     make_plaster()
     make_tile_wall()
     make_floor()
     make_ceiling()
+    make_fixtures()
     print("готово:", ", ".join(f"bt_{n}.png" for n in ("plaster", "tile_wall", "floor", "ceiling")))

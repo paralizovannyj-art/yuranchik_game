@@ -62,16 +62,21 @@
 [ext_resource type="Material" uid="uid://i2clyy0j6io6" path="res://locations/apartment/materials/bt_ceiling.tres" id="119_rpkex"]
 [ext_resource type="PackedScene" uid="uid://4xccijoqggq1" path="res://locations/apartment/models/kt_knife_rack.gltf" id="120_2ahru"]
 [ext_resource type="Material" uid="uid://ce5frlufwlvpk" path="res://locations/apartment/materials/bt_plaster.tres" id="120_aqi3v"]
+[ext_resource type="PackedScene" uid="uid://bl4f34ghpv1dq" path="res://locations/apartment/models/bt_door_frame.gltf" id="121_b40x4"]
 [ext_resource type="Material" uid="uid://dj6p56yhb5dy8" path="res://locations/apartment/materials/bt_tile_wall.tres" id="121_gk0mo"]
 [ext_resource type="PackedScene" uid="uid://cy7i6gutru1k1" path="res://locations/apartment/models/kt_picture.gltf" id="121_hdlhs"]
 [ext_resource type="PackedScene" uid="uid://cqugurs71ey4n" path="res://locations/apartment/models/kt_curtains.gltf" id="122_3w0r3"]
+[ext_resource type="PackedScene" uid="uid://byaa855aevv6t" path="res://locations/apartment/models/bt_door.gltf" id="122_ocef8"]
 [ext_resource type="PackedScene" uid="uid://ilw804r62m5s" path="res://locations/apartment/models/kt_plant.gltf" id="123_5ce0g"]
+[ext_resource type="PackedScene" uid="uid://nsj32gsgi2r0" path="res://locations/apartment/models/bt_bath.gltf" id="123_fccr5"]
+[ext_resource type="PackedScene" uid="uid://hnb0c48p5u8o" path="res://locations/apartment/models/bt_sink.gltf" id="124_31m4i"]
 [ext_resource type="PackedScene" uid="uid://c83f78iyxw25y" path="res://locations/apartment/models/kt_ceiling_lamp.gltf" id="125_22h3j"]
+[ext_resource type="PackedScene" uid="uid://bm070fqwbuyvh" path="res://locations/apartment/models/bt_mixer.gltf" id="125_h2nyp"]
+[ext_resource type="PackedScene" uid="uid://c60o1b03ntfb6" path="res://locations/apartment/models/bt_shower.gltf" id="126_h8gf3"]
 [ext_resource type="PackedScene" uid="uid://bx04b6epreqak" path="res://locations/apartment/models/apartment_trim.gltf" id="ap_apartment_trim"]
 [ext_resource type="PackedScene" uid="uid://5fafymbauafr" path="res://locations/apartment/models/basket.gltf" id="ap_basket"]
 [ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://locations/apartment/models/desk_lamp.gltf" id="ap_desk_lamp"]
 [ext_resource type="PackedScene" uid="uid://bvyiemxy6p6ln" path="res://locations/apartment/models/door_white_a.gltf" id="ap_door_white_a"]
-[ext_resource type="PackedScene" uid="uid://yvrlacdqm01m" path="res://locations/apartment/models/door_white_b.gltf" id="ap_door_white_b"]
 [ext_resource type="PackedScene" uid="uid://cyb1mvohfho2q" path="res://locations/apartment/models/double_door.gltf" id="ap_double_door"]
 [ext_resource type="PackedScene" uid="uid://iy6kk3o0okrp" path="res://locations/apartment/models/entry_door_in.gltf" id="ap_entry_door_in"]
 [ext_resource type="PackedScene" uid="uid://dviordgldyipg" path="res://locations/apartment/models/hooks_umbrella.gltf" id="ap_hooks_umbrella"]
@@ -300,9 +305,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.725, 8.4, -0.38)
 
 [node name="DoorWhiteA" parent="Kvartira" unique_id=1641534841 instance=ExtResource("ap_door_white_a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.463, 8.4, -1.552)
-
-[node name="DoorWhiteB" parent="Kvartira" unique_id=803114689 instance=ExtResource("ap_door_white_b")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.469, 8.4, 0.47000003)
 
 [node name="Wardrobe" parent="Kvartira" unique_id=607661271 instance=ExtResource("ap_wardrobe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7594776, 8.4, -1.86)
@@ -897,6 +899,28 @@ use_collision = true
 size = Vector3(1.8499994, 2.8999996, 0.100000024)
 material = ExtResource("120_aqi3v")
 
+[node name="Doors" type="Node3D" parent="Bathroom" unique_id=667280553]
+
+[node name="DoorFrame" parent="Bathroom/Doors" unique_id=1330474945 instance=ExtResource("121_b40x4")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.45, 8.4, 0.47)
+
+[node name="Door" parent="Bathroom/Doors" unique_id=553705048 instance=ExtResource("122_ocef8")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -8.47, 8.42, 0.8425)
+
+[node name="Fixtures" type="Node3D" parent="Bathroom" unique_id=841359268]
+
+[node name="Bath" parent="Bathroom/Fixtures" unique_id=1377181405 instance=ExtResource("123_fccr5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.45, 8.4, 0.79)
+
+[node name="Sink" parent="Bathroom/Fixtures" unique_id=1049364583 instance=ExtResource("124_31m4i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 8.4, -0.71)
+
+[node name="Mixer" parent="Bathroom/Fixtures" unique_id=879515152 instance=ExtResource("125_h2nyp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.72, 9.45, -0.71)
+
+[node name="Shower" parent="Bathroom/Fixtures" unique_id=1078279843 instance=ExtResource("126_h8gf3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.72, 9.45, -0.71)
+
 [editable path="Kitchen/Doors/DoorFrameKitchen"]
 [editable path="Kitchen/Doors/DoorFrameHall"]
 [editable path="Kitchen/Doors/KitchenDoor"]
@@ -944,3 +968,9 @@ material = ExtResource("120_aqi3v")
 [editable path="Kitchen/Decor/Plant"]
 [editable path="Kitchen/Lights/CeilingLamp"]
 [editable path="Kitchen/Lights/HoodLight"]
+[editable path="Bathroom/Doors/DoorFrame"]
+[editable path="Bathroom/Doors/Door"]
+[editable path="Bathroom/Fixtures/Bath"]
+[editable path="Bathroom/Fixtures/Sink"]
+[editable path="Bathroom/Fixtures/Mixer"]
+[editable path="Bathroom/Fixtures/Shower"]
