@@ -905,7 +905,7 @@ material = ExtResource("120_aqi3v")
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.45, 8.4, 0.47)
 
 [node name="Door" parent="Bathroom/Doors" unique_id=553705048 instance=ExtResource("122_ocef8")]
-transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -8.47, 8.42, 0.8425)
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, -8.47, 8.42, 0.8425)
 
 [node name="Fixtures" type="Node3D" parent="Bathroom" unique_id=841359268]
 

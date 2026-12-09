@@ -99,7 +99,7 @@
 **Дверь**
 1. `bt_door` — белая филёнчатая дверь с аркой в верхней филёнке, круглая коричневая ручка-кноб (фото 04). Открывается в коридор. + коробка `DoorFrame` повторно.
 
-**Сделано 2026-12-09** (скрипт `blender/build_bathroom_fixtures.py`, файл `blender/bathroom.blend`, атлас `bt_fixtures.png` — `build_bathroom_textures.py → make_fixtures`, прямоугольники `blender/bathroom_fixtures_atlas.json`): `bt_door_frame` 328 треуг., `bt_door` 228, `bt_bath` 524, `bt_sink` 332, `bt_mixer` 552, `bt_shower` 264. Узлы — `Bathroom/Doors` и `Bathroom/Fixtures`. Глухая дверь `Kvartira/DoorWhiteB` удалена: в проёме теперь своя коробка с наличниками с двух сторон и порогом, полотно открыто в коридор на 75° (как на фото 04; поворот узла `Door` 90° — закрыта).
+**Сделано 2026-12-09** (скрипт `blender/build_bathroom_fixtures.py`, файл `blender/bathroom.blend`, атлас `bt_fixtures.png` — `build_bathroom_textures.py → make_fixtures`, прямоугольники `blender/bathroom_fixtures_atlas.json`): `bt_door_frame` 328 треуг., `bt_door` 228, `bt_bath` 524, `bt_sink` 332, `bt_mixer` 552, `bt_shower` 264. Узлы — `Bathroom/Doors` и `Bathroom/Fixtures`. Глухая дверь `Kvartira/DoorWhiteB` удалена: в проёме теперь своя коробка с наличниками с двух сторон и порогом, полотно прикрыто, щель ~15° (решение автора 2026-12-09: открытая на 75° перегораживала коридор к комнате Юрчика; поворот узла `Door` 75°, 90° — закрыта, 15° — открыта как на фото 04).
 
 **Сантехника**
 2. `bt_bath` — стальная ванна 1,5 × 0,7: скруглённая чаша, широкий борт, слив с хромовой решёткой у стены 2, переливное отверстие, рычаг-пробка; снаружи бок не закрыт экраном — под ванной темно и видны ножки.

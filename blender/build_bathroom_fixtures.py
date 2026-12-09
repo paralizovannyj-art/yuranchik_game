@@ -42,7 +42,7 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_fixtures.png"
 MIXER_AT = (-9.72, 9.45, -0.71)
 PLACES = {
     "bt_door_frame": ("Doors/DoorFrame", (-8.45, 8.40, 0.47), -90),
-    "bt_door": ("Doors/Door", (-8.47, 8.42, 0.8425), 15),        # 90 — закрыта, 15 — открыта в коридор на 75°
+    "bt_door": ("Doors/Door", (-8.47, 8.42, 0.8425), 75),        # 90 — закрыта, 75 — прикрыта (щель), 15 — открыта на 75°
     "bt_bath": ("Fixtures/Bath", (-10.45, 8.40, 0.79), 90),
     "bt_sink": ("Fixtures/Sink", (-9.40, 8.40, -0.71), 0),
     "bt_mixer": ("Fixtures/Mixer", MIXER_AT, 0),
