@@ -8,6 +8,10 @@ class_name CoFPlayer
 ##
 ## Управление (как в CoF): WASD — ходьба, Shift — спринт, Ctrl/C — присесть,
 ## Пробел — прыжок. Рывка нет (убран по решению автора 2026-12-07).
+## Телефон: Tab — меню, F — фонарик, ПКМ — удар; Esc — отпустить мышь.
+##
+## Игрок — отдельная сцена characters/player/player.tscn (тело, камера, телефон):
+## её ставят в каждую локацию, и управление везде одно и то же.
 ##
 ## Что перенесено:
 ##  • скорости из skill.cfg CoF — это проценты от команды движения (cl_forwardspeed 300,
@@ -201,6 +205,8 @@ const SURFACES :=["concrete", "snow", "wood", "metal", "grass", "gravel", "dirt"
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var shape: CollisionShape3D = $Collision
+## Телефон в руке (props/phone/phone_viewmodel.tscn), если он есть у игрока
+@onready var phone: Node3D = get_node_or_null("Head/Camera3D/Phone")
 
 # --- состояние ---
 var stamina := 100.0
@@ -284,6 +290,7 @@ func _ready() -> void:
 	camera.top_level = true
 	_prev_origin = global_position
 	_cur_origin = global_position
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _make_player() -> AudioStreamPlayer:
@@ -337,12 +344,37 @@ func play(group: String, vol: float, pitch := 100, channel := "auto") -> void:
 
 # ---------------------------------------------------------------- ввод
 
+## Телефон: Tab — взять в режиме меню, F — фонариком (та же клавиша ещё раз — убрать),
+## ПКМ — удар (когда меню закрыто). Пока меню открыто, клавиши сначала идут в него.
+func _input(event: InputEvent) -> void:
+	if phone == null:
+		return
+	if phone.ui_input(event):
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
+		phone.take_menu()
+		get_viewport().set_input_as_handled()
+
+
+## Мышь: вертит камерой; Esc — отпустить курсор, клик — снова захватить.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		_yaw_accum += -event.relative.x * mouse_sensitivity
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89), deg_to_rad(89))
+	elif event is InputEventMouseButton and event.pressed:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif event.button_index == MOUSE_BUTTON_RIGHT and phone:
+			phone.secondary()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_ESCAPE:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			KEY_F:
+				if phone:
+					phone.take_flash()
 
 
 func _key(k: Key) -> bool:
