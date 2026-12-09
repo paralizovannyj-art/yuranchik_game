@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 REF = ROOT / "docs/references/bathroom"
@@ -407,7 +407,10 @@ def make_decor():
 
 # ---------------------------------------------------------------- атлас стиралки и вещей на полу
 MISC = {
-    "washer_front": (0, 0, 192, 272), "shelf_items": (192, 0, 512, 96), "shelf_wood": (192, 96, 512, 128),
+    "w_panel": (0, 0, 192, 48), "w_body": (0, 48, 192, 224), "w_side": (0, 224, 64, 272),
+    "w_ring": (64, 224, 192, 240), "w_rubber": (64, 240, 96, 272), "w_drum": (96, 240, 128, 272),
+    "w_glass": (128, 240, 160, 272), "w_laundry": (160, 240, 192, 272), 
+    "w_drawer": (8, 6, 74, 44), "w_dial": (91, 11, 117, 37), "shelf_items": (192, 0, 512, 96), "shelf_wood": (192, 96, 512, 128),
     "socket": (192, 128, 256, 160), "basin": (256, 128, 384, 256), "laundry_lid": (384, 128, 512, 224),
     "laundry_side": (384, 224, 512, 288), "basket": (192, 160, 256, 256),
 }
@@ -419,11 +422,75 @@ MISC_SWATCH = {
 }
 
 
-def washer_front(w, h):
-    """Перед стиралки (фото 03): пульт, люк, цоколь — целиком с фото, низ чуть темнее у пола."""
-    out = photo_patch("03_washer_shelf.webp", (58, 795, 330, 1024), (w, h))
-    out[-10:] *= 0.85
-    out *= 1.0 + soft_noise(h, w, 16, 0.04)[..., None]
+def washer_parts():
+    """Стиралка (фото 03) — части по отдельности, чтобы люк и пульт были объёмными:
+    пульт (лоток для порошка, кнопки-«крестовина», табло, кнопка питания, ржавчина по нижнему краю),
+    перед корпуса (белый, грязь, ржавые потёки под пультом), бок, серый пластик люка, резина, барабан,
+    стекло люка, бельё в барабане."""
+    white = np.array([0.80, 0.80, 0.77], np.float32)
+    rust = np.array([0.36, 0.20, 0.10], np.float32)
+    out = {}
+
+    # пульт 0,60 × 0,15 м → 192 × 48, рисуем в 4 раза крупнее
+    k = 4
+    im = Image.new("RGB", (192 * k, 48 * k), tuple(int(c * 255) for c in white * 1.02))
+    d = ImageDraw.Draw(im)
+    g = lambda c: tuple(int(255 * x) for x in c)
+    d.rectangle((8 * k, 6 * k, 74 * k, 44 * k), outline=g((0.62, 0.62, 0.60)), width=k)        # лоток
+    d.rectangle((9 * k, 37 * k, 73 * k, 43 * k), fill=g((0.70, 0.70, 0.68)))                    # ручка лотка
+    for i, (x, y) in enumerate(((18, 14), (36, 14), (54, 14), (18, 24), (36, 24), (54, 24))):  # значки программ
+        d.rectangle((x * k, y * k, (x + 6) * k, (y + 1) * k), fill=g((0.35, 0.35, 0.38)))
+        d.ellipse(((x - 3) * k, y * k, (x - 2) * k, (y + 1) * k), fill=g((0.35, 0.35, 0.38)))
+    cx, cy = 104, 24                                                                           # крестовина
+    d.ellipse(((cx - 13) * k, (cy - 13) * k, (cx + 13) * k, (cy + 13) * k), fill=g((0.66, 0.66, 0.66)))
+    for dx, dy in ((0, -8), (8, 0), (0, 8), (-8, 0)):
+        d.ellipse(((cx + dx - 4) * k, (cy + dy - 4) * k, (cx + dx + 4) * k, (cy + dy + 4) * k), fill=g((0.86, 0.86, 0.85)))
+    d.ellipse(((cx - 4) * k, (cy - 4) * k, (cx + 4) * k, (cy + 4) * k), fill=g((0.50, 0.50, 0.52)))
+    d.rectangle((124 * k, 13 * k, 164 * k, 26 * k), fill=g((0.10, 0.11, 0.10)))                # табло
+    d.rectangle((127 * k, 16 * k, 150 * k, 23 * k), fill=g((0.16, 0.20, 0.17)))
+    for i in range(6):                                                                         # кнопки под табло
+        d.rectangle(((124 + i * 7) * k, 31 * k, (129 + i * 7) * k, 34 * k), fill=g((0.55, 0.55, 0.56)))
+    d.ellipse((174 * k, 16 * k, 184 * k, 26 * k), fill=g((0.12, 0.12, 0.13)))                 # питание
+    d.text((166 * k, 31 * k), "~~~", fill=g((0.45, 0.45, 0.47)))
+    pan = arr(im.resize((192, 48), Image.LANCZOS))
+    pan *= 1.0 + soft_noise(48, 192, 6, 0.05)[..., None]
+    t = np.linspace(0, 1, 192)
+    edge = np.clip(1.6 * np.exp(-((t - 0.62) / 0.12) ** 2) + 0.5 * np.exp(-((t - 0.12) / 0.2) ** 2), 0, 1)
+    for r in range(40, 48):                                                                    # ржавчина по краю
+        w = edge * (r - 40) / 8 * (0.6 + 0.4 * soft_noise(1, 192, 2, 1.0)[0])
+        pan[r] = pan[r] * (1 - w[:, None]) + rust * w[:, None]
+    out["w_panel"] = pan
+
+    # перед корпуса 0,60 × 0,60 м → 192 × 176
+    body = np.ones((176, 192, 3), np.float32) * white
+    body *= 1.0 + soft_noise(176, 192, 10, 0.05)[..., None]
+    body *= 1.0 - 0.10 * np.linspace(0, 1, 176)[:, None, None] ** 2                              # грязнее к полу
+    mask = np.zeros((176, 192), np.float32)                                                    # потёки под пультом
+    rng = np.random.default_rng(47)
+    for x0, ln, wd in ((60, 30, 34), (118, 60, 44), (150, 22, 12), (176, 14, 8)):
+        for x in range(max(0, x0 - wd // 2), min(192, x0 + wd // 2)):
+            edge = 1 - abs(x - x0) / (wd / 2)
+            n = int(ln * edge ** 0.5 * rng.uniform(0.3, 1.0))
+            mask[:n, x] = np.maximum(mask[:n, x], (1 - np.arange(n) / max(n, 1)) ** 1.3 * rng.uniform(0.6, 1.0))
+    mask[:4] = np.maximum(mask[:4], 0.5)
+    mask = arr(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)).convert("RGB"))[..., :1]
+    body = body * (1 - 0.85 * mask) + rust * 0.85 * mask
+    out["w_body"] = np.clip(body, 0, 1)
+    side = np.ones((48, 64, 3), np.float32) * white * 0.97
+    side *= 1.0 + soft_noise(48, 64, 6, 0.05)[..., None]
+    out["w_side"] = side
+    ring = np.ones((16, 128, 3), np.float32) * np.array([0.30, 0.31, 0.33], np.float32)
+    ring *= (0.85 + 0.3 * np.linspace(1, 0, 16))[:, None, None]
+    out["w_ring"] = ring
+    out["w_rubber"] = np.ones((32, 32, 3), np.float32) * np.array([0.13, 0.13, 0.14], np.float32) *         (0.8 + 0.4 * np.linspace(0, 1, 32))[:, None, None]
+    yy, xx = np.mgrid[0:32, 0:32]
+    drum = np.ones((32, 32, 3), np.float32) * 0.52
+    drum[((xx % 6) < 2) & ((yy % 6) < 2)] = 0.18                                                # дырочки барабана
+    out["w_drum"] = drum
+    gl = np.ones((32, 32, 3), np.float32) * np.array([0.16, 0.18, 0.19], np.float32)
+    gl += 0.12 * np.exp(-((xx - yy - 4) / 4.0) ** 2)[..., None]                                 # блик
+    out["w_glass"] = gl
+    out["w_laundry"] = photo_patch("03_washer_shelf.webp", (220, 860, 275, 905), (32, 32), keep=1.2)
     return out
 
 
@@ -435,7 +502,8 @@ def make_misc():
         x0, y0, x1, y1 = MISC[name]
         img[y0:y1, x0:x1] = a[:y1 - y0, :x1 - x0]
 
-    put("washer_front", washer_front(192, 272))
+    for name, a in washer_parts().items():
+        put(name, a)
     put("shelf_items", photo_patch(p3, (0, 445, 385, 560), (320, 96)))
     put("shelf_wood", photo_patch(p3, (0, 560, 385, 590), (320, 32)))
     put("socket", photo_patch(p3, (105, 628, 172, 662), (64, 32)))
