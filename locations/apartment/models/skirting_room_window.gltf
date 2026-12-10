@@ -3,6 +3,9 @@
 		"generator":"Khronos glTF Blender I/O v5.2.41",
 		"version":"2.0"
 	},
+	"extensionsUsed":[
+		"KHR_materials_specular"
+	],
 	"scene":0,
 	"scenes":[
 		{
@@ -10,36 +13,33 @@
 			"nodes":[
 				0
 			]
-		},
-		{
-			"name":"ApartmentProps"
-		},
-		{
-			"name":"Scene"
 		}
 	],
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"ApartmentTrim_nocol"
+			"name":"Skirting_RoomWindow_nocol"
 		}
 	],
 	"materials":[
 		{
-			"doubleSided":true,
-			"name":"ApTrim",
+			"extensions":{
+				"KHR_materials_specular":{
+					"specularFactor":0
+				}
+			},
+			"name":"ApSkirting",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.699999988079071
+				"metallicFactor":0
 			}
 		}
 	],
 	"meshes":[
 		{
-			"name":"ApartmentTrim_nocol",
+			"name":"Skirting_room_window",
 			"primitives":[
 				{
 					"attributes":{
@@ -62,69 +62,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"ap_trim",
-			"uri":"../textures/ap_trim.png"
+			"name":"ap_skirting.png",
+			"uri":"../textures/ap_skirting.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":124,
+			"count":20,
 			"max":[
-				2.624999761581421,
-				2.700000762939453,
-				1.7899999618530273
+				2.950000047683716,
+				0.06499999761581421,
+				0
 			],
 			"min":[
-				-2.625,
 				0,
-				-1.790000081062317
+				0,
+				-0.017999999225139618
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":124,
+			"count":20,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":124,
+			"count":20,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":186,
+			"count":30,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1488,
+			"byteLength":240,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1488,
-			"byteOffset":1488,
+			"byteLength":240,
+			"byteOffset":240,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":992,
-			"byteOffset":2976,
+			"byteLength":160,
+			"byteOffset":480,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":372,
-			"byteOffset":3968,
+			"byteLength":60,
+			"byteOffset":640,
 			"target":34963
 		}
 	],
@@ -136,8 +136,8 @@
 	],
 	"buffers":[
 		{
-			"byteLength":4340,
-			"uri":"apartment_trim.bin"
+			"byteLength":700,
+			"uri":"skirting_room_window.bin"
 		}
 	]
 }

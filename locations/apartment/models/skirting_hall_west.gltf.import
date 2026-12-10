@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bx04b6epreqak"
-path="res://.godot/imported/apartment_trim.gltf-51d7a3c2fb07277e72982a69c221c124.scn"
+uid="uid://brx62n7dbkxvq"
+path="res://.godot/imported/skirting_hall_west.gltf-bc8acbb1ca1b7dece45ad4d73c41cac5.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/apartment_trim.gltf"
-dest_files=["res://.godot/imported/apartment_trim.gltf-51d7a3c2fb07277e72982a69c221c124.scn"]
+source_file="res://locations/apartment/models/skirting_hall_west.gltf"
+dest_files=["res://.godot/imported/skirting_hall_west.gltf-bc8acbb1ca1b7dece45ad4d73c41cac5.scn"]
 
 [params]
 
