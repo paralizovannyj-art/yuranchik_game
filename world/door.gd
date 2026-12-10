@@ -43,6 +43,10 @@ var _base_xf: Transform3D
 
 
 func _ready() -> void:
+	# Godot читает поворот 180° как −180°: тот же угол, но анимация к closed_yaw/open_yaw
+	# крутила бы створку на полный оборот. Приводим поворот к ближайшему к closed_yaw.
+	var c0 := deg_to_rad(closed_yaw)
+	rotation.y = c0 + angle_difference(c0, rotation.y)
 	_base_xf = transform
 	is_open = not locked and absf(angle_difference(rotation.y, deg_to_rad(closed_yaw))) > deg_to_rad(4.0)
 	_snd = AudioStreamPlayer3D.new()
