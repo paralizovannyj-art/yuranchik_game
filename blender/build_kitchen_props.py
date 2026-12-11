@@ -8,7 +8,8 @@ locations/apartment/textures/kt_props.png (прямоугольники — blen
 
 Вещи описаны прямо в координатах мира Godot (x, высота над полом кухни, z);
 скрипт переносит начало модели в центр её низа и печатает, куда поставить узел.
-Полотенце и пакет на двери — в координатах двери (узел KitchenDoor).
+Полотенце на двери — отдельный скрипт build_kitchen_door_towel.py.
+Пакет на двери — в координатах двери (узел KitchenDoor).
 
 Запуск в живом Blender через Blender MCP (сцена «Kitchen»):
     exec(open(r"<проект>/blender/build_kitchen_props.py", encoding="utf-8").read(), {"__name__": "__main__"})
@@ -77,13 +78,6 @@ def curtains():
     return m
 
 
-def door_towel():
-    """Розовое полотенце, перекинутое через верх двери (координаты двери)."""
-    m = Mesh()
-    wbox(m, 0.04, 0.34, 1.45, 2.03, -0.035, 0.035, "towelpink")
-    return m
-
-
 def door_bag():
     m = Mesh()
     wbox(m, 0.60, 0.80, 0.62, 0.98, -0.13, -0.04, "bag")
@@ -94,7 +88,6 @@ ITEMS = [  # файл, объект, функция, к чему привяза�
     ("kt_risers", "KtRisers", risers, "world"),
     ("kt_gas_pipe", "KtGasPipe", gas_pipe, "world"),
     ("kt_curtains", "KtCurtains", curtains, "world"),
-    ("kt_door_towel", "KtDoorTowel", door_towel, "door"),
     ("kt_door_bag", "KtDoorBag", door_bag, "door"),
 ]
 

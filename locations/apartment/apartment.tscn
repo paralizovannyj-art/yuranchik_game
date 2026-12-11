@@ -1796,7 +1796,7 @@ script = ExtResource("9_gh0wr")
 open_yaw = -82.0
 
 [node name="DoorTowel" parent="Kitchen/Doors/KitchenDoor" unique_id=258039400 instance=ExtResource("75_38oga")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 1.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0.9628, -0.0302)
 
 [node name="DoorBag" parent="Kitchen/Doors/KitchenDoor" unique_id=960609672 instance=ExtResource("77_ocef8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.70000005, 0.62, -0.08499999)
