@@ -32,7 +32,7 @@ signal powered_off
 @export var speaker_left: Node3D
 @export var speaker_right: Node3D
 @export var screen_mesh := "PCScreen_nocol"          ## плоскость экрана в модели монитора (UV 0..1 на весь экран)
-@export var screen_light: NodePath = ^"../Lights/MonitorLight"   ## свет от экрана в комнату — горит, только пока комп включён
+@export var screen_light: NodePath = ^"../Lights/MonitorLight"   ## свет от экрана в комнату — светит тем, что на экране: чёрный экран почти не светит
 @export var glow_meshes: PackedStringArray = ["PcTowerGlow_nocol", "MonitorLed_nocol"]   ## светятся, только пока комп включён
 @export var mouse_travel := Vector2(0.045, 0.03)      ## м — сколько ездит мышка по коврику от середины
 @export var desktop_scene: PackedScene = preload("res://props/pc/pc_desktop.tscn")
@@ -81,6 +81,18 @@ var _keys_pos := Vector3.ZERO
 var _glow: Array[Node3D] = []
 var _light: Light3D
 var _light_energy := 0.0
+var _light_color := Color.WHITE
+var _power_k := 0.0                ## 0 — экран выключен, 1 — горит (плавно при вкл/выкл)
+var _sampler: SubViewport          ## крошечная копия экрана 16×16 — по ней средний цвет картинки
+var _sample_t := 0.0
+var _screen_lum := 0.0             ## яркость картинки (0..1), сглаженная
+var _screen_tint := Color.WHITE    ## оттенок картинки
+@export_group("Свет от экрана")
+@export var light_ref_lum := 0.45  ## при такой средней яркости картинки свет — как в сцене (рабочий стол Win7 ≈ 0.4)
+@export var light_max_k := 1.5     ## не ярче, чем во столько раз (белый экран)
+@export var light_tint := 0.75     ## насколько свет окрашивается в цвет картинки (0 — всегда свой цвет)
+@export var light_sample_every := 0.15
+@export_group("")
 var _chair_at := Vector4.ZERO
 var _chair_in := Vector4.ZERO      ## где кресло стоит в комнате (с него и начинаем)
 var _mouse_home := Vector3.ZERO
@@ -249,8 +261,22 @@ func _build_screen() -> void:
 	_light = get_node_or_null(screen_light) as Light3D
 	if _light:
 		_light_energy = _light.light_energy
+		_light_color = _light.light_color
 		_light.light_energy = 0.0
 		_light.visible = false
+		_sampler = SubViewport.new()
+		_sampler.name = "ScreenSampler"
+		_sampler.size = Vector2i(16, 16)
+		_sampler.disable_3d = true
+		_sampler.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var tr := TextureRect.new()
+		tr.texture = viewport.get_texture()
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.size = Vector2(16, 16)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_sampler.add_child(tr)
+		add_child(_sampler)
 	cursor = ui_size * 0.5
 	_pointer.position = cursor
 	for gname: String in glow_meshes:
@@ -305,7 +331,8 @@ func power_on(dur := 1.2) -> void:
 		create_tween().tween_method(func(v: float) -> void: _mat.set_shader_parameter("power", v), 0.0, 1.0, dur)
 	if _light:
 		_light.visible = true
-		create_tween().tween_property(_light, "light_energy", _light_energy, dur)
+		_sampler.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		create_tween().tween_property(self, "_power_k", 1.0, dur)
 	if _desktop and _desktop.has_method("boot"):
 		_desktop.call("boot")
 	powered_on.emit()
@@ -327,9 +354,12 @@ func power_off(dur := 0.6) -> void:
 				viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED)
 	if _light:
 		var lt := create_tween()
-		lt.tween_property(_light, "light_energy", 0.0, dur)
+		lt.tween_property(self, "_power_k", 0.0, dur)
 		lt.tween_callback(func() -> void:
 			if not powered:
+				_sampler.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				_screen_lum = 0.0
+				_light.light_energy = 0.0
 				_light.visible = false)
 	powered_off.emit()
 
@@ -526,6 +556,30 @@ func _move_mouse(u: Vector2) -> void:
 
 
 # ------------------------------------------------------------------ ввод
+
+## Свет экрана: раз в light_sample_every с берём средний цвет картинки (16×16) — свет того же цвета и яркости.
+func _process(delta: float) -> void:
+	if _light == null or not _light.visible:
+		return
+	_sample_t -= delta
+	if _sample_t <= 0.0 and powered:
+		_sample_t = light_sample_every
+		var img := _sampler.get_texture().get_image()
+		if img:
+			var sum := Color(0, 0, 0)
+			for y in img.get_height():
+				for x in img.get_width():
+					sum += img.get_pixel(x, y)
+			var n := float(img.get_width() * img.get_height())
+			var avg := Color(sum.r / n, sum.g / n, sum.b / n)
+			_screen_lum = avg.get_luminance()
+			var m := maxf(avg.r, maxf(avg.g, avg.b))
+			_screen_tint = Color(avg.r / m, avg.g / m, avg.b / m) if m > 0.01 else _screen_tint
+	var k := clampf(_screen_lum / light_ref_lum, 0.0, light_max_k)
+	var f := 1.0 - exp(-8.0 * delta)
+	_light.light_energy = lerpf(_light.light_energy, _light_energy * k * _power_k, f)
+	_light.light_color = _light.light_color.lerp(_light_color.lerp(_screen_tint, light_tint), f)
+
 
 func _physics_process(_delta: float) -> void:
 	if state == State.SEATED_LOOK and _player:
