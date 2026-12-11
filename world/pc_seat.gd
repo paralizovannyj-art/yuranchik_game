@@ -32,6 +32,7 @@ signal powered_off
 @export var speaker_left: Node3D
 @export var speaker_right: Node3D
 @export var screen_mesh := "PCScreen_nocol"          ## плоскость экрана в модели монитора (UV 0..1 на весь экран)
+@export var screen_light: NodePath = ^"../Lights/MonitorLight"   ## свет от экрана в комнату — горит, только пока комп включён
 @export var glow_meshes: PackedStringArray = ["PcTowerGlow_nocol", "MonitorLed_nocol"]   ## светятся, только пока комп включён
 @export var mouse_travel := Vector2(0.045, 0.03)      ## м — сколько ездит мышка по коврику от середины
 @export var desktop_scene: PackedScene = preload("res://props/pc/pc_desktop.tscn")
@@ -78,6 +79,8 @@ var _desktop: Control
 var _pointer: Control
 var _keys_pos := Vector3.ZERO
 var _glow: Array[Node3D] = []
+var _light: Light3D
+var _light_energy := 0.0
 var _chair_at := Vector4.ZERO
 var _chair_in := Vector4.ZERO      ## где кресло стоит в комнате (с него и начинаем)
 var _mouse_home := Vector3.ZERO
@@ -243,6 +246,11 @@ func _build_screen() -> void:
 		if _desktop.has_signal("shut_down"):
 			_desktop.connect("shut_down", power_off)
 	viewport.add_child(_pointer)
+	_light = get_node_or_null(screen_light) as Light3D
+	if _light:
+		_light_energy = _light.light_energy
+		_light.light_energy = 0.0
+		_light.visible = false
 	cursor = ui_size * 0.5
 	_pointer.position = cursor
 	for gname: String in glow_meshes:
@@ -295,6 +303,9 @@ func power_on(dur := 1.2) -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if _mat:
 		create_tween().tween_method(func(v: float) -> void: _mat.set_shader_parameter("power", v), 0.0, 1.0, dur)
+	if _light:
+		_light.visible = true
+		create_tween().tween_property(_light, "light_energy", _light_energy, dur)
 	if _desktop and _desktop.has_method("boot"):
 		_desktop.call("boot")
 	powered_on.emit()
@@ -314,6 +325,12 @@ func power_off(dur := 0.6) -> void:
 		tw.tween_callback(func() -> void:
 			if not powered:
 				viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED)
+	if _light:
+		var lt := create_tween()
+		lt.tween_property(_light, "light_energy", 0.0, dur)
+		lt.tween_callback(func() -> void:
+			if not powered:
+				_light.visible = false)
 	powered_off.emit()
 
 
@@ -440,7 +457,8 @@ func exit_monitor() -> void:
 	state = State.ZOOMING_OUT
 	active = false
 	_move_mouse(Vector2.ZERO)
-	await _glide(_from_angles(_sit_xf.origin, _look_center), zoom_out, _player.camera.fov)
+	# обратно к своему углу обзора игрока (camera.fov сейчас уже подменён на view_fov — по нему зум не снимался)
+	await _glide(_from_angles(_sit_xf.origin, _look_center), zoom_out, float(_player.get("_fov_now")))
 	_set_post_blur(false)
 	_enter_look()
 	monitor_exited.emit()
