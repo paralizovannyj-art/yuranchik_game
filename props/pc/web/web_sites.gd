@@ -5,6 +5,7 @@ class_name WebSites
 const GOOGLE := ["google.com", "google.com.ua", "google.ru", "google.ua"]
 const YOUTUBE := ["youtube.com", "youtu.be"]
 const PASKOT := ["paskot.od.ua", "paskot.info"]
+const VK := ["vkontakte.ru", "vk.com"]
 
 
 ## Хост без «www.», в нижнем регистре: «http://www.YouTube.com/watch» → «youtube.com».
@@ -22,6 +23,8 @@ static func page_for(url: String) -> WebPage:
 		return SiteYouTube.new()
 	if h in PASKOT:
 		return SitePaskot.new()
+	if h in VK:
+		return SiteVK.new()
 	return WebError.new()
 
 
@@ -30,6 +33,7 @@ static func index() -> Array:
 	var out: Array = []
 	out.append_array(SitePaskot.search_index())
 	out.append_array(SiteYouTube.search_index())
+	out.append_array(SiteVK.search_index())
 	return out
 
 
@@ -58,7 +62,7 @@ static func search(q: String, page := 0) -> Array:
 			"s": cap + " — материал из Википедии — свободной энциклопедии. Перейти к: навигация, поиск."},
 		{"t": cap + " — Ответы@Mail.Ru", "u": "http://otvet.mail.ru/question/" + str(absi(hash(q)) % 70000000),
 			"s": "Вопрос: " + qq + "? Лучший ответ: а ты в гугле поискать не пробовал?"},
-		{"t": cap + " | ВКонтакте", "u": "http://vkontakte.ru/search?c%5Bq%5D=" + qq.uri_encode(),
+		{"t": cap + " | ВКонтакте", "u": "http://vkontakte.ru/search?q=" + qq.uri_encode(),
 			"s": "ВКонтакте — универсальное средство для общения и поиска друзей и одноклассников."},
 		{"t": cap + " — смотреть онлайн бесплатно", "u": "http://kino-online.ucoz.ru/" + slug.uri_encode(),
 			"s": "Смотреть " + qq + " онлайн в хорошем качестве без регистрации и смс."},
