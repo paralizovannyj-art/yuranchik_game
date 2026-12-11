@@ -269,13 +269,13 @@ func _build_screen() -> void:
 		_sampler.size = Vector2i(16, 16)
 		_sampler.disable_3d = true
 		_sampler.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		var tr := TextureRect.new()
-		tr.texture = viewport.get_texture()
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_SCALE
-		tr.size = Vector2(16, 16)
-		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_sampler.add_child(tr)
+		var sampler_rect := TextureRect.new()
+		sampler_rect.texture = viewport.get_texture()
+		sampler_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sampler_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		sampler_rect.size = Vector2(16, 16)
+		sampler_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_sampler.add_child(sampler_rect)
 		add_child(_sampler)
 	cursor = ui_size * 0.5
 	_pointer.position = cursor
@@ -428,10 +428,10 @@ func sit(p: Node) -> void:
 	var spot := sit_spot.global_transform
 	var mon := spot * monitor_look
 	# 1) подойти к креслу (глаза на высоте стоя), взгляд — на монитор
-	var stand := spot * _v(stand_spot)
-	stand.y = spot.origin.y + stand_eye
-	var dist := Vector2(stand.x - p.view_override.origin.x, stand.z - p.view_override.origin.z).length()
-	await _glide(_look_xf(stand, mon), clampf(dist / walk_speed, 0.6, 2.5), p.camera.fov)
+	var stand_pos := spot * _v(stand_spot)
+	stand_pos.y = spot.origin.y + stand_eye
+	var dist := Vector2(stand_pos.x - p.view_override.origin.x, stand_pos.z - p.view_override.origin.z).length()
+	await _glide(_look_xf(stand_pos, mon), clampf(dist / walk_speed, 0.6, 2.5), p.camera.fov)
 	# 2) сесть: кресло подъезжает, глаза опускаются
 	state = State.SITTING_DOWN
 	var eye := spot * seat_eye

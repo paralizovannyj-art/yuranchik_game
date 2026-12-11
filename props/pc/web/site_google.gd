@@ -22,7 +22,7 @@ func build() -> void:
 	box.text = q
 	box.text_submitted.connect(_search)
 	if path() == "/search" and q != "":
-		page_n = int(param("start", "0")) / 10
+		page_n = floori(int(param("start", "0")) / 10.0)
 		results = WebSites.search(q, page_n)
 		title = q + " - Поиск в Google"
 		box.size = Vector2(540, 27)

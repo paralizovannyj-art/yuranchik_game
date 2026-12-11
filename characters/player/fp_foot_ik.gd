@@ -161,7 +161,11 @@ func _process_modification_with_delta(delta: float) -> void:
 		var ids: Array = _legs[k]
 		var anim_rot := sk.get_bone_global_pose(ids[2]).basis.get_rotation_quaternion()
 		var s: Dictionary = _state[k]
-		s["normal"] = (s["normal"] as Vector3).slerp(clip_n[k], 1.0 - exp(-floor_follow * delta))
+		# lerp + normalized, а не slerp: на почти ровном полу slerp строит ось вращения
+		# из крошечного векторного произведения, она выходит не единичной — Godot сыпал ошибки каждый кадр
+		var n_new := (s["normal"] as Vector3).lerp(clip_n[k], 1.0 - exp(-floor_follow * delta))
+		if n_new.length_squared() > 1e-6:
+			s["normal"] = n_new.normalized()
 		var target: Vector3 = clip_t[k]
 		var rot := _tilted(anim_rot, s["normal"], up_l, inv)
 		# ни пятка, ни носок не уходят в пол под ними

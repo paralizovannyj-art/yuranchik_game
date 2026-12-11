@@ -340,13 +340,13 @@ func _find_body() -> CollisionObject3D:
 	return n
 
 
-func _on_anim_finished(name: StringName) -> void:
-	if name.begins_with("holster"):
+func _on_anim_finished(anim_name: StringName) -> void:
+	if anim_name.begins_with("holster"):
 		if not out:
 			model.visible = false
 			_screen_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
-	if name == &"draw_sms" and _flash_after_draw:
+	if anim_name == &"draw_sms" and _flash_after_draw:
 		_flash_after_draw = false
 		if out and not ui_open:
 			_switch(true)

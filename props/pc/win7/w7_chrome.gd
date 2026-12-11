@@ -132,23 +132,23 @@ func _draw() -> void:
 	ntl.append(ntp[0])
 	draw_polyline(ntl, Color(0, 0, 0, 0.45), 1.0, true)
 	# вкладка
-	var tr := _tab_rect()
-	var poly := _tab_poly(tr)
+	var tab_r := _tab_rect()
+	var poly := _tab_poly(tab_r)
 	var cols := PackedColorArray()
 	for p: Vector2 in poly:
-		cols.append(Color("fbfcfe").lerp(Color("eef2f8"), (p.y - tr.position.y) / tr.size.y))
+		cols.append(Color("fbfcfe").lerp(Color("eef2f8"), (p.y - tab_r.position.y) / tab_r.size.y))
 	draw_polygon(poly, cols)
 	var line := poly.duplicate()
 	draw_polyline(line, Color(0, 0, 0, 0.5), 1.0, true)
 	# значок вкладки: пока грузится — крутящийся кружок, потом значок Chrome
-	var fc := Vector2(tr.position.x + 22, tr.position.y + 13)
+	var fc := Vector2(tab_r.position.x + 22, tab_r.position.y + 13)
 	if loading:
 		draw_arc(fc, 6.0, _spin, _spin + 4.2, 16, Color("3c78d8"), 2.0, true)
 	else:
 		var fi := W7.icon("chrome", 16)
 		if fi:
 			draw_texture_rect(fi, Rect2(fc - Vector2(8, 8), Vector2(16, 16)), false)
-	draw_string(W7.FONT, Vector2(tr.position.x + 34, tr.position.y + 17), tab_title, HORIZONTAL_ALIGNMENT_LEFT, tr.size.x - 70, 12, Color.BLACK)
+	draw_string(W7.FONT, Vector2(tab_r.position.x + 34, tab_r.position.y + 17), tab_title, HORIZONTAL_ALIGNMENT_LEFT, tab_r.size.x - 70, 12, Color.BLACK)
 	var cx := _btn("close_tab")
 	if _hover == "close_tab":
 		draw_circle(cx.get_center(), 7, Color("c75050"))
@@ -158,8 +158,8 @@ func _draw() -> void:
 	# панель инструментов
 	var bar := Rect2(0, TAB_H, w, BAR_H)
 	W7.fill(ci, bar, 0, [[0.0, "eef2f8"], [1.0, "dfe6f0"]])
-	draw_line(Vector2(0, TAB_H + 0.5), Vector2(tr.position.x, TAB_H + 0.5), Color(0, 0, 0, 0.5))
-	draw_line(Vector2(tr.end.x, TAB_H + 0.5), Vector2(w, TAB_H + 0.5), Color(0, 0, 0, 0.5))
+	draw_line(Vector2(0, TAB_H + 0.5), Vector2(tab_r.position.x, TAB_H + 0.5), Color(0, 0, 0, 0.5))
+	draw_line(Vector2(tab_r.end.x, TAB_H + 0.5), Vector2(w, TAB_H + 0.5), Color(0, 0, 0, 0.5))
 	draw_line(Vector2(0, bar.end.y - 0.5), Vector2(w, bar.end.y - 0.5), Color("a6b0be"))
 	for k: String in ["back", "fwd", "reload", "wrench"]:
 		var r := _btn(k)
