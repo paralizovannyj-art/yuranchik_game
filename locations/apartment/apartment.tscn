@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://rrqth1gst2c6"]
 
+[ext_resource type="Script" uid="uid://c7l8bloqcc0l7" path="res://graphics/compat_tuning.gd" id="1_k26vr"]
 [ext_resource type="Material" uid="uid://vub0styk5p77" path="res://locations/apartment/materials/ap_floor.tres" id="1_msigv"]
 [ext_resource type="Material" uid="uid://ce7l86kyl8feb" path="res://locations/apartment/materials/ap_ceiling.tres" id="2_tdiqk"]
 [ext_resource type="Material" uid="uid://2yarm40sap4o" path="res://locations/apartment/materials/ap_wall.tres" id="3_47orh"]
@@ -772,6 +773,21 @@ shading_mode = 0
 albedo_color = Color(1, 0.86, 0.6, 1)
 
 [node name="Apartment" type="Node3D" unique_id=1446495284]
+
+[node name="CompatTuning" type="Node" parent="." unique_id=534639997]
+script = ExtResource("1_k26vr")
+energy = Dictionary[NodePath, float]({
+NodePath("Kvartira/SconceBulb/SconceUpLight"): 0.75,
+NodePath("YurchikRoom/Chandelier/ChandelierLight"): 0.8,
+NodePath("YurchikRoom/Chandelier/ChandelierCeiling"): 0.3,
+NodePath("Atmosphere/Outside/YardLampRoom"): 0.35,
+NodePath("Atmosphere/Outside/YardLampKitchen"): 0.35,
+NodePath("Kitchen/Lights/HoodLight/HoodLampLight"): 1.6,
+NodePath("Landing/Props/Bulb/BulbLight"): 1.08,
+NodePath("Kvartira/DeskLamp/DeskLampLight"): 0.5
+})
+no_shadow = Array[NodePath]([NodePath("Atmosphere/Outside/YardLampRoom"), NodePath("Atmosphere/Outside/YardLampKitchen")])
+no_cast = Array[NodePath]([NodePath("Kvartira/DeskLamp/DeskLamp_nocol")])
 
 [node name="Kvartira" type="Node3D" parent="." unique_id=1170056063]
 
