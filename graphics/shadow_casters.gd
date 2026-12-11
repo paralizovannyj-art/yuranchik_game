@@ -77,13 +77,25 @@ func _assign() -> void:
 				continue
 			props.append(g)
 
+	# слои, уже занятые особыми предметами (Хьюга — 11), и слой камеры лампам не раздаём
+	var taken := 1 | (1 << (CAMERA_LAYER - 1))
+	for g in props:
+		if not g.layers & 1:
+			taken |= g.layers
 	var bits: Array[int] = []
 	var ls: Array[Light3D] = []
+	var next := 1 # бит 1 = слой 2
 	for i in lights.size():
 		var l := get_node_or_null(lights[i]) as Light3D
 		if l == null or not l.shadow_enabled:
 			continue
-		var bit := 1 << (i + 1) # слой 2, 3, …
+		while next < 20 and taken & (1 << next):
+			next += 1
+		if next >= 20:
+			push_warning("shadow_casters: не хватило слоёв для лампы %s — она рисует в тень всё" % l.name)
+			continue
+		var bit := 1 << next
+		next += 1
 		l.shadow_caster_mask = 1 | bit
 		ls.append(l)
 		bits.append(bit)

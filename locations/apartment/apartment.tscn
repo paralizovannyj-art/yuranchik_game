@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" uid="uid://x12tnd2c81j3" path="res://locations/apartment/models/entry_door.gltf" id="35_tv85k"]
 [ext_resource type="Script" uid="uid://ls4yxu105gyy" path="res://world/peephole.gd" id="36_olqut"]
 [ext_resource type="PackedScene" uid="uid://33nmof7f5up2" path="res://locations/apartment/models/skirting_hall_end.gltf" id="36_tv85k"]
+[ext_resource type="Material" uid="uid://bevrn6v1al0nn" path="res://locations/apartment/materials/chandelier_glass.tres" id="50_0epbg"]
 [ext_resource type="PackedScene" uid="uid://bxiqfdp41657s" path="res://characters/hyuga/hyuga.gltf" id="60_5trja"]
 [ext_resource type="Script" uid="uid://bfsyb3hys18s2" path="res://characters/hyuga/hyuga_sleep.gd" id="61_4dfpm"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/rw_glass_lit.tres" id="66_6vik1"]
@@ -778,7 +779,9 @@ albedo_color = Color(1, 0.86, 0.6, 1)
 script = ExtResource("1_k26vr")
 energy = Dictionary[NodePath, float]({
 NodePath("Kvartira/SconceBulb/SconceUpLight"): 0.75,
-NodePath("YurchikRoom/Chandelier/ChandelierLight"): 0.8,
+NodePath("YurchikRoom/Chandelier/ChandelierBulb1/BulbLight"): 0.42,
+NodePath("YurchikRoom/Chandelier/ChandelierBulb2/BulbLight"): 0.42,
+NodePath("YurchikRoom/Chandelier/ChandelierBulb3/BulbLight"): 0.42,
 NodePath("YurchikRoom/Chandelier/ChandelierCeiling"): 0.3,
 NodePath("Atmosphere/Outside/YardLampRoom"): 0.35,
 NodePath("Atmosphere/Outside/YardLampKitchen"): 0.35,
@@ -1336,22 +1339,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.41, 11.1, -2.48)
 
 [node name="Chandelier_nocol" parent="YurchikRoom/Chandelier" index="0" unique_id=290787826]
 cast_shadow = 0
+surface_material_override/1 = ExtResource("50_0epbg")
 
 [node name="Col" type="StaticBody3D" parent="YurchikRoom/Chandelier" unique_id=1337551780]
 
 [node name="Shape0" type="CollisionShape3D" parent="YurchikRoom/Chandelier/Col" unique_id=168453770]
 shape = SubResource("ConvexPolygonShape3D_hipyg")
-
-[node name="ChandelierLight" type="OmniLight3D" parent="YurchikRoom/Chandelier" unique_id=1675297164]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3841858e-07, -0.3000002, 0)
-light_color = Color(1, 0.68, 0.42, 1)
-light_energy = 0.7
-light_size = 0.35
-light_specular = 0.0
-shadow_enabled = true
-shadow_blur = 2.0
-omni_range = 8.0
-omni_attenuation = 1.3
 
 [node name="ChandelierCeiling" type="OmniLight3D" parent="YurchikRoom/Chandelier" unique_id=600282692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3841858e-07, -0.20000076, 0)
@@ -1360,6 +1353,57 @@ light_energy = 0.12
 light_specular = 0.0
 shadow_blur = 2.0
 omni_range = 2.5
+
+[node name="ChandelierBulb1" parent="YurchikRoom/Chandelier" unique_id=1730754140 instance=ExtResource("22_5trja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.191, -0.284, 0.165)
+
+[node name="SconceBulb_nocol" parent="YurchikRoom/Chandelier/ChandelierBulb1" index="0" unique_id=1631257755]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("23_4dfpm")
+
+[node name="BulbLight" type="OmniLight3D" parent="YurchikRoom/Chandelier/ChandelierBulb1" unique_id=1058531395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.23333333
+light_size = 0.12
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_attenuation = 1.3
+
+[node name="ChandelierBulb2" parent="YurchikRoom/Chandelier" unique_id=1237144586 instance=ExtResource("22_5trja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.191, -0.284, 0.165)
+
+[node name="SconceBulb_nocol" parent="YurchikRoom/Chandelier/ChandelierBulb2" index="0" unique_id=1631257755]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("23_4dfpm")
+
+[node name="BulbLight" type="OmniLight3D" parent="YurchikRoom/Chandelier/ChandelierBulb2" unique_id=1405983957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.23333333
+light_size = 0.12
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_attenuation = 1.3
+
+[node name="ChandelierBulb3" parent="YurchikRoom/Chandelier" unique_id=2113556735 instance=ExtResource("22_5trja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.284, -0.165)
+
+[node name="SconceBulb_nocol" parent="YurchikRoom/Chandelier/ChandelierBulb3" index="0" unique_id=1631257755]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("23_4dfpm")
+
+[node name="BulbLight" type="OmniLight3D" parent="YurchikRoom/Chandelier/ChandelierBulb3" unique_id=227533040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.23333333
+light_size = 0.12
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 2.0
+omni_attenuation = 1.3
 
 [node name="Dresser" parent="YurchikRoom" unique_id=951672269 instance=ExtResource("yr_dresser")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.175, 8.4, -1.405)
@@ -1673,8 +1717,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.32, 9.95, -2.1)
 [node name="Use" type="Area3D" parent="YurchikRoom/LightSwitch" unique_id=1911018369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0)
 script = ExtResource("14_iaeyk")
-lights = [NodePath("../../Chandelier/ChandelierLight"), NodePath("../../Chandelier/ChandelierCeiling")]
-glows = Array[NodePath]([NodePath("../../Chandelier/Chandelier_nocol")])
+lights = Array[NodePath]([NodePath("../../Chandelier/ChandelierBulb1/BulbLight"), NodePath("../../Chandelier/ChandelierBulb2/BulbLight"), NodePath("../../Chandelier/ChandelierBulb3/BulbLight"), NodePath("../../Chandelier/ChandelierCeiling")])
+glows = Array[NodePath]([NodePath("../../Chandelier/Chandelier_nocol"), NodePath("../../Chandelier/ChandelierBulb1/SconceBulb_nocol"), NodePath("../../Chandelier/ChandelierBulb2/SconceBulb_nocol"), NodePath("../../Chandelier/ChandelierBulb3/SconceBulb_nocol")])
 key = NodePath("../WallSwitch_nocol/WallSwitchKey_nocol")
 
 [node name="Shape" type="CollisionShape3D" parent="YurchikRoom/LightSwitch/Use" unique_id=1432642242]
@@ -2984,7 +3028,7 @@ initial_velocity_max = 0.35
 
 [node name="ShadowCasters" type="Node" parent="Atmosphere" unique_id=1269841344]
 script = ExtResource("197_iaeyk")
-lights = [NodePath("../../Kvartira/SconceBulb/SconceLight"), NodePath("../../Kvartira/SconceBulb/SconceUpLight"), NodePath("../../Kvartira/DeskLamp/DeskLampLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierLight"), NodePath("../../YurchikRoom/Monitor/MonitorLight"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampLight"), NodePath("../../Bathroom/Lights/WallLamp/WallLampLight"), NodePath("../Outside/YardLampRoom"), NodePath("../Outside/YardLampKitchen"), NodePath("../../Landing/Props/Bulb/BulbLight"), NodePath("../../Kvartira/DeskLamp/DeskLampSpot"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampSpot")]
+lights = Array[NodePath]([NodePath("../../Kvartira/SconceBulb/SconceLight"), NodePath("../../Kvartira/SconceBulb/SconceUpLight"), NodePath("../../Kvartira/DeskLamp/DeskLampLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb1/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb2/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb3/BulbLight"), NodePath("../../YurchikRoom/Monitor/MonitorLight"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampLight"), NodePath("../../Bathroom/Lights/WallLamp/WallLampLight"), NodePath("../Outside/YardLampRoom"), NodePath("../Outside/YardLampKitchen"), NodePath("../../Landing/Props/Bulb/BulbLight"), NodePath("../../Kvartira/DeskLamp/DeskLampSpot"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampSpot")])
 shared = Array[NodePath]([NodePath("../../Kvartira/Cornice"), NodePath("../../Kvartira/Skirting"), NodePath("../../YurchikRoom/Skirting"), NodePath("../../Kitchen/Skirting"), NodePath("../../YurchikRoom/DoorFrame"), NodePath("../../YurchikRoom/RoomWindow"), NodePath("../../Kitchen/Doors"), NodePath("../../Kitchen/Windows"), NodePath("../../Bathroom/Doors"), NodePath("../../Kvartira/EntryDoorFrame"), NodePath("../../Landing/Doors"), NodePath("../../Landing/Props/RailingDown"), NodePath("../../Landing/Props/RailingUp")])
 areas = Array[NodePath]([NodePath("../../Kvartira"), NodePath("../../YurchikRoom"), NodePath("../../Kitchen"), NodePath("../../Bathroom"), NodePath("../../Landing")])
 
@@ -3240,6 +3284,9 @@ omni_range = 7.0
 [editable path="Kvartira/EntryDoorFrame"]
 [editable path="Kvartira/EntryDoor"]
 [editable path="YurchikRoom/Chandelier"]
+[editable path="YurchikRoom/Chandelier/ChandelierBulb1"]
+[editable path="YurchikRoom/Chandelier/ChandelierBulb2"]
+[editable path="YurchikRoom/Chandelier/ChandelierBulb3"]
 [editable path="YurchikRoom/RoomWindow"]
 [editable path="YurchikRoom/Skirting/RoomDoor"]
 [editable path="YurchikRoom/Skirting/RoomWest"]
