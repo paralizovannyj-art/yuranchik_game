@@ -143,6 +143,8 @@
 [ext_resource type="PackedScene" uid="uid://ohosw3w3km5f" path="res://locations/apartment/models/bt_cream_jar.gltf" id="162_sviux"]
 [ext_resource type="PackedScene" uid="uid://c0o2dnnr6nkc5" path="res://locations/apartment/models/bt_cosmetic_bag.gltf" id="163_fjsdw"]
 [ext_resource type="PackedScene" uid="uid://c54v7yrbgu1lo" path="res://locations/apartment/models/bt_candle_glass.gltf" id="164_myhoq"]
+[ext_resource type="Material" uid="uid://cyb44v4e4sj8x" path="res://locations/apartment/materials/bt_lamp_base.tres" id="165_0epbg"]
+[ext_resource type="Material" uid="uid://bg6nh1cin8xy5" path="res://locations/apartment/materials/bt_lamp_glass.tres" id="165_slxyb"]
 [ext_resource type="PackedScene" uid="uid://nm1epwjbftah" path="res://locations/apartment/models/bt_cream_tub.gltf" id="166_icb2r"]
 [ext_resource type="PackedScene" uid="uid://npnklhgin14m" path="res://locations/apartment/models/bt_mug_picture.gltf" id="167_rin8g"]
 [ext_resource type="PackedScene" uid="uid://1jrtln4rrpvc" path="res://locations/apartment/models/bt_pill_box.gltf" id="168_w4p3g"]
@@ -585,17 +587,6 @@ points = PackedVector3Array(0.6746771, 0.9238095, 0.018594451, -0.006112933, 1.0
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_hyt7i"]
 points = PackedVector3Array(0.26821455, 0.9865453, 0.015240112, 0.12119607, 0.98784715, -0.0011904761, 0.26880392, 0.9212005, -0.0011904761, 0.12358262, 0.9235845, 0.020238092, 0.26641738, 0.9235845, 0.020238092, 0.12358262, 0.98784715, 0.020238092, 0.26880392, 0.98784715, -0.0011904761, 0.12119607, 0.9212005, -0.0011904761, 0.26641738, 0.98784715, 0.020238092, 0.26408595, 0.92109215, 0.015092187, 0.12591404, 0.92109215, 0.015092187, 0.121785425, 0.9865453, 0.015240112, 0.12241422, 0.92277676, 0.015191019, 0.26758578, 0.92277676, 0.015191019)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_myhoq"]
-render_priority = 0
-shader = ExtResource("26_loear")
-shader_parameter/color = Color(0.88, 1, 0.7, 1)
-shader_parameter/intensity = 0.3
-shader_parameter/falloff = 2.5
-shader_parameter/billboard = true
-
-[sub_resource type="QuadMesh" id="QuadMesh_uryu7"]
-size = Vector2(0.32, 0.32)
-
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_q8wux"]
 points = PackedVector3Array(-0.29301882, 1.1305356, -0.13551435, -0.32927996, 1.1086638, -0.1572611, -0.32927996, 1.1086638, -0.13551435, 0.14202267, -0.0007355809, 0.074784674, -0.11900222, 0.0066671968, 0.08204968, 0.13473353, -0.0007355809, -0.04123821, -0.14073123, 0.0066671968, -0.04123821, -0.3002618, 1.1014855, -0.1645261, 0.14202267, 0.02831453, -0.04123821, -0.30750483, 1.1014855, -0.12100847, 0.13473353, 0.0066671968, 0.08204968, -0.14073123, -0.0007355809, 0.03853205, 0.14202267, 0.035605073, 0.03853205, -0.11171308, 0.021136105, 0.08204968, 0.14202267, 0.021136105, 0.074784674, -0.3002618, 1.1378261, -0.1572611, -0.12624523, -0.0007355809, 0.074784674, -0.30750483, 1.1378261, -0.12824935, -0.3147478, 1.1014855, -0.1645261, -0.32927996, 1.1305356, -0.13551435, -0.32199082, 1.1160666, -0.1645261)
 
@@ -791,6 +782,10 @@ NodePath("Kvartira/DeskLamp/DeskLampLight"): 0.5
 })
 no_shadow = Array[NodePath]([NodePath("Atmosphere/Outside/YardLampRoom"), NodePath("Atmosphere/Outside/YardLampKitchen")])
 no_cast = Array[NodePath]([NodePath("Kvartira/DeskLamp/DeskLamp_nocol")])
+glow = Dictionary[NodePath, float]({
+NodePath("Bathroom/Lights/WallLamp/BtWallLampGlass_nocol"): 0.5,
+NodePath("Bathroom/Lights/WallLamp/BtWallLamp_nocol"): 0.5
+})
 
 [node name="Kvartira" type="Node3D" parent="." unique_id=1170056063]
 
@@ -1144,7 +1139,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, -0.12)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0)
 script = ExtResource("14_iaeyk")
 lights = [NodePath("../../../Bathroom/Lights/WallLamp/WallLampLight")]
-glows = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLampGlow")])
+glows = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLamp/BtWallLampGlass_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/BtWallLamp_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/WallLampBulb/SconceBulb_nocol")])
 flicker_on = true
 hint_on = "Выключить свет в ванной"
 hint_off = "Включить свет в ванной"
@@ -2485,20 +2480,32 @@ shape = SubResource("ConvexPolygonShape3D_hyt7i")
 [node name="WallLamp" parent="Bathroom/Lights" unique_id=1980365974 instance=ExtResource("135_3w0r3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.14, 8.4, -0.71)
 
+[node name="BtWallLamp_nocol" parent="Bathroom/Lights/WallLamp" index="0" unique_id=1521174617]
+layers = 262144
+cast_shadow = 0
+surface_material_override/0 = ExtResource("165_0epbg")
+
+[node name="WallLampBulb" parent="Bathroom/Lights/WallLamp" unique_id=110491928 instance=ExtResource("22_5trja")]
+transform = Transform3D(0.55, 0, 0, 0, -2.4041263e-08, -0.55, 0, 0.55, -2.4041263e-08, 0, 2.02, 0.024)
+
+[node name="SconceBulb_nocol" parent="Bathroom/Lights/WallLamp/WallLampBulb" index="0" unique_id=1631257755]
+cast_shadow = 0
+surface_material_override/0 = ExtResource("23_4dfpm")
+
 [node name="WallLampLight" type="OmniLight3D" parent="Bathroom/Lights/WallLamp" unique_id=1319127139]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0200005, 0.089999974)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0.049)
 light_color = Color(0.86, 1, 0.74, 1)
-light_energy = 0.45
+light_energy = 0.5
 light_size = 0.12
 light_specular = 0.0
+light_cull_mask = 786431
 shadow_enabled = true
 shadow_blur = 2.0
 
-[node name="WallLampGlow" type="MeshInstance3D" parent="Bathroom/Lights" unique_id=2110573116]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.14, 10.42, -0.64)
-material_override = SubResource("ShaderMaterial_myhoq")
+[node name="BtWallLampGlass_nocol" parent="Bathroom/Lights/WallLamp" index="3" unique_id=1695220647]
+layers = 262144
 cast_shadow = 0
-mesh = SubResource("QuadMesh_uryu7")
+surface_material_override/0 = ExtResource("165_slxyb")
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
@@ -3359,6 +3366,7 @@ omni_range = 7.0
 [editable path="Bathroom/Decor/WoodShelf"]
 [editable path="Bathroom/Decor/Socket"]
 [editable path="Bathroom/Lights/WallLamp"]
+[editable path="Bathroom/Lights/WallLamp/WallLampBulb"]
 [editable path="Bathroom/Appliances/Washer"]
 [editable path="Bathroom/Props/Basin"]
 [editable path="Bathroom/Props/Mop"]

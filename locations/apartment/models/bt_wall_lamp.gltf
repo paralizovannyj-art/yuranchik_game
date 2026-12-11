@@ -6,32 +6,74 @@
 	"extensionsUsed":[
 		"KHR_materials_specular"
 	],
-	"scene":0,
+	"scene":1,
 	"scenes":[
 		{
-			"name":"Bathroom",
+			"name":"Apartment"
+		},
+		{
+			"name":"Scene",
 			"nodes":[
-				0
+				0,
+				1
 			]
+		},
+		{
+			"name":"Scene.001"
 		}
 	],
 	"nodes":[
 		{
 			"mesh":0,
 			"name":"BtWallLamp_nocol"
+		},
+		{
+			"mesh":1,
+			"name":"BtWallLampGlass_nocol"
 		}
 	],
 	"materials":[
 		{
+			"doubleSided":true,
 			"extensions":{
 				"KHR_materials_specular":{
 					"specularFactor":0
 				}
 			},
-			"name":"BtDecor",
+			"name":"BtLampBase",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
+				},
+				"metallicFactor":0
+			}
+		},
+		{
+			"alphaMode":"BLEND",
+			"doubleSided":true,
+			"emissiveFactor":[
+				1,
+				1,
+				1
+			],
+			"emissiveTexture":{
+				"index":1
+			},
+			"extensions":{
+				"KHR_materials_specular":{
+					"specularFactor":0
+				}
+			},
+			"name":"BtLampGlass",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					1,
+					1,
+					1,
+					0.550000011920929
+				],
+				"baseColorTexture":{
+					"index":2
 				},
 				"metallicFactor":0
 			}
@@ -51,80 +93,170 @@
 					"material":0
 				}
 			]
+		},
+		{
+			"name":"BtWallLampGlass_nocol",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6
+					},
+					"indices":7,
+					"material":1
+				}
+			]
 		}
 	],
 	"textures":[
 		{
 			"sampler":0,
 			"source":0
+		},
+		{
+			"sampler":0,
+			"source":1
+		},
+		{
+			"sampler":0,
+			"source":2
 		}
 	],
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_decor.png",
-			"uri":"../textures/bt_decor.png"
+			"name":"bt_lamp_base",
+			"uri":"../textures/bt_lamp_base.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"bt_lamp_glass_glow",
+			"uri":"../textures/bt_lamp_glass_glow.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"bt_lamp_glass",
+			"uri":"../textures/bt_lamp_glass.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":102,
+			"count":151,
 			"max":[
-				0.08500000089406967,
-				2.1028687953948975,
-				0.06599999964237213
+				0.08799999952316284,
+				2.1066629886627197,
+				0.024000000208616257
 			],
 			"min":[
-				-0.08500000089406967,
-				1.9371311664581299,
-				-6.256426043904639e-09
+				-0.08799999952316284,
+				1.9333369731903076,
+				0
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":102,
+			"count":151,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":102,
+			"count":151,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":336,
+			"count":702,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":4,
+			"componentType":5126,
+			"count":91,
+			"max":[
+				0.08449999988079071,
+				2.1032161712646484,
+				0.07999999821186066
+			],
+			"min":[
+				-0.08449999988079071,
+				1.936783790588379,
+				0.010999999940395355
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":5,
+			"componentType":5126,
+			"count":91,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":6,
+			"componentType":5126,
+			"count":91,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
+			"componentType":5123,
+			"count":486,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1224,
+			"byteLength":1812,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1224,
-			"byteOffset":1224,
+			"byteLength":1812,
+			"byteOffset":1812,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":816,
-			"byteOffset":2448,
+			"byteLength":1208,
+			"byteOffset":3624,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":672,
-			"byteOffset":3264,
+			"byteLength":1404,
+			"byteOffset":4832,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":1092,
+			"byteOffset":6236,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":1092,
+			"byteOffset":7328,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":728,
+			"byteOffset":8420,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":972,
+			"byteOffset":9148,
 			"target":34963
 		}
 	],
@@ -136,7 +268,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":3936,
+			"byteLength":10120,
 			"uri":"bt_wall_lamp.bin"
 		}
 	]
