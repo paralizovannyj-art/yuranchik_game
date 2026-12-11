@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://byyp5me6gnfpg" path="res://world/door.gd" id="9_gh0wr"]
 [ext_resource type="Script" uid="uid://c60sb46ustu2e" path="res://world/light_switch.gd" id="14_iaeyk"]
 [ext_resource type="PackedScene" uid="uid://b2v10hwbmdio1" path="res://locations/apartment/models/gaming_chair.gltf" id="14_x75pi"]
+[ext_resource type="PackedScene" uid="uid://cqe5wwq5wd5q6" path="res://locations/apartment/models/sconce_bulb.gltf" id="22_5trja"]
 [ext_resource type="Shader" uid="uid://dgaqnm0jkuana" path="res://graphics/light_card.gdshader" id="26_loear"]
 [ext_resource type="Material" uid="uid://beswrjaiijuui" path="res://locations/apartment/materials/yr_floor.tres" id="28_knho5"]
 [ext_resource type="Material" uid="uid://b1k7stkpyamdr" path="res://locations/apartment/materials/yr_ceiling.tres" id="29_5dfxj"]
@@ -940,7 +941,7 @@ material = ExtResource("4_gk6bp")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.825, 8.4, -0.41)
 
 [node name="Runner" parent="Kvartira" unique_id=1431298043 instance=ExtResource("ap_runner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.225, 8.406, -1.325)
+transform = Transform3D(0.9656963, 0, 0, 0, 1, 0, 0, 0, 1, -5.225, 8.406, -1.325)
 
 [node name="SurfaceZone" type="Area3D" parent="Kvartira/Runner" unique_id=1945624009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7683716e-06, 1.1920929e-07)
@@ -1066,6 +1067,12 @@ cast_shadow = 0
 [node name="Shape0" type="CollisionShape3D" parent="Kvartira/Sconce/Col" unique_id=406293829]
 shape = SubResource("ConvexPolygonShape3D_vusrx")
 
+[node name="SconceBulb" parent="Kvartira" unique_id=210276495 instance=ExtResource("22_5trja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 10.58, -1.25)
+
+[node name="SconceBulb_nocol" parent="Kvartira/SconceBulb" index="0" unique_id=1631257755]
+cast_shadow = 0
+
 [node name="SwitchCorridor" parent="Kvartira" unique_id=525894925 instance=ExtResource("ap_switch_corridor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, -0.12)
 
@@ -1117,7 +1124,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 9.84, -0.64)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0)
 script = ExtResource("14_iaeyk")
 lights = Array[NodePath]([NodePath("../../Lights/SconceLight")])
-glows = Array[NodePath]([NodePath("../../Sconce/Sconce_nocol")])
+glows = Array[NodePath]([NodePath("../../Sconce/Sconce_nocol"), NodePath("../../SconceBulb/SconceBulb_nocol")])
 key = NodePath("../WallSwitch_nocol/WallSwitchKey_nocol")
 
 [node name="Shape" type="CollisionShape3D" parent="Kvartira/HallSwitch/Use" unique_id=1133221876]
@@ -1135,7 +1142,7 @@ shape = SubResource("ConvexPolygonShape3D_qkqtx")
 [node name="Lights" type="Node3D" parent="Kvartira" unique_id=1408638347]
 
 [node name="SconceLight" type="OmniLight3D" parent="Kvartira/Lights" unique_id=1948522844]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 10.62, -1.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 10.63, -1.25)
 light_color = Color(1, 0.7, 0.45, 1)
 light_specular = 0.0
 shadow_enabled = true
@@ -1767,7 +1774,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.275, 9.75, -0.1)
 use_collision = true
 
 [node name="Body" type="CSGBox3D" parent="Kitchen/Structure/Walls/Block_Vent" unique_id=1079163580]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0.0045598745)
 size = Vector3(2.45, 2.9, 0.7)
 material = ExtResource("70_knho5")
 
@@ -1978,6 +1985,9 @@ shape = SubResource("ConvexPolygonShape3D_vxem4")
 [node name="VentGrille" parent="Kitchen/Vent" unique_id=578893571 instance=ExtResource("94_tjguw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.16, 10.76, 0.25)
 
+[node name="KtVentGrille_nocol" parent="Kitchen/Vent/VentGrille" index="0" unique_id=1182732809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0033370554)
+
 [node name="Col" type="StaticBody3D" parent="Kitchen/Vent/VentGrille" unique_id=154155815]
 
 [node name="Shape0" type="CollisionShape3D" parent="Kitchen/Vent/VentGrille/Col" unique_id=241751339]
@@ -2152,6 +2162,9 @@ omni_attenuation = 2.0
 [node name="KitchenVent" parent="Kitchen/Skirting" unique_id=719512654 instance=ExtResource("133_k26vr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 8.4, -0.28)
 
+[node name="Skirting_KitchenVent_nocol" parent="Kitchen/Skirting/KitchenVent" index="0" unique_id=427187018]
+transform = Transform3D(1.3825815, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
 [node name="KitchenWest" parent="Kitchen/Skirting" unique_id=2145368772 instance=ExtResource("134_sys7w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 8.4, -0.28)
 
@@ -2160,6 +2173,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 8.4, 3.7)
 
 [node name="KitchenEast" parent="Kitchen/Skirting" unique_id=2142491214 instance=ExtResource("136_0epbg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 8.4, 3.37)
+
+[node name="Skirting_KitchenEast_nocol" parent="Kitchen/Skirting/KitchenEast" index="0" unique_id=1520697747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.3210088, 0, 0, -0.09697819)
 
 [node name="Bathroom" type="Node3D" parent="." unique_id=1450708410]
 
@@ -3148,6 +3164,7 @@ omni_attenuation = 2.0
 
 [editable path="Kvartira/Cornice"]
 [editable path="Kvartira/Sconce"]
+[editable path="Kvartira/SconceBulb"]
 [editable path="Kvartira/Skirting/HallNorth"]
 [editable path="Kvartira/Skirting/HallEntry"]
 [editable path="Kvartira/Skirting/HallSouth"]
