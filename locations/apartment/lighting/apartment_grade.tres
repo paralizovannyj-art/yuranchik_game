@@ -2,12 +2,12 @@
 
 [ext_resource type="Shader" uid="uid://cvsb58db4s5p1" path="res://graphics/ps2_post.gdshader" id="post"]
 
-; Цветокоррекция квартиры: мягкая PS2-«мыльность», тени уходят в холодный сине-зелёный,
-; светлое чуть тёплое, лёгкая виньетка и плёночное зерно (ослаблено вдвое по просьбе автора 2026-12-11).
+; Цветокоррекция квартиры: мягкая «мыльность», тени уходят в холодный сине-зелёный, светлое чуть тёплое,
+; лёгкая виньетка. Без зерна и без квантования цвета: картинка гладкая (решение автора 2026-12-11).
 [resource]
 shader = ExtResource("post")
 shader_parameter/blur_px = 0.8
-shader_parameter/color_levels = 128.0
+shader_parameter/color_levels = 256.0
 shader_parameter/dither_strength = 0.0
 shader_parameter/black_crush = 0.01
 shader_parameter/s_curve = 0.25
@@ -16,5 +16,5 @@ shader_parameter/exposure = 1.0
 shader_parameter/shadow_tint = Color(0, 0.03, 0.04, 1)
 shader_parameter/highlight_tint = Color(1, 0.95, 0.86, 1)
 shader_parameter/halo = 0.18
-shader_parameter/grain = 0.022
+shader_parameter/grain = 0.0
 shader_parameter/vignette = 0.5
