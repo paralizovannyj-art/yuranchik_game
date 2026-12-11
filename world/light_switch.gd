@@ -13,7 +13,7 @@ const CLICK := preload("res://sounds/world/light_switch.wav")
 @export var glows: Array[NodePath] = []
 ## Клавиша выключателя — качается при нажатии. Пусто, если клавиши нет.
 @export var key: NodePath
-@export var on := true
+@export var on := false             ## при старте свет выключен — включает игрок
 @export var flicker_on := false
 @export var hint_on := "Выключить свет"
 @export var hint_off := "Включить свет"
