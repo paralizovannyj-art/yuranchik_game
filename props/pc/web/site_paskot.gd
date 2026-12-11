@@ -349,8 +349,8 @@ func _board(p: Vector2, w: float) -> float:
 	for b: Array in BOARD:
 		var tag: String = b[0]
 		var tw := font_w(tag, 11, TAHOMA_B) + 12
-		var tr := Rect2(p.x, y, tw, 18)
-		draw_rect(tr, Color("e0562b") if tag == "Продам" else (Color("3a8a3a") if tag == "Куплю" else Color("5577aa")))
+		var tag_r := Rect2(p.x, y, tw, 18)
+		draw_rect(tag_r, Color("e0562b") if tag == "Продам" else (Color("3a8a3a") if tag == "Куплю" else Color("5577aa")))
 		text(Vector2(p.x + 6, y + 13), tag, 11, Color.WHITE, TAHOMA_B)
 		y += 2
 		y += wrap_text(Vector2(p.x + tw + 10, y + 11), b[1], w - tw - 10, 12, TXT, TAHOMA, 17)

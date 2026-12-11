@@ -168,9 +168,9 @@ func _steer(t: Dictionary, d: Vector2i) -> void:
 		return
 	if d.x != 0 and cur.y != 0 or d.y != 0 and cur.x != 0:
 		var p: Vector2 = t["pos"]
-		var snapped := Vector2(snappedf(p.x, S), snappedf(p.y, S))
-		if _free(Rect2(snapped, Vector2(TILE, TILE)), t):
-			t["pos"] = snapped
+		var snap_pos := Vector2(snappedf(p.x, S), snappedf(p.y, S))
+		if _free(Rect2(snap_pos, Vector2(TILE, TILE)), t):
+			t["pos"] = snap_pos
 	t["dir"] = d
 
 

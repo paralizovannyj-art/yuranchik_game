@@ -252,9 +252,9 @@ func _results() -> void:
 		y += 18
 	for v: Dictionary in found:
 		var u: String = "/watch?v=" + v["id"]
-		var tr := Rect2(x, y, 185, 104)
-		area(tr, u)
-		thumb(self, tr, v)
+		var thumb_r := Rect2(x, y, 185, 104)
+		area(thumb_r, u)
+		thumb(self, thumb_r, v)
 		var tx := x + 200
 		var tw := minf(520.0, size.x - tx - 20)
 		link(Vector2(tx, y + 15), v["title"], u, 15, LINKC, ARIAL, false)
@@ -415,7 +415,7 @@ func _draw_player() -> void:
 
 
 ## Кадр «ролика» в прямоугольнике r на моменте t (секунды). Всё рисуется внутри r.
-static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: int, length: float) -> void:
+static func paint_video(ci: CanvasItem, r: Rect2, style: String, time_s: float, sd: int, length: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	var w := r.size.x
@@ -452,25 +452,25 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 					var a := rng.randf()
 					var yy := ey - h * 0.5 * a
 					var xx := ex + (rng.randf() - 0.5) * w * 0.2 * (1.0 - a)
-					var blink := 0.5 + 0.5 * sin(t * 4.0 + k)
+					var blink := 0.5 + 0.5 * sin(time_s * 4.0 + k)
 					ci.draw_circle(Vector2(xx, yy), maxf(1.0, w * 0.006), Color(1, 0.3 + 0.6 * float(k % 3 == 0), 0.2, blink))
 			# снег
 			for k in 70:
-				var sx := fposmod(rng.randf() * w + sin(t * 0.7 + k) * w * 0.02, w)
-				var sy := fposmod(rng.randf() * h + t * h * (0.08 + rng.randf() * 0.08), h)
+				var sx := fposmod(rng.randf() * w + sin(time_s * 0.7 + k) * w * 0.02, w)
+				var sy := fposmod(rng.randf() * h + time_s * h * (0.08 + rng.randf() * 0.08), h)
 				ci.draw_circle(o + Vector2(sx, sy), maxf(0.6, w * 0.004), Color(1, 1, 1, 0.8))
 		"nyan":
 			ci.draw_rect(r, Color("0f4d8f"))
 			for k in 12:
-				var sx2 := fposmod(rng.randf() * w - t * w * 0.6, w)
+				var sx2 := fposmod(rng.randf() * w - time_s * w * 0.6, w)
 				ci.draw_rect(Rect2(o + Vector2(sx2, rng.randf() * h), Vector2(w * 0.01, w * 0.01)), Color.WHITE)
-			var cy := o.y + h * 0.5 + sin(t * 8.0) * h * 0.02
+			var cy := o.y + h * 0.5 + sin(time_s * 8.0) * h * 0.02
 			var cx := o.x + w * 0.55
 			var band := h * 0.035
 			var cols := ["ff0000", "ff9900", "ffff00", "33ff00", "0099ff", "6633ff"]
 			for i in 6:
 				for seg in 8:
-					var wob := band * 0.4 * float((seg + int(t * 6.0)) % 2)
+					var wob := band * 0.4 * float((seg + int(time_s * 6.0)) % 2)
 					ci.draw_rect(Rect2(o.x + seg * (cx - o.x) / 8.0, cy - band * 3 + i * band + wob, (cx - o.x) / 8.0 + 1, band), Color(cols[i]))
 			ci.draw_rect(Rect2(cx - w * 0.02, cy - h * 0.12, w * 0.16, h * 0.22), Color("ffcc99"))
 			ci.draw_rect(Rect2(cx - w * 0.005, cy - h * 0.1, w * 0.13, h * 0.18), Color("ff99ff"))
@@ -480,19 +480,19 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 		"cats":
 			_vgrad(ci, r, Color("f1e2c6"), Color("c9a77c"))
 			ci.draw_rect(Rect2(o + Vector2(0, h * 0.72), Vector2(w, h * 0.28)), Color("8a6a4a"))
-			var px := o.x + w * (0.3 + 0.4 * absf(sin(t * 0.6)))
-			var py := o.y + h * 0.62 - absf(sin(t * 2.2)) * h * 0.18
+			var px := o.x + w * (0.3 + 0.4 * absf(sin(time_s * 0.6)))
+			var py := o.y + h * 0.62 - absf(sin(time_s * 2.2)) * h * 0.18
 			var cat := Color("e08a3c") if sd % 2 == 0 else Color("555555")
 			ci.draw_circle(Vector2(px, py), h * 0.13, cat)
 			ci.draw_circle(Vector2(px + h * 0.14, py - h * 0.1), h * 0.08, cat)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(px + h * 0.08, py - h * 0.14), Vector2(px + h * 0.1, py - h * 0.24), Vector2(px + h * 0.14, py - h * 0.16)]), cat)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(px + h * 0.15, py - h * 0.16), Vector2(px + h * 0.2, py - h * 0.24), Vector2(px + h * 0.21, py - h * 0.13)]), cat)
-			ci.draw_line(Vector2(px - h * 0.12, py), Vector2(px - h * 0.24, py - h * 0.12 * sin(t * 5.0)), cat, maxf(1.0, h * 0.03))
+			ci.draw_line(Vector2(px - h * 0.12, py), Vector2(px - h * 0.24, py - h * 0.12 * sin(time_s * 5.0)), cat, maxf(1.0, h * 0.03))
 			ci.draw_string(WebPage.ARIAL_B, o + Vector2(w * 0.05, h * 0.15), "ПРИКОЛЫ 2011", HORIZONTAL_ALIGNMENT_LEFT, -1, int(maxf(8, h * 0.1)), Color("cc0000"))
 		"game":
 			_vgrad(ci, r, Color("7ea7ff"), Color("b9d0ff"))
 			var bs := maxf(4.0, h / 9.0)
-			var shift := fposmod(t * bs * 0.6, bs)
+			var shift := fposmod(time_s * bs * 0.6, bs)
 			for gx in int(w / bs) + 2:
 				var gh := 2 + int(absf(sin(gx * 0.7 + float(sd % 7)))) * 1
 				for gy in gh:
@@ -503,7 +503,7 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 						ci.draw_rect(rr, col)
 						ci.draw_rect(rr, Color(0, 0, 0, 0.15), false, 1.0)
 			# дом из блоков
-			for k in int(fposmod(t * 0.4, 12.0)) + 4:
+			for k in int(fposmod(time_s * 0.4, 12.0)) + 4:
 				var rr2 := Rect2(o.x + w * 0.45 + (k % 4) * bs, o.y + h - 3 * bs - int(k / 4.0) * bs, bs, bs)
 				ci.draw_rect(rr2, Color("9c7a4a"))
 				ci.draw_rect(rr2, Color(0, 0, 0, 0.2), false, 1.0)
@@ -514,9 +514,9 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 			_vgrad(ci, Rect2(o, Vector2(w, h * 0.45)), Color("39404c"), Color("6d7380"))
 			_vgrad(ci, Rect2(o + Vector2(0, h * 0.45), Vector2(w, h * 0.55)), Color("c9cdd4"), Color("eef0f3"))
 			for k in 6:
-				var lx2 := fposmod(k * w * 0.25 - t * w * 0.5, w * 1.5) - w * 0.25
+				var lx2 := fposmod(k * w * 0.25 - time_s * w * 0.5, w * 1.5) - w * 0.25
 				ci.draw_rect(Rect2(o.x + clampf(lx2, 0, w), o.y + h * 0.75, clampf(w * 0.1, 0, w - clampf(lx2, 0, w)), h * 0.02), Color("9fa4ad"))
-			var ang := sin(t * 1.3) * 0.25
+			var ang := sin(time_s * 1.3) * 0.25
 			var c := o + Vector2(w * 0.5, h * 0.62)
 			var body := PackedVector2Array([Vector2(-0.2, 0.05), Vector2(0.2, 0.05), Vector2(0.2, -0.03), Vector2(0.1, -0.05),
 					Vector2(0.05, -0.11), Vector2(-0.1, -0.11), Vector2(-0.16, -0.04), Vector2(-0.2, -0.03)])
@@ -527,11 +527,11 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 			ci.draw_circle(c + (Vector2(-0.12, 0.05) * w).rotated(ang * 0.3), w * 0.03, Color("111111"))
 			ci.draw_circle(c + (Vector2(0.12, 0.05) * w).rotated(ang * 0.3), w * 0.03, Color("111111"))
 			for k in 40:
-				var sx3 := fposmod(rng.randf() * w + t * w * 0.3, w)
-				var sy3 := fposmod(rng.randf() * h + t * h * 0.15, h)
+				var sx3 := fposmod(rng.randf() * w + time_s * w * 0.3, w)
+				var sy3 := fposmod(rng.randf() * h + time_s * h * 0.15, h)
 				ci.draw_circle(o + Vector2(sx3, sy3), maxf(0.6, w * 0.004), Color(1, 1, 1, 0.7))
 		"music", "trololo":
-			var hue := fposmod(t * 0.03 + float(sd % 100) / 100.0, 1.0)
+			var hue := fposmod(time_s * 0.03 + float(sd % 100) / 100.0, 1.0)
 			if style == "trololo":
 				_vgrad(ci, r, Color("5a4a2a"), Color("2a2010"))
 				var hx := o + Vector2(w * 0.5, h * 0.42)
@@ -544,7 +544,7 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 				_vgrad(ci, r, Color.from_hsv(hue, 0.7, 0.55), Color.from_hsv(fposmod(hue + 0.15, 1.0), 0.8, 0.2))
 				var n := 16
 				for k in n:
-					var bh := h * 0.4 * (0.2 + 0.8 * absf(sin(t * (2.0 + k * 0.37) + k)))
+					var bh := h * 0.4 * (0.2 + 0.8 * absf(sin(time_s * (2.0 + k * 0.37) + k)))
 					ci.draw_rect(Rect2(o.x + w * 0.1 + k * w * 0.8 / n, o.y + h * 0.85 - bh, w * 0.8 / n - 2, bh), Color(1, 1, 1, 0.55))
 				ci.draw_string(WebPage.ARIAL_B, o + Vector2(0, h * 0.3), "ХИТЫ 2011", HORIZONTAL_ALIGNMENT_CENTER, w, int(maxf(8, h * 0.14)), Color.WHITE)
 		"vlog":
@@ -553,13 +553,13 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 			ci.draw_rect(Rect2(o + Vector2(w * 0.66, h * 0.05), Vector2(w * 0.3, h * 0.6)), Color("9a2a3a"))   # ковёр на стене
 			for k in 6:
 				ci.draw_line(o + Vector2(w * 0.66, h * (0.1 + k * 0.1)), o + Vector2(w * 0.96, h * (0.1 + k * 0.1)), Color("c9a03a"), 1.0)
-			var fx := o + Vector2(w * 0.48 + sin(t * 0.8) * w * 0.01, h * 0.48)
+			var fx := o + Vector2(w * 0.48 + sin(time_s * 0.8) * w * 0.01, h * 0.48)
 			ci.draw_circle(fx + Vector2(0, -h * 0.02), h * 0.27, Color("3a2416"))      # волосы
 			ci.draw_rect(Rect2(fx + Vector2(-h * 0.22, h * 0.25), Vector2(h * 0.44, h * 0.3)), Color("4a5a7a"))
 			ci.draw_circle(fx, h * 0.2, Color("e8c0a0"))
 			ci.draw_circle(fx + Vector2(-h * 0.07, -h * 0.03), h * 0.02, Color("2a1a10"))
 			ci.draw_circle(fx + Vector2(h * 0.07, -h * 0.03), h * 0.02, Color("2a1a10"))
-			var mo := h * 0.02 * (0.3 + absf(sin(t * 9.0)))
+			var mo := h * 0.02 * (0.3 + absf(sin(time_s * 9.0)))
 			ci.draw_rect(Rect2(fx + Vector2(-h * 0.05, h * 0.08), Vector2(h * 0.1, mo + 1)), Color("8a3a3a"))
 		"night":
 			# камера на балконе: почти чернота, шум, дата в углу, вдалеке — фонарь у моста и фигура
@@ -572,7 +572,7 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 			ci.draw_rect(Rect2(o.x + w * 0.3, hz - h * 0.06, w * 0.5, h * 0.015), Color("1d1f22"))    # мост
 			for k in 9:
 				ci.draw_rect(Rect2(o.x + w * (0.31 + k * 0.06), hz - h * 0.05, maxf(1.0, w * 0.004), h * 0.06), Color("1a1c1f"))
-			var k01 := clampf(t / maxf(length, 1.0), 0.0, 1.0)
+			var k01 := clampf(time_s / maxf(length, 1.0), 0.0, 1.0)
 			if k01 > 0.25 or length <= 0.0:
 				# фигура в костюме стоит под фонарём; к концу — ближе
 				var near := clampf((k01 - 0.25) / 0.7, 0.0, 1.0)
@@ -587,13 +587,13 @@ static func paint_video(ci: CanvasItem, r: Rect2, style: String, t: float, sd: i
 				ci.draw_rect(Rect2(fxx - fh * 0.02, fyy - fh * 0.8, fh * 0.04, fh * 0.2), Color(0.5, 0.5, 0.52, a * 0.8))  # рубашка
 			# шум
 			var nr := RandomNumberGenerator.new()
-			nr.seed = sd + int(t * 12.0)
+			nr.seed = sd + int(time_s * 12.0)
 			for k in 120:
 				var g := nr.randf() * 0.25
 				ci.draw_rect(Rect2(o + Vector2(nr.randf() * w, nr.randf() * h), Vector2(maxf(1.0, w * 0.006), maxf(1.0, w * 0.006))), Color(g, g, g, 0.8))
 			if nr.randf() < 0.08:
 				ci.draw_rect(Rect2(o.x, o.y + nr.randf() * h, w, maxf(1.0, h * 0.01)), Color(1, 1, 1, 0.1))
-			var sec := 46 * 60 + 12 + int(t)
+			var sec := 46 * 60 + 12 + int(time_s)
 			var stamp := "14.12.2011  23:%02d:%02d" % [int(sec / 60.0) % 60, sec % 60]
 			ci.draw_string(WebPage.ARIAL_B, o + Vector2(w * 0.04, h * 0.92), stamp, HORIZONTAL_ALIGNMENT_LEFT, -1, int(maxf(7, h * 0.06)), Color(0.9, 0.85, 0.4, 0.85))
 		_:

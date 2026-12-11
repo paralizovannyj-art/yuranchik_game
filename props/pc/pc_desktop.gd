@@ -147,8 +147,8 @@ func shutdown(reboot := false) -> void:
 		shut_down.emit()
 
 
-func play(name: String) -> void:
-	sound.emit(name)
+func play(snd_name: String) -> void:
+	sound.emit(snd_name)
 
 
 ## Курсор «занят» (стрелка с кольцом) на t секунд — как при запуске программ.
@@ -335,8 +335,8 @@ func open_place(go: String) -> void:
 				launch("explorer", fs.libraries["children"][int(go.substr(4))])
 
 
-func _virtual(name: String, icon: String, entries: Array) -> Dictionary:
-	var n := {"name": name, "kind": "cpl_root" if not entries.is_empty() else "folder", "icon": icon, "children": [],
+func _virtual(folder_name: String, icon: String, entries: Array) -> Dictionary:
+	var n := {"name": folder_name, "kind": "cpl_root" if not entries.is_empty() else "folder", "icon": icon, "children": [],
 			"parent": null, "system": true, "text": "", "date": ""}
 	for e: String in entries:
 		var ic := icon
