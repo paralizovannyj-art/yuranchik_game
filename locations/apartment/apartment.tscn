@@ -42,6 +42,7 @@
 [ext_resource type="PackedScene" uid="uid://cqpawkm81fwow" path="res://locations/apartment/models/kt_sink_cabinet.gltf" id="81_q8bcv"]
 [ext_resource type="PackedScene" uid="uid://cs144xknl6vdw" path="res://locations/apartment/models/skirting_room_east.gltf" id="82_k1efv"]
 [ext_resource type="PackedScene" uid="uid://eihyshjhfcia" path="res://locations/apartment/models/kt_drawers.gltf" id="83_6dk7w"]
+[ext_resource type="Script" path="res://world/pc_seat.gd" id="83_tv85k"]
 [ext_resource type="PackedScene" uid="uid://bhilu7hsyrai7" path="res://locations/apartment/models/kt_base_cabinet.gltf" id="84_k8qra"]
 [ext_resource type="PackedScene" uid="uid://b06uv273pemwh" path="res://locations/apartment/models/kt_upper_cabinets.gltf" id="85_tcegc"]
 [ext_resource type="PackedScene" uid="uid://car8db8uppmxj" path="res://locations/apartment/models/kt_hood_cabinet.gltf" id="86_oyis1"]
@@ -1633,6 +1634,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 8.4, 5.68)
 
 [node name="RoomEast" parent="YurchikRoom/Skirting" unique_id=1404571925 instance=ExtResource("82_k1efv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 8.4, 1.52)
+
+[node name="PcSeat" type="Node3D" parent="YurchikRoom" unique_id=1214348387 node_paths=PackedStringArray("chair", "desk", "monitor", "tower", "keyboard", "mouse", "speaker_left", "speaker_right")]
+script = ExtResource("83_tv85k")
+chair = NodePath("../GamingChair")
+desk = NodePath("../Desk")
+monitor = NodePath("../Monitor")
+tower = NodePath("../PcTower")
+keyboard = NodePath("../Keyboard")
+mouse = NodePath("../Mouse")
+speaker_left = NodePath("../SpeakerLeft")
+speaker_right = NodePath("../SpeakerRight")
+
+[node name="SitSpot" type="Marker3D" parent="YurchikRoom/PcSeat" unique_id=234951003]
+transform = Transform3D(1, 0, 4.371139e-08, 0, 1, 0, -4.371139e-08, 0, 1, -6.9700003, 8.4, -3.1499996)
+
+[node name="ScreenView" type="Marker3D" parent="YurchikRoom/PcSeat" unique_id=382768868]
+transform = Transform3D(1, 0, 4.371139e-08, 0, 1, 0, -4.371139e-08, 0, 1, -6.948, 9.43, -3.1000004)
 
 [node name="Kitchen" type="Node3D" parent="." unique_id=2082001385]
 

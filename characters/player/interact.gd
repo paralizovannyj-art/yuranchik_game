@@ -63,7 +63,12 @@ func _build_ui() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	_target = _find_target() if _player.get("controller") == null else null
+	var c: Object = _player.get("controller")
+	# пока игрок «занят» (глазок, кресло) — прицел молчит, если контроллер сам его не разрешил (сидя за компом)
+	var seated: bool = c != null and c.get("allow_interact") == true
+	# сидя за компом стол не мешает дотянуться до системника под ним: луч видит только кнопки (слой 8)
+	_query.collision_mask = (1 << (INTERACT_LAYER - 1)) if seated else (1 | (1 << (INTERACT_LAYER - 1)))
+	_target = _find_target() if c == null or seated else null
 	var show := _target != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if show:
 		_hint.text = _target.get_hint() if _target.has_method("get_hint") else ""
@@ -78,15 +83,27 @@ func _physics_process(_delta: float) -> void:
 func _find_target() -> Node:
 	_query.from = _cam.global_position
 	_query.to = _query.from - _cam.global_basis.z * reach
-	var hit := _player.get_world_3d().direct_space_state.intersect_ray(_query)
-	if hit.is_empty():
-		_last_collider = null
-		return null
-	if hit.collider == _last_collider and (_last_target == null or is_instance_valid(_last_target)):
-		return _last_target
-	_last_collider = hit.collider
-	_last_target = _target_of(hit.collider)
-	return _last_target
+	var space := _player.get_world_3d().direct_space_state
+	var skip: Array[RID] = [_player.get_rid()]
+	for i in 4:
+		_query.exclude = skip
+		var hit := space.intersect_ray(_query)
+		if hit.is_empty():
+			_last_collider = null
+			return null
+		var t: Node
+		if hit.collider == _last_collider and (_last_target == null or is_instance_valid(_last_target)):
+			t = _last_target
+		else:
+			t = _target_of(hit.collider)
+		# выключенная кнопка (enabled = false) прозрачна: луч идёт дальше, к тому, что за ней
+		if t and t.get("enabled") == false and hit.collider is CollisionObject3D:
+			skip.append((hit.collider as CollisionObject3D).get_rid())
+			continue
+		_last_collider = hit.collider
+		_last_target = t
+		return t
+	return null
 
 
 ## Узел с interact() — сам объект луча, его предок или кнопка «Use» рядом.
