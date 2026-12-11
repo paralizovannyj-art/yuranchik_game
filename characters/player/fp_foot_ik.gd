@@ -368,6 +368,18 @@ func _ray(space: PhysicsDirectSpaceState3D, p: Vector3, base_y: float) -> Dictio
 	_q.from = Vector3(p.x, top, p.z)
 	_q.to = Vector3(p.x, minf(p.y, base_y) - ray_down, p.z)
 	var hit := space.intersect_ray(_q)
+	# мебель с меткой no_foot_ik (диван, комод у прохода) — лучи сквозь неё, на пол под ней
+	if not hit.is_empty() and hit.collider and (hit.collider as Object).has_meta("no_foot_ik"):
+		var ex: Array[RID] = [player.get_rid()]
+		for i in 4:
+			ex.append(hit.rid)
+			_q.exclude = ex
+			hit = space.intersect_ray(_q)
+			if hit.is_empty() or not (hit.collider and (hit.collider as Object).has_meta("no_foot_ik")):
+				break
+		_q.exclude = [player.get_rid()]
+		if not hit.is_empty() and hit.collider and (hit.collider as Object).has_meta("no_foot_ik"):
+			return {}
 	if hit.is_empty() or (hit.normal as Vector3).y < 0.5:
 		return {} # стена, а не пол
 	return hit

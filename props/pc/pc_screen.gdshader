@@ -1,7 +1,7 @@
 // Экран компа Юрчика (монитор в комнате, world/pc_seat.gd).
 // Картинка — из SubViewport (Windows на компе), экран светится сам (EMISSION) и при этом остаётся стеклом
 // в комнате: лёгкий блик от ламп (низкая шероховатость), неподвижный отблеск по диагонали,
-// шум и еле заметные строки — как у старой матрицы, снятой на PS2.
+// без фильтров: зерно и строки выключены (давали рябь на экране), картинка чистая.
 // power: 0 — комп выключен (тёмное стекло), 1 — горит.
 shader_type spatial;
 render_mode cull_back;
@@ -13,8 +13,8 @@ uniform float power : hint_range(0.0, 1.0) = 0.0;
 uniform float energy = 1.1;                       // яркость горящего экрана
 uniform vec3 glass : source_color = vec3(0.025, 0.027, 0.03);   // выключенный экран — тёмно-серое стекло
 uniform float glare = 0.012;                      // неподвижный отблеск по диагонали
-uniform float noise = 0.025;                      // зерно
-uniform float lines = 0.03;                       // строки
+uniform float noise = 0.0;                        // зерно
+uniform float lines = 0.0;                        // строки
 uniform float line_count = 300.0;
 
 float hash(vec2 p) {
@@ -28,7 +28,7 @@ void fragment() {
 	float scan = 1.0 - lines * (0.5 + 0.5 * sin(UV.y * line_count * 6.2832));
 	// края матрицы чуть темнее (подсветка неровная)
 	vec2 c = UV - 0.5;
-	float edge = 1.0 - 0.18 * dot(c, c) * 2.0;
+	float edge = 1.0;   // без затемнения краёв — экран чистый
 	vec3 lit = max(img * scan * edge + grain, vec3(0.0)) * energy * power;
 	// отблеск: широкая мягкая полоса из левого верхнего угла — на горящем экране заметнее (подсвечен изнутри),
 	// на выключенном в тёмной комнате еле виден
