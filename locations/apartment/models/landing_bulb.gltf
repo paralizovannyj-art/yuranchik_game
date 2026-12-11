@@ -3,54 +3,51 @@
 		"generator":"Khronos glTF Blender I/O v5.2.41",
 		"version":"2.0"
 	},
-	"scene":1,
+	"extensionsUsed":[
+		"KHR_materials_specular"
+	],
+	"scene":0,
 	"scenes":[
 		{
-			"name":"Apartment"
-		},
-		{
-			"name":"ApartmentProps",
+			"name":"Landing",
 			"nodes":[
-				0
+				1
 			]
-		},
-		{
-			"name":"Scene"
 		}
 	],
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"EntryDoorIn_nocol"
+			"name":"LandingBulbGlass_nocol"
+		},
+		{
+			"children":[
+				0
+			],
+			"mesh":1,
+			"name":"LandingBulb_nocol"
 		}
 	],
 	"materials":[
 		{
 			"doubleSided":true,
-			"name":"ApEntryIn",
+			"extensions":{
+				"KHR_materials_specular":{
+					"specularFactor":0
+				}
+			},
+			"name":"LsProps",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.6000000238418579
-			}
-		},
-		{
-			"doubleSided":true,
-			"name":"ApProps",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":1
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.800000011920929
+				"metallicFactor":0
 			}
 		}
 	],
 	"meshes":[
 		{
-			"name":"EntryDoorIn_nocol",
+			"name":"LandingBulbGlass_nocol",
 			"primitives":[
 				{
 					"attributes":{
@@ -60,7 +57,12 @@
 					},
 					"indices":3,
 					"material":0
-				},
+				}
+			]
+		},
+		{
+			"name":"LandingBulb_nocol",
+			"primitives":[
 				{
 					"attributes":{
 						"POSITION":4,
@@ -68,7 +70,7 @@
 						"TEXCOORD_0":6
 					},
 					"indices":7,
-					"material":1
+					"material":0
 				}
 			]
 		}
@@ -77,141 +79,132 @@
 		{
 			"sampler":0,
 			"source":0
-		},
-		{
-			"sampler":0,
-			"source":1
 		}
 	],
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"ap_entry_in",
-			"uri":"../textures/ap_entry_in.png"
-		},
-		{
-			"mimeType":"image/png",
-			"name":"ap_props",
-			"uri":"../textures/ap_props.png"
+			"name":"ls_props.png",
+			"uri":"../textures/ls_props.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":4,
+			"count":224,
 			"max":[
-				0.03399991989135742,
-				2.043999671936035,
-				0.44700002670288086
+				0.029999999329447746,
+				-0.36000001430511475,
+				0.029999999329447746
 			],
 			"min":[
-				0.03399991989135742,
-				0,
-				-0.44700002670288086
+				-0.029999999329447746,
+				-0.47200000286102295,
+				-0.029999999329447746
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":4,
+			"count":224,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":4,
+			"count":224,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":6,
+			"count":336,
 			"type":"SCALAR"
 		},
 		{
 			"bufferView":4,
 			"componentType":5126,
-			"count":102,
+			"count":112,
 			"max":[
-				0.03399991989135742,
-				1.2690000534057617,
-				-0.22928237915039062
+				0.03500000014901161,
+				0,
+				0.03500000014901161
 			],
 			"min":[
-				-0.03399300575256348,
-				0.8970003128051758,
-				-0.375
+				-0.03500000014901161,
+				-0.36000001430511475,
+				-0.03500000014901161
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":5,
 			"componentType":5126,
-			"count":102,
+			"count":112,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":6,
 			"componentType":5126,
-			"count":102,
+			"count":112,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":7,
 			"componentType":5123,
-			"count":156,
+			"count":192,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":48,
+			"byteLength":2688,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":48,
-			"byteOffset":48,
+			"byteLength":2688,
+			"byteOffset":2688,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":32,
-			"byteOffset":96,
+			"byteLength":1792,
+			"byteOffset":5376,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":12,
-			"byteOffset":128,
+			"byteLength":672,
+			"byteOffset":7168,
 			"target":34963
 		},
 		{
 			"buffer":0,
-			"byteLength":1224,
-			"byteOffset":140,
+			"byteLength":1344,
+			"byteOffset":7840,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1224,
-			"byteOffset":1364,
+			"byteLength":1344,
+			"byteOffset":9184,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":816,
-			"byteOffset":2588,
+			"byteLength":896,
+			"byteOffset":10528,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":312,
-			"byteOffset":3404,
+			"byteLength":384,
+			"byteOffset":11424,
 			"target":34963
 		}
 	],
@@ -223,8 +216,8 @@
 	],
 	"buffers":[
 		{
-			"byteLength":3716,
-			"uri":"entry_door_in.bin"
+			"byteLength":11808,
+			"uri":"landing_bulb.bin"
 		}
 	]
 }

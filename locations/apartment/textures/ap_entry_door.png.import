@@ -2,18 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://f1nipvfvpl28"
-path.s3tc="res://.godot/imported/ap_entry_in.png-b49049e812c07ca6bfbaeb4e19da5cf2.s3tc.ctex"
+uid="uid://diun7n5alcxyv"
+path.s3tc="res://.godot/imported/ap_entry_door.png-26a9d9f5783a9a1bc8e8cbeec432aa3a.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={}
 
 [deps]
 
-source_file="res://locations/apartment/textures/ap_entry_in.png"
-dest_files=["res://.godot/imported/ap_entry_in.png-b49049e812c07ca6bfbaeb4e19da5cf2.s3tc.ctex"]
+source_file="res://locations/apartment/textures/ap_entry_door.png"
+dest_files=["res://.godot/imported/ap_entry_door.png-26a9d9f5783a9a1bc8e8cbeec432aa3a.s3tc.ctex"]
 
 [params]
 

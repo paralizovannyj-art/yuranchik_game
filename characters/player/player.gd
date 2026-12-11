@@ -265,6 +265,14 @@ var _tick_step_dy := 0.0 # сколько тело прыгнуло по сту�
 var _prev_origin := Vector3.ZERO # для интерполяции между тиками физики
 var _cur_origin := Vector3.ZERO
 var _base_fov := 70.0
+var _fov_now := 70.0 # свой угол обзора (бег чуть шире), до подмены view_fov
+
+## Кто сейчас ведёт игрока: глазок (world/peephole.gd), кресло у компа (world/pc_seat.gd).
+## Пока задан — ходьбы нет, мышь и клавиши у него, камера плавно уходит в view_override.
+var controller: Node = null
+var view_override := Transform3D() ## куда смотрит камера, когда ею ведут (мир)
+var view_blend := 0.0              ## 0 — своя камера игрока, 1 — view_override
+var view_fov := 70.0               ## угол обзора при view_blend = 1
 var _heartbeat_time := 0.0
 var _yaw_accum := 0.0 # сколько повернули мышью с прошлого тика физики, радианы
 var _yaw_rate := 0.0 # скорость поворота, градусы/с (плавно)
@@ -287,6 +295,7 @@ var _zone_query: PhysicsPointQueryParameters3D ## поиск ковра под �
 func _ready() -> void:
 	health = max_health
 	_base_fov = camera.fov
+	_fov_now = _base_fov
 	floor_snap_length = step_size * U
 	floor_max_angle = deg_to_rad(45.6) # HL: нормаль пола z >= 0.7
 	# по склону и рампе лестницы вверх и вниз — одна и та же скорость (без разгона вниз)
@@ -367,7 +376,7 @@ func play(group: String, vol: float, pitch := 100, channel := "auto") -> void:
 ## Телефон: Tab — взять в режиме меню, F — фонариком (та же клавиша ещё раз — убрать),
 ## ПКМ — удар (когда меню закрыто). Пока меню открыто, клавиши сначала идут в него.
 func _input(event: InputEvent) -> void:
-	if phone == null:
+	if phone == null or controller != null:
 		return
 	if phone.ui_input(event):
 		get_viewport().set_input_as_handled()
@@ -378,6 +387,8 @@ func _input(event: InputEvent) -> void:
 
 ## Мышь: вертит камерой; Esc — отпустить курсор, клик — снова захватить.
 func _unhandled_input(event: InputEvent) -> void:
+	if controller != null:
+		return # мышью и клавишами сейчас ведёт глазок или кресло
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		_yaw_accum += -event.relative.x * mouse_sensitivity
@@ -418,7 +429,7 @@ func _physics_process(delta: float) -> void:
 	var back_btn := _key(KEY_S)
 	var duck_btn := can_duck and (_key(KEY_CTRL) or _key(KEY_C))
 	var jump_btn := can_jump and _key(KEY_SPACE)
-	if not fallen:
+	if not fallen and controller == null:
 		if _key(KEY_W): fmove += forward_speed * speed_scale
 		if back_btn: fmove -= back_speed * speed_scale
 		if _key(KEY_D): smove += side_speed * speed_scale
@@ -1190,7 +1201,31 @@ func _process(delta: float) -> void:
 	camera.global_transform = Transform3D(look * punch_basis, pos)
 
 	var fov_target := _base_fov + (sprint_fov_add if sprinting else 0.0)
-	camera.fov = lerpf(camera.fov, fov_target, 1.0 - exp(-5.0 * delta))
+	_fov_now = lerpf(_fov_now, fov_target, 1.0 - exp(-5.0 * delta))
+	camera.fov = _fov_now
+	# камерой ведёт глазок или кресло — плавно уходим в их точку
+	if view_blend > 0.0:
+		camera.global_transform = camera.global_transform.interpolate_with(view_override, view_blend)
+		camera.fov = lerpf(_fov_now, view_fov, view_blend)
+
+
+## Отдать управление (глазок, кресло): ходьба стоит, мышь и клавиши — у c. null — вернуть себе.
+func set_controller(c: Node) -> void:
+	controller = c
+	if c == null:
+		view_blend = 0.0
+	velocity = Vector3.ZERO
+	_vel_u = Vector3.ZERO
+
+
+## Поворот взгляда (рысканье тела, наклон головы), радианы.
+func look_angles() -> Vector2:
+	return Vector2(rotation.y, head.rotation.x)
+
+
+func set_look_angles(yaw: float, pitch: float) -> void:
+	rotation.y = yaw
+	head.rotation.x = clampf(pitch, deg_to_rad(-89), deg_to_rad(89))
 
 
 ## Отставание камеры по высоте после ступеньки тянется к нулю пружиной без раскачки:

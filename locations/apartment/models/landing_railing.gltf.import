@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://iy6kk3o0okrp"
-path="res://.godot/imported/entry_door_in.gltf-d3d48ce44645d172f8de82751a87f765.scn"
+uid="uid://dh02ncuc61cv0"
+path="res://.godot/imported/landing_railing.gltf-d6a24ebc2295d40f70c752f618478ec7.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/entry_door_in.gltf"
-dest_files=["res://.godot/imported/entry_door_in.gltf-d3d48ce44645d172f8de82751a87f765.scn"]
+source_file="res://locations/apartment/models/landing_railing.gltf"
+dest_files=["res://.godot/imported/landing_railing.gltf-d6a24ebc2295d40f70c752f618478ec7.scn"]
 
 [params]
 

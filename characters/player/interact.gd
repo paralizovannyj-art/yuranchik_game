@@ -63,7 +63,7 @@ func _build_ui() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	_target = _find_target()
+	_target = _find_target() if _player.get("controller") == null else null
 	var show := _target != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if show:
 		_hint.text = _target.get_hint() if _target.has_method("get_hint") else ""
