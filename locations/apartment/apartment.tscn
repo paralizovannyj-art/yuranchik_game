@@ -1491,7 +1491,7 @@ transform = Transform3D(0.5, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, 0.5, -8, 8.9,
 size = Vector3(0.5, 0.2, 0.44)
 texture_albedo = SubResource("GradientTexture2D_k26vr")
 modulate = Color(0.35, 0.3, 0.28, 1)
-cull_mask = 1047551
+cull_mask = 524289
 
 [node name="Pillow" parent="YurchikRoom" unique_id=743683026 instance=ExtResource("yr_pillow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 8.841476, -3.4300003)
