@@ -25,6 +25,7 @@ omni_attenuation = 2.0
 [node name="Flashlight" type="SpotLight3D" parent="." unique_id=106907061]
 visible = false
 light_energy = 3.0
+light_size = 0.015
 shadow_enabled = true
 spot_range = 25.0
 spot_angle = 20.0

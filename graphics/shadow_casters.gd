@@ -12,6 +12,8 @@ extends Node
 ## Как устроено: у каждой лампы свой слой (2, 3, …), у предмета — слои ламп, которые его видят,
 ## и слой CAMERA_LAYER (его видит камера). Коробка локации, двери, окна, плинтусы — общие (слой 1),
 ## их тень рисуют все лампы. Лампы не из списка (фонарик телефона) рисуют в тень всё.
+## Предмет со своим особым слоем (не 1) свой слой сохраняет, к нему добавляются только слои ламп.
+## Поэтому декали, которые не должны ложиться на такой предмет, берут только слои 1 и CAMERA_LAYER.
 
 const CAMERA_LAYER := 20
 
@@ -75,13 +77,25 @@ func _assign() -> void:
 				continue
 			props.append(g)
 
+	# слои, уже занятые особыми предметами (Хьюга — 11), и слой камеры лампам не раздаём
+	var taken := 1 | (1 << (CAMERA_LAYER - 1))
+	for g in props:
+		if not g.layers & 1:
+			taken |= g.layers
 	var bits: Array[int] = []
 	var ls: Array[Light3D] = []
+	var next := 1 # бит 1 = слой 2
 	for i in lights.size():
 		var l := get_node_or_null(lights[i]) as Light3D
 		if l == null or not l.shadow_enabled:
 			continue
-		var bit := 1 << (i + 1) # слой 2, 3, …
+		while next < 20 and taken & (1 << next):
+			next += 1
+		if next >= 20:
+			push_warning("shadow_casters: не хватило слоёв для лампы %s — она рисует в тень всё" % l.name)
+			continue
+		var bit := 1 << next
+		next += 1
 		l.shadow_caster_mask = 1 | bit
 		ls.append(l)
 		bits.append(bit)
@@ -90,7 +104,9 @@ func _assign() -> void:
 	q.exclude = exclude
 	var skipped := 0
 	for g in props:
-		var mask := 1 << (CAMERA_LAYER - 1)
+		# обычный предмет (слой 1) уходит на слой камеры; у предмета со своим особым слоем
+		# (Хьюга на слое 11 — её контактная тень-декаль его не задевает) этот слой остаётся
+		var mask := (1 << (CAMERA_LAYER - 1)) if g.layers & 1 else g.layers
 		var box := g.global_transform * g.get_aabb()
 		var pts := _points(box)
 		for i in ls.size():

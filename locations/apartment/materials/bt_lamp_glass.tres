@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bg6nh1cin8xy5"]
+
+[ext_resource type="Texture2D" uid="uid://ffven7kddolk" path="res://locations/apartment/textures/bt_lamp_glass.png" id="1_cah8g"]
+[ext_resource type="Texture2D" uid="uid://dcbj6yruy8nfj" path="res://locations/apartment/textures/bt_lamp_glass_glow.png" id="2_t3n5q"]
+
+[resource]
+resource_name = "BtLampGlass"
+transparency = 1
+cull_mode = 2
+specular_mode = 2
+albedo_color = Color(1, 1, 1, 0.7)
+albedo_texture = ExtResource("1_cah8g")
+emission_enabled = true
+emission = Color(0.9, 1, 0.8, 1)
+emission_energy_multiplier = 6.0
+emission_operator = 1
+emission_texture = ExtResource("2_t3n5q")
+metadata/_gltf_primary_texture_coord = 0

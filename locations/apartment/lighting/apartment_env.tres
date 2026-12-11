@@ -1,17 +1,31 @@
-[gd_resource type="Environment" format=3]
+[gd_resource type="Environment" format=3 uid="uid://7t37vjxdrq10"]
 
-; Окружение квартиры: вечер/ночь. Фон чёрный, рассеянного света почти нет —
-; где нет ламп, темно. Простой bloom (glow) для ламп и экранов. SSAO/SSIL не используются (PS2-правило).
+; Окружение квартиры: ночь. Фон чёрный, рассеянного света почти нет — где нет ламп, темно.
+; Свет по реальности (решение автора 2026-12-11): SSAO — мягкая темнота в углах, SSIL — тёплый
+; отсвет ламп от стен, объёмный туман — лёгкая дымка с ореолами у ламп. Bloom (glow) для ламп и экранов.
+; В «Слабом ПК» (OpenGL) SSAO, SSIL и туман не работают — там их просто нет.
 [resource]
 background_mode = 1
-background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.22, 0.3, 0.45, 1)
 ambient_light_energy = 0.03
 tonemap_mode = 2
 tonemap_white = 1.5
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 1.6
+ssao_power = 1.4
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 4.0
+ssil_intensity = 0.8
 glow_enabled = true
 glow_intensity = 0.7
-glow_bloom = 0.0
-glow_blend_mode = 1
 glow_hdr_threshold = 0.9
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.9, 0.88, 0.85, 1)
+volumetric_fog_emission_energy = 0.0
+volumetric_fog_anisotropy = 0.5
+volumetric_fog_length = 16.0
+volumetric_fog_sky_affect = 0.0

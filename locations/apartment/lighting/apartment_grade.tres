@@ -1,13 +1,14 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://qllnqb4ibtnr"]
 
-[ext_resource type="Shader" path="res://graphics/ps2_post.gdshader" id="post"]
+[ext_resource type="Shader" uid="uid://cvsb58db4s5p1" path="res://graphics/ps2_post.gdshader" id="post"]
 
-; Цветокоррекция квартиры: мягкая PS2-«мыльность», тени уходят в холодный сине-зелёный,
-; светлое чуть тёплое, лёгкая виньетка и плёночное зерно. Без агрессивного грейдинга.
+; Цветокоррекция квартиры: мягкая «мыльность», тени уходят в холодный сине-зелёный, светлое чуть тёплое,
+; лёгкая виньетка. Плёнка (возвращена и переработана 2026-12-11): мягкое зерно 24 кадра в секунду,
+; чистый чёрный гладкий; красноватый ореол у ламп; еле заметное дрожание яркости; цвета чуть расходятся в углах.
 [resource]
 shader = ExtResource("post")
 shader_parameter/blur_px = 0.8
-shader_parameter/color_levels = 128.0
+shader_parameter/color_levels = 256.0
 shader_parameter/dither_strength = 0.0
 shader_parameter/black_crush = 0.01
 shader_parameter/s_curve = 0.25
@@ -16,5 +17,12 @@ shader_parameter/exposure = 1.0
 shader_parameter/shadow_tint = Color(0, 0.03, 0.04, 1)
 shader_parameter/highlight_tint = Color(1, 0.95, 0.86, 1)
 shader_parameter/halo = 0.18
-shader_parameter/grain = 0.045
+shader_parameter/halation_tint = Color(1, 0.7, 0.55, 1)
+shader_parameter/grain = 0.028
+shader_parameter/grain_size = 1.8
+shader_parameter/grain_fps = 24.0
+shader_parameter/grain_color = 0.25
+shader_parameter/grain_shadows = 0.5
+shader_parameter/flicker = 0.012
+shader_parameter/aberration_px = 0.8
 shader_parameter/vignette = 0.5

@@ -1,6 +1,6 @@
 """Навесное ванной квартиры 47 — по фото автора docs/references/bathroom/01, 02:
   bt_mirror        — зеркало 0,80 × 0,60 в матовой рамке (отражения нет — тёмное стекло с бликом);
-  bt_wall_lamp     — круглый плафон-«ракушка» над зеркалом (выключен; свет — вместе со светом квартиры);
+  (светильник над зеркалом bt_wall_lamp теперь строит blender/build_bt_wall_lamp.py: основание, стекло, лампочка внутри);
   bt_vent_grille   — решётка вентиляции вверху стены с раковиной;
   bt_corner_shelf  — угловая хромовая полка, 3 стеклянных яруса над изголовьем ванны: мелочи на ней —
                      отдельные модели (build_bathroom_smalls.py);
@@ -38,7 +38,6 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_decor.png")
 # 90 — на стене за ванной (смотрит в +X), -90 — на стене у двери (смотрит в -X)
 PLACES = {
     "bt_mirror": ("Decor/Mirror", (-9.20, 8.40, -0.71), 0),
-    "bt_wall_lamp": ("Lights/WallLamp", (-9.14, 8.40, -0.71), 0),
     "bt_vent_grille": ("Decor/VentGrille", (-9.82, 8.40, -0.71), 0),
     "bt_corner_shelf": ("Decor/CornerShelf", (-10.15, 8.40, -0.71), 0),
     "bt_sink_shelf": ("Decor/SinkShelf", (-9.20, 8.40, -0.71), 0),
@@ -57,19 +56,10 @@ def panel(m, x0, x1, z0, z1, d, reg, side="white"):
         m.face(pts, side, [(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-# ---------------------------------------------------------------- зеркало, плафон, решётка
+# ---------------------------------------------------------------- зеркало, решётка
 def mirror():
     m = Model()
     panel(m, -0.40, 0.40, 1.20, 1.80, 0.022, "mirror", side="c_white")   # 0,80 × 0,60, середина на верхе плитки (фото 01)
-    return m
-
-
-def wall_lamp():
-    m = Model()
-    xf = T(0, 0, 2.02) @ rot("X", 90)                       # ось плафона — от стены к нам (-Y); Ø 0,17 (фото 01)
-    m.lathe([(0.0, 0.0, "c_white", 0), (0.085, 0.0, "c_white", 0), (0.085, 0.012, "lamp", 0.0),
-             (0.078, 0.034, "lamp", 0.4), (0.055, 0.056, "lamp", 0.8), (0.0, 0.066, "lamp", 1.0)], 14,
-            xf=xf, planar=("lamp",))
     return m
 
 
@@ -221,7 +211,6 @@ def hook_sponges():
 
 ITEMS = [
     ("bt_mirror", "BtMirror", mirror),
-    ("bt_wall_lamp", "BtWallLamp", wall_lamp),
     ("bt_vent_grille", "BtVentGrille", vent_grille),
     ("bt_corner_shelf", "BtCornerShelf", corner_shelf),
     ("bt_sink_shelf", "BtSinkShelf", sink_shelf),
