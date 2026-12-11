@@ -162,7 +162,7 @@
 [ext_resource type="Script" uid="uid://d4cchaft5umdy" path="res://graphics/grade_zone.gd" id="189_6vik1"]
 [ext_resource type="PackedScene" uid="uid://dhf8h407m4g83" path="res://locations/apartment/models/bt_plunger.gltf" id="189_uryu7"]
 [ext_resource type="Environment" uid="uid://7t37vjxdrq10" path="res://locations/apartment/lighting/apartment_env.tres" id="190_hhule"]
-[ext_resource type="Material" path="res://locations/apartment/lighting/apartment_grade.tres" id="191_gh0wr"]
+[ext_resource type="Material" uid="uid://qllnqb4ibtnr" path="res://locations/apartment/lighting/apartment_grade.tres" id="191_gh0wr"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/window_view.tres" id="192_iaeyk"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/snow.tres" id="193_ua35u"]
 [ext_resource type="Script" uid="uid://2wvj2j2q5pq3" path="res://graphics/shadow_casters.gd" id="197_iaeyk"]
@@ -1020,7 +1020,7 @@ omni_range = 4.0
 transform = Transform3D(-0.9249714, 0.3688455, -0.091548584, 0.02089405, 0.2898859, 0.95683324, 0.37946227, 0.8831303, -0.27584282, 0.011366844, 0.27999973, 0.030601382)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 1.4
-light_size = 0.03
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
 spot_range = 3.0
@@ -1111,7 +1111,7 @@ omni_range = 6.0
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.045, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 1.5
-light_size = 0.02
+light_size = 0.05
 light_specular = 0.0
 shadow_enabled = true
 spot_range = 4.0
@@ -3202,9 +3202,11 @@ material_override = SubResource("StandardMaterial3D_jx2e7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4159994, 0)
 light_color = Color(1, 0.74, 0.46, 1)
 light_energy = 0.9
-light_size = 0.03
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
+shadow_bias = 0.5
+shadow_normal_bias = 4.0
 shadow_blur = 2.0
 omni_range = 7.0
 
