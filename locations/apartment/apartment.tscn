@@ -912,7 +912,7 @@ material = ExtResource("4_gk6bp")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.825, 8.4, -0.41)
 
 [node name="Runner" parent="Kvartira" unique_id=1431298043 instance=ExtResource("ap_runner")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.175, 8.406, -1.325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.225, 8.406, -1.325)
 
 [node name="SurfaceZone" type="Area3D" parent="Kvartira/Runner" unique_id=1945624009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7683716e-06, 1.1920929e-07)
@@ -1012,7 +1012,7 @@ shape = SubResource("ConvexPolygonShape3D_rin8g")
 shape = SubResource("ConvexPolygonShape3D_w4p3g")
 
 [node name="VaseFlowers" parent="Kvartira" unique_id=31456502 instance=ExtResource("ap_vase_flowers")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.305, 9.02, -0.6225176)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2890005, 9.02, -0.6225176)
 
 [node name="Col" type="StaticBody3D" parent="Kvartira/VaseFlowers" unique_id=644490723]
 
@@ -1056,7 +1056,7 @@ shape = SubResource("BoxShape3D_sviux")
 shape = SubResource("ConvexPolygonShape3D_q1orn")
 
 [node name="HooksUmbrella" parent="Kvartira" unique_id=186545803 instance=ExtResource("ap_hooks_umbrella")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5922546, 9.648601, -0.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5922546, 9.648601, -0.53599995)
 
 [node name="Col" type="StaticBody3D" parent="Kvartira/HooksUmbrella" unique_id=414389827]
 
@@ -1072,7 +1072,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.342164, 8.4, -0.6110662)
 shape = SubResource("ConvexPolygonShape3D_n8amb")
 
 [node name="Basket" parent="Kvartira" unique_id=1439702408 instance=ExtResource("ap_basket")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9489055, 8.357588, -0.6813185)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9489055, 8.4, -0.6813185)
 
 [node name="Col" type="StaticBody3D" parent="Kvartira/Basket" unique_id=1615790825]
 
@@ -1265,7 +1265,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.149, 8.438, -1.428)
 shape = SubResource("ConvexPolygonShape3D_l183g")
 
 [node name="Spathiphyllum" parent="YurchikRoom" unique_id=511339618 instance=ExtResource("yr_spathiphyllum")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.229, 9.232, -1.2085088)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.229, 9.232, -1.228509)
 
 [node name="Col" type="StaticBody3D" parent="YurchikRoom/Spathiphyllum" unique_id=1199104807]
 
@@ -1321,10 +1321,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.42, 9.3, -2.105378)
 shape = SubResource("ConvexPolygonShape3D_k26vr")
 
 [node name="Armchair" parent="YurchikRoom" unique_id=485528533 instance=ExtResource("yr_armchair")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.915, 8.4, -3.425)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.915, 8.3866, -3.4250002)
 
 [node name="ClothesPile" parent="YurchikRoom" unique_id=59864426 instance=ExtResource("yr_clothes_pile")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.901641, 8.554192, -3.4500864)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.901641, 8.554192, -3.4500866)
 
 [node name="Col" type="StaticBody3D" parent="YurchikRoom/ClothesPile" unique_id=405398432]
 
@@ -1350,18 +1350,19 @@ shape = SubResource("BoxShape3D_iaeyk")
 shape = SubResource("ConvexPolygonShape3D_slxyb")
 
 [node name="Sofa" parent="YurchikRoom" unique_id=229604244 instance=ExtResource("yr_sofa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44, 8.4, -2.815)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44, 8.3883, -2.8150005)
 
 [node name="SofaBlanket" parent="YurchikRoom" unique_id=1536967160 instance=ExtResource("yr_sofa_blanket")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.44, 8.443, -2.623)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.474999, 8.443, -2.6230001)
 
 [node name="Col" type="StaticBody3D" parent="YurchikRoom/SofaBlanket" unique_id=747397122]
 
 [node name="Shape0" type="CollisionShape3D" parent="YurchikRoom/SofaBlanket/Col" unique_id=190273539]
+transform = Transform3D(0.923695, 0, 0, 0, 2.1891646, 0, 0, 0, 0.9397694, 0, 0, 0)
 shape = SubResource("ConvexPolygonShape3D_0epbg")
 
 [node name="Pillow" parent="YurchikRoom" unique_id=743683026 instance=ExtResource("yr_pillow")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 8.887, -3.43)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 8.841476, -3.4300003)
 
 [node name="Col" type="StaticBody3D" parent="YurchikRoom/Pillow" unique_id=1454695047]
 
@@ -1492,7 +1493,7 @@ shape = SubResource("ConvexPolygonShape3D_ey54t")
 shape = SubResource("ConvexPolygonShape3D_g7tl4")
 
 [node name="DeskCables" parent="YurchikRoom" unique_id=1783113624 instance=ExtResource("yr_desk_cables")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.437, 8.413, -3.008)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.437, 8.4, -3.0079994)
 
 [node name="Col" type="StaticBody3D" parent="YurchikRoom/DeskCables" unique_id=1744720324]
 
@@ -1812,7 +1813,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12364173)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.060186148)
 
 [node name="Stool" parent="Kitchen/Furniture" unique_id=1430651215 instance=ExtResource("93_tjguw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.97, 8.4, 0.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.97, 8.4, 0.39)
 
 [node name="KtStool_nocol" parent="Kitchen/Furniture/Stool" index="0" unique_id=154929929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.47530505)
@@ -1876,7 +1877,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037319183, 0, -0.023958206)
 shape = SubResource("ConvexPolygonShape3D_bewiy")
 
 [node name="Multicooker" parent="Kitchen/Appliances" unique_id=722056464 instance=ExtResource("100_fkipb")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.97, 8.85, 0.42)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.95, 8.85, 0.39)
 
 [node name="KtMulticooker_nocol" parent="Kitchen/Appliances/Multicooker" index="0" unique_id=1856431667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4716768, 0, 0)
@@ -2315,7 +2316,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.82, 8.4, 1.07)
 
 [node name="Mop" parent="Bathroom/Props" unique_id=1690301771 instance=ExtResource("140_7so20")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.4, 8.4, 1.14)
+transform = Transform3D(-4.371139e-08, 0, 1, -0.11493715, 0.99337274, -5.0240625e-09, -0.99337274, -0.11493715, -4.34217e-08, -9.4, 8.419037, 1.140239)
 
 [node name="Col" type="StaticBody3D" parent="Bathroom/Props/Mop" unique_id=1039721313]
 
@@ -2342,7 +2343,7 @@ transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -10.03, 
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -9.974999, 9.776, -0.66999996)
 
 [node name="SoapDish" parent="Bathroom/Smalls/CornerShelf" unique_id=1524656867 instance=ExtResource("146_adwq0")]
-transform = Transform3D(0.76604444, 0, -0.6427876, 0, 1, 0, 0.6427876, 0, 0.76604444, -10.099999, 9.566, -0.53999996)
+transform = Transform3D(0.76604444, 0, -0.6427876, 0, 1, 0, 0.6427876, 0, 0.76604444, -10.084, 9.566, -0.53999996)
 
 [node name="GlassJar" parent="Bathroom/Smalls/CornerShelf" unique_id=1440928503 instance=ExtResource("147_7vxja")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.03, 9.566, -0.62)
@@ -2527,7 +2528,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9, 
 transform = Transform3D(-0.8191521, 0, 0.5735764, 0, 1, 0, -0.5735764, 0, -0.8191521, -9.035, 9.5, 1.225)
 
 [node name="MugBlue" parent="Bathroom/Smalls/WoodShelf" unique_id=2061627372 instance=ExtResource("171_vusrx")]
-transform = Transform3D(0.5000001, 0, -0.8660253, 0, 1, 0, 0.8660253, 0, 0.5000001, -9.095, 9.5, 1.2900001)
+transform = Transform3D(0.5000001, 0, -0.8660253, 0, 1, 0, 0.8660253, 0, 0.5000001, -9.095, 9.5, 1.274)
 
 [node name="SoapPump" parent="Bathroom/Smalls/WoodShelf" unique_id=443097064 instance=ExtResource("150_o533v")]
 transform = Transform3D(-0.8660253, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660253, -9.15, 9.5, 1.3050001)
@@ -2713,6 +2714,9 @@ transform = Transform3D(0.49999997, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, 0.4999
 [node name="Plunger" parent="Bathroom/Smalls/Floor" unique_id=2026950838 instance=ExtResource("189_uryu7")]
 transform = Transform3D(-4.371139e-08, -0.17364818, -0.9848077, 0, 0.9848077, -0.17364818, 1, -7.590403e-09, -4.304731e-08, -8.7699995, 8.4, -0.109999955)
 
+[node name="BtPlunger_nocol" parent="Bathroom/Smalls/Floor/Plunger" index="0" unique_id=1237772511]
+transform = Transform3D(1, -7.164665e-09, 6.62002e-10, 6.9590014e-09, 0.9864524, 0.16404817, -1.8283792e-09, -0.16404817, 0.9864524, 0, 0, 0)
+
 [node name="Col" type="StaticBody3D" parent="Bathroom/Smalls/Floor" unique_id=110985035]
 
 [node name="Shape0" type="CollisionShape3D" parent="Bathroom/Smalls/Floor/Col" unique_id=736160052]
@@ -2720,7 +2724,7 @@ transform = Transform3D(0.49999997, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, 0.4999
 shape = SubResource("ConvexPolygonShape3D_s8q45")
 
 [node name="Shape1" type="CollisionShape3D" parent="Bathroom/Smalls/Floor/Col" unique_id=549896867]
-transform = Transform3D(-4.371139e-08, -0.17364818, -0.9848077, 0, 0.9848077, -0.17364818, 1, -7.590403e-09, -4.304731e-08, -8.7699995, 8.4, -0.109999955)
+transform = Transform3D(-1.1470144e-05, -0.0075755296, -0.99997133, 1.7309267e-05, 0.99997133, -0.0075755296, 1, -1.739625e-05, -1.1337776e-05, -8.7699995, 8.4, -0.109999955)
 shape = SubResource("ConvexPolygonShape3D_wtia6")
 
 [node name="GradeZone" type="Area3D" parent="Bathroom" unique_id=532646197]
