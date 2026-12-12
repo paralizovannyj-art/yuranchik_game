@@ -9,13 +9,13 @@
 			"name":"Apartment"
 		},
 		{
-			"name":"ApartmentProps",
+			"name":"Scene",
 			"nodes":[
 				0
 			]
 		},
 		{
-			"name":"Scene"
+			"name":"Scene.001"
 		}
 	],
 	"nodes":[

@@ -1,137 +1,137 @@
 {
- "asset": {
-  "generator": "Khronos glTF Blender I/O v5.2.41",
-  "version": "2.0"
- },
- "scene": 0,
- "scenes": [
-  {
-   "name": "tmp_door_frame",
-   "nodes": [
-    0
-   ]
-  }
- ],
- "nodes": [
-  {
-   "mesh": 0,
-   "name": "RoomDoorFrame_nocol"
-  }
- ],
- "materials": [
-  {
-   "doubleSided": true,
-   "name": "YrAtlas",
-   "pbrMetallicRoughness": {
-    "baseColorTexture": {
-     "index": 0
-    },
-    "metallicFactor": 0,
-    "roughnessFactor": 0.699999988079071
-   }
-  }
- ],
- "meshes": [
-  {
-   "name": "RoomDoorFrame",
-   "primitives": [
-    {
-     "attributes": {
-      "POSITION": 0,
-      "NORMAL": 1,
-      "TEXCOORD_0": 2
-     },
-     "indices": 3,
-     "material": 0
-    }
-   ]
-  }
- ],
- "textures": [
-  {
-   "sampler": 0,
-   "source": 0
-  }
- ],
- "images": [
-  {
-   "mimeType": "image/png",
-   "name": "yr_atlas",
-   "uri": "../textures/yr_atlas.png"
-  }
- ],
- "accessors": [
-  {
-   "bufferView": 0,
-   "componentType": 5126,
-   "count": 72,
-   "max": [
-    2.030000686645508,
-    2.1300010681152344,
-    1.4549999237060547
-   ],
-   "min": [
-    2.010000228881836,
-    0,
-    0.44499993324279785
-   ],
-   "type": "VEC3"
-  },
-  {
-   "bufferView": 1,
-   "componentType": 5126,
-   "count": 72,
-   "type": "VEC3"
-  },
-  {
-   "bufferView": 2,
-   "componentType": 5126,
-   "count": 72,
-   "type": "VEC2"
-  },
-  {
-   "bufferView": 3,
-   "componentType": 5123,
-   "count": 108,
-   "type": "SCALAR"
-  }
- ],
- "bufferViews": [
-  {
-   "buffer": 0,
-   "byteLength": 864,
-   "byteOffset": 0,
-   "target": 34962
-  },
-  {
-   "buffer": 0,
-   "byteLength": 864,
-   "byteOffset": 864,
-   "target": 34962
-  },
-  {
-   "buffer": 0,
-   "byteLength": 576,
-   "byteOffset": 1728,
-   "target": 34962
-  },
-  {
-   "buffer": 0,
-   "byteLength": 216,
-   "byteOffset": 2304,
-   "target": 34963
-  }
- ],
- "samplers": [
-  {
-   "magFilter": 9729,
-   "minFilter": 9987
-  }
- ],
- "buffers": [
-  {
-   "byteLength": 2520,
-   "uri": "room_door_frame.bin"
-  }
- ]
+	"asset":{
+		"generator":"Khronos glTF Blender I/O v5.2.41",
+		"version":"2.0"
+	},
+	"scene":0,
+	"scenes":[
+		{
+			"name":"Scene",
+			"nodes":[
+				0
+			]
+		}
+	],
+	"nodes":[
+		{
+			"mesh":0,
+			"name":"RoomDoorFrame_nocol"
+		}
+	],
+	"materials":[
+		{
+			"doubleSided":true,
+			"name":"YrAtlas",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":0
+				},
+				"metallicFactor":0,
+				"roughnessFactor":0.699999988079071
+			}
+		}
+	],
+	"meshes":[
+		{
+			"name":"RoomDoorFrame",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":0,
+						"NORMAL":1,
+						"TEXCOORD_0":2
+					},
+					"indices":3,
+					"material":0
+				}
+			]
+		}
+	],
+	"textures":[
+		{
+			"sampler":0,
+			"source":0
+		}
+	],
+	"images":[
+		{
+			"mimeType":"image/png",
+			"name":"yr_atlas",
+			"uri":"../textures/yr_atlas.png"
+		}
+	],
+	"accessors":[
+		{
+			"bufferView":0,
+			"componentType":5126,
+			"count":56,
+			"max":[
+				2.0299999713897705,
+				2.130000114440918,
+				1.4550000429153442
+			],
+			"min":[
+				2.009999990463257,
+				0,
+				0.4449999928474426
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":1,
+			"componentType":5126,
+			"count":56,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":2,
+			"componentType":5126,
+			"count":56,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":3,
+			"componentType":5123,
+			"count":84,
+			"type":"SCALAR"
+		}
+	],
+	"bufferViews":[
+		{
+			"buffer":0,
+			"byteLength":672,
+			"byteOffset":0,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":672,
+			"byteOffset":672,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":448,
+			"byteOffset":1344,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":168,
+			"byteOffset":1792,
+			"target":34963
+		}
+	],
+	"samplers":[
+		{
+			"magFilter":9729,
+			"minFilter":9987
+		}
+	],
+	"buffers":[
+		{
+			"byteLength":1960,
+			"uri":"room_door_frame.bin"
+		}
+	]
 }
