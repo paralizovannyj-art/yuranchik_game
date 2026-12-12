@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://rrqth1gst2c6"]
+[gd_scene format=3 uid="uid://rrqth1gst2c6"]
 
 [ext_resource type="Script" uid="uid://c7l8bloqcc0l7" path="res://graphics/compat_tuning.gd" id="1_k26vr"]
 [ext_resource type="Material" uid="uid://vub0styk5p77" path="res://locations/apartment/materials/ap_floor.tres" id="1_msigv"]
@@ -30,7 +30,6 @@
 [ext_resource type="Script" uid="uid://ls4yxu105gyy" path="res://world/peephole.gd" id="36_olqut"]
 [ext_resource type="PackedScene" uid="uid://33nmof7f5up2" path="res://locations/apartment/models/skirting_hall_end.gltf" id="36_tv85k"]
 [ext_resource type="PackedScene" uid="uid://bm8t6pxpttp3s" path="res://locations/apartment/models/door_frame_white_a.gltf" id="41_hyo86"]
-[ext_resource type="Texture2D" uid="uid://b7mginyx6uyk0" path="res://locations/apartment/textures/door_frame.png" id="42_2iouj"]
 [ext_resource type="PackedScene" uid="uid://c8wp6b37rfkyy" path="res://locations/apartment/models/door_frame_double.gltf" id="43_462ql"]
 [ext_resource type="Material" uid="uid://bevrn6v1al0nn" path="res://locations/apartment/materials/chandelier_glass.tres" id="50_0epbg"]
 [ext_resource type="PackedScene" uid="uid://bxiqfdp41657s" path="res://characters/hyuga/hyuga.gltf" id="60_5trja"]
@@ -315,43 +314,6 @@ size = Vector2(0.35, 0.35)
 [sub_resource type="SphereShape3D" id="SphereShape3D_2cf5o"]
 radius = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eyvtt"]
-resource_name = "DoorFrame"
-albedo_texture = ExtResource("42_2iouj")
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_0478q"]
-_surfaces = [{
-"aabb": AABB(-0.45, 0, -0.015, 0.9, 2.1, 0.13499999),
-"format": 34896613377,
-"index_count": 144,
-"index_data": PackedByteArray("AAABAAIAAAADAAQAAAAFAAMAAAAGAAEAAgAHAAUABgAIAAkABgAJAAoAAQAKAAsAAgAMAAcAAQALAA0AAgABAA0AAgANAAwADgAMAA0ADgAPAAcADgAQAA8ADgANABEAEQALABIAEQASABMAFAAVABYAFAAXABUAFgAVABgAFgAYABkAFwAaABUAFwAbABoAHAAaABsAHAAdABoAFQAaAB4AHQAeABoAFQAeABgAHQAfAB4AHwAgAB4AGAAeACAAHwAhACAAGQAYACIAGAAgACIAGQAiACMAIQAkACAAIgAgACQAIQAlACQAIwAiACYAIgAkACYAIwAmACcAJQAoACQAJgAkACgAJQApACgAJgAoACoAJwAmACoAJwAqACsA"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 44,
-"vertex_data": PackedByteArray("VRUAAHEcAABVFdr2//8AAFUV2vZxHAAAOA7m+XEcAAA4DgAAcRwAAFUV5vlxHAAAVRUAAP//AACp6ub5cRwAADgOAAD//wAAOA7m+f//AABVFeb5//8AAKnq5vn//wAAqera9nEcAACp6tr2//8AAKnqAABxHAAAxvHm+XEcAADG8QAAcRwAAKnqAAD//wAAxvHm+f//AADG8QAA//8AAOkTAABxHAAA6RN298oDAADpEwAAygMAAOkTdvdxHAAAVxO09wAAAABXEwAAAAAAABXsdvfKAwAAFex293EcAAAV7AAAcRwAABXsAADKAwAAp+y09wAAAACn7AAAAAAAACT/of8AAAAAJP8AAAAAAADaAKH/AAAAANoAAAAAAAAA/////7AFAAD//wAAsAUAAAAA//+wBQAAAAAAALAFAAD/////cRwAAP//AABxHAAAAAD//3EcAAAAAAAAcRwAAA==")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_icyx2"]
-resource_name = "door_frame_white_a_DoorFrameWhiteA_nocol"
-_surfaces = [{
-"aabb": AABB(-0.45, 0, -0.015, 0.9, 2.1, 0.13499999),
-"attribute_data": PackedByteArray("64H//xO+eAvrgXgLE77///XA//8J33MICd////XAcwj1wP//Cd9zCPXAcwgJ3///64H//xO+eAsTvv//64F4C/XA//8J33MI9cBzCAnf///1wP//Cd9zCAnf///1wHMI64EapBO+iUnrgYlJE74apPXAGqQJ34lJCd8apPXAiUn1wBqkCd+JSfXAiUkJ3xqk+cb//wXZ3goF2f//+cbeCvnGtKQF2e9IBdm0pPnG70j5xv//BdneCvnG3goF2f//+cb//wXZoAoF2f//+cbeCvnGtKQF2bFIBdnypPnG70j5xv//BdmgCvnG3goF2f//Rwf//wB3xgIAd///RwegCkcH8qQAd9hAAHfMrEcHsUhHB///AHfGAkcHoAoAd///+cb//wXZagIF2f//+cbGAvnGzKwF2XtABdkorfnG2ED5xv//BdlqAvnGxgIF2f//+cb//wXZagIF2f//+cZqAvnGKK0F2XtABdkorfnGe0D5xv//BdlqAvnGagIF2f//"),
-"format": 34896613399,
-"index_count": 144,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0AMAAxADIAMAAzADEANAA1ADYANAA3ADUAOAA5ADoAOAA7ADkAPAA9AD4APAA/AD0AQABBAEIAQABDAEEARABFAEYARABHAEUASABJAEoASABLAEkATABNAE4ATABPAE0AUABRAFIAUABTAFEAVABVAFYAVABXAFUAWABZAFoAWABbAFkAXABdAF4AXABfAF0A"),
-"material": SubResource("StandardMaterial3D_eyvtt"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 96,
-"vertex_data": PackedByteArray("VRUAAHEcAABVFdr2//8AAFUV2vZxHAAAVRUAAP//AABVFQAAcRz//zgO5vlxHP//OA4AAHEc//9VFeb5cRz//1UVAAD//wAAOA7m+f//AABVFeb5//8AADgOAAD//wAAqeoAAHEc/7+p6tr2////v6nqAAD///+/qera9nEc/7+p6gAAcRwAAMbx5vlxHAAAqerm+XEcAADG8QAAcRwAAKnqAAD//wCAxvHm+f//AIDG8QAA//8AgKnq5vn//wCAVRXa9nEcqiqp6tr2//+qKqnq2vZxHKoqVRXa9v//qipVFdr2cRz//6nq5vlxHP//VRXm+XEc//+p6tr2cRz//1UV2vb///8/qerm+f///z+p6tr2////P1UV5vn///8/6RMAAHEc/7/pE3b3ygP/v+kTAADKA/+/6RN293Ec/7/pE3b3cRxU1RXsdvfKA1TV6RN298oDVNUV7Hb3cRxU1RXsAABxHAAAFex298oDAAAV7Hb3cRwAABXsAADKAwAA6RMAAMoD/99XE7T3AAD/31cTAAAAAP/f6RN298oD/9/pE3b3ygOr6afstPcAAKvpVxO09wAAq+kV7Hb3ygOr6RXsAADKAwAAp+y09wAAAAAV7Hb3ygMAAKfsAAAAAAAAVxMAAAAA///aAKH/AAD//9oAAAAAAP//VxO09wAA//9XE7T3AAD//yT/of8AAP//2gCh/wAA//+n7LT3AAD//6fsAAAAAAAAJP+h/wAAAACn7LT3AAAAACT/AAAAAAAA2gAAAAAA/98AAP//sAX/3wAAAACwBf/f2gCh/wAA/9/aAKH/AACq6f////+wBarpAAD//7AFqukk/6H/AACq6ST/AAAAAAAA/////7AFAAAk/6H/AAAAAP//AACwBQAAAAAAALAF/78AAP//cRz/vwAAAABxHP+/AAD//7AF/78AAP//sAVU1f////9xHFTVAAD//3EcVNX/////sAVU1f//AACwBQAA/////3EcAAD/////sAUAAP//AABxHAAA/7//f/+//3//v/9//7//f/9/////f////3////9/////f/9//3//f/9//3//f/9//3////9/////f////3///////3////9/////f////3//f////3////9/////f///qipU1aoqVNWqKlTVqipU1f+//7//v/+//7//v/+//7///////////////////////38AAP9/AAD/fwAA/38AAFRVVFVUVVRVVFVUVVRVVFX/P/9//z//f/8//3//P/9//38AAP5/AAD/fwAA/n8AAPpK+kr6SvpK+kr6SvpK+kr//3yl//98pf//fKX//3yl/3////9/////f////3////+//7//v/+//7//v/+//7////9/////f////3////9//3////9/////f////3///wS1BLUEtQS1BLUEtQS1BLWB2v9/gdr/f4Ha/3+B2v9//3////9/////f////3///6qqqqqqqqqqqqqqqqqqqqr/v/9//7//f/+//3//v/9/")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_0478q")
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_eip1x"]
 size = Vector3(0.075, 2.1, 0.135)
 
@@ -360,43 +322,6 @@ size = Vector3(0.075, 2.1, 0.135)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1yc0w"]
 size = Vector3(0.9, 0.075, 0.135)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_732wu"]
-resource_name = "DoorFrame"
-albedo_texture = ExtResource("42_2iouj")
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_nn633"]
-_surfaces = [{
-"aabb": AABB(-0.7, 0, -0.015, 1.4, 2.075, 0.13499999),
-"format": 34896613377,
-"index_count": 144,
-"index_data": PackedByteArray("AAABAAIAAAADAAQAAAAFAAMAAAAGAAEAAgAHAAUABgAIAAkABgAJAAoAAQAKAAsAAgAMAAcAAQALAA0AAgABAA0AAgANAAwADgAMAA0ADgAPAAcADgAQAA8ADgANABEAEQALABIAEQASABMAFAAVABYAFAAXABUAFgAVABgAFgAYABkAFwAaABUAFwAbABoAHAAaABsAHAAdABoAFQAaAB4AHQAeABoAFQAeABgAHQAfAB4AHwAgAB4AGAAeACAAHwAhACAAGQAYACIAGAAgACIAGQAiACMAIQAkACAAIgAgACQAIQAlACQAIwAiACYAIgAkACYAIwAmACcAJQAoACQAJgAkACgAJQApACgAJgAoACoAJwAmACoAJwAqACsA"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 44,
-"vertex_data": PackedByteArray("tg0AAHEcAAC2Db72//8AALYNvvZxHAAAkgTp/HEcAACSBAAAcRwAALYN6fxxHAAAtg0AAP//AABI8un8cRwAAJIEAAD//wAAkgTp/P//AAC2Den8//8AAEjy6fz//wAASPK+9nEcAABI8r72//8AAEjyAABxHAAAbPvp/HEcAABs+wAAcRwAAEjyAAD//wAAbPvp/P//AABs+wAA//8AAMwMAABxHAAAzAxc98oDAADMDAAAygMAAMwMXPdxHAAAbwyb9wAAAABvDAAAAAAAADLzXPfKAwAAMvNc93EcAAAy8wAAcRwAADLzAADKAwAAj/Ob9wAAAACP8wAAAAAAAHL/oP8AAAAAcv8AAAAAAACMAKD/AAAAAIwAAAAAAAAA/////7AFAAD//wAAsAUAAAAA//+wBQAAAAAAALAFAAD/////cRwAAP//AABxHAAAAAD//3EcAAAAAAAAcRwAAA==")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_1fuyc"]
-resource_name = "door_frame_double_DoorFrameDouble_nocol"
-_surfaces = [{
-"aabb": AABB(-0.7, 0, -0.015, 1.4, 2.075, 0.13499999),
-"attribute_data": PackedByteArray("64H//xO+fQ7rgX0OE77///XA//8J33MICd////XAcwj1wP//Cd9zCPXAcwgJ3///64H//xO+fQ4Tvv//64F9DvXA//8J33MI9cBzCAnf///1wP//Cd9zCAnf///1wHMI64FKwhO+WSvrgVkrE75KwvXASsIJ31krCd9KwvXAWSv1wErCCd9ZK/XAWSsJ30rC+cb//wXZ4g0F2f//+cbiDfnG5cIF2b8qBdnlwvnGvyr5xv//BdniDfnG4g0F2f//+cb//wXZpQ0F2f//+cbiDfnG5cIF2YEqBdkiw/nGvyr5xv//BdmlDfnG4g0F2f//Rwf//wB3ywUAd///RwelDUcHIsMAd6ciAHf8ykcHgSpHB///AHfLBUcHpQ0Ad///+cb//wXZbwUF2f//+cbLBfnG/MoF2UsiBdlZy/nGpyL5xv//BdlvBfnGywUF2f//+cb//wXZbwUF2f//+cZvBfnGWcsF2UsiBdlZy/nGSyL5xv//BdlvBfnGbwUF2f//"),
-"format": 34896613399,
-"index_count": 144,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0AMAAxADIAMAAzADEANAA1ADYANAA3ADUAOAA5ADoAOAA7ADkAPAA9AD4APAA/AD0AQABBAEIAQABDAEEARABFAEYARABHAEUASABJAEoASABLAEkATABNAE4ATABPAE0AUABRAFIAUABTAFEAVABVAFYAVABXAFUAWABZAFoAWABbAFkAXABdAF4AXABfAF0A"),
-"material": SubResource("StandardMaterial3D_732wu"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 96,
-"vertex_data": PackedByteArray("tg0AAHEcAAC2Db72//8AALYNvvZxHAAAtg0AAP//AAC2DQAAcRz//5IE6fxxHP//kgQAAHEc//+2Den8cRz//7YNAAD//wAAkgTp/P//AAC2Den8//8AAJIEAAD//wAASPIAAHEc/79I8r72////v0jyAAD///+/SPK+9nEc/79I8gAAcRwAAGz76fxxHAAASPLp/HEcAABs+wAAcRwAAEjyAAD//wCAbPvp/P//AIBs+wAA//8AgEjy6fz//wCAtg2+9nEcqipI8r72//+qKkjyvvZxHKoqtg2+9v//qiq2Db72cRz//0jy6fxxHP//tg3p/HEc//9I8r72cRz//7YNvvb///8/SPLp/P///z9I8r72////P7YN6fz///8/zAwAAHEc/7/MDFz3ygP/v8wMAADKA/+/zAxc93Ec/7/MDFz3cRxU1TLzXPfKA1TVzAxc98oDVNUy81z3cRxU1TLzAABxHAAAMvNc98oDAAAy81z3cRwAADLzAADKAwAAzAwAAMoD/99vDJv3AAD/328MAAAAAP/fzAxc98oD/9/MDFz3ygOr6Y/zm/cAAKrpbwyb9wAAq+ky81z3ygOq6TLzAADKAwAAj/Ob9wAAAAAy81z3ygMAAI/zAAAAAAAAbwwAAAAA//+MAKD/AAD//4wAAAAAAP//bwyb9wAA//9vDJv3AAD//3L/oP8AAP//jACg/wAA//+P85v3AAD//4/zAAAAAAAAcv+g/wAAAACP85v3AAAAAHL/AAAAAAAAjAAAAAAA/98AAP//sAX/3wAAAACwBf/fjACg/wAA/9+MAKD/AACq6f////+wBarpAAD//7AFquly/6D/AACq6XL/AAAAAAAA/////7AFAABy/6D/AAAAAP//AACwBQAAAAAAALAF/78AAP//cRz/vwAAAABxHP+/AAD//7AF/78AAP//sAVU1f////9xHFTVAAD//3EcVNX/////sAVU1f//AACwBQAA/////3EcAAD/////sAUAAP//AABxHAAA/7//f/+//3//v/9//7//f/9/////f////3////9/////f/9//3//f/9//3//f/9//3////9/////f////3///////3////9/////f////3//f////3////9/////f///qipU1aoqVNWqKlTVqipU1f+//7//v/+//7//v/+//7///////////////////////38AAP9/AAD/fwAA/38AAFRVVFVUVVRVVFVUVVRVVFX/P/9//z//f/8//3//P/9//38AAACAAQD/fwAAAIABAPtK+kr6SvpK+0r6SvpK+kr//4JanCUrgJwlK4D//3yl/3////9//v//f////3/+//+//7//v/+//7//v/+//7////9//v//f/7//3////9//3////9/////f////3///wS1BLUEtQS1BLUEtQS1BLWB2v9/gdr/f4Ha/3+B2v9//3////9/////f////3///6qqqqqqqqqqqqqqqqqqqqr/v/9//7//f/+//3//v/9/")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_nn633")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dxkqr"]
 size = Vector3(0.075, 2.075, 0.135)
@@ -549,43 +474,6 @@ points = PackedVector3Array(-0.008682539, -0.03958623, -0.03958623, 0.0008720811
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_etf51"]
 points = PackedVector3Array(-0.0064437483, -0.02665727, -0.02665727, 0.00066597015, 0.028433308, 0.028433308, 0.00066597015, 0.028433308, -0.028433308, 0.00066597015, -0.028433308, 0.028433308, -0.0064437483, 0.02665727, 0.02665727, 0.00066597015, -0.028433308, -0.028433308, -0.0064437483, 0.02665727, -0.02665727, -0.0064437483, -0.02665727, 0.02665727)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4s6be"]
-resource_name = "DoorFrame"
-albedo_texture = ExtResource("42_2iouj")
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_dvprl"]
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.015, 1, 2.13, 0.15),
-"format": 34896613377,
-"index_count": 288,
-"index_data": PackedByteArray("AAABAAIAAAADAAQAAAAFAAMAAAAGAAEAAgAHAAUABgAIAAkABgAJAAoAAQAKAAsAAgAMAAcAAQALAA0AAgABAA0AAgANAAwADgAMAA0ADgAPAAcADgAQAA8ADgANABEAEQALABIAEQASABMAFAAVABYAFAAXABgAFAAZABcAFAAaABUAFgAbABkAGgAcAB0AGgAdAB4AFQAeAB8AFgAgABsAFQAfACEAFgAVACEAFgAhACAAIgAgACEAIgAjABsAIgAkACMAIgAhACUAJQAfACYAJQAmACcAKAApACoAKAArACkAKgApACwAKgAsAC0AKwAuACkAKwAvAC4AMAAuAC8AMAAxAC4AKQAuADIAMQAyAC4AKQAyACwAMQAzADIAMwA0ADIALAAyADQAMwA1ADQALQAsADYALAA0ADYALQA2ADcANQA4ADQANgA0ADgANQA5ADgANwA2ADoANgA4ADoANwA6ADsAOQA8ADgAOgA4ADwAOQA9ADwAOgA8AD4AOwA6AD4AOwA+AD8AQABBAEIAQABDAEEAQgBBAEQAQgBEAEUARgBFAEQARgBEAEcARwBEAEgAQQBIAEQARwBIAEkAQwBKAEEAQQBKAEgAQwBLAEoASQBIAEwASgBMAEgASQBMAE0ASwBOAEoASgBOAEwASwBPAE4ATQBMAFAATgBQAEwATQBQAFEATwBSAE4ATgBSAFAATwBTAFIAUQBQAFQAUgBUAFAAUQBUAFUAUgBWAFQAUwBWAFIAUwBXAFYA"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 88,
-"vertex_data": PackedByteArray("MxMAAJkZAAAzE/v2ZeYAADMT+/aZGQAAzAz8+ZkZAADMDAAAmRkAADMT/PmZGQAAMxMAAGXmAADL7Pz5mRkAAMwMAABl5gAAzAz8+WXmAAAzE/z5ZeYAAMvs/Pll5gAAy+z79pkZAADL7Pv2ZeYAAMvsAACZGQAAMvP8+ZkZAAAy8wAAmRkAAMvsAABl5gAAMvP8+WXmAAAy8wAAZeYAAEUWAAC7OwAARRaK9St5AABFFor1uzsAADMT+/a7OwAAMxMAALs7AABFFvv2uzsAAEUWAAAreQAAuen79rs7AAAzEwAAK3kAADMT+/YreQAARRb79it5AAC56fv2K3kAALnpivW7OwAAuemK9St5AAC56QAAuzsAAMvs+/a7OwAAy+wAALs7AAC56QAAK3kAAMvs+/YreQAAy+wAACt5AADrEQAAmRkAAOsRlfdpAwAA6xEAAGkDAADrEZX3mRkAAKAR0vcAAAAAoBEAAAAAAAAT7pX3aQMAABPulfeZGQAAE+4AAJkZAAAT7gAAaQMAAJbu0vcAAAAAlu4AAAAAAAA6/6L/AAAAADr/AAAAAAAAHgii/wAAAAAeCAAAAAAAAP////8eBQAA//8AAB4FAACuB///HgUAAK4HAAAeBQAA/////5kZAAD//wAAmRkAAK4H//+ZGQAArgcAAJkZAADrEQAAZeYAAOsRlfeV/AAA6xGV92XmAADrEQAAlfwAABPulfeV/AAAE+6V92XmAAAT7gAAZeYAABPuAACV/AAAlu7S9///AACW7gAA//8AAGgR0vf//wAAaBEAAP//AAA6/6L///8AADr/AAD//wAAxACi////AADEAAAA//8AAP/////g+gAA//8AAOD6AAAAAP//4PoAAAAAAADg+gAA/////2XmAAD//wAAZeYAAAAA//9l5gAAAAAAAGXmAAA=")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_7m6vc"]
-resource_name = "door_frame_room_DoorFrameRoom_nocol"
-_surfaces = [{
-"aabb": AABB(-0.5, 0, -0.015, 1, 2.13, 0.15),
-"attribute_data": PackedByteArray("jsr//xTt7IOOyuyDFO3//7vu/////2mC/////7vuaYK77v////9pgrvuaYL/////jsr//xTt7IMU7f//jsrsg7vu/////2mCu+5pgv////+77v////9pgv////+77mmCjsoR1RTtv6GOyr+hFO0R1bvuEdX//7+h//8R1bvuv6G77hHV//+/obvuv6H//xHVT9D//6rapYRP0KWEqtr//7vu/////+yD/////7vu7IO77v/////sg7vu7IP/////T9D//6rapYSq2v//T9ClhLvu/////+yDu+7sg/////+77v/////sg/////+77uyDT9BY1KraeaJP0HmiqtpY1LvuWNT//3mi//9Y1LvueaK77ljU//95orvueaL//1jUL/L//4v8noOL/P//L/Kegy/yXtWL/HKhi/xe1S/ycqEv8v//i/yegy/ynoOL/P//L/L//4v8f4OL/P//L/Kegy/yXtWL/FOhi/xw1S/ycqEv8v//i/x/gy/ynoOL/P//LIT//0rEk39KxP//LIR/gyyEcNVKxGadSsSu1yyEU6EshP//SsSTfyyEf4NKxP//L/L//4v8ZH+L/P//L/KTfy/yrteL/Didi/zJ1y/yZp0v8v//i/xkfy/yk3+L/P//L/L//4v8ZH+L/P//L/Jkfy/yydeL/Didi/zJ1y/yOJ0v8v//i/xkfy/yZH+L/P//L/L//4v8noMv8p6Di/z//y/yXtWL/HKhL/JyoYv8XtUv8v//i/yeg4v8//8v8p6DL/L//4v8f4Mv8p6Di/z//y/yXtWL/FOhL/JyoYv8fdUv8v//i/x/g4v8//8v8p6DLIT//0rEk38shH+DSsT//yyEfdVKxGadLIRToUrEatkshP//SsSTf0rE//8shH+DL/L//4v8ZH8v8pN/i/z//y/yatmL/DidL/JmnYv8mNkv8v//i/xkf4v8//8v8pN/L/L//4v8ZH8v8mR/i/z//y/ymNmL/DidL/I4nYv8mNkv8v//i/xkf4v8//8v8mR/"),
-"format": 34896613399,
-"index_count": 288,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0AMAAxADIAMAAzADEANAA1ADYANAA3ADUAOAA5ADoAOAA7ADkAPAA9AD4APAA/AD0AQABBAEIAQABDAEEARABFAEYARABHAEUASABJAEoASABLAEkATABNAE4ATABPAE0AUABRAFIAUABTAFEAVABVAFYAVABXAFUAWABZAFoAWABbAFkAXABdAF4AXABfAF0AYABhAGIAYABjAGEAZABlAGYAZABnAGUAaABpAGoAaABrAGkAbABtAG4AbABvAG0AcABxAHIAcABzAHEAdAB1AHYAdAB3AHUAeAB5AHoAeAB7AHkAfAB9AH4AfAB/AH0AgACBAIIAgACDAIEAhACFAIYAhACHAIUAiACJAIoAiACLAIkAjACNAI4AjACPAI0AkACRAJIAkACTAJEAlACVAJYAlACXAJUAmACZAJoAmACbAJkAnACdAJ4AnACfAJ0AoAChAKIAoACjAKEApAClAKYApACnAKUAqACpAKoAqACrAKkArACtAK4ArACvAK0AsACxALIAsACzALEAtAC1ALYAtAC3ALUAuAC5ALoAuAC7ALkAvAC9AL4AvAC/AL0A"),
-"material": SubResource("StandardMaterial3D_4s6be"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(1.7425, 2, 0, 0),
-"vertex_count": 192,
-"vertex_data": PackedByteArray("MxMAAJkZAAAzE/v2ZeYAADMT+/aZGQAAMxMAAGXmAAAzEwAAmRn//8wM/PmZGf//zAwAAJkZ//8zE/z5mRn//zMTAABl5gAAzAz8+WXmAAAzE/z5ZeYAAMwMAABl5gAAy+wAAJkZ/7/L7Pv2Zeb/v8vsAABl5v+/y+z79pkZ/7/L7AAAmRkAADLz/PmZGQAAy+z8+ZkZAAAy8wAAmRkAAMvsAABl5gCAMvP8+WXmAIAy8wAAZeYAgMvs/Pll5gCAMxP79pkZqirL7Pv2ZeaqKsvs+/aZGaoqMxP79mXmqiozE/v2mRn//8vs/PmZGf//MxP8+ZkZ///L7Pv2mRn//zMT+/Zl5v8/y+z8+WXm/z/L7Pv2Zeb/PzMT/Pll5v8/RRYAALs7AABFFor1K3kAAEUWivW7OwAARRYAACt5AABFFgAAuzv//zMT+/a7O///MxMAALs7//9FFvv2uzv//0UWAAAreQAAMxP79it5AABFFvv2K3kAADMTAAAreQAAuekAALs7/7+56Yr1K3n/v7npAAAref+/uemK9bs7/7+56QAAuzsAAMvs+/a7OwAAuen79rs7AADL7AAAuzsAALnpAAAreQCAy+z79it5AIDL7AAAK3kAgLnp+/YreQCARRaK9bs7qiq56Yr1K3mqKrnpivW7O6oqRRaK9St5qipFFor1uzv//7np+/a7O///RRb79rs7//+56Yr1uzv//0UWivUref8/uen79it5/z+56Yr1K3n/P0UW+/Yref8/6xEAAJkZ/7/rEZX3aQP/v+sRAABpA/+/6xGV95kZ/7/rEZX3mRlU1RPulfdpA1TV6xGV92kDVNUT7pX3mRlU1RPuAACZGQAAE+6V92kDAAAT7pX3mRkAABPuAABpAwAA6xEAAGkDJdWgEdL3AAAl1aARAAAAACXV6xGV92kDJdXrEZX3aQOq6Zbu0vcAAKvpoBHS9wAAqukT7pX3aQOr6RPuAABpAwAAlu7S9wAAAAAT7pX3aQMAAJbuAAAAAAAAoBEAAAAA//8eCKL/AAD//x4IAAAAAP//oBHS9wAA//+gEdL3AAD//zr/ov8AAP//Hgii/wAA//+W7tL3AAD//5buAAAAAAAAOv+i/wAAAACW7tL3AAAAADr/AAAAAAAAHggAAAAAJdWuB///HgUl1a4HAAAeBSXVHgii/wAAJdUeCKL/AACq6f////8eBarprgf//x4Fquk6/6L/AACq6Tr/AAAAAAAA/////x4FAAA6/6L/AAAAAP//AAAeBQAArgcAAB4F/7+uB///mRn/v64HAACZGf+/rgf//x4F/7+uB///HgVU1f////+ZGVTVrgf//5kZVNX/////HgVU1f//AAAeBQAA/////5kZAAD/////HgUAAP//AACZGQAA6xEAAGXmAADrEZX3lfwAAOsRlfdl5gAA6xEAAJX8AADrEZX3ZeaqKhPulfeV/KoqE+6V92XmqirrEZX3lfyqKhPuAABl5v+/E+6V95X8/78T7gAAlfz/vxPulfdl5v+/6xEAAJX8AABoEdL3//8AAOsRlfeV/AAAaBEAAP//AADrEZX3lfwCOpbu0vf//wI6E+6V95X8AjpoEdL3//8COhPuAACV/P+flu7S9////5+W7gAA////nxPulfeV/P+faBEAAP//AADEAKL///8AAGgR0vf//wAAxAAAAP//AABoEdL3////Pzr/ov////8/lu7S9////z/EAKL/////P5buAAD//wCAOv+i////AIA6/wAA//8AgJbu0vf//wCAxAAAAP//AAAAAP//4PoAAMQAov///wAAAAAAAOD6AADEAKL///8COv/////g+gI6Ov+i////AjoAAP//4PoCOjr/AAD///+f/////+D6/5///wAA4Pr/nzr/ov////+fAAAAAOD6AAAAAP//ZeYAAAAA///g+gAAAAAAAGXmAAAAAP//4PqqKv////9l5qoq/////+D6qioAAP//ZeaqKv//AADg+v+//////2Xm/7///wAAZeb/v//////g+v+//7//f/+//3//v/9//7//f/9/////f////3////9/////f/9//3//f/9//3//f/9//3////9/////f////3///////3////9/////f////3//f////3////9/////f///qipU1aoqVNWqKlTVqipU1f+//7//v/+//7//v/+//7///////////////////////7//f/+//3//v/9//7//f/9/////f////3////9/////f/9//3//f/9//3//f/9//3////9/////f////3///////3////9/////f////3//f////3////9/////f///qipU1aoqVNWqKlTVqipU1f+//7//v/+//7//v/+//7///////////////////////38AAP9/AAD/fwAA/38AAFRVVFVUVVRVVFVUVVRVVFX/P/9//z//f/8//3//P/9//38AAP9/AAD/fwAA/38AAPpK+kr6SvpK+kr6SvpK+kr//3yl//98pf//fKX//3yl/3////9/////f////3////+//7//v/+//7//v/+//7////9/////f////3////9//3////5//f//f////n/9/wS1BLUEtQS1BLUEtQS1BLWB2v9/gdr/f4Ha/3+B2v9//3////9/////f////3///6qqqqqqqqqqqqqqqqqqqqr/v/9//7//f/+//3//v/9//7//f/+//3//v/9//7//f6oqVNWqKlTVqipU1aoqVNX/f////3////9/////f///fKX/f3yl/398pf9/fKX/f/8c/+L/HP/i/xz/4v8c/+L/f////3////9/////f////3//f/9//3//f/9//3//f///////////////////////f////3////9/////f///glr/f4ZaDYCGWg2Aglr/f//i/xz/4v8c/+L/HP/i/xz/fwAAAIADAP9/AAAAgAMA/z//f/8//3//P/9//z//f1TVqipU1aoqVNWqKlTVqir/fwAA/38AAP9/AAD/fwAA")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_dvprl")
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_b18xn"]
 size = Vector3(0.075, 2.13, 0.15)
 
@@ -594,43 +482,6 @@ size = Vector3(0.075, 2.13, 0.15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_w85i8"]
 size = Vector3(1, 0.075, 0.15)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pk1o5"]
-resource_name = "DoorFrame"
-albedo_texture = ExtResource("42_2iouj")
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_wuhin"]
-_surfaces = [{
-"aabb": AABB(-0.475, 0, -0.015, 0.95, 2.1, 0.19),
-"format": 34896613377,
-"index_count": 288,
-"index_data": PackedByteArray("AAABAAIAAAADAAQAAAAFAAMAAAAGAAEAAgAHAAUABgAIAAkABgAJAAoAAQAKAAsAAgAMAAcAAQALAA0AAgABAA0AAgANAAwADgAMAA0ADgAPAAcADgAQAA8ADgANABEAEQALABIAEQASABMAFAAVABYAFAAXABgAFAAZABcAFAAaABUAFgAbABkAGgAcAB0AGgAdAB4AFQAeAB8AFgAgABsAFQAfACEAFgAVACEAFgAhACAAIgAgACEAIgAjABsAIgAkACMAIgAhACUAJQAfACYAJQAmACcAKAApACoAKAArACkAKgApACwAKgAsAC0AKwAuACkAKwAvAC4AMAAuAC8AMAAxAC4AKQAuADIAMQAyAC4AKQAyACwAMQAzADIAMwA0ADIALAAyADQAMwA1ADQALQAsADYALAA0ADYALQA2ADcANQA4ADQANgA0ADgANQA5ADgANwA2ADoANgA4ADoANwA6ADsAOQA8ADgAOgA4ADwAOQA9ADwAOgA8AD4AOwA6AD4AOwA+AD8AQABBAEIAQABDAEEAQgBBAEQAQgBEAEUARgBFAEQARgBEAEcARwBEAEgAQQBIAEQARwBIAEkAQwBKAEEAQQBKAEgAQwBLAEoASQBIAEwASgBMAEgASQBMAE0ASwBOAEoASgBOAEwASwBPAE4ATQBMAFAATgBQAEwATQBQAFEATwBSAE4ATgBSAFAATwBTAFIAUQBQAFQAUgBUAFAAUQBUAFUAUgBWAFQAUwBWAFIAUwBXAFYA"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 88,
-"vertex_data": PackedByteArray("NRQAADUUAAA1FNr2yesAADUU2vY1FAAAeQ3m+TUUAAB5DQAANRQAADUU5vk1FAAANRQAAMnrAADJ6+b5NRQAAHkNAADJ6wAAeQ3m+cnrAAA1FOb5yesAAMnr5vnJ6wAAyeva9jUUAADJ69r2yesAAMnrAAA1FAAAhfLm+TUUAACF8gAANRQAAMnrAADJ6wAAhfLm+cnrAACF8gAAyesAAHEXAAANZQAAcRdj9UCYAABxF2P1DWUAADUU2vYNZQAANRQAAA1lAABxF9r2DWUAAHEXAABAmAAAjeja9g1lAAA1FAAAQJgAADUU2vZAmAAAcRfa9kCYAACN6Nr2QJgAAI3oY/UNZQAAjehj9UCYAACN6AAADWUAAMnr2vYNZQAAyesAAA1lAACN6AAAQJgAAMnr2vZAmAAAyesAAECYAADcEgAANRQAANwSdvexAgAA3BIAALECAADcEnb3NRQAAFIStPcAAAAAUhIAAAAAAAAi7Xb3sQIAACLtdvc1FAAAIu0AADUUAAAi7QAAsQIAAKzttPcAAAAArO0AAAAAAAAw/6H/AAAAADD/AAAAAAAAzgCh/wAAAADOAAAAAAAAAP////8KBAAA//8AAAoEAAAAAP//CgQAAAAAAAAKBAAA/////zUUAAD//wAANRQAAAAA//81FAAAAAAAADUUAADcEgAAyesAANwSdvdN/QAA3BJ298nrAADcEgAATf0AACLtdvdN/QAAIu1298nrAAAi7QAAyesAACLtAABN/QAAeu209///AAB67QAA//8AAFIStPf//wAAUhIAAP//AAC9+KH///8AAL34AAD//wAAzgCh////AADOAAAA//8AAEL5///0+wAAQvkAAPT7AAAAAP//9PsAAAAAAAD0+wAAQvn//8nrAABC+QAAyesAAAAA///J6wAAAAAAAMnrAAA=")
-}]
-blend_shape_mode = 0
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_x3v0l"]
-resource_name = "door_frame_kitchen_DoorFrameKitchen_nocol"
-_surfaces = [{
-"aabb": AABB(-0.475, 0, -0.015, 0.95, 2.1, 0.19),
-"attribute_data": PackedByteArray("64H//xO+eAvrgXgLE77///XA//8J33MICd////XAcwj1wP//Cd9zCPXAcwgJ3///64H//xO+eAsTvv//64F4C/XA//8J33MI9cBzCAnf///1wP//Cd9zCAnf///1wHMI64EfpxO+hUbrgYVGE74fp/XAH6cJ34VGCd8fp/XAhUb1wB+nCd+FRvXAhUYJ3x+nepj//8Om6wx6mOsMw6b///XA//8J33gLCd////XAeAv1wP//Cd94C/XAeAsJ3///epj//8Om6wzDpv//epjrDPXA//8J33gL9cB4Cwnf///1wP//Cd94Cwnf///1wHgLepispcOm90d6mPdHw6aspfXArKUJ3/dHCd+spfXA90f1wKylCd/3R/XA90cJ36yl+cb//wXZ3goF2f//+cbeCvnGuacF2epFBdm5p/nG6kX5xv//BdneCvnG3goF2f//+cb//wXZoAoF2f//+cbeCvnGuacF2axFBdn3p/nG6kX5xv//BdmgCvnG3goF2f//Rwf//wB3xgIAd///RwegCkcH96cAd9M9AHfQr0cHrEVHB///AHfGAkcHoAoAd///+cb//wXZagIF2f//+cbGAvnG0K8F2XY9BdktsPnG0z35xv//BdlqAvnGxgIF2f//+cb//wXZagIF2f//+cZqAvnGLbAF2XY9BdktsPnGdj35xv//BdlqAvnGagIF2f//+cb//wXZ3gr5xt4KBdn///nGuacF2epF+cbqRQXZuaf5xv//BdneCgXZ///5xt4K+cb//wXZoAr5xt4KBdn///nGuacF2cJF+cbqRQXZ96f5xv//BdmgCgXZ///5xt4KRwf//wB3xgJHB6AKAHf//0cH96cAd7dARwfCRQB30K9HB///AHfGAgB3//9HB6AK+cb//wXZagL5xsYCBdn///nG0K8F2XtA+ca3QAXZLbD5xv//BdlqAgXZ///5xsYC+cb//wXZagL5xmoCBdn///nGLbAF2XtA+cZ7QAXZLbD5xv//BdlqAgXZ///5xmoC"),
-"format": 34896613399,
-"index_count": 288,
-"index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEAJAAlACYAJAAnACUAKAApACoAKAArACkALAAtAC4ALAAvAC0AMAAxADIAMAAzADEANAA1ADYANAA3ADUAOAA5ADoAOAA7ADkAPAA9AD4APAA/AD0AQABBAEIAQABDAEEARABFAEYARABHAEUASABJAEoASABLAEkATABNAE4ATABPAE0AUABRAFIAUABTAFEAVABVAFYAVABXAFUAWABZAFoAWABbAFkAXABdAF4AXABfAF0AYABhAGIAYABjAGEAZABlAGYAZABnAGUAaABpAGoAaABrAGkAbABtAG4AbABvAG0AcABxAHIAcABzAHEAdAB1AHYAdAB3AHUAeAB5AHoAeAB7AHkAfAB9AH4AfAB/AH0AgACBAIIAgACDAIEAhACFAIYAhACHAIUAiACJAIoAiACLAIkAjACNAI4AjACPAI0AkACRAJIAkACTAJEAlACVAJYAlACXAJUAmACZAJoAmACbAJkAnACdAJ4AnACfAJ0AoAChAKIAoACjAKEApAClAKYApACnAKUAqACpAKoAqACrAKkArACtAK4ArACvAK0AsACxALIAsACzALEAtAC1ALYAtAC3ALUAuAC5ALoAuAC7ALkAvAC9AL4AvAC/AL0A"),
-"material": SubResource("StandardMaterial3D_pk1o5"),
-"name": "DoorFrame",
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 192,
-"vertex_data": PackedByteArray("NRQAADUUAAA1FNr2yesAADUU2vY1FAAANRQAAMnrAAA1FAAANRT//3kN5vk1FP//eQ0AADUU//81FOb5NRT//zUUAADJ6wAAeQ3m+cnrAAA1FOb5yesAAHkNAADJ6wAAyesAADUU/7/J69r2yev/v8nrAADJ6/+/yeva9jUU/7/J6wAANRQAAIXy5vk1FAAAyevm+TUUAACF8gAANRQAAMnrAADJ6wCAhfLm+cnrAICF8gAAyesAgMnr5vnJ6wCANRTa9jUUqirJ69r2yeuqKsnr2vY1FKoqNRTa9snrqio1FNr2NRT//8nr5vk1FP//NRTm+TUU///J69r2NRT//zUU2vbJ6/8/yevm+cnr/z/J69r2yev/PzUU5vnJ6/8/cRcAAA1lAABxF2P1QJgAAHEXY/UNZQAAcRcAAECYAABxFwAADWX//zUU2vYNZf//NRQAAA1l//9xF9r2DWX//3EXAABAmAAANRTa9kCYAABxF9r2QJgAADUUAABAmAAAjegAAA1l/7+N6GP1QJj/v43oAABAmP+/jehj9Q1l/7+N6AAADWUAAMnr2vYNZQAAjeja9g1lAADJ6wAADWUAAI3oAABAmACAyeva9kCYAIDJ6wAAQJgAgI3o2vZAmACAcRdj9Q1lqiqN6GP1QJiqKo3oY/UNZaoqcRdj9UCYqipxF2P1DWX//43o2vYNZf//cRfa9g1l//+N6GP1DWX//3EXY/VAmP8/jeja9kCY/z+N6GP1QJj/P3EX2vZAmP8/3BIAADUU/7/cEnb3sQL/v9wSAACxAv+/3BJ29zUU/7/cEnb3NRRU1SLtdvexAlTV3BJ297ECVNUi7Xb3NRRU1SLtAAA1FAAAIu1297ECAAAi7Xb3NRQAACLtAACxAgAA3BIAALEC/99SErT3AAD/31ISAAAAAP/f3BJ297EC/9/cEnb3sQKq6azttPcAAKrpUhK09wAAquki7Xb3sQKq6SLtAACxAgAArO209wAAAAAi7Xb3sQIAAKztAAAAAAAAUhIAAAAA///OAKH/AAD//84AAAAAAP//UhK09wAA//9SErT3AAD//zD/of8AAP//zgCh/wAA//+s7bT3AAD//6ztAAAAAAAAMP+h/wAAAACs7bT3AAAAADD/AAAAAAAAzgAAAAAA/98AAP//CgT/3wAAAAAKBP/fzgCh/wAA/9/OAKH/AACr6f////8KBKrpAAD//woEq+kw/6H/AACq6TD/AAAAAAAA/////woEAAAw/6H/AAAAAP//AAAKBAAAAAAAAAoE/78AAP//NRT/vwAAAAA1FP+/AAD//woE/78AAP//CgRU1f////81FFTVAAD//zUUVNX/////CgRU1f//AAAKBAAA/////zUUAAD/////CgQAAP//AAA1FAAA3BIAAMnrAADcEnb3Tf0AANwSdvfJ6wAA3BIAAE39AADcEnb3yeuqKiLtdvdN/aoqIu1298nrqircEnb3Tf2qKiLtAADJ6/+/Iu129039/78i7QAATf3/vyLtdvfJ6/+/3BIAAE39AABSErT3//8AANwSdvdN/QAAUhIAAP//AADcEnb3Tf0COnrttPf//wI6Iu129039AjpSErT3//8COiLtAABN/bioeu209///uKh67QAA//+4qCLtdvdN/bioUhIAAP//AADOAKH///8AAFIStPf//wAAzgAAAP//AABSErT3////P734of////8/eu209////z/OAKH/////P3rtAAD//wCAvfih////AIC9+AAA//8AgHrttPf//wCAzgAAAP//AAAAAP//9PsAAM4Aof///wAAAAAAAPT7AADOAKH///8COkL5///0+wI6vfih////AjoAAP//9PsCOr34AAD//7eoQvn///T7t6hC+QAA9Pu3qL34of///7eoAAAAAPT7AAAAAP//yesAAAAA///0+wAAAAAAAMnrAAAAAP//9PuqKkL5///J66oqQvn///T7qioAAP//yeuqKkL5AAD0+/+/Qvn//8nr/79C+QAAyev/v0L5///0+/+//7//f/+//3//v/9//7//f/9/////f////3////9/////f/9//3//f/9//3//f/9//3////9/////f////3///////3////9/////f////3//f////3////9/////f///qipU1aoqVNWqKlTVqipU1f+//7//v/+//7//v/+//7///////////////////////7//f/+//3//v/9//7//f/9/////f////3////9/////f/9//3//f/9//3//f/9//3////9/////f////3///////3////9/////f////3//f////3////9/////f///qipU1aoqVNWqKlTVqipU1f+//7//v/+//7//v/+//7///////////////////////38AAP9/AAD/fwAA/38AAFRVVFVUVVRVVFVUVVRVVFX/P/9//z//f/8//3//P/9//38AAP5/AAD/fwAA/n8AAPpK+kr6SvpK+kr6SvpK+kr//3yl//98pf//fKX//3yl/3////9/////f////3////+//7//v/+//7//v/+//7////9/////f////3////9//3////9/////f////3///wO1BLUEtQS1A7UEtQS1BLWB2v9/gdr/f4Ha/3+B2v9//3////9/////f////3///6qqqqqqqqqqqqqqqqqqqqr/v/9//7//f/+//3//v/9//7//f/+//3//v/9//7//f6oqVNWqKlTVqipU1aoqVNX/f////3////9/////f///fKX/fwAAgdoAAIHafKX/f/8c/+L/HP/i/xz/4v8c/+L/f///AYD+//9///8BgP7//3//f/9//3//f/9//3//f///////////////////////f////3////9/////f///glr/f4Ja/3+CWv9/glr/f//i/hz/4v8c/+L/HP/i/hz/fwAA/38AAP9/AAD/fwAA/z//f/8//3//P/9//z//f1TVqipU1aoqVNWqKlTVqir/fwAA/38AAP9/AAD/fwAA")
-}]
-blend_shape_mode = 0
-shadow_mesh = SubResource("ArrayMesh_wuhin")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yavvk"]
 size = Vector3(0.075, 2.1, 0.19)
@@ -1415,9 +1266,6 @@ shape = SubResource("SphereShape3D_2cf5o")
 [node name="DoorFrameWhiteA" parent="Kvartira" unique_id=592342734 instance=ExtResource("41_hyo86")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.45, 8.4, -1.552)
 
-[node name="DoorFrameWhiteA_nocol" parent="Kvartira/DoorFrameWhiteA" index="0" unique_id=938563678]
-mesh = SubResource("ArrayMesh_icyx2")
-
 [node name="Col" type="StaticBody3D" parent="Kvartira/DoorFrameWhiteA" unique_id=2080781815]
 
 [node name="Shape0" type="CollisionShape3D" parent="Kvartira/DoorFrameWhiteA/Col" unique_id=1328629309]
@@ -1434,9 +1282,6 @@ shape = SubResource("BoxShape3D_1yc0w")
 
 [node name="DoorFrameDouble" parent="Kvartira" unique_id=1292923542 instance=ExtResource("43_462ql")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.725, 8.4, -0.45)
-
-[node name="DoorFrameDouble_nocol" parent="Kvartira/DoorFrameDouble" index="0" unique_id=492010281]
-mesh = SubResource("ArrayMesh_1fuyc")
 
 [node name="Col" type="StaticBody3D" parent="Kvartira/DoorFrameDouble" unique_id=609970241]
 
@@ -1974,9 +1819,6 @@ transform = Transform3D(1, 0, 4.371139e-08, 0, 1, 0, -4.371139e-08, 0, 1, -6.948
 [node name="DoorFrame" parent="YurchikRoom" unique_id=1045838151 instance=ExtResource("93_nrhyh")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.2000003, 8.4, -1.4749999)
 
-[node name="DoorFrameRoom_nocol" parent="YurchikRoom/DoorFrame" index="0" unique_id=660886807]
-mesh = SubResource("ArrayMesh_7m6vc")
-
 [node name="Col" type="StaticBody3D" parent="YurchikRoom/DoorFrame" unique_id=1800642464]
 
 [node name="Shape0" type="CollisionShape3D" parent="YurchikRoom/DoorFrame/Col" unique_id=743603378]
@@ -2098,9 +1940,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016890526, 0)
 
 [node name="DoorFrame" parent="Kitchen/Doors" unique_id=1399908712 instance=ExtResource("101_edd0w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.705, 8.4, -0.45)
-
-[node name="DoorFrameKitchen_nocol" parent="Kitchen/Doors/DoorFrame" index="0" unique_id=1401883761]
-mesh = SubResource("ArrayMesh_x3v0l")
 
 [node name="Col" type="StaticBody3D" parent="Kitchen/Doors/DoorFrame" unique_id=889622893]
 
