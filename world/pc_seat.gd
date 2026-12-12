@@ -85,6 +85,7 @@ var _light_color := Color.WHITE
 var _power_k := 0.0                ## 0 — экран выключен, 1 — горит (плавно при вкл/выкл)
 var _sampler: SubViewport          ## крошечная копия экрана 16×16 — по ней средний цвет картинки
 var _sample_t := 0.0
+var _sample_pending := false       ## картинка экрана уже запрошена у видеокарты, ждём ответ
 var _screen_lum := 0.0             ## яркость картинки (0..1), сглаженная
 var _screen_tint := Color.WHITE    ## оттенок картинки
 @export_group("Свет от экрана")
@@ -562,23 +563,43 @@ func _process(delta: float) -> void:
 	if _light == null or not _light.visible:
 		return
 	_sample_t -= delta
-	if _sample_t <= 0.0 and powered:
+	if _sample_t <= 0.0 and powered and not _sample_pending:
 		_sample_t = light_sample_every
-		var img := _sampler.get_texture().get_image()
-		if img:
-			var sum := Color(0, 0, 0)
-			for y in img.get_height():
-				for x in img.get_width():
-					sum += img.get_pixel(x, y)
-			var n := float(img.get_width() * img.get_height())
-			var avg := Color(sum.r / n, sum.g / n, sum.b / n)
-			_screen_lum = avg.get_luminance()
-			var m := maxf(avg.r, maxf(avg.g, avg.b))
-			_screen_tint = Color(avg.r / m, avg.g / m, avg.b / m) if m > 0.01 else _screen_tint
+		var rd := RenderingServer.get_rendering_device()
+		if rd:
+			# обычный режим: картинку забираем с видеокарты в фоне, ответ придёт через пару кадров.
+			# get_image() здесь ждал видеокарту ~20 мс — игра дёргалась 7 раз в секунду, пока комп включён
+			var tex := RenderingServer.texture_get_rd_texture(_sampler.get_texture().get_rid())
+			if tex.is_valid() and rd.texture_get_data_async(tex, 0, _on_sample_data) == OK:
+				_sample_pending = true
+		else:
+			# «Слабый ПК» (OpenGL): фонового способа нет
+			_apply_sample(_sampler.get_texture().get_image())
 	var k := clampf(_screen_lum / light_ref_lum, 0.0, light_max_k)
 	var f := 1.0 - exp(-8.0 * delta)
 	_light.light_energy = lerpf(_light.light_energy, _light_energy * k * _power_k, f)
 	_light.light_color = _light.light_color.lerp(_light_color.lerp(_screen_tint, light_tint), f)
+
+
+func _on_sample_data(data: PackedByteArray) -> void:
+	_sample_pending = false
+	var s := _sampler.size
+	if powered and data.size() == s.x * s.y * 4:   # RGBA8 — как отдаёт экран без HDR
+		_apply_sample(Image.create_from_data(s.x, s.y, false, Image.FORMAT_RGBA8, data))
+
+
+func _apply_sample(img: Image) -> void:
+	if img == null:
+		return
+	var sum := Color(0, 0, 0)
+	for y in img.get_height():
+		for x in img.get_width():
+			sum += img.get_pixel(x, y)
+	var n := float(img.get_width() * img.get_height())
+	var avg := Color(sum.r / n, sum.g / n, sum.b / n)
+	_screen_lum = avg.get_luminance()
+	var m := maxf(avg.r, maxf(avg.g, avg.b))
+	_screen_tint = Color(avg.r / m, avg.g / m, avg.b / m) if m > 0.01 else _screen_tint
 
 
 func _physics_process(_delta: float) -> void:
