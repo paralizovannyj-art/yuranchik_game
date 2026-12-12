@@ -312,6 +312,11 @@ func _ready() -> void:
 	head.position.y = STAND_EYE
 	# камера сама считает своё положение каждый кадр — плавно при любом FPS
 	camera.top_level = true
+	# телефон и руки у камеры зеркало не отражает: в зеркале — полная модель Юрчика (fp_body.gd)
+	# (только вещи: свет фонарика и экрана зеркало должно «видеть», иначе в отражении темно)
+	for mi: Node in camera.find_children("*", "GeometryInstance3D", true, false):
+		(mi as GeometryInstance3D).layers = 1 << (PlanarMirror.EYES_ONLY_LAYER - 1)
+	camera.cull_mask &= ~(1 << (PlanarMirror.MIRROR_ONLY_LAYER - 1)) # полную модель видит только зеркало
 	_prev_origin = global_position
 	_cur_origin = global_position
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

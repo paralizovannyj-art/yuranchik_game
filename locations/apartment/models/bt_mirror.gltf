@@ -6,19 +6,38 @@
 	"extensionsUsed":[
 		"KHR_materials_specular"
 	],
-	"scene":0,
+	"scene":1,
 	"scenes":[
 		{
-			"name":"Bathroom",
+			"name":"Apartment"
+		},
+		{
+			"name":"BtMirror",
 			"nodes":[
-				0
+				0,
+				1,
+				2
 			]
+		},
+		{
+			"name":"Scene"
+		},
+		{
+			"name":"Scene.001"
 		}
 	],
 	"nodes":[
 		{
 			"mesh":0,
 			"name":"BtMirror_nocol"
+		},
+		{
+			"mesh":1,
+			"name":"BtMirrorFrost_nocol"
+		},
+		{
+			"mesh":2,
+			"name":"BtMirrorGlass_nocol"
 		}
 	],
 	"materials":[
@@ -28,10 +47,24 @@
 					"specularFactor":0
 				}
 			},
-			"name":"BtDecor",
+			"name":"BtMirrorFrame",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
+				},
+				"metallicFactor":0
+			}
+		},
+		{
+			"extensions":{
+				"KHR_materials_specular":{
+					"specularFactor":0
+				}
+			},
+			"name":"BtMirrorGlass",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":1
 				},
 				"metallicFactor":0
 			}
@@ -51,30 +84,68 @@
 					"material":0
 				}
 			]
+		},
+		{
+			"name":"BtMirrorFrost_nocol",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6,
+						"TEXCOORD_1":7
+					},
+					"indices":8,
+					"material":0
+				}
+			]
+		},
+		{
+			"name":"BtMirrorGlass_nocol",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":9,
+						"NORMAL":10,
+						"TEXCOORD_0":11
+					},
+					"indices":12,
+					"material":1
+				}
+			]
 		}
 	],
 	"textures":[
 		{
 			"sampler":0,
 			"source":0
+		},
+		{
+			"sampler":0,
+			"source":1
 		}
 	],
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_decor.png",
-			"uri":"../textures/bt_decor.png"
+			"name":"bt_mirror_frame",
+			"uri":"../textures/bt_mirror_frame.png"
+		},
+		{
+			"mimeType":"image/png",
+			"name":"bt_mirror_glass",
+			"uri":"../textures/bt_mirror_glass.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":20,
+			"count":88,
 			"max":[
 				0.4000000059604645,
 				1.7999999523162842,
-				0.02199999988079071
+				0.017000000923871994
 			],
 			"min":[
 				-0.4000000059604645,
@@ -86,17 +157,91 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":20,
+			"count":88,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":20,
+			"count":88,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
+			"componentType":5123,
+			"count":144,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":4,
+			"componentType":5126,
+			"count":8,
+			"max":[
+				0.3970000147819519,
+				1.7970000505447388,
+				0.013000000268220901
+			],
+			"min":[
+				-0.3970000147819519,
+				1.2029999494552612,
+				0.013000000268220901
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":5,
+			"componentType":5126,
+			"count":8,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":6,
+			"componentType":5126,
+			"count":8,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
+			"componentType":5126,
+			"count":8,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":8,
+			"componentType":5123,
+			"count":24,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":9,
+			"componentType":5126,
+			"count":12,
+			"max":[
+				0.3779999911785126,
+				1.777999997138977,
+				0.017000000923871994
+			],
+			"min":[
+				-0.3779999911785126,
+				1.222000002861023,
+				0.013000000268220901
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":10,
+			"componentType":5126,
+			"count":12,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":11,
+			"componentType":5126,
+			"count":12,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":12,
 			"componentType":5123,
 			"count":30,
 			"type":"SCALAR"
@@ -105,26 +250,80 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":240,
+			"byteLength":1056,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":240,
-			"byteOffset":240,
+			"byteLength":1056,
+			"byteOffset":1056,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":160,
-			"byteOffset":480,
+			"byteLength":704,
+			"byteOffset":2112,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":288,
+			"byteOffset":2816,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":96,
+			"byteOffset":3104,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":96,
+			"byteOffset":3200,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":64,
+			"byteOffset":3296,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":64,
+			"byteOffset":3360,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":48,
+			"byteOffset":3424,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":144,
+			"byteOffset":3472,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":144,
+			"byteOffset":3616,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":96,
+			"byteOffset":3760,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":60,
-			"byteOffset":640,
+			"byteOffset":3856,
 			"target":34963
 		}
 	],
@@ -136,7 +335,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":700,
+			"byteLength":3916,
 			"uri":"bt_mirror.bin"
 		}
 	]

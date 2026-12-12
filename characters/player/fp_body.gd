@@ -167,8 +167,12 @@ func _ready() -> void:
 	_view.name = "View"
 	add_child(_view)
 	var skel := _view.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	# полная модель глазам не видна — только зеркалу (graphics/planar_mirror.gd): там Юрчик целиком,
+	# в той же позе, что и тело от первого лица
 	for mi: MeshInstance3D in skel.find_children("*", "MeshInstance3D", false, false):
-		mi.queue_free() # полная модель в кадре не нужна
+		mi.layers = 1 << (PlanarMirror.MIRROR_ONLY_LAYER - 1)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ps2_materials(mi)
 	var fp := FP_MODEL.instantiate()
 	var src := fp.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var body := MeshInstance3D.new()
@@ -176,6 +180,7 @@ func _ready() -> void:
 	body.mesh = src.mesh
 	body.skin = src.skin
 	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.layers = 1 << (PlanarMirror.EYES_ONLY_LAYER - 1) # в зеркале — полная модель, не это тело
 	skel.add_child(body)
 	body.skeleton = body.get_path_to(skel)
 	_ps2_materials(body)
