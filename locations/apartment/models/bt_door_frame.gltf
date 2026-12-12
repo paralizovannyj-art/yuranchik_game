@@ -70,11 +70,11 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":324,
+			"count":368,
 			"max":[
 				0.4699999988079071,
 				2.119999885559082,
-				0.26499998569488525
+				0.11499998718500137
 			],
 			"min":[
 				-0.4699999988079071,
@@ -86,45 +86,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":324,
+			"count":368,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":324,
+			"count":368,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":564,
+			"count":630,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":3888,
+			"byteLength":4416,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3888,
-			"byteOffset":3888,
+			"byteLength":4416,
+			"byteOffset":4416,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2592,
-			"byteOffset":7776,
+			"byteLength":2944,
+			"byteOffset":8832,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1128,
-			"byteOffset":10368,
+			"byteLength":1260,
+			"byteOffset":11776,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":11496,
+			"byteLength":13036,
 			"uri":"bt_door_frame.bin"
 		}
 	]
