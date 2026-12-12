@@ -86,6 +86,7 @@ var _power_k := 0.0                ## 0 — экран выключен, 1 — �
 var _sampler: SubViewport          ## крошечная копия экрана 16×16 — по ней средний цвет картинки
 var _sample_t := 0.0
 var _sample_pending := false       ## картинка экрана уже запрошена у видеокарты, ждём ответ
+var _screen_seen := true           ## монитор сейчас в кадре — экран рисуется каждый кадр
 var _screen_lum := 0.0             ## яркость картинки (0..1), сглаженная
 var _screen_tint := Color.WHITE    ## оттенок картинки
 @export_group("Свет от экрана")
@@ -308,6 +309,15 @@ func _build_screen() -> void:
 	_mat.set_shader_parameter("screen_tex", viewport.get_texture())
 	_mat.set_shader_parameter("power", 0.0)
 	mi.set_surface_override_material(0, _mat)
+	# экран (1280×1024, весь Windows) стоит ~1 мс процессора и ~2,5 мс видеокарты за кадр —
+	# перерисовываем его, только пока монитор в кадре; иначе — только для замера света экрана
+	var seen := VisibleOnScreenNotifier3D.new()
+	seen.name = "ScreenSeen"
+	seen.aabb = mi.get_aabb()
+	seen.screen_entered.connect(_on_screen_seen.bind(true))
+	seen.screen_exited.connect(_on_screen_seen.bind(false))
+	mi.add_child(seen)
+	_screen_seen = false
 
 
 static func _center(n: Node3D) -> Vector3:
@@ -327,7 +337,7 @@ func power_on(dur := 1.2) -> void:
 	powered = true
 	_set_glow(true)
 	_update_uses()
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_update_screen_mode()
 	if _mat:
 		create_tween().tween_method(func(v: float) -> void: _mat.set_shader_parameter("power", v), 0.0, 1.0, dur)
 	if _light:
@@ -363,6 +373,17 @@ func power_off(dur := 0.6) -> void:
 				_light.light_energy = 0.0
 				_light.visible = false)
 	powered_off.emit()
+
+
+## Монитор попал в кадр или ушёл из него.
+func _on_screen_seen(on: bool) -> void:
+	_screen_seen = on
+	if powered:
+		_update_screen_mode()
+
+
+func _update_screen_mode() -> void:
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _screen_seen else SubViewport.UPDATE_DISABLED
 
 
 func _set_glow(on: bool) -> void:
@@ -565,8 +586,8 @@ func _process(delta: float) -> void:
 	_sample_t -= delta
 	if _sample_t <= 0.0 and powered and not _sample_pending:
 		_sample_t = light_sample_every
-		var rd := RenderingServer.get_rendering_device()
-		if rd:
+		if _fast_readback():
+			var rd := RenderingServer.get_rendering_device()
 			# обычный режим: картинку забираем с видеокарты в фоне, ответ придёт через пару кадров.
 			# get_image() здесь ждал видеокарту ~20 мс — игра дёргалась 7 раз в секунду, пока комп включён
 			var tex := RenderingServer.texture_get_rd_texture(_sampler.get_texture().get_rid())
@@ -575,10 +596,20 @@ func _process(delta: float) -> void:
 		else:
 			# «Слабый ПК» (OpenGL): фонового способа нет
 			_apply_sample(_sampler.get_texture().get_image())
+		if not _screen_seen:
+			# монитора не видно, а свет от него на стенах есть — экран рисуется ради замера
+			# (сначала DISABLED: повторное ONCE поверх ONCE Godot может пропустить)
+			viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var k := clampf(_screen_lum / light_ref_lum, 0.0, light_max_k)
 	var f := 1.0 - exp(-8.0 * delta)
 	_light.light_energy = lerpf(_light.light_energy, _light_energy * k * _power_k, f)
 	_light.light_color = _light.light_color.lerp(_light_color.lerp(_screen_tint, light_tint), f)
+
+
+## Обычный режим (Vulkan/D3D12): есть RenderingDevice — картинку можно забрать в фоне.
+static func _fast_readback() -> bool:
+	return RenderingServer.get_rendering_device() != null
 
 
 func _on_sample_data(data: PackedByteArray) -> void:
