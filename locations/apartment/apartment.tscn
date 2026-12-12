@@ -118,6 +118,7 @@
 [ext_resource type="PackedScene" uid="uid://dljje7j40415c" path="res://locations/apartment/models/bt_socket.gltf" id="136_hdlhs"]
 [ext_resource type="PackedScene" uid="uid://dwtax850esd41" path="res://locations/apartment/models/bt_washer.gltf" id="138_3w0r3"]
 [ext_resource type="PackedScene" uid="uid://bxaoirbidj7ut" path="res://locations/apartment/models/bt_basin.gltf" id="139_5ce0g"]
+[ext_resource type="Texture2D" uid="uid://b8gh5kx2n6vyw" path="res://locations/apartment/textures/kt_smalls.png" id="139_5smdg"]
 [ext_resource type="PackedScene" uid="uid://dvk3603oxfs5d" path="res://locations/apartment/models/bt_mop.gltf" id="140_7so20"]
 [ext_resource type="PackedScene" uid="uid://dkg3w16vfcujx" path="res://locations/apartment/models/bt_laundry_box.gltf" id="141_22h3j"]
 [ext_resource type="PackedScene" uid="uid://bghvdnk1xv4ml" path="res://locations/apartment/models/bt_hairspray_white.gltf" id="142_dqd3d"]
@@ -194,7 +195,6 @@
 [ext_resource type="PackedScene" uid="uid://dbbl6qjqwr2v4" path="res://locations/apartment/models/runner.gltf" id="ap_runner"]
 [ext_resource type="PackedScene" uid="uid://dmje3jfemf7c5" path="res://locations/apartment/models/sconce.gltf" id="ap_sconce"]
 [ext_resource type="PackedScene" uid="uid://e558runhjvcu" path="res://locations/apartment/models/shelf.gltf" id="ap_shelf"]
-[ext_resource type="PackedScene" uid="uid://d025q0d62ofkw" path="res://locations/apartment/models/switch_corridor.gltf" id="ap_switch_corridor"]
 [ext_resource type="PackedScene" uid="uid://dt8tspj47w6r6" path="res://locations/apartment/models/vacuum.gltf" id="ap_vacuum"]
 [ext_resource type="PackedScene" uid="uid://rybtt27tsa2p" path="res://locations/apartment/models/vase_flowers.gltf" id="ap_vase_flowers"]
 [ext_resource type="PackedScene" uid="uid://bxpfnca54y5a4" path="res://locations/apartment/models/wardrobe.gltf" id="ap_wardrobe"]
@@ -275,12 +275,6 @@ points = PackedVector3Array(-0.012059415, 0.072855726, -0.13256383, 0.07247619, 
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_vusrx"]
 points = PackedVector3Array(-0.10813606, 0.0029407437, 0.016009767, -0.021910476, 0.21357141, 0.0057850685, -0.021910476, 0.21357141, -0.0051340787, 0.10878732, 0.06, -0.042174265, 0.11439627, 0.1791595, 0.044999998, -0.03815657, 0.0034930145, 0.078403905, -0.038440477, 0.002731241, -0.07835001, 0.11680253, 0.18070105, -0.04530496, 0.10878732, 0.06, 0.042809173, -0.08388981, 0.06730196, -0.05167511, 0.04230235, 0.0098271575, -0.004544244, -0.08517321, 0.07009666, 0.04971332, -0.04379808, 0.21357141, -0.012434951, -0.03730504, 0.063467756, -0.07260374, -0.03379263, 0.06360706, 0.0729991, -0.106506765, 0.06637634, 0.0020280457, -0.029183473, 0.21357141, 0.013085941, -0.09018122, 0.0035458563, -0.056887865, 0.020466639, 0.0051665343, 0.05663178, 0.020703146, 0.004002793, -0.056632414, -0.0920646, 0.0014088129, 0.055192254, 0.09491491, 0.18070105, 0.04593987, 0.09491491, 0.18070105, -0.04530496, -0.11279918, 0.0018659018, -0.0049472307, -0.044069003, 0.20593, 0.0053971303, -0.0896665, 0.06276962, -0.04621562, -0.07907862, 0.05602814, 0.057040446, -0.027235765, 0.005362412, -0.07634318, -0.034545075, 0.028104281, -0.07746989, -0.10683701, 0.06278969, -0.0048302324, -0.034509856, 0.021262325, 0.0780255, -0.09046658, 0.058908388, 0.04728106)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_sviux"]
-size = Vector3(0.06, 0.13, 0.13)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_q1orn"]
-points = PackedVector3Array(-0.006634921, -0.00063491985, -0.04063492, 0.0059642843, 0.08, 0.039999995, -0.006634921, 0.08063492, 0.04063492, -0.006634921, 0.08063492, -0.04063492, -0.006634921, -0.00063491985, 0.04063492, 0.0059642848, 2.9103796e-11, -0.04, 0.0059642848, 2.9103796e-11, 0.04, 0.0059642843, 0.08, -0.039999995)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_o5wds"]
 points = PackedVector3Array(-0.11517951, 0.4281419, -0.040264163, -0.02570283, 0.63263714, 0.08754286, 0.10205665, 0.7987795, -0.014692249, 0.025365932, 0.006420493, 0.010827119, 0.12762856, 0.74761564, 0.074756905, -0.08960759, 0.7987795, 0.074756905, -0.038488787, 0.63263714, -0.091390476, -0.11517951, 0.4281419, 0.03641655, 0.03815189, 0.019231498, -0.040264163, -0.038488787, 0.46649474, 0.08754286, -0.06403568, 0.81159043, -0.001923807, 0.07648474, 0.60709524, -0.053032603, -0.0001809597, -0.006390482, -0.027478205, -0.051274743, 0.4791456, -0.091390476, -0.10963111, 0.59959316, -0.04569101, 0.12762856, 0.7987795, 0.074756905, 0.12762856, 0.74761564, 0.049167473, -0.02570283, 0.50476754, -0.091390476, 0.050937846, 0.07031527, -0.027478205, -0.0001809597, -0.006390482, -0.001923807, 0.03815189, -0.006390482, -0.001923807, -0.11330191, 0.60620004, 0.043295782, 0.012579976, -0.006390482, -0.040264163, 0.050937846, 0.09585714, -0.040264163, 0.050937846, 0.61982614, -0.06581856, 0.10205665, 0.81159043, -0.001923807, -0.051274743, 0.7987795, -0.014692249, 0.012579976, 0.006420493, 0.010827119, -0.08960759, 0.7987795, 0.049167473, 0.03815189, 0.031962395, 0.010827119, 0.050937846, 0.07031527, -0.001923807, -0.02570283, 0.49203664, 0.08754286)
@@ -582,6 +576,16 @@ points = PackedVector3Array(-0.9206101, 0.58760285, -0.04836369, 1.0158731, 1.88
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_0wpow"]
 points = PackedVector3Array(0.046288505, 0.23577714, 0.22496109, -0.2293892, 0.22132283, 0.11609012, 0.1261131, 0.4316828, -0.08700861, -0.25842777, 0.25750402, -0.043468885, 0.13336226, 0.20686854, -0.17408806, 0.14786059, 0.21405023, 0.18865632, 0.0027516223, 0.24304974, -0.21762778, -0.047950618, 0.46072775, -0.07249537, -0.033578, -0.003627777, 0.050802194, 0.053280056, 0.019697122, -0.0064313216, 0.0027516223, 0.41718304, 0.15962984, -0.05519978, -0.003627777, -0.021720687, 0.16964999, 0.29382157, 0.050802194, -0.0915294, 0.28654897, 0.19593461, -0.14231545, 0.1850962, 0.13788164, -0.25842777, 0.26477662, -0.036233928, 0.026366467, 0.012902544, -0.046873074, 0.046496607, 0.013066133, 0.02722861, 0.14786059, 0.20686854, 0.17414308, 0.1261131, 0.4316828, -0.07249537, 0.031790175, 0.23577714, 0.22496109, 0.010000784, 0.23577714, -0.21762778, -0.05519978, -0.003627777, 0.021775713, 0.16964999, 0.29382157, 0.036288954, 0.046728585, 0.012516132, -0.026687335, 0.025943827, 0.014190663, 0.047184784, -0.040827163, 0.46072775, -0.06526041, 0.005506552, 0.015557128, -0.052888073, -0.047950618, -0.003627777, 0.036288954, 0.053156633, 0.019961046, 0.007001606, 0.033034008, 0.013084839, 0.040695112, 0.04006832, 0.012298889, -0.03349687)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hyo86"]
+resource_name = "KtCeilingLampGlow"
+albedo_texture = ExtResource("139_5smdg")
+emission_enabled = true
+emission = Color(1, 0.82, 0.6, 1)
+emission_energy_multiplier = 1.2
+emission_operator = 1
+emission_texture = ExtResource("139_5smdg")
+metadata/_gltf_primary_texture_coord = 0
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_uryu7"]
 size = Vector3(0.54, 0.5, 0.36)
 
@@ -821,7 +825,8 @@ NodePath("Atmosphere/Outside/YardLampRoom"): 0.35,
 NodePath("Atmosphere/Outside/YardLampKitchen"): 0.35,
 NodePath("Kitchen/Lights/HoodLight/HoodLampLight"): 1.6,
 NodePath("Landing/Props/Bulb/BulbLight"): 1.08,
-NodePath("Kvartira/DeskLamp/DeskLampLight"): 0.5
+NodePath("Kvartira/DeskLamp/DeskLampLight"): 0.5,
+NodePath("Kitchen/Lights/CeilingLamp/CeilingLampLight"): 0.42
 })
 no_shadow = Array[NodePath]([NodePath("Atmosphere/Outside/YardLampRoom"), NodePath("Atmosphere/Outside/YardLampKitchen")])
 no_cast = Array[NodePath]([NodePath("Kvartira/DeskLamp/DeskLamp_nocol")])
@@ -1150,26 +1155,6 @@ spot_range = 4.0
 spot_angle = 33.0
 spot_angle_attenuation = 0.5
 
-[node name="SwitchCorridor" parent="Kvartira" unique_id=525894925 instance=ExtResource("ap_switch_corridor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, -0.12)
-
-[node name="Use" type="Area3D" parent="Kvartira/SwitchCorridor" unique_id=2061481362]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0)
-script = ExtResource("14_iaeyk")
-lights = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLamp/WallLampLight")])
-glows = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLamp/BtWallLampGlass_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/BtWallLamp_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/WallLampBulb/SconceBulb_nocol")])
-flicker_on = true
-hint_on = "Выключить свет в ванной"
-hint_off = "Включить свет в ванной"
-
-[node name="Shape" type="CollisionShape3D" parent="Kvartira/SwitchCorridor/Use" unique_id=1611339716]
-shape = SubResource("BoxShape3D_sviux")
-
-[node name="Col" type="StaticBody3D" parent="Kvartira/SwitchCorridor" unique_id=3079839]
-
-[node name="Shape0" type="CollisionShape3D" parent="Kvartira/SwitchCorridor/Col" unique_id=412755787]
-shape = SubResource("ConvexPolygonShape3D_q1orn")
-
 [node name="HooksUmbrella" parent="Kvartira" unique_id=186545803 instance=ExtResource("ap_hooks_umbrella")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5922546, 9.648601, -0.53599995)
 
@@ -1296,6 +1281,31 @@ shape = SubResource("BoxShape3D_vct30")
 [node name="Shape2" type="CollisionShape3D" parent="Kvartira/DoorFrameDouble/Col" unique_id=631697107]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0375, 0.0525)
 shape = SubResource("BoxShape3D_2clxf")
+
+[node name="BathSwitch" type="Node3D" parent="Kvartira" unique_id=1180210627 instance=ExtResource("wall_switch")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.45, 9.84, -0.12)
+
+[node name="Use" type="Area3D" parent="Kvartira/BathSwitch" unique_id=1909081047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0)
+script = ExtResource("14_iaeyk")
+lights = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLamp/WallLampLight")])
+glows = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLamp/BtWallLampGlass_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/BtWallLamp_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/WallLampBulb/SconceBulb_nocol")])
+key = NodePath("../WallSwitch_nocol/WallSwitchKey_nocol")
+flicker_on = true
+hint_on = "Выключить свет в ванной"
+hint_off = "Включить свет в ванной"
+
+[node name="Shape" type="CollisionShape3D" parent="Kvartira/BathSwitch/Use" unique_id=1873657171]
+shape = SubResource("BoxShape3D_fjsdw")
+
+[node name="Col" type="StaticBody3D" parent="Kvartira/BathSwitch" unique_id=1530219200]
+
+[node name="Shape0" type="CollisionShape3D" parent="Kvartira/BathSwitch/Col" unique_id=1154309539]
+shape = SubResource("ConvexPolygonShape3D_bb6p4")
+
+[node name="Shape1" type="CollisionShape3D" parent="Kvartira/BathSwitch/Col" unique_id=1060718198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.007999897, 0, 0)
+shape = SubResource("ConvexPolygonShape3D_qkqtx")
 
 [node name="YurchikRoom" type="Node3D" parent="." unique_id=292678709]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.5, 0, -4.82)
@@ -2285,6 +2295,20 @@ shape = SubResource("ConvexPolygonShape3D_0wpow")
 [node name="CeilingLamp" parent="Kitchen/Lights" unique_id=199434789 instance=ExtResource("125_22h3j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.575, 11, 1.95)
 
+[node name="KtCeilingLamp_nocol" parent="Kitchen/Lights/CeilingLamp" index="0" unique_id=600616686]
+cast_shadow = 0
+surface_material_override/0 = SubResource("StandardMaterial3D_hyo86")
+
+[node name="CeilingLampLight" type="OmniLight3D" parent="Kitchen/Lights/CeilingLamp" unique_id=1605949293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 0.6
+light_size = 0.25
+light_specular = 0.0
+shadow_enabled = true
+shadow_blur = 0.5
+omni_attenuation = 1.3
+
 [node name="HoodLight" parent="Kitchen/Lights" unique_id=1601371529 instance=ExtResource("112_y46js")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.95, 10.1, 1.65)
 
@@ -2324,6 +2348,30 @@ shadow_enabled = true
 spot_range = 3.0
 spot_angle = 65.0
 spot_angle_attenuation = 0.6
+
+[node name="KitchenSwitch" type="Node3D" parent="Kitchen/Lights" unique_id=789518053 instance=ExtResource("wall_switch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 9.84, 0.06)
+
+[node name="Use" type="Area3D" parent="Kitchen/Lights/KitchenSwitch" unique_id=83931359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0)
+script = ExtResource("14_iaeyk")
+lights = Array[NodePath]([NodePath("../../CeilingLamp/CeilingLampLight")])
+glows = Array[NodePath]([NodePath("../../CeilingLamp/KtCeilingLamp_nocol")])
+key = NodePath("../WallSwitch_nocol/WallSwitchKey_nocol")
+hint_on = "Выключить свет на кухне"
+hint_off = "Включить свет на кухне"
+
+[node name="Shape" type="CollisionShape3D" parent="Kitchen/Lights/KitchenSwitch/Use" unique_id=1479210879]
+shape = SubResource("BoxShape3D_fjsdw")
+
+[node name="Col" type="StaticBody3D" parent="Kitchen/Lights/KitchenSwitch" unique_id=983425970]
+
+[node name="Shape0" type="CollisionShape3D" parent="Kitchen/Lights/KitchenSwitch/Col" unique_id=115638718]
+shape = SubResource("ConvexPolygonShape3D_bb6p4")
+
+[node name="Shape1" type="CollisionShape3D" parent="Kitchen/Lights/KitchenSwitch/Col" unique_id=12128065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.007999897, 0, 0)
+shape = SubResource("ConvexPolygonShape3D_qkqtx")
 
 [node name="Skirting" type="Node3D" parent="Kitchen" unique_id=1700442625]
 
@@ -3132,7 +3180,7 @@ initial_velocity_max = 0.35
 
 [node name="ShadowCasters" type="Node" parent="Atmosphere" unique_id=1269841344]
 script = ExtResource("197_iaeyk")
-lights = Array[NodePath]([NodePath("../../Kvartira/SconceBulb/SconceLight"), NodePath("../../Kvartira/SconceBulb/SconceUpLight"), NodePath("../../Kvartira/DeskLamp/DeskLampLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb1/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb2/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb3/BulbLight"), NodePath("../../YurchikRoom/Monitor/MonitorLight"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampLight"), NodePath("../../Bathroom/Lights/WallLamp/WallLampLight"), NodePath("../Outside/YardLampRoom"), NodePath("../Outside/YardLampKitchen"), NodePath("../../Landing/Props/Bulb/BulbLight"), NodePath("../../Kvartira/DeskLamp/DeskLampSpot"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampSpot")])
+lights = Array[NodePath]([NodePath("../../Kvartira/SconceBulb/SconceLight"), NodePath("../../Kvartira/SconceBulb/SconceUpLight"), NodePath("../../Kvartira/DeskLamp/DeskLampLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb1/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb2/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb3/BulbLight"), NodePath("../../YurchikRoom/Monitor/MonitorLight"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampLight"), NodePath("../../Bathroom/Lights/WallLamp/WallLampLight"), NodePath("../Outside/YardLampRoom"), NodePath("../Outside/YardLampKitchen"), NodePath("../../Landing/Props/Bulb/BulbLight"), NodePath("../../Kvartira/DeskLamp/DeskLampSpot"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampSpot"), NodePath("../../Kitchen/Lights/CeilingLamp/CeilingLampLight")])
 shared = Array[NodePath]([NodePath("../../Kvartira/Cornice"), NodePath("../../Kvartira/Skirting"), NodePath("../../YurchikRoom/Skirting"), NodePath("../../Kitchen/Skirting"), NodePath("../../YurchikRoom/DoorFrame"), NodePath("../../YurchikRoom/RoomWindow"), NodePath("../../Kitchen/Doors"), NodePath("../../Kitchen/Windows"), NodePath("../../Bathroom/Doors"), NodePath("../../Kvartira/EntryDoorFrame"), NodePath("../../Landing/Doors"), NodePath("../../Landing/Props/RailingDown"), NodePath("../../Landing/Props/RailingUp"), NodePath("../../Kvartira/DoorFrameWhiteA"), NodePath("../../Kvartira/DoorFrameDouble")])
 areas = Array[NodePath]([NodePath("../../Kvartira"), NodePath("../../YurchikRoom"), NodePath("../../Kitchen"), NodePath("../../Bathroom"), NodePath("../../Landing")])
 
