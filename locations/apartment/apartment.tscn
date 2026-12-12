@@ -132,6 +132,7 @@
 [ext_resource type="PackedScene" uid="uid://bl0xei8d7xxte" path="res://locations/apartment/models/bt_cup_mint.gltf" id="153_7vxja"]
 [ext_resource type="PackedScene" uid="uid://6s7pl2sdi37c" path="res://locations/apartment/models/bt_toothbrush_blue.gltf" id="154_4ifwn"]
 [ext_resource type="PackedScene" uid="uid://2sim6tk0empu" path="res://locations/apartment/models/bt_brush_holder.gltf" id="154_06c2t"]
+[ext_resource type="Script" uid="uid://dhagq6u1vqyg4" path="res://graphics/planar_mirror.gd" id="155_2cf5o"]
 [ext_resource type="PackedScene" uid="uid://gf6p67vcwno8" path="res://locations/apartment/models/bt_toothbrush_mint.gltf" id="155_06c2t"]
 [ext_resource type="PackedScene" uid="uid://f0teltlmtokf" path="res://locations/apartment/models/bt_toothbrush_pink.gltf" id="156_loear"]
 [ext_resource type="PackedScene" uid="uid://nat3kpqvdmh0" path="res://locations/apartment/models/bt_toothbrush_yellow.gltf" id="157_6vik1"]
@@ -1006,7 +1007,7 @@ transform = Transform3D(0.9251732, 0, -0.3795451, 0, 1, 0, 0.3795451, 0, 0.92517
 [node name="Use" type="Area3D" parent="Kvartira/DeskLamp" unique_id=2035084146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
 script = ExtResource("14_iaeyk")
-lights = [NodePath("../DeskLampLight"), NodePath("../DeskLampSpot")]
+lights = Array[NodePath]([NodePath("../DeskLampLight"), NodePath("../DeskLampSpot")])
 glows = Array[NodePath]([NodePath("../../Lights/DeskLampGlow")])
 hint_on = "Выключить лампу"
 hint_off = "Включить лампу"
@@ -1138,7 +1139,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.444, 9.8, -0.12)
 [node name="Use" type="Area3D" parent="Kvartira/SwitchCorridor" unique_id=2061481362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0, 0)
 script = ExtResource("14_iaeyk")
-lights = [NodePath("../../../Bathroom/Lights/WallLamp/WallLampLight")]
+lights = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLamp/WallLampLight")])
 glows = Array[NodePath]([NodePath("../../../Bathroom/Lights/WallLamp/BtWallLampGlass_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/BtWallLamp_nocol"), NodePath("../../../Bathroom/Lights/WallLamp/WallLampBulb/SconceBulb_nocol")])
 flicker_on = true
 hint_on = "Выключить свет в ванной"
@@ -1182,7 +1183,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 9.84, -0.64)
 [node name="Use" type="Area3D" parent="Kvartira/HallSwitch" unique_id=598574613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0)
 script = ExtResource("14_iaeyk")
-lights = [NodePath("../../SconceBulb/SconceLight"), NodePath("../../SconceBulb/SconceUpLight")]
+lights = Array[NodePath]([NodePath("../../SconceBulb/SconceLight"), NodePath("../../SconceBulb/SconceUpLight")])
 glows = Array[NodePath]([NodePath("../../Sconce/Sconce_nocol"), NodePath("../../SconceBulb/SconceBulb_nocol")])
 key = NodePath("../WallSwitch_nocol/WallSwitchKey_nocol")
 
@@ -2225,7 +2226,7 @@ surface_material_override/1 = ExtResource("114_ffp5k")
 [node name="Use" type="Area3D" parent="Kitchen/Lights/HoodLight" unique_id=1739586193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.225, 0.166)
 script = ExtResource("14_iaeyk")
-lights = [NodePath("../HoodLampLight"), NodePath("../HoodLampSpot")]
+lights = Array[NodePath]([NodePath("../HoodLampLight"), NodePath("../HoodLampSpot")])
 glows = Array[NodePath]([NodePath("../KtHoodLight_nocol")])
 hint_on = "Выключить подсветку"
 hint_off = "Включить подсветку"
@@ -2374,6 +2375,9 @@ open_yaw = 165.0
 [node name="Bath" parent="Bathroom/Fixtures" unique_id=1377181405 instance=ExtResource("123_fccr5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.15, 8.4, 0.79)
 
+[node name="BtBathCol" parent="Bathroom/Fixtures/Bath" index="1" unique_id=1193111645]
+metadata/no_foot_ik = true
+
 [node name="Sink" parent="Bathroom/Fixtures" unique_id=1049364583 instance=ExtResource("124_31m4i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 8.4, -0.71)
 
@@ -2402,6 +2406,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 8.4, -0.71)
 
 [node name="Shape0" type="CollisionShape3D" parent="Bathroom/Decor/Mirror/Col" unique_id=20860892]
 shape = SubResource("ConvexPolygonShape3D_603vw")
+
+[node name="Reflection" type="Node3D" parent="Bathroom/Decor/Mirror" unique_id=1172779177 node_paths=PackedStringArray("glass", "frost")]
+script = ExtResource("155_2cf5o")
+glass = NodePath("../BtMirrorGlass_nocol")
+frost = NodePath("../BtMirrorFrost_nocol")
 
 [node name="VentGrille" parent="Bathroom/Decor" unique_id=1427941563 instance=ExtResource("128_olitv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.82, 8.4, -0.71)
@@ -2485,6 +2494,11 @@ layers = 262144
 cast_shadow = 0
 surface_material_override/0 = ExtResource("165_0epbg")
 
+[node name="BtWallLampGlass_nocol" parent="Bathroom/Lights/WallLamp" index="1" unique_id=1695220647]
+layers = 262144
+cast_shadow = 0
+surface_material_override/0 = ExtResource("165_slxyb")
+
 [node name="WallLampBulb" parent="Bathroom/Lights/WallLamp" unique_id=110491928 instance=ExtResource("22_5trja")]
 transform = Transform3D(0.55, 0, 0, 0, -2.4041263e-08, -0.55, 0, 0.55, -2.4041263e-08, 0, 2.02, 0.024)
 
@@ -2502,11 +2516,6 @@ light_cull_mask = 786431
 shadow_enabled = true
 shadow_blur = 2.0
 
-[node name="BtWallLampGlass_nocol" parent="Bathroom/Lights/WallLamp" index="3" unique_id=1695220647]
-layers = 262144
-cast_shadow = 0
-surface_material_override/0 = ExtResource("165_slxyb")
-
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
 [node name="Washer" parent="Bathroom/Appliances" unique_id=1822579898 instance=ExtResource("138_3w0r3")]
@@ -2516,6 +2525,9 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7
 
 [node name="Basin" parent="Bathroom/Props" unique_id=1875956196 instance=ExtResource("139_5ce0g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.82, 8.4, 1.07)
+
+[node name="BtBasinCol" parent="Bathroom/Props/Basin" index="1" unique_id=1489534662]
+metadata/no_foot_ik = true
 
 [node name="Mop" parent="Bathroom/Props" unique_id=1690301771 instance=ExtResource("140_7so20")]
 transform = Transform3D(-4.371139e-08, 0, 1, -0.11493715, 0.99337274, -5.0240625e-09, -0.99337274, -0.11493715, -4.34217e-08, -9.4, 8.419037, 1.140239)
@@ -2527,6 +2539,9 @@ shape = SubResource("ConvexPolygonShape3D_q8wux")
 
 [node name="LaundryBox" parent="Bathroom/Props" unique_id=925882261 instance=ExtResource("141_22h3j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7, 8.4, -0.71)
+
+[node name="BtLaundryBoxCol" parent="Bathroom/Props/LaundryBox" index="1" unique_id=320131598]
+metadata/no_foot_ik = true
 
 [node name="Smalls" type="Node3D" parent="Bathroom" unique_id=1756731001]
 

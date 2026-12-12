@@ -1,5 +1,5 @@
 """Навесное ванной квартиры 47 — по фото автора docs/references/bathroom/01, 02:
-  bt_mirror        — зеркало 0,80 × 0,60 в матовой рамке (отражения нет — тёмное стекло с бликом);
+  (зеркало bt_mirror теперь строит blender/build_bt_mirror.py: двойное стекло, матовая полоса, отражение в Godot);
   (светильник над зеркалом bt_wall_lamp теперь строит blender/build_bt_wall_lamp.py: основание, стекло, лампочка внутри);
   bt_vent_grille   — решётка вентиляции вверху стены с раковиной;
   bt_corner_shelf  — угловая хромовая полка, 3 стеклянных яруса над изголовьем ванны: мелочи на ней —
@@ -37,7 +37,6 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_decor.png")
 # узел в Godot: (путь в Bathroom, позиция x, y, z, поворот по Y). 0 — на стене с раковиной (смотрит в +Z),
 # 90 — на стене за ванной (смотрит в +X), -90 — на стене у двери (смотрит в -X)
 PLACES = {
-    "bt_mirror": ("Decor/Mirror", (-9.20, 8.40, -0.71), 0),
     "bt_vent_grille": ("Decor/VentGrille", (-9.82, 8.40, -0.71), 0),
     "bt_corner_shelf": ("Decor/CornerShelf", (-10.15, 8.40, -0.71), 0),
     "bt_sink_shelf": ("Decor/SinkShelf", (-9.20, 8.40, -0.71), 0),
@@ -56,13 +55,7 @@ def panel(m, x0, x1, z0, z1, d, reg, side="white"):
         m.face(pts, side, [(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-# ---------------------------------------------------------------- зеркало, решётка
-def mirror():
-    m = Model()
-    panel(m, -0.40, 0.40, 1.20, 1.80, 0.022, "mirror", side="c_white")   # 0,80 × 0,60, середина на верхе плитки (фото 01)
-    return m
-
-
+# ---------------------------------------------------------------- решётка
 def vent_grille():
     m = Model()
     panel(m, -0.09, 0.09, 2.115, 2.385, 0.012, "vent", side="c_white")
@@ -210,7 +203,6 @@ def hook_sponges():
 
 
 ITEMS = [
-    ("bt_mirror", "BtMirror", mirror),
     ("bt_vent_grille", "BtVentGrille", vent_grille),
     ("bt_corner_shelf", "BtCornerShelf", corner_shelf),
     ("bt_sink_shelf", "BtSinkShelf", sink_shelf),
