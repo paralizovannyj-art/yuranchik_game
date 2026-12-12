@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wlxodhxmqmm3"
-path.s3tc="res://.godot/imported/bt_door_frame.png-f8a8fd1396ad9614b694b241fc377e5e.s3tc.ctex"
+uid="uid://b7mginyx6uyk0"
+path.s3tc="res://.godot/imported/door_frame.png-3d66be29162e15835f5b686f9457cf93.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://locations/apartment/textures/bt_door_frame.png"
-dest_files=["res://.godot/imported/bt_door_frame.png-f8a8fd1396ad9614b694b241fc377e5e.s3tc.ctex"]
+source_file="res://locations/apartment/textures/door_frame.png"
+dest_files=["res://.godot/imported/door_frame.png-3d66be29162e15835f5b686f9457cf93.s3tc.ctex"]
 
 [params]
 

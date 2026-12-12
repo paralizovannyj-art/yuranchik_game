@@ -28,7 +28,7 @@
 					"specularFactor":0
 				}
 			},
-			"name":"BtDoorFrame",
+			"name":"DoorFrame",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -62,8 +62,8 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_door_frame.png",
-			"uri":"../textures/bt_door_frame.png"
+			"name":"door_frame.png",
+			"uri":"../textures/door_frame.png"
 		}
 	],
 	"accessors":[

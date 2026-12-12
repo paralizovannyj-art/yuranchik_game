@@ -1,5 +1,9 @@
 # Дверные наличники квартиры: углы «на ус» (45°) и ровная развёртка.
 #
+# 2026-12-12: теперь только для входной двери (entry_door_frame). Межкомнатные рамы
+# собираются заново целиком — blender/build_apartment_door_frames.py, встроенные рамы
+# заглушек убирает blender/build_door_leaves_strip_frames.py.
+#
 # Было: в рамке ванной боковые планки шли до самого верха, а верхняя — на всю
 # ширину, и в углах они лежали друг в друге (мерцание, «квадрат» в углу);
 # у остальных рамок каждая грань получала текстуру целиком, поэтому на длинных
@@ -237,5 +241,5 @@ def process(name):
                               export_apply=False, use_selection=False)
 
 
-for nm in ("bt_door_frame", "room_door_frame", "entry_door_frame", "door_white_a", "double_door"):
+for nm in ("entry_door_frame",):
     process(nm)
