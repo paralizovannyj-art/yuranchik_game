@@ -556,13 +556,13 @@ points = PackedVector3Array(0.046288505, 0.23577714, 0.22496109, -0.2293892, 0.2
 size = Vector3(0.54, 0.5, 0.36)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5smdg"]
-size = Vector3(0.09, 2.12, 0.13)
+size = Vector3(0.07, 2.12, 0.13)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hyo86"]
-size = Vector3(0.09, 2.12, 0.13)
+size = Vector3(0.07, 2.12, 0.13)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2iouj"]
-size = Vector3(0.94, 0.08, 0.13)
+size = Vector3(0.96, 0.07, 0.13)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_bjvrd"]
 points = PackedVector3Array(0.3269282, -0.066893235, 0.20387168, -0.10123958, -0.011611111, 0.00026519407, -0.100147516, 0.014983107, 0.00082829094, 0.10581595, 0.022933621, -0.0034555495, -0.08771682, 0.07132087, 0.10716213, 0.085077204, 0.07823333, 0.08640039, 0.30614617, -0.101455554, 0.2246111, 0.09200455, -0.032330915, -0.0034555495, -0.060050726, -0.046155844, 0.072603874, 0.33385557, -0.101455554, 0.19692877, -0.08078946, 0.07823333, 0.06566097, -0.08771682, -0.018505987, 0.08640039, -0.09460087, -0.032330915, -0.0034555495, 0.3200009, -0.073805705, 0.2246111, 0.10581595, 0.07132087, 0.072603874, 0.085077204, 0.07132087, 0.10716213, 0.0712658, -0.066893235, 0.08640039, -0.10845557, 0.06440841, 0.08640039, 0.09200455, 0.029846083, -0.0034555495, -0.08507045, 0.027940135, 0.0017870021, -0.08771682, 0.057495944, 0.10716213, 0.10581595, -0.018505987, -0.0034555495, -0.10845557, -0.011611111, 0.010385618, 0.3269282, -0.066893235, 0.21769053, 0.33385557, -0.08071817, 0.19692877, 0.31311682, -0.059980772, 0.19003052, 0.30614617, -0.08071817, 0.2246111, -0.08771682, 0.07823333, 0.08640039, -0.10845557, 0.050583478, 0.08640039, 0.10581595, 0.07132087, 0.08640039, 0.30614617, -0.101455554, 0.19692877, -0.05312337, -0.046155844, 0.079479806)
@@ -2363,9 +2363,9 @@ size = Vector3(0.010000229, 1.5, 0.77)
 material = ExtResource("121_gk0mo")
 
 [node name="Opening1" type="CSGBox3D" parent="Bathroom/Structure/Walls/Wall_BathDoor" unique_id=1171043104]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32500076, 0.15499997)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.315, 0.15499997)
 operation = 2
-size = Vector3(0.19999981, 2.0500002, 0.8)
+size = Vector3(0.19999981, 2.07, 0.8)
 
 [node name="Wall_BathWasher" type="CSGCombiner3D" parent="Bathroom/Structure/Walls" unique_id=2073546047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.425, 9.75, 1.3900001)
@@ -2383,19 +2383,19 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.6
 [node name="Col" type="StaticBody3D" parent="Bathroom/Doors/DoorFrame" unique_id=940872111]
 
 [node name="Shape0" type="CollisionShape3D" parent="Bathroom/Doors/DoorFrame/Col" unique_id=1084197473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 1.06, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41, 1.06, 0.05)
 shape = SubResource("BoxShape3D_5smdg")
 
 [node name="Shape1" type="CollisionShape3D" parent="Bathroom/Doors/DoorFrame/Col" unique_id=1870831556]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 1.06, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41, 1.06, 0.05)
 shape = SubResource("BoxShape3D_hyo86")
 
 [node name="Shape2" type="CollisionShape3D" parent="Bathroom/Doors/DoorFrame/Col" unique_id=1425149622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.085, 0.05)
 shape = SubResource("BoxShape3D_2iouj")
 
 [node name="Door" parent="Bathroom/Doors" unique_id=553705048 instance=ExtResource("122_ocef8")]
-transform = Transform3D(-0.96592575, 0, 0.2588191, 0, 1, 0, -0.2588191, 0, -0.96592575, -8.675, 8.402, 0.8425)
+transform = Transform3D(-0.96592575, 0, 0.2588191, 0, 1, 0, -0.2588191, 0, -0.96592575, -8.675, 8.42, 0.8405)
 script = ExtResource("9_gh0wr")
 closed_yaw = 90.0
 open_yaw = 165.0
