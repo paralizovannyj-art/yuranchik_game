@@ -2593,7 +2593,7 @@ light_size = 0.12
 light_specular = 0.0
 light_cull_mask = 786431
 shadow_enabled = true
-shadow_blur = 2.0
+shadow_blur = 0.5
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
