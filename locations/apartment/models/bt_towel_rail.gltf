@@ -9,7 +9,7 @@
 	"scene":0,
 	"scenes":[
 		{
-			"name":"Bathroom",
+			"name":"BathroomTowels",
 			"nodes":[
 				0
 			]
@@ -70,61 +70,61 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":194,
+			"count":330,
 			"max":[
-				0.6449999809265137,
-				1.475000023841858,
-				0.08100000023841858
+				0.6600000262260437,
+				1.4760000705718994,
+				0.0878392681479454
 			],
 			"min":[
-				0.02500000037252903,
-				1.4250000715255737,
-				-1.887447531601083e-09
+				0.019999999552965164,
+				1.4240000247955322,
+				-1.9629455838554577e-09
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":194,
+			"count":330,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":194,
+			"count":330,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":348,
+			"count":816,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":2328,
+			"byteLength":3960,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2328,
-			"byteOffset":2328,
+			"byteLength":3960,
+			"byteOffset":3960,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1552,
-			"byteOffset":4656,
+			"byteLength":2640,
+			"byteOffset":7920,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":696,
-			"byteOffset":6208,
+			"byteLength":1632,
+			"byteOffset":10560,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":6904,
+			"byteLength":12192,
 			"uri":"bt_towel_rail.bin"
 		}
 	]
