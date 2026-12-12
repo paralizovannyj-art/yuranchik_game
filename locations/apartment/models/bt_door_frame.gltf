@@ -28,7 +28,7 @@
 					"specularFactor":0
 				}
 			},
-			"name":"BtFixtures",
+			"name":"DoorFrame",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -62,22 +62,22 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_fixtures.png",
-			"uri":"../textures/bt_fixtures.png"
+			"name":"door_frame.png",
+			"uri":"../textures/door_frame.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":324,
+			"count":212,
 			"max":[
-				0.4699999988079071,
+				0.44999998807907104,
 				2.119999885559082,
 				0.26499998569488525
 			],
 			"min":[
-				-0.4699999988079071,
+				-0.44999998807907104,
 				0,
 				-0.014999999664723873
 			],
@@ -86,45 +86,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":324,
+			"count":212,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":324,
+			"count":212,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":564,
+			"count":318,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":3888,
+			"byteLength":2544,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3888,
-			"byteOffset":3888,
+			"byteLength":2544,
+			"byteOffset":2544,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2592,
-			"byteOffset":7776,
+			"byteLength":1696,
+			"byteOffset":5088,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1128,
-			"byteOffset":10368,
+			"byteLength":636,
+			"byteOffset":6784,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":11496,
+			"byteLength":7420,
 			"uri":"bt_door_frame.bin"
 		}
 	]
