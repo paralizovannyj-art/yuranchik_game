@@ -9,7 +9,7 @@
 	"scene":0,
 	"scenes":[
 		{
-			"name":"EntryDoor",
+			"name":"Scene",
 			"nodes":[
 				0
 			]
@@ -71,7 +71,7 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":216,
+			"count":200,
 			"max":[
 				0.9300000071525574,
 				2.0999999046325684,
@@ -87,45 +87,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":216,
+			"count":200,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":216,
+			"count":200,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":324,
+			"count":300,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":2592,
+			"byteLength":2400,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2592,
-			"byteOffset":2592,
+			"byteLength":2400,
+			"byteOffset":2400,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1728,
-			"byteOffset":5184,
+			"byteLength":1600,
+			"byteOffset":4800,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":648,
-			"byteOffset":6912,
+			"byteLength":600,
+			"byteOffset":6400,
 			"target":34963
 		}
 	],
@@ -137,7 +137,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":7560,
+			"byteLength":7000,
 			"uri":"entry_door_frame.bin"
 		}
 	]
