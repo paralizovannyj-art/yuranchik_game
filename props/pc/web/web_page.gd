@@ -20,6 +20,17 @@ var content_h := 0.0                ## высота содержимого — �
 var _links: Array = []              ## [[Rect2, цель], ...] — собираются заново при каждом рисовании
 var _mouse := Vector2(-9999, -9999)
 var _hot := -1
+var _pics := {}                     ## ключ картинки → [Picture, ...] (см. picture())
+var _pic_use := {}                  ## сколько раз ключ уже встретился в этом рисовании
+
+
+## Картинка страницы в своём узле: рисуется заново, только когда меняется её размер.
+class Picture extends Control:
+	var painter: Callable
+	var inner := Rect2()             ## место картинки в узле: узел стоит на целом пикселе, дробь — здесь
+
+	func _draw() -> void:
+		painter.call(self, inner)
 
 
 func setup(p_web: W7Web, p_url: String) -> WebPage:
@@ -83,14 +94,61 @@ func origin() -> String:
 
 func _draw() -> void:
 	_links.clear()
+	_pic_use.clear()
 	draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
 	if size.x < 200.0:
+		_hide_unused_pictures()
 		return                                     # ещё не разложена по окну
 	paint()
+	_hide_unused_pictures()
 	var h := ceilf(maxf(content_h, view_h()))
 	if absf(custom_minimum_size.y - h) > 0.5:
 		custom_minimum_size.y = h
 	_update_hot()
+
+
+## Неподвижная картинка (аватарка, фото, миниатюра ролика) — в свой узел. Наведение на ссылку
+## перерисовывает страницу целиком, а картинки на ВК и YouTube — 60–80 % этой работы: узел картинки
+## рисуется заново, только если сменился key или размер. key — всё, от чего зависит вид картинки.
+## painter(ci: CanvasItem, r: Rect2) рисует её в ci, r — её место в координатах узла картинки.
+## Картинка лежит поверх всего, что рисует сама страница: что должно быть поверх неё — рисует painter.
+func picture(key: String, r: Rect2, painter: Callable) -> void:
+	var n: int = _pic_use.get(key, 0)
+	_pic_use[key] = n + 1
+	var list: Array = _pics.get(key, [])
+	var pic: Picture
+	if n < list.size():
+		pic = list[n]
+	else:
+		pic = Picture.new()
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE   # клики и наведение — странице
+		add_child(pic)
+		move_child(pic, 0)                               # под полями ввода и проигрывателем
+		list.append(pic)
+		_pics[key] = list
+	pic.painter = painter
+	# узел — на целом пикселе, а дробная часть остаётся в рисовании: пиксели ложатся как раньше
+	var at := r.position.floor()
+	var inner := Rect2(r.position - at, r.size)
+	if pic.position != at:
+		pic.position = at
+	var sz := (inner.end).ceil()
+	if pic.size != sz:
+		pic.size = sz
+	if pic.inner != inner:
+		pic.inner = inner
+		pic.queue_redraw()
+	if not pic.visible:
+		pic.visible = true
+
+
+func _hide_unused_pictures() -> void:
+	for key: String in _pics:
+		var used: int = _pic_use.get(key, 0)
+		var list: Array = _pics[key]
+		for i in list.size():
+			if i >= used and (list[i] as Picture).visible:
+				(list[i] as Picture).visible = false
 
 
 ## Видимая высота окна браузера (страница не бывает короче — подвал прижимается к низу).

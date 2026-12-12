@@ -285,6 +285,15 @@ static func ava(ci: CanvasItem, r: Rect2, id: int) -> void:
 	ci.draw_circle(c + Vector2(s * 0.055, s * 0.01), maxf(0.7, s * 0.018), Color("3a2a20"))
 
 
+## Аватарка и фото — картинками страницы (WebPage.picture): при наведении на ссылки не перерисовываются.
+func _ava(r: Rect2, id: int) -> void:
+	picture("ava:%d" % id, r, func(ci: CanvasItem, pr: Rect2) -> void: ava(ci, pr, id))
+
+
+func _photo(r: Rect2, style: String, sd: int) -> void:
+	picture("photo:%s:%d" % [style, sd], r, func(ci: CanvasItem, pr: Rect2) -> void: photo(ci, pr, style, sd))
+
+
 ## «Фотография» в рамке r.
 static func photo(ci: CanvasItem, r: Rect2, style: String, sd: int) -> void:
 	match style:
@@ -332,7 +341,7 @@ func _profile(x: float, w: float) -> float:
 	# левая колонка
 	var lw := 200.0
 	var ar := Rect2(x, y, lw, 240)
-	ava(self, ar, uid)
+	_ava(ar, uid)
 	var ly := y + 248
 	if uid == ME:
 		vk_button(Vector2(x, ly), "Редактировать страницу", "#", lw)
@@ -349,7 +358,7 @@ func _profile(x: float, w: float) -> float:
 		var cy := ly + int(i / 3.0) * 86
 		var r := Rect2(cx + 3, cy, 60, 60)
 		area(r, "/id%d" % fid)
-		ava(self, r, fid)
+		_ava(r, fid)
 		text(Vector2(cx, cy + 74), USERS[fid]["first"], 11, LNK, TAHOMA, 66, HORIZONTAL_ALIGNMENT_CENTER)
 	ly += ceilf(mini(6, fr.size()) / 3.0) * 86 + 6
 	var onl: Array = fr.filter(func(f: int) -> bool: return USERS[f]["online"])
@@ -382,7 +391,7 @@ func _profile(x: float, w: float) -> float:
 		for i in 4:
 			var r2 := Rect2(rx + i * (pw + 6), ry, pw, pw * 0.75)
 			area(r2, "/photos")
-			photo(self, r2, PHOTOS[i], i * 7 + 3)
+			_photo(r2, PHOTOS[i], i * 7 + 3)
 		ry += pw * 0.75 + 14
 	var wall: Array = WALL.get(uid, [])
 	ry += _bar(rx, ry, rw, "%d %s" % [wall.size(), _plural(wall.size(), "запись", "записи", "записей")]) + 8
@@ -404,7 +413,7 @@ func _post(x: float, y: float, w: float, post: Array) -> float:
 	var a: int = post[0]
 	var r := Rect2(x, y, 50, 50)
 	area(r, "/id%d" % a)
-	ava(self, r, a)
+	_ava(r, a)
 	var tx := x + 60
 	var tw := w - 60
 	link(Vector2(tx, y + 12), _nm(a), "/id%d" % a, 11, LNK, TAHOMA_B)
@@ -419,16 +428,14 @@ func _post(x: float, y: float, w: float, post: Array) -> float:
 			var u: String = "http://www.youtube.com/watch?v=" + v["id"]
 			var vr := Rect2(tx, ty + 4, 240, 135)
 			area(vr, u)
-			SiteYouTube.thumb(self, vr, v)
-			draw_circle(vr.get_center(), 18, Color(0, 0, 0, 0.55))
-			draw_colored_polygon(PackedVector2Array([vr.get_center() + Vector2(-6, -9), vr.get_center() + Vector2(10, 0), vr.get_center() + Vector2(-6, 9)]), Color.WHITE)
+			SiteYouTube.thumb_pic(self, vr, v, false, true)
 			ty += 143
 			link(Vector2(tx, ty + 12), v["title"], u, 11, LNK, TAHOMA_B)
 			ty += 18
 	elif at.has("photo"):
 		var pr := Rect2(tx, ty + 4, 200, 150)
 		area(pr, "/photos")
-		photo(self, pr, at["photo"], hash(body))
+		_photo(pr, at["photo"], hash(body))
 		ty += 158
 	text(Vector2(tx, ty + 12), post[1], 11, Color("999999"), TAHOMA)
 	link(Vector2(tx + font_w(post[1], 11, TAHOMA) + 10, ty + 12), "Комментировать", "#", 11, LNK, TAHOMA)
@@ -439,7 +446,7 @@ func _post(x: float, y: float, w: float, post: Array) -> float:
 		draw_line(Vector2(tx, cy - 2), Vector2(tx + tw, cy - 2), Color("edf1f5"))
 		var cr := Rect2(tx, cy + 2, 32, 32)
 		area(cr, "/id%d" % cid)
-		ava(self, cr, cid)
+		_ava(cr, cid)
 		link(Vector2(tx + 40, cy + 13), _nm(cid), "/id%d" % cid, 11, LNK, TAHOMA_B)
 		var h := wrap_text(Vector2(tx + 40, cy + 28), c[1], tw - 40, 11, TXT, TAHOMA, 15)
 		text(Vector2(tx + 40, cy + 30 + h), c[2], 11, Color("999999"), TAHOMA)
@@ -457,7 +464,7 @@ func _friends(x: float, w: float) -> float:
 		var u: Dictionary = USERS[f]
 		var r := Rect2(x, y, 80, 80)
 		area(r, "/id%d" % f)
-		ava(self, r, f)
+		_ava(r, f)
 		link(Vector2(x + 95, y + 14), u["name"], "/id%d" % f, 11, LNK, TAHOMA_B)
 		text(Vector2(x + 95, y + 30), u["school"], 11, GR, TAHOMA)
 		text(Vector2(x + 95, y + 46), "Online" if u["online"] else "", 11, Color("8da2b8"), TAHOMA)
@@ -482,14 +489,14 @@ func _mail(x: float, w: float) -> float:
 		var hot := area(row, "/mail?sel=%d" % f)
 		if unread or hot:
 			draw_rect(row, Color("edf1f5"))
-		ava(self, Rect2(x + 6, y + 6, 50, 50), f)
+		_ava(Rect2(x + 6, y + 6, 50, 50), f)
 		text(Vector2(x + 66, y + 20), _nm(f), 11, LNK, TAHOMA_B)
 		text(Vector2(x + 66, y + 36), "Online" if USERS[f]["online"] else "", 11, Color("8da2b8"), TAHOMA)
 		var lt: String = last[2] if mine.is_empty() else mine[-1][1]
 		var lw: int = last[0] if mine.is_empty() else ME
 		var px := x + 230
 		if lw == ME:
-			ava(self, Rect2(px, y + 12, 26, 26), ME)
+			_ava(Rect2(px, y + 12, 26, 26), ME)
 			px += 32
 		text(Vector2(px, y + 30), lt.left(60), 11, Color("333333"), TAHOMA)
 		text(Vector2(x, y + 20), last[1] if mine.is_empty() else mine[-1][0], 11, Color("999999"), TAHOMA, w - 8, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -514,7 +521,7 @@ func _dialog(x: float, w: float) -> float:
 			y += 8
 			var r := Rect2(x, y, 36, 36)
 			area(r, "/id%d" % who)
-			ava(self, r, who)
+			_ava(r, who)
 			link(Vector2(x + 46, y + 12), USERS[who]["first"], "/id%d" % who, 11, LNK, TAHOMA_B)
 			y += 16
 		text(Vector2(x, y + 11), m[1], 11, Color("999999"), TAHOMA, w - 6, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -523,7 +530,7 @@ func _dialog(x: float, w: float) -> float:
 		prev = who
 	y += 16
 	draw_rect(Rect2(x, y, w, 70), Color("edf1f5"))
-	ava(self, Rect2(x + 8, y + 10, 36, 36), ME)
+	_ava(Rect2(x + 8, y + 10, 36, 36), ME)
 	msg.position = Vector2(x + 54, y + 10)
 	msg.size = Vector2(w - 160, 26)
 	vk_button(Vector2(x + w - 96, y + 10), "Отправить", "#send", 88)
@@ -538,7 +545,7 @@ func _photos(x: float, w: float) -> float:
 	for i in PHOTOS.size():
 		var r := Rect2(x + (i % 4) * (pw + 10), y + int(i / 4.0) * (pw * 0.75 + 12), pw, pw * 0.75)
 		area(r, "#")
-		photo(self, r, PHOTOS[i], i * 7 + 3)
+		_photo(r, PHOTOS[i], i * 7 + 3)
 	return y + ceilf(PHOTOS.size() / 4.0) * (pw * 0.75 + 12)
 
 
@@ -580,7 +587,7 @@ func _video(x: float, w: float) -> float:
 		var u: String = "http://www.youtube.com/watch?v=" + id
 		var r := Rect2(x, y, 160, 90)
 		area(r, u)
-		SiteYouTube.thumb(self, r, v)
+		SiteYouTube.thumb_pic(self, r, v)
 		link(Vector2(x + 172, y + 14), v["title"], u, 11, LNK, TAHOMA_B)
 		text(Vector2(x + 172, y + 32), SiteYouTube.views(v["views"]), 11, GR, TAHOMA)
 		y += 102
@@ -607,7 +614,7 @@ func _groups(x: float, w: float) -> float:
 func _group_pic(r: Rect2, i: int) -> void:
 	match i:
 		0:
-			SiteYouTube.paint_video(self, r, "snow", 4.0, 77, 0.0)
+			picture("group:0", r, func(ci: CanvasItem, pr: Rect2) -> void: SiteYouTube.paint_video(ci, pr, "snow", 4.0, 77, 0.0))
 		1:
 			grad(r, Color("3a7bd5"), Color("1a4a9a"))
 			text(r.position + Vector2(0, 38), "ОДС", 16, Color("ffe14a"), TAHOMA_B, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
@@ -618,7 +625,7 @@ func _group_pic(r: Rect2, i: int) -> void:
 			grad(r, Color("e9e2c8"), Color("b8a878"))
 			text(r.position + Vector2(0, 40), "17", 22, Color("5a3a1a"), TAHOMA_B, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 		_:
-			SiteYouTube.paint_video(self, r, "game", 10.0, 5, 0.0)
+			picture("group:game", r, func(ci: CanvasItem, pr: Rect2) -> void: SiteYouTube.paint_video(ci, pr, "game", 10.0, 5, 0.0))
 
 
 func _news(x: float, w: float) -> float:
@@ -651,7 +658,7 @@ func _search(x: float, w: float) -> float:
 	for id: int in found:
 		var u: Dictionary = USERS[id]
 		area(Rect2(x, y, 80, 80), "/id%d" % id)
-		ava(self, Rect2(x, y, 80, 80), id)
+		_ava(Rect2(x, y, 80, 80), id)
 		link(Vector2(x + 95, y + 14), u["name"], "/id%d" % id, 11, LNK, TAHOMA_B)
 		text(Vector2(x + 95, y + 30), u["city"], 11, GR, TAHOMA)
 		text(Vector2(x + 95, y + 46), u["school"], 11, GR, TAHOMA)

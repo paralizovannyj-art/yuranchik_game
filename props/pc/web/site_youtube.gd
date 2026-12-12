@@ -211,14 +211,25 @@ func _shuffled() -> Array:
 func _card(r: Rect2, v: Dictionary) -> void:
 	var u: String = "/watch?v=" + v["id"]
 	var hot := area(r, u)
-	thumb(self, r, v)
-	if hot:
-		frame(r, Color("999999"))
+	thumb_pic(self, r, v, hot)
 	var ty := r.end.y + 16
 	area(Rect2(r.position.x, r.end.y, r.size.x, 34), u)
 	ty += wrap_text(Vector2(r.position.x, ty), v["title"], r.size.x, 12, LINKC, ARIAL_B, 15, PackedStringArray(), null, 2)
 	text(Vector2(r.position.x, ty + 2), "от " + v["author"], 11, Color("666666"))
 	text(Vector2(r.position.x, ty + 16), views(v["views"]), 11, Color("999999"))
+
+
+## Миниатюра ролика картинкой страницы (WebPage.picture): при наведении на ссылки не перерисовывается.
+## hot — рамка наведения поверх; play — круглая кнопка «▶» посередине (вложение в записи ВК).
+static func thumb_pic(page: WebPage, r: Rect2, v: Dictionary, hot := false, play := false) -> void:
+	page.picture("thumb:%s:%s:%s" % [v["id"], hot, play], r, func(ci: CanvasItem, pr: Rect2) -> void:
+		thumb(ci, pr, v)
+		if hot:
+			ci.draw_rect(pr.grow(-0.5), Color("999999"), false, 1.0)
+		if play:
+			var c := pr.get_center()
+			ci.draw_circle(c, 18, Color(0, 0, 0, 0.55))
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -9), c + Vector2(10, 0), c + Vector2(-6, 9)]), Color.WHITE))
 
 
 ## Миниатюра ролика с длительностью в углу.
@@ -254,7 +265,7 @@ func _results() -> void:
 		var u: String = "/watch?v=" + v["id"]
 		var thumb_r := Rect2(x, y, 185, 104)
 		area(thumb_r, u)
-		thumb(self, thumb_r, v)
+		thumb_pic(self, thumb_r, v)
 		var tx := x + 200
 		var tw := minf(520.0, size.x - tx - 20)
 		link(Vector2(tx, y + 15), v["title"], u, 15, LINKC, ARIAL, false)
@@ -340,7 +351,7 @@ func _watch() -> void:
 		var row := Rect2(rx - 4, ry - 4, rw + 8, 76)
 		if area(row, u):
 			draw_rect(row, Color("eeeeee"))
-		thumb(self, Rect2(rx, ry, 120, 68), v)
+		thumb_pic(self, Rect2(rx, ry, 120, 68), v)
 		var tx := rx + 128
 		var h := wrap_text(Vector2(tx, ry + 12), v["title"], rw - 128, 12, LINKC, ARIAL_B, 15, PackedStringArray(), null, 2)
 		text(Vector2(tx, ry + h + 12), "от " + v["author"], 11, Color("666666"))
