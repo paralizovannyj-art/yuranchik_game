@@ -39,13 +39,18 @@ RAIL_R = 0.011                         # радиус штанги (Ø 22 мм)
 BAR_X = (0.02, 0.66)                   # штанга от/до
 POST_X = (0.07, 0.61)                  # кронштейны
 
-# skew — насколько сзади справа короче, чем слева (полотенце брошено наискось); shear — низ спереди уезжает
-# вправо (косые складки); wave — начальная волна вдоль ширины, из неё вырастают мягкие складки;
-# gather — спереди ткань собрана по ширине (брошено комом): лишняя ширина уходит в складки
-GREEN = dict(name="BtTowelGreen", file="bt_towel_green", tex="bt_towel_green.png", x0=0.02, w=0.50, L=1.20,
-             back=0.50, skew=0.04, shear=0.02, wave=0.025, gather=0.08, lift=0.004, thick=0.006, tris=1100, seed=3)
-GREY = dict(name="BtTowelGrey", file="bt_towel_grey", tex="bt_towel_grey.png", x0=0.04, w=0.70, L=1.40,
-            back=0.52, skew=0.16, shear=0.0, wave=0.07, gather=0.28, lift=0.016, thick=0.005, tris=1500, seed=7)
+# Ширина w — настоящая ширина ткани (по ней длины «пружин» симуляции). Сзади и сверху штанги ткань должна
+# лечь МЕЖДУ кронштейнами (POST_X), поэтому там она в начале собрана в ширину back_w с серединой back_cx
+# и при симуляции сама расходится складками, упираясь в кронштейны. Спереди — front_cx, front_w.
+# skew — насколько сзади справа короче, чем слева (брошено наискось); wave — начальная волна вдоль ширины.
+GREEN = dict(name="BtTowelGreen", file="bt_towel_green", tex="bt_towel_green.png", w=0.46, L=1.20,
+             back_cx=0.335, back_w=0.44, front_cx=0.335, front_w=0.44,
+             back=0.50, skew=0.04, wave=0.025, lift=0.004, thick=0.006, tris=1100, seed=3)
+# серое сложено вдвое по длине (0,60 → 0,30 м, толщина двух слоёв) и висит справа между кронштейнами —
+# слева видно зелёное (просьба автора 2026-12-12). Сгиб — справа: там на текстуре нет каймы.
+GREY = dict(name="BtTowelGrey", file="bt_towel_grey", tex="bt_towel_grey.png", w=0.30, L=1.40,
+            back_cx=0.415, back_w=0.30, front_cx=0.415, front_w=0.30, tex_w=0.70, tex_l=1.40,
+            back=0.52, skew=0.10, wave=0.05, lift=0.016, thick=0.010, tris=1300, seed=7)
 FRAMES = 90
 STEP = 0.015                           # шаг сетки ткани для симуляции, м
 
@@ -77,6 +82,8 @@ def towel_start(p, rr):
     arc = math.pi * rr
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
+    rests = []                                                  # полная ширина без сборки — длины пружин
+    top = []                                                    # вершины на верху штанги — держатся трением
     grid = []
     for i in range(nx + 1):
         u = i / nx
@@ -94,18 +101,26 @@ def towel_start(p, rr):
                 y, z = RAIL_Y - rr - 0.08 * d, RAIL_Z - d
             hang = max(0.0, RAIL_Z - z)
             front = 1.0 if y < RAIL_Y else -1.0
-            g = p["gather"] * min(1.0, hang / 0.4) * (1.0 if front > 0 else 0.4)
-            x = p["x0"] + p["w"] * (0.5 + (u - 0.5) * (1 - g)) + (p["shear"] * hang if front > 0 else 0.0)
+            k = min(1.0, hang / 0.15) if front > 0 else 0.0       # спереди за 15 см переходит к front_*
+            cx = p["back_cx"] + (p["front_cx"] - p["back_cx"]) * k
+            bw = p["back_w"] + (p["front_w"] - p["back_w"]) * k
+            x = cx + (u - 0.5) * bw
+            rest = Vector((p["back_cx"] + (u - 0.5) * p["w"], y, z))
             y -= front * p["wave"] * min(1.0, hang / 0.3) * (0.5 + 0.5 * math.sin(u * math.pi * 3 + p["seed"]))
-            col.append(bm.verts.new((x + rnd.uniform(-1, 1) * 0.002, y + rnd.uniform(-1, 1) * 0.002, z)))
+            v = bm.verts.new((x + rnd.uniform(-1, 1) * 0.002, y + rnd.uniform(-1, 1) * 0.002, z))
+            rests.append(rest)
+            if back <= s <= back + arc:
+                top.append(len(rests) - 1)
+            col.append(v)
         grid.append(col)
     for i in range(nx):
         for j in range(ny):
             f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
             for lp, (ii, jj) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
-                lp[uvl].uv = (ii / nx, jj / ny)            # вся текстура — всё полотенце
+                lp[uvl].uv = (ii / nx * p["w"] / p.get("tex_w", p["w"]),   # текстура — всё полотенце;
+                              1 - (1 - jj / ny) * p["L"] / p.get("tex_l", p["L"]))  # сложенное — его часть
     bm.normal_update()
-    return bm
+    return bm, rests, top
 
 
 def mesh_object(name, bm, col):
@@ -153,6 +168,10 @@ def simulate(sc, ob, p):
     c.use_self_collision = True
     c.self_distance_min = 0.003
     c.self_friction = 8.0
+    s.rest_shape_key = ob.data.shape_keys.key_blocks["Rest"]
+    if ob.vertex_groups.get("Pin"):
+        s.vertex_group_mass = "Pin"
+        s.pin_stiffness = 0.5
     cl.point_cache.frame_start = 1
     cl.point_cache.frame_end = FRAMES
     sc.frame_start, sc.frame_end = 1, FRAMES
@@ -166,6 +185,29 @@ def simulate(sc, ob, p):
     bpy.data.meshes.remove(old)
     me.name = ob.name
     sc.frame_set(1)
+
+
+def push_out(ob, p):
+    """Симуляция для тонких кронштейнов неточная: ребро ткани между вершинами проскакивает сквозь них.
+    Каждую вершину, попавшую внутрь кронштейна (или в его розетку), выталкиваем наружу — ткань огибает."""
+    r = 0.0085 + p["thick"] / 2 + 0.003
+    moved = 0
+    for v in ob.data.vertices:
+        co = v.co
+        for px in POST_X:
+            if RAIL_Y + RAIL_R * 0.5 < co.y < 0.0:
+                dx, dz = co.x - px, co.z - RAIL_Z
+                d = math.hypot(dx, dz)
+                if d < r:
+                    if d < 1e-6:
+                        dx, dz, d = 0.0, -1.0, 1.0
+                    co.x, co.z = px + dx / d * r, RAIL_Z + dz / d * r
+                    moved += 1
+            if co.y > -0.0135 - p["thick"] and math.hypot(co.x - px, co.z - RAIL_Z) < 0.027:
+                co.y = -0.0135 - p["thick"]
+                moved += 1
+    ob.data.update()
+    return moved
 
 
 def finish(ob, p):
@@ -249,15 +291,44 @@ def build():
     for v in bm.verts:
         v.co = Vector(((BAR_X[0] + BAR_X[1]) / 2 + v.co.z, RAIL_Y + v.co.x, RAIL_Z + v.co.y))
     helpers.append(mesh_object("_TwBar", bm, col))
+    for i, x in enumerate(POST_X):                               # кронштейны и розетки: ткань их обходит
+        for nm, r, y0, y1 in (("Post", 0.0085 + 0.006, -0.004, RAIL_Y + 0.006), ("Rose", 0.027, 0.0, -0.0135)):
+            bm = bmesh.new()
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=r, radius2=r, depth=abs(y1 - y0))
+            for v in bm.verts:
+                v.co = Vector((x + v.co.x, (y0 + y1) / 2 + v.co.z, RAIL_Z + v.co.y))
+            helpers.append(mesh_object(f"_Tw{nm}{i}", bm, col))
+            if nm == "Post":
+                helpers[-1]["outer"] = 0.006                     # тонкий кронштейн — толще зона отталкивания
     for h in helpers:
-        collider(h)
+        collider(h, outer=h.get("outer", 0.003))
         h.hide_render = True
         h.display_type = "WIRE"
 
     built = []
     for p, rr in ((GREEN, RAIL_R + GREEN["lift"]), (GREY, RAIL_R + GREEN["thick"] + GREY["lift"] + 0.004)):
-        ob = mesh_object(p["name"] + "_nocol", towel_start(p, rr), col)
+        bm, rests, top = towel_start(p, rr)
+        ob = mesh_object(p["name"] + "_nocol", bm, col)
+        stop = None
+        if "stop_x" in p:
+            # серое сдвинуто к правому кронштейну и собрано на штанге складками; чтобы симуляция не
+            # растащила его обратно, слева на время симуляции стоит невидимый упор (в жизни держит трение)
+            bm2 = bmesh.new()
+            bmesh.ops.create_cone(bm2, cap_ends=True, segments=16, radius1=0.05, radius2=0.05, depth=0.01)
+            for v in bm2.verts:
+                v.co = Vector((p["stop_x"] + v.co.z, RAIL_Y + v.co.x, RAIL_Z + v.co.y))
+            stop = mesh_object("_TwStop", bm2, col)
+            collider(stop, outer=0.004)
+        if p.get("pin", True):
+            vg = ob.vertex_groups.new(name="Pin")               # верх лежит на штанге и не съезжает вбок
+            vg.add(top, 1.0, "REPLACE")
+        ob.shape_key_add(name="Basis")
+        key = ob.shape_key_add(name="Rest")
+        for kp, co in zip(key.data, rests):
+            kp.co = co
         simulate(sc, ob, p)
+        if stop:
+            remove(stop.name)
         built.append((p, ob))
         if p is GREEN:
             # серое ложится на зелёное. Тонкая ткань как преграда «пробивается» и рвёт симуляцию,
@@ -269,9 +340,11 @@ def build():
             box = helper_box("_TwGreenProxy", col, gx0, gx1, gy0 - p["thick"] / 2, gy1 + p["thick"] / 2, gz0, RAIL_Z)
             bm = bmesh.new()
             bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=(gy1 - gy0) / 2 + p["thick"],
-                                  radius2=(gy1 - gy0) / 2 + p["thick"], depth=gx1 - gx0)
+                                  radius2=(gy1 - gy0) / 2 + p["thick"], depth=POST_X[1] - POST_X[0])
             for v in bm.verts:
-                v.co = Vector(((gx0 + gx1) / 2 + v.co.z, (gy0 + gy1) / 2 + v.co.x, RAIL_Z + v.co.y))
+                # верх — на всю штангу между кронштейнами: иначе справа от зелёного «ступенька» вниз,
+                # и серое по ней сползает на кронштейн
+                v.co = Vector(((POST_X[0] + POST_X[1]) / 2 + v.co.z, (gy0 + gy1) / 2 + v.co.x, RAIL_Z + v.co.y))
             top = mesh_object("_TwGreenTop", bm, col)
             for h in (box, top):
                 collider(h, outer=0.004, friction=20.0)
@@ -280,7 +353,10 @@ def build():
                 helpers.append(h)
     for p, ob in built:
         ob.modifiers.clear()
+        n = push_out(ob, p)
         finish(ob, p)
+        n += push_out(ob, p)                                     # после толщины — ещё раз
+        report.append(f"{p['file']}: вытолкнуто из кронштейнов {n} вершин")
         ob.data.materials.clear()
         ob.data.materials.append(towel_material(p))
         report.append(f"{p['file']}: {tris(ob.data)} tris")
