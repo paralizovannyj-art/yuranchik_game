@@ -9,7 +9,7 @@
 	"scene":0,
 	"scenes":[
 		{
-			"name":"Bathroom",
+			"name":"BathroomTowels",
 			"nodes":[
 				0
 			]
@@ -28,7 +28,7 @@
 					"specularFactor":0
 				}
 			},
-			"name":"BtDecor",
+			"name":"BtTowelGreen",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -62,69 +62,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_decor.png",
-			"uri":"../textures/bt_decor.png"
+			"name":"bt_towel_green.png",
+			"uri":"../textures/bt_towel_green.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":112,
+			"count":620,
 			"max":[
-				0.46375977993011475,
-				1.465999960899353,
-				0.12657909095287323
+				0.5654340386390686,
+				1.4680410623550415,
+				0.09847785532474518
 			],
 			"min":[
-				0.05004563927650452,
-				0.6499999761581421,
-				0.051299259066581726
+				0.10488664358854294,
+				0.7739535570144653,
+				0.05096996948122978
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":112,
+			"count":620,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":112,
+			"count":620,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":540,
+			"count":3708,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1344,
+			"byteLength":7440,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1344,
-			"byteOffset":1344,
+			"byteLength":7440,
+			"byteOffset":7440,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":896,
-			"byteOffset":2688,
+			"byteLength":4960,
+			"byteOffset":14880,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1080,
-			"byteOffset":3584,
+			"byteLength":7416,
+			"byteOffset":19840,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":4664,
+			"byteLength":27256,
 			"uri":"bt_towel_green.bin"
 		}
 	]

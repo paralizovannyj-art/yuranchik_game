@@ -5,9 +5,8 @@
   bt_corner_shelf  — угловая хромовая полка, 3 стеклянных яруса над изголовьем ванны: мелочи на ней —
                      отдельные модели (build_bathroom_smalls.py);
   bt_sink_shelf    — хромовая полочка в два яруса над раковиной: мелочи — отдельные модели;
-  bt_towel_rail    — хромовая штанга на стене у двери;
-  bt_towel_green   — мятное махровое полотенце на штанге;
-  bt_towel_grey    — тёмно-серое вафельное полотенце поверх него, длиннее;
+  (штангу и полотенца bt_towel_rail, bt_towel_green, bt_towel_grey теперь строит blender/build_bathroom_towels.py:
+   полотенца висят по симуляции ткани);
   bt_hook_sponges  — крючок на плитке над ванной (мочалки — отдельные модели, build_bathroom_smalls.py).
 
 Атлас locations/apartment/textures/bt_decor.png (прямоугольники — blender/bathroom_decor_atlas.json,
@@ -40,9 +39,6 @@ PLACES = {
     "bt_vent_grille": ("Decor/VentGrille", (-9.82, 8.40, -0.71), 0),
     "bt_corner_shelf": ("Decor/CornerShelf", (-10.15, 8.40, -0.71), 0),
     "bt_sink_shelf": ("Decor/SinkShelf", (-9.20, 8.40, -0.71), 0),
-    "bt_towel_rail": ("Decor/TowelRail", (-8.70, 8.40, -0.71), -90),
-    "bt_towel_green": ("Decor/TowelGreen", (-8.70, 8.40, -0.71), -90),
-    "bt_towel_grey": ("Decor/TowelGrey", (-8.70, 8.40, -0.71), -90),
     "bt_hook_sponges": ("Decor/HookSponges", (-10.15, 8.40, 0.05), 90),
 }
 
@@ -130,67 +126,6 @@ def sink_shelf():
     return m
 
 
-# ---------------------------------------------------------------- полотенца
-RAIL_Z, RAIL_Y, RAIL_X = 1.45, -0.07, (0.05, 0.62)
-
-
-def towel_rail():
-    m = Model()
-    tube(m, [(RAIL_X[0], RAIL_Y, RAIL_Z), (RAIL_X[1], RAIL_Y, RAIL_Z)], 0.011, "chrome", seg=8)
-    for x in RAIL_X:
-        tube(m, [(x, 0.0, RAIL_Z), (x, RAIL_Y, RAIL_Z)], 0.009, "chrome", seg=6)
-        m.lathe([(0.025, 0.0, "chrome", 0), (0.025, 0.01, "chrome", 1), (0.0, 0.012, "chrome", 1)], 8,
-                xf=T(x, 0, RAIL_Z) @ rot("X", 90))
-    return m
-
-
-def drape(m, x0, x1, back, front, rr, reg, phase=0.0, nx=6):
-    """Полотенце через штангу: сечение (y, z) — сзади вниз на back, через верх, спереди вниз на front.
-    Волны вдоль ширины — складки. Двусторонняя поверхность."""
-    sec = []
-    for k in range(5):                                       # задняя часть: от низа к штанге
-        t = k / 4
-        sec.append((RAIL_Y + rr - 0.01 * (1 - t), RAIL_Z - back * (1 - t)))
-    for k in range(1, 6):                                    # дуга через верх штанги
-        a = math.pi * k / 6
-        sec.append((RAIL_Y + rr * math.cos(a), RAIL_Z + rr * math.sin(a)))
-    for k in range(6):                                       # передняя часть вниз
-        t = k / 5
-        sec.append((RAIL_Y - rr - 0.012 * t, RAIL_Z - front * t))
-    ln = [0.0]
-    for a, b in zip(sec, sec[1:]):
-        ln.append(ln[-1] + math.dist(a, b))
-    grid = []
-    for i in range(nx + 1):
-        u = i / nx
-        x = x0 + (x1 - x0) * u
-        col = []
-        for j, (y, z) in enumerate(sec):
-            hang = max(0.0, RAIL_Z - z) / max(front, back)
-            wave = 0.018 * math.sin(u * math.pi * 3 + phase) * hang          # складки сильнее книзу
-            sag = 0.012 * math.sin(u * math.pi) * hang
-            col.append(Vector((x + 0.01 * math.sin(j * 0.7 + phase) * hang, y + wave - sag * (1 if y < RAIL_Y else -1), z)))
-        grid.append(col)
-    for i in range(nx):
-        for j in range(len(sec) - 1):
-            a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]
-            uv = [(i / nx, ln[j] / ln[-1]), ((i + 1) / nx, ln[j] / ln[-1]), ((i + 1) / nx, ln[j + 1] / ln[-1]), (i / nx, ln[j + 1] / ln[-1])]
-            m.face([a, b, c, d], reg, uv)
-            m.face([d, c, b, a], reg, uv[::-1])
-
-
-def towel_green():
-    m = Model()
-    drape(m, 0.06, 0.46, 0.45, 0.80, 0.016, "towel_green", phase=0.4)
-    return m
-
-
-def towel_grey():
-    m = Model()
-    drape(m, 0.10, 0.66, 0.55, 0.95, 0.030, "towel_grey", phase=1.7)   # широкое, почти от угла (фото 04)
-    return m
-
-
 # ---------------------------------------------------------------- крючок с мочалками
 def hook_sponges():
     m = Model()
@@ -206,9 +141,6 @@ ITEMS = [
     ("bt_vent_grille", "BtVentGrille", vent_grille),
     ("bt_corner_shelf", "BtCornerShelf", corner_shelf),
     ("bt_sink_shelf", "BtSinkShelf", sink_shelf),
-    ("bt_towel_rail", "BtTowelRail", towel_rail),
-    ("bt_towel_green", "BtTowelGreen", towel_green),
-    ("bt_towel_grey", "BtTowelGrey", towel_grey),
     ("bt_hook_sponges", "BtHookSponges", hook_sponges),
 ]
 
