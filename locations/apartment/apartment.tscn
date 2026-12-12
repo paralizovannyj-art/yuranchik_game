@@ -2375,6 +2375,9 @@ open_yaw = 165.0
 [node name="Bath" parent="Bathroom/Fixtures" unique_id=1377181405 instance=ExtResource("123_fccr5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.15, 8.4, 0.79)
 
+[node name="BtBathCol" parent="Bathroom/Fixtures/Bath" index="1" unique_id=1193111645]
+metadata/no_foot_ik = true
+
 [node name="Sink" parent="Bathroom/Fixtures" unique_id=1049364583 instance=ExtResource("124_31m4i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 8.4, -0.71)
 
@@ -2523,6 +2526,9 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7
 [node name="Basin" parent="Bathroom/Props" unique_id=1875956196 instance=ExtResource("139_5ce0g")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.82, 8.4, 1.07)
 
+[node name="BtBasinCol" parent="Bathroom/Props/Basin" index="1" unique_id=1489534662]
+metadata/no_foot_ik = true
+
 [node name="Mop" parent="Bathroom/Props" unique_id=1690301771 instance=ExtResource("140_7so20")]
 transform = Transform3D(-4.371139e-08, 0, 1, -0.11493715, 0.99337274, -5.0240625e-09, -0.99337274, -0.11493715, -4.34217e-08, -9.4, 8.419037, 1.140239)
 
@@ -2533,6 +2539,9 @@ shape = SubResource("ConvexPolygonShape3D_q8wux")
 
 [node name="LaundryBox" parent="Bathroom/Props" unique_id=925882261 instance=ExtResource("141_22h3j")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7, 8.4, -0.71)
+
+[node name="BtLaundryBoxCol" parent="Bathroom/Props/LaundryBox" index="1" unique_id=320131598]
+metadata/no_foot_ik = true
 
 [node name="Smalls" type="Node3D" parent="Bathroom" unique_id=1756731001]
 
