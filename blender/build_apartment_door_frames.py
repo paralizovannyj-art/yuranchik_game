@@ -46,7 +46,8 @@ FRAMES = [
          wall=0.16, stop=(-0.060, -0.098), th=0.012,
          casing={"A": (W, W, W), "B": (W, 0.045, W)}),
     # Белая дверь-заглушка в коридоре (DoorWhiteA): ниша 12 см, дверь — картинка на плоскости.
-    # В сцене: Kvartira/DoorFrameWhiteA, (-8.45, 8.4, -1.552), поворот −90°.
+    # В сцене: Kvartira/DoorFrameWhiteA, (-8.45, 8.4, -1.552), поворот −90°;
+    # та же модель — Kvartira/DoorFrameWhiteB, торец коридора (северная стена), (-7.95, 8.4, -2.2), поворот 180°.
     dict(name="door_frame_white_a", node="DoorFrameWhiteA_nocol", xo=0.40, xi=0.375, zt=2.05, zi=2.025,
          wall=0.12, stop=None, th=0.012, casing={"A": (W, W, W)}),
     # Двустворчатая стеклянная дверь-заглушка: ниша 12 см в южной стене, коробка 5 см.

@@ -881,6 +881,18 @@ use_collision = true
 size = Vector3(5.55, 2.8999999, 0.1500001)
 material = ExtResource("3_47orh")
 
+[node name="Opening1" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_North" unique_id=691281915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1249998, -0.325, 0.0465)
+operation = 2
+size = Vector3(0.8, 2.05, 0.183)
+material = ExtResource("4_gk6bp")
+
+[node name="Back1" type="CSGBox3D" parent="Kvartira/Structure/Walls/Wall_North" unique_id=1413447726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1249998, -0.325, 0.0455)
+operation = 2
+size = Vector3(0.796, 2.046, 0.185)
+material = ExtResource("5_edr5j")
+
 [node name="Wall_Entry" type="CSGCombiner3D" parent="Kvartira/Structure/Walls" unique_id=1103144138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.662, 1.38, -0.902)
 use_collision = true
@@ -1000,6 +1012,12 @@ locked = true
 
 [node name="DoorWhiteA" parent="Kvartira" unique_id=1641534841 instance=ExtResource("ap_door_white_a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.463, 8.4, -1.552)
+script = ExtResource("9_gh0wr")
+open_yaw = 0.0
+locked = true
+
+[node name="DoorWhiteB" type="Node3D" parent="Kvartira" unique_id=187319828 instance=ExtResource("ap_door_white_a")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7.95, 8.4, -2.2130005)
 script = ExtResource("9_gh0wr")
 open_yaw = 0.0
 locked = true
@@ -1262,6 +1280,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4125, 1.05, 0.0525)
 shape = SubResource("BoxShape3D_b6tgi")
 
 [node name="Shape2" type="CollisionShape3D" parent="Kvartira/DoorFrameWhiteA/Col" unique_id=512907914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0625, 0.0525)
+shape = SubResource("BoxShape3D_1yc0w")
+
+[node name="DoorFrameWhiteB" parent="Kvartira" unique_id=613368982 instance=ExtResource("41_hyo86")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -7.95, 8.4, -2.2)
+
+[node name="Col" type="StaticBody3D" parent="Kvartira/DoorFrameWhiteB" unique_id=1499045916]
+
+[node name="Shape0" type="CollisionShape3D" parent="Kvartira/DoorFrameWhiteB/Col" unique_id=1129013189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4125, 1.05, 0.0525)
+shape = SubResource("BoxShape3D_eip1x")
+
+[node name="Shape1" type="CollisionShape3D" parent="Kvartira/DoorFrameWhiteB/Col" unique_id=960071079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4125, 1.05, 0.0525)
+shape = SubResource("BoxShape3D_b6tgi")
+
+[node name="Shape2" type="CollisionShape3D" parent="Kvartira/DoorFrameWhiteB/Col" unique_id=866288563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0625, 0.0525)
 shape = SubResource("BoxShape3D_1yc0w")
 
@@ -3181,7 +3216,7 @@ initial_velocity_max = 0.35
 [node name="ShadowCasters" type="Node" parent="Atmosphere" unique_id=1269841344]
 script = ExtResource("197_iaeyk")
 lights = Array[NodePath]([NodePath("../../Kvartira/SconceBulb/SconceLight"), NodePath("../../Kvartira/SconceBulb/SconceUpLight"), NodePath("../../Kvartira/DeskLamp/DeskLampLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb1/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb2/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb3/BulbLight"), NodePath("../../YurchikRoom/Monitor/MonitorLight"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampLight"), NodePath("../../Bathroom/Lights/WallLamp/WallLampLight"), NodePath("../Outside/YardLampRoom"), NodePath("../Outside/YardLampKitchen"), NodePath("../../Landing/Props/Bulb/BulbLight"), NodePath("../../Kvartira/DeskLamp/DeskLampSpot"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampSpot"), NodePath("../../Kitchen/Lights/CeilingLamp/CeilingLampLight")])
-shared = Array[NodePath]([NodePath("../../Kvartira/Cornice"), NodePath("../../Kvartira/Skirting"), NodePath("../../YurchikRoom/Skirting"), NodePath("../../Kitchen/Skirting"), NodePath("../../YurchikRoom/DoorFrame"), NodePath("../../YurchikRoom/RoomWindow"), NodePath("../../Kitchen/Doors"), NodePath("../../Kitchen/Windows"), NodePath("../../Bathroom/Doors"), NodePath("../../Kvartira/EntryDoorFrame"), NodePath("../../Landing/Doors"), NodePath("../../Landing/Props/RailingDown"), NodePath("../../Landing/Props/RailingUp"), NodePath("../../Kvartira/DoorFrameWhiteA"), NodePath("../../Kvartira/DoorFrameDouble")])
+shared = Array[NodePath]([NodePath("../../Kvartira/Cornice"), NodePath("../../Kvartira/Skirting"), NodePath("../../YurchikRoom/Skirting"), NodePath("../../Kitchen/Skirting"), NodePath("../../YurchikRoom/DoorFrame"), NodePath("../../YurchikRoom/RoomWindow"), NodePath("../../Kitchen/Doors"), NodePath("../../Kitchen/Windows"), NodePath("../../Bathroom/Doors"), NodePath("../../Kvartira/EntryDoorFrame"), NodePath("../../Landing/Doors"), NodePath("../../Landing/Props/RailingDown"), NodePath("../../Landing/Props/RailingUp"), NodePath("../../Kvartira/DoorFrameWhiteA"), NodePath("../../Kvartira/DoorFrameDouble"), NodePath("../../Kvartira/DoorFrameWhiteB")])
 areas = Array[NodePath]([NodePath("../../Kvartira"), NodePath("../../YurchikRoom"), NodePath("../../Kitchen"), NodePath("../../Bathroom"), NodePath("../../Landing")])
 
 [node name="Landing" type="Node3D" parent="." unique_id=461316289]
