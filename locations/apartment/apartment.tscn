@@ -1789,10 +1789,10 @@ metadata/no_foot_ik = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 8.4, -0.71)
 
 [node name="Mixer" parent="Bathroom/Fixtures" unique_id=879515152 instance=ExtResource("125_h2nyp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 9.45, -0.71)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 9.37, -0.71)
 
 [node name="Shower" parent="Bathroom/Fixtures" unique_id=1078279843 instance=ExtResource("126_h8gf3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 9.45, -0.71)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 9.37, -0.71)
 
 [node name="Decor" type="Node3D" parent="Bathroom" unique_id=1539237613]
 
