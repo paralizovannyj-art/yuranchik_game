@@ -235,6 +235,7 @@ FIX = {
     "chrome": (192, 320, 256, 384), "hose": (256, 320, 320, 384), "drain": (320, 320, 384, 384),
     "knob": (384, 320, 416, 352), "threshold": (416, 320, 512, 352),
     "dark": (384, 352, 416, 384), "white": (416, 352, 448, 384), "rubber": (448, 352, 480, 384),
+    "shower_face": (192, 384, 256, 448), "leg": (256, 384, 288, 416), "plastic": (288, 384, 320, 416),
 }
 
 
@@ -346,6 +347,25 @@ def make_fixtures():
     put("dark", np.full((32, 32, 3), 0.16, np.float32))
     put("white", np.full((32, 32, 3), 0.86, np.float32) * (1 + soft_noise(32, 32, 8, 0.04)[..., None]))
     put("rubber", np.full((32, 32, 3), 0.07, np.float32))
+    # без RNG — чтобы не сдвинуть случайные числа остальных атласов
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    rr = np.sqrt((xx - 31.5) ** 2 + (yy - 31.5) ** 2)
+    sf = np.clip(0.62 - 0.0045 * rr, 0, 1)[..., None] * np.array([1.0, 1.02, 1.04], np.float32)
+    for ring, cnt in ((7, 8), (13, 14), (19, 20), (25, 26)):             # дырочки лейки по кругам
+        for k in range(cnt):
+            a = 2 * math.pi * (k + 0.5 * (ring % 2)) / cnt
+            hx, hy = 31.5 + ring * math.cos(a), 31.5 + ring * math.sin(a)
+            d = np.sqrt((xx - hx) ** 2 + (yy - hy) ** 2)
+            sf[d < 1.3] = (0.10, 0.10, 0.11)
+            sf[(d >= 1.3) & (d < 2.0) & (rr < 29)] *= 0.8                # известковый налёт вокруг
+    sf[(rr > 28) & (rr < 30.5)] *= 1.35                                  # хромовый ободок
+    put("shower_face", np.clip(sf, 0, 1))
+    t = np.linspace(1, 0, 32)[:, None, None]
+    lg = np.array([0.62, 0.61, 0.58], np.float32) * (0.55 + 0.45 * t)  # крашеная чугунная ножка, низ темнее
+    lg = np.broadcast_to(lg, (32, 32, 3)).copy()
+    lg[(np.arange(32)[:, None] * 7 + np.arange(32)[None, :] * 13) % 89 < 2] = (0.36, 0.26, 0.20)   # редкие сколы
+    put("leg", lg)
+    put("plastic", np.array([0.50, 0.51, 0.52], np.float32) * (0.75 + 0.25 * t) * np.ones((32, 32, 3), np.float32))
     img = arr(to_img(img).filter(ImageFilter.GaussianBlur(0.4)))
     to_img(img).save(OUT / "bt_fixtures.png")
     json.dump(FIX, open(ROOT / "blender/bathroom_fixtures_atlas.json", "w", encoding="utf-8"), indent=1)
