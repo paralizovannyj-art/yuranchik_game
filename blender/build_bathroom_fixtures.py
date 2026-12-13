@@ -68,7 +68,7 @@ def rrect(x0, x1, y0, y1, r, n=4):
     return pts
 
 
-def strip(m, ra, za, rb, zb, reg, va, vb, outward=False, arc=False):
+def strip(m, ra, za, rb, zb, reg, va, vb, outward=False, arc=False, weight=None):
     """Полоса между двумя кольцами одинаковой длины. outward=False — грани смотрят внутрь кольца/вверх.
     arc — u по длине кольца (без сгущения текстуры на скруглённых углах)."""
     n = len(ra)
@@ -76,6 +76,8 @@ def strip(m, ra, za, rb, zb, reg, va, vb, outward=False, arc=False):
     if arc:                                   # шов текстуры — на задней стороне (у стены), не спереди
         k0 = n // 2
         seg = [math.hypot(ra[(k + 1) % n][0] - ra[k][0], ra[(k + 1) % n][1] - ra[k][1]) for k in range(n)]
+        if weight:                            # где нужны мелкие детали (потёки) — больше текселей
+            seg = [sg * weight((ra[k][0] + ra[(k + 1) % n][0]) / 2) for k, sg in enumerate(seg)]
         total, acc, us = sum(seg), 0.0, [None] * n
         for i in range(n):
             k = (k0 + i) % n
@@ -208,6 +210,95 @@ def bowl_point(side_x1, theta):
     return max(p[0] for p in ring), z
 
 
+def END_W(x):
+    """Торец у слива (там потёки) получает втрое больше текстуры по ширине, чем остальные стенки."""
+    return 3.0 if x > BL - 0.30 else 1.0
+
+
+STAINS = os.path.join(ROOT, "blender", "bath_stains_uv.json")
+
+
+def bath_stains(ob):
+    """Где на текстуре рисовать потёки: пути воды по эмали в координатах ванны → пиксели атласа.
+    Капля с носа смесителя стекает по торцу к сливу, ржавый след из-под перелива, налёт вокруг слива.
+    Пишет blender/bath_stains_uv.json — его читает build_bathroom_textures.py (запускать после этого скрипта)."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    atlas = lib["ATLAS"]
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.faces.ensure_lookup_table()
+    uvl = bm.loops.layers.uv.active
+    bvh = BVHTree.FromBMesh(bm)
+
+    def region(px, py):
+        for name in ("enamel_in", "enamel_bot"):
+            x0, y0, x1, y1 = atlas[name]
+            if x0 <= px <= x1 and y0 <= py <= y1:
+                return name
+        return None
+
+    def to_px(loc, idx):
+        f = bm.faces[idx]
+        w = poly_3d_calc([v.co for v in f.verts], loc)
+        uv = sum((l[uvl].uv * wi for l, wi in zip(f.loops, w)), Vector((0, 0)))
+        px, py = uv.x * 512, (1 - uv.y) * 512
+        return px, py, region(px, py)
+
+    def hit(origin, d):
+        o_ = Vector(origin)
+        for _ in range(8):                     # сквозь накладку, цепочку и слив — до эмали
+            loc, nrm, idx, _d = bvh.ray_cast(o_, Vector(d))
+            if loc is None:
+                return None
+            px, py, reg = to_px(loc, idx)
+            if reg:
+                return loc, px, py, reg
+            o_ = loc + Vector(d).normalized() * 0.001
+        return None
+
+    def path(pts3, side, w0, w1, a0, a1, color):
+        out, cur = [], None
+        for i, (p3, d) in enumerate(pts3):
+            h = hit(p3, d)
+            if not h:
+                continue
+            loc, px, py, reg = h
+            t = i / max(1, len(pts3) - 1)
+            hw = (w0 + (w1 - w0) * t) / 2
+            s1 = hit(Vector(p3) + Vector(side) * hw, d)
+            hpx = math.hypot(s1[1] - px, s1[2] - py) if s1 and s1[3] == reg else 1.0
+            if not cur or cur["reg"] != reg:
+                cur = {"reg": reg, "color": color, "pts": []}
+                out.append(cur)
+            cur["pts"].append([round(px, 2), round(py, 2), round(max(hpx, 0.6), 2), round(a0 + (a1 - a0) * t, 3)])
+        return [c for c in out if len(c["pts"]) > 1]
+
+    dxy = (BL - 0.22, -BW / 2)
+    down, inward = (0, 0, -1), (1, 0, 0)
+    marks = []
+    # капля с носа смесителя (x≈1.44, y≈-0.49): по торцу вниз, потом по дну к сливу — одним путём
+    yd = -0.49
+    wall = [((1.0, yd, z), inward) for z in [BH - 0.03 - i * 0.02 for i in range(20)] if z > BOWL_BOTTOM + 0.03]
+    xs = BL - 0.06 - 0.08                                    # низ торца
+    bot = [((xs + (dxy[0] + 0.05 - xs) * k / 6, yd + (dxy[1] - 0.03 - yd) * k / 6, BOWL_BOTTOM + 0.05), down)
+           for k in range(7)]
+    marks += path(wall + bot, (0, 1, 0), 0.020, 0.040, 0.22, 0.40, [0.80, 0.66, 0.48])
+    # ржавый след из-под перелива
+    ox, oz = bowl_point(True, 20)
+    yo = dxy[1] - 0.016
+    wall = [((1.0, yo, z), inward) for z in [oz - 0.035 - i * 0.015 for i in range(20)] if z > BOWL_BOTTOM + 0.03]
+    bot = [((BL - 0.14 - 0.08 * k / 4, yo + 0.01 * k / 4, BOWL_BOTTOM + 0.05), down) for k in range(5)]
+    marks += path(wall + bot, (0, 1, 0), 0.014, 0.028, 0.38, 0.22, [0.72, 0.50, 0.32])
+    # налёт кольцом вокруг слива
+    ring = [((dxy[0] + 0.055 * math.cos(a), dxy[1] + 0.055 * math.sin(a), BOWL_BOTTOM + 0.05), down)
+            for a in [2 * math.pi * k / 28 for k in range(29)]]
+    marks += path(ring, (1, 0, 0), 0.040, 0.040, 0.30, 0.30, [0.84, 0.78, 0.62])
+    bm.free()
+    json.dump(marks, open(STAINS, "w", encoding="utf-8"), indent=0)
+    return marks
+
+
 def bath():
     """Советская стальная ванна по фото 02: широкий плоский борт со скруглённой кромкой, глубокая чаша
     с пологой спинкой у ног, снаружи — тонкий лист по форме чаши (видно под бортом), крашеные ножки
@@ -221,8 +312,8 @@ def bath():
     strip(m, rim_in, BH, rings[0][1], rings[0][0], "bath_rim", 1.0, 1.0)                # закругление внутрь
     vs = [1.0 - i / (len(rings) - 1) * 0.92 for i in range(len(rings))]
     for (za, ra), (zb, rb), va, vb in zip(rings, rings[1:], vs, vs[1:]):
-        strip(m, ra, za, rb, zb, "enamel_in", va, vb, arc=True)
-    cap(m, rings[-1][1], rings[-1][0], "enamel_in", lambda x, y: (x / BL, (y + BW) / BW))
+        strip(m, ra, za, rb, zb, "enamel_in", va, vb, arc=True, weight=END_W)
+    cap(m, rings[-1][1], rings[-1][0], "enamel_bot", lambda x, y: (x / BL, (y + BW) / BW))
     # кромка борта: валик наружу и вниз, юбка, под бортом — обратно к чаше
     roll = [(BH, rim_out),
             (BH - 0.007, rrect(-0.005, BL + 0.005, -BW - 0.005, 0.005, 0.055, n)),
@@ -599,6 +690,8 @@ def build(only=None):
             col.objects.link(cob)
             sel.append(cob)
         report.append(f"{fname}: {tris(me)} tris")
+        if fname == "bt_bath":
+            report.append(f"потёки: {len(bath_stains(ob))} путей")
         for o in sc.objects:
             o.select_set(o in sel)
         bpy.context.view_layer.objects.active = ob
