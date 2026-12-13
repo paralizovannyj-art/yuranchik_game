@@ -1881,54 +1881,55 @@ player_path = NodePath("../../../Player")
 wash_player = NodePath("SoundWash")
 water_player = NodePath("SoundDrain")
 spin_player = NodePath("SoundSpin")
+portals = Array[NodePath]([NodePath("../../Doors/DoorFrame"), NodePath("../../../Kvartira/Structure/Walls/Wall_Arch/Opening1"), NodePath("../../../YurchikRoom/DoorFrame"), NodePath("../../../Kitchen/Doors/DoorFrame"), NodePath("../../../Kvartira/DoorFrameDouble"), NodePath("../../../Kvartira/DoorFrameWhiteA"), NodePath("../../../Kvartira/DoorFrameWhiteB"), NodePath("../../../Kvartira/EntryDoorFrame")])
 body = NodePath("BtWasher_nocol")
 drum = NodePath("BtWasher_nocol/BtWasherDrum")
 laundry = NodePath("BtWasher_nocol/BtWasherLaundry")
 on_screen = NodePath("OnScreen")
 
-[node name="BtWasher_nocol" parent="Bathroom/Appliances/Washer" index="0" unique_id=138333810]
+[node name="BtWasher_nocol" parent="Bathroom/Appliances/Washer" index="0" unique_id=676215527]
 surface_material_override/0 = ExtResource("171_eip1x")
 
-[node name="BtWasherDrum" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="0" unique_id=961876025]
+[node name="BtWasherDrum" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="0" unique_id=799054910]
 cast_shadow = 0
 
-[node name="BtWasherGlass" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="1" unique_id=188954180]
+[node name="BtWasherGlass" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="1" unique_id=193294328]
 material_override = ExtResource("172_b6tgi")
 
-[node name="BtLaundryJeans" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="0" unique_id=1507818011]
+[node name="BtLaundryJeans" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="0" unique_id=775919381]
 cast_shadow = 0
 
-[node name="BtLaundryJeansLeg" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="1" unique_id=994926862]
+[node name="BtLaundryJeansLeg" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="1" unique_id=2069828655]
 cast_shadow = 0
 
-[node name="BtLaundrySockBlack" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="2" unique_id=949982483]
+[node name="BtLaundrySockBlack" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="2" unique_id=548964997]
 cast_shadow = 0
 
-[node name="BtLaundrySweater" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="3" unique_id=178293508]
+[node name="BtLaundrySweater" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="3" unique_id=1407676829]
 cast_shadow = 0
 
-[node name="BtLaundrySweaterSleeve" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="4" unique_id=1101159249]
+[node name="BtLaundrySweaterSleeve" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="4" unique_id=164785636]
 cast_shadow = 0
 
-[node name="BtLaundryTeeGreen" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="5" unique_id=1760295355]
+[node name="BtLaundryTeeGreen" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="5" unique_id=986729301]
 cast_shadow = 0
 
-[node name="BtLaundryTeeGreen2" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="6" unique_id=1186878621]
+[node name="BtLaundryTeeGreen2" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="6" unique_id=403809253]
 cast_shadow = 0
 
-[node name="BtLaundryTeeStripe" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="7" unique_id=973468565]
+[node name="BtLaundryTeeStripe" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="7" unique_id=5179751]
 cast_shadow = 0
 
-[node name="BtLaundryTeeStripe2" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="8" unique_id=757725975]
+[node name="BtLaundryTeeStripe2" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="8" unique_id=1042203909]
 cast_shadow = 0
 
-[node name="BtLaundryTowel" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="9" unique_id=525595563]
+[node name="BtLaundryTowel" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="9" unique_id=1552415387]
 cast_shadow = 0
 
-[node name="BtLaundryTowelSmall" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="10" unique_id=2083724769]
+[node name="BtLaundryTowelSmall" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="10" unique_id=1417614000]
 cast_shadow = 0
 
-[node name="BtLaundryTowelTop" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1984646597) index="11" unique_id=2134886246]
+[node name="BtLaundryTowelTop" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="11" unique_id=1023042853]
 cast_shadow = 0
 
 [node name="SoundWash" type="AudioStreamPlayer3D" parent="Bathroom/Appliances/Washer" unique_id=2114026803]

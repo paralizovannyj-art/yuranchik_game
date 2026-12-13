@@ -14,8 +14,9 @@
 ##
 ## Звук — три 3D-плеера (дети узла, настраиваются в инспекторе: громкость, дальность): мотор стирки, слив,
 ## отжим (записи автора, sounds/washer/). Играют всегда, громкость (и у отжима — высота) идёт за оборотами барабана, поэтому переходы — плавные
-## кроссфейды без щелчков. Все три — через шину Washer: за стеной или закрытой дверью звук глухой и тише
-## (как у колонок компа, props/pc/pc_speakers.gd).
+## кроссфейды без щелчков. Все три — через шину Washer (срез частот + эхо кафеля). Снаружи ванной звук
+## идёт по квартире как в жизни — через дверные проёмы (группа «Звук по квартире»): закрытая дверь глушит
+## частично, стена — до низкого гула, за углом глуше, громкость — по длине пути.
 ##
 ## Модель разделена в Blender (blender/split_bt_washer.py): BtWasher_nocol — корпус, его дети BtWasherDrum
 ## (барабан), BtWasherLaundry (бельё: комки одежды BtLaundry<вещь>, blender/build_bt_washer_laundry.py),
@@ -138,12 +139,37 @@ enum Phase { WASH, WATER, SPIN }
 @export var spin_pitch_high := 1.0
 ## Длина кроссфейда воды, секунды.
 @export var crossfade_time := 2.5
-## За стеной: срез высоких частот (Гц) и насколько тише (дБ).
-@export var wall_cutoff_hz := 600.0
-@export var wall_db := -10.0
 ## Комната с машиной (мировые координаты): внутри неё звук всегда открытый — открытая дверь
-## или полка перед машиной звук не глушат. Снаружи — проверка лучами сквозь стены и дверь.
+## или полка перед машиной звук не глушат.
 @export var room_bounds := AABB(Vector3(-10.15, 8.4, -0.71), Vector3(1.45, 2.7, 2.05))
+
+@export_group("Звук по квартире")
+## Как звук доходит до ушей снаружи ванной. Он идёт не по прямой сквозь стены, а как в жизни —
+## через дверные проёмы: из ванной в коридор, из коридора в комнату. Скрипт ищет самый громкий путь
+## (напрямую, через один или два проёма) и ставит звук туда, откуда он на самом деле приходит:
+## из коридора машину слышно со стороны двери ванной, громкость — по длине пути.
+## Проёмы: рамки дверей (DoorFrame…) или вырезы в стенах без двери (арка — вычитающая коробка CSG).
+## Первая — дверь ванной. Створка у рамки ищется сама — ближайшая дверь.
+@export var portals: Array[NodePath] = []
+## Закрытая межкомнатная дверь: на сколько дБ тише и выше какой частоты (Гц) глушит.
+## Приоткрытая — пропускает почти всё: звук лезет в щель.
+@export var door_db := -10.0
+@export var door_cutoff_hz := 1100.0
+## Стена (бетон, кирпич): сквозь неё слышно только низкий гул.
+@export var wall_db := -26.0
+@export var wall_cutoff_hz := 320.0
+## Мебель и прочее на пути звука.
+@export var prop_db := -1.5
+## Поворот за угол у проёма (на 90°): тише на столько дБ, и звук становится глуше.
+@export var corner_db := -5.0
+@export var corner_cutoff_hz := 5000.0
+## Тише этого звук не становится (дБ).
+@export var floor_db := -45.0
+## Эхо кафельной ванной: в самой ванной (wet_in) и за её пределами (wet_out — снаружи слышно больше
+## отражённого звука, чем прямого).
+@export_range(0.0, 1.0, 0.01) var reverb_wet_in := 0.1
+@export_range(0.0, 1.0, 0.01) var reverb_wet_out := 0.22
+@export_range(0.0, 1.0, 0.01) var reverb_room := 0.3
 
 @export_group("Узлы модели")
 ## Корпус (MeshInstance3D модели): дрожит. Барабан, бельё и стекло — его дети, дрожат вместе с ним.
@@ -182,6 +208,31 @@ var _riders_base: Array[Transform3D] = []
 var _neighbors: Array[Node3D] = []
 var _neighbors_base: Array[Transform3D] = []
 var _lp: AudioEffectLowPassFilter
+var _rv: AudioEffectReverb
+var _ac_ready := false
+var _pt_pos: Array[Vector3] = []          # центры проёмов
+var _pt_thin: Array[Vector3] = []         # поперёк проёма (сквозь дверь)
+var _pt_wide: Array[Vector3] = []         # вдоль проёма (по ширине)
+var _pt_half: PackedFloat32Array          # половина ширины проёма
+var _pt_door: Array[Node3D] = []          # створка у проёма (или null)
+var _pt_rids: Array = []                  # тела створки и рамки — не считать их препятствием на своём проёме
+var _pt_closed: PackedFloat32Array        # насколько закрыта створка (0…1)
+var _snd_base: Array[Vector3] = []        # места плееров в модели
+var _ac_db := 0.0                         # громкость пути (дБ), цель и текущая
+var _ac_db_now := 0.0
+var _ac_lc := log(OPEN_CUTOFF) / log(10.0) # срез частот, log10 Гц
+var _ac_lc_now := log(OPEN_CUTOFF) / log(10.0)
+var _ac_off := Vector3.ZERO               # откуда кажется звук (сдвиг от машины), цель и текущий
+var _ac_off_now := Vector3.ZERO
+var _ac_wet := 0.0
+var _ac_wet_now := 0.0
+var _ac_path := "прямо"
+var _own: Array = []                      # тела самой машины
+var _static := {}                         # отрезки между проёмами
+var _cands: Array = []                    # цепочки проёмов, по которым звук может пройти
+var _ac_lis := Vector3.INF                # где были уши в прошлый расчёт
+var _ac_state: PackedFloat32Array         # и как стояли створки
+var _pt_next := 0
 var _occ := 0.0
 var _occ_target := 0.0
 var _ray_t := 0.0
@@ -238,6 +289,7 @@ func _ready() -> void:
 	if spin_player and spin_player.stream == null and wash_player:
 		spin_player.stream = wash_player.stream
 	for p: AudioStreamPlayer3D in [wash_player, water_player, spin_player]:
+		_snd_base.append(global_transform.affine_inverse() * p.global_position if p else Vector3.ZERO)
 		if p and p.stream:
 			p.bus = BUS
 			p.volume_db = -80.0
@@ -423,15 +475,27 @@ func _sound(delta: float) -> void:
 	_set_vol(spin_player, spin_volume_db + spin_boost_db * spin_f, spin_g)
 	if spin_player:
 		spin_player.pitch_scale = lerpf(spin_pitch_low, spin_pitch_high, spin_f)
-	# стена или закрытая дверь между ушами и машиной
+	# видно ли машину (для анимации и тряски камеры) и как до ушей доходит звук
 	_ray_t -= delta
 	if _ray_t <= 0.0:
 		_ray_t = 0.12
 		_occ_target = _occluded()
+		_acoustics()
 	_occ = move_toward(_occ, _occ_target, delta * 3.0)
+	_ac_db_now = move_toward(_ac_db_now, _ac_db, delta * 24.0)      # дверь открылась — громче за ~полсекунды
+	_ac_lc_now = move_toward(_ac_lc_now, _ac_lc, delta * 2.5)
+	_ac_wet_now = move_toward(_ac_wet_now, _ac_wet, delta * 0.5)
+	_ac_off_now = _ac_off_now.lerp(_ac_off, 1.0 - exp(-delta * 5.0))
 	if _lp:
-		_lp.cutoff_hz = lerpf(OPEN_CUTOFF, wall_cutoff_hz, pow(_occ, 0.5))
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS), wall_db * _occ)
+		_lp.cutoff_hz = pow(10.0, _ac_lc_now)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS), _ac_db_now)
+	if _rv:
+		_rv.wet = _ac_wet_now
+		_rv.dry = 1.0 - _ac_wet_now * 0.5
+	var ps: Array[AudioStreamPlayer3D] = [wash_player, water_player, spin_player]
+	for i in ps.size():
+		if ps[i] and i < _snd_base.size():
+			ps[i].global_position = global_transform * _snd_base[i] + _ac_off_now
 
 
 func _set_vol(p: AudioStreamPlayer3D, db: float, gain: float) -> void:
@@ -452,6 +516,18 @@ func _ensure_bus() -> void:
 		lp.db = AudioEffectFilter.FILTER_12DB
 		AudioServer.add_bus_effect(i, lp)
 	_lp = AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter
+	if AudioServer.get_bus_effect_count(i) == 1:
+		var rv := AudioEffectReverb.new()
+		rv.room_size = reverb_room
+		rv.damping = 0.35          # кафель — отражает высокие
+		rv.spread = 0.8
+		rv.hipass = 0.15
+		rv.predelay_msec = 12.0
+		rv.wet = reverb_wet_in
+		AudioServer.add_bus_effect(i, rv)
+	_rv = AudioServer.get_bus_effect(i, 1) as AudioEffectReverb
+	_ac_wet = reverb_wet_in
+	_ac_wet_now = reverb_wet_in
 
 
 func _drum_center() -> Vector3:
@@ -478,6 +554,254 @@ func _occluded() -> float:
 		if not hit.is_empty() and (hit["position"] as Vector3).distance_to(to) > 0.12:
 			blocked += 1
 	return float(blocked) / EAR_POINTS.size()
+
+
+# ---------------------------------------------------------------- звук по квартире
+
+## Проёмы и их створки — один раз, когда двери уже сделали себе коллизию.
+func _setup_portals() -> void:
+	_ac_ready = true
+	var doors: Array[Node3D] = []
+	for n: Node in get_tree().current_scene.find_children("*", "Node3D", true, false):
+		if n.get("closed_yaw") != null and n.has_method("interact"):
+			doors.append(n as Node3D)
+	for p: NodePath in portals:
+		var f := get_node_or_null(p) as Node3D
+		if f == null:
+			continue
+		var box := AABB()
+		var first := true
+		if f is CSGShape3D:                # проём без двери — вырез в стене (арка)
+			box = f.global_transform * (f as CSGShape3D).get_aabb()
+			first = false
+		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
+			var a := m.global_transform * m.get_aabb()
+			box = a if first else box.merge(a)
+			first = false
+		if first:
+			continue
+		var c := box.get_center()
+		c.y = minf(c.y, box.position.y + 1.1)   # на высоте головы-пояса, не под самым верхом арки
+		var thin := Vector3.RIGHT if box.size.x < box.size.z else Vector3.BACK
+		_pt_pos.append(c)
+		_pt_thin.append(thin)
+		_pt_wide.append(Vector3.BACK if thin == Vector3.RIGHT else Vector3.RIGHT)
+		_pt_half.append(maxf(box.size.x, box.size.z) * 0.5 - 0.1)
+		var best: Node3D = null
+		var bd := 0.0 if f is CSGShape3D else 1.2
+		for d: Node3D in doors:
+			var dd := Vector2(d.global_position.x - c.x, d.global_position.z - c.z).length()
+			if dd < bd:
+				bd = dd
+				best = d
+		_pt_door.append(best)
+		var rids: Array = []
+		for o: Node in f.find_children("*", "CollisionObject3D", true, false):
+			rids.append((o as CollisionObject3D).get_rid())
+		if best:
+			for o: Node in best.find_children("*", "CollisionObject3D", true, false):
+				rids.append((o as CollisionObject3D).get_rid())
+		_pt_rids.append(rids)
+	_pt_closed.resize(_pt_pos.size())
+	var space := get_world_3d().direct_space_state
+	for i in _pt_pos.size():
+		_pt_closed[i] = _portal_closed(space, i)
+
+
+## Насколько закрыта створка проёма i: три луча поперёк проёма — у петель, посередине, у ручки.
+func _portal_closed(space: PhysicsDirectSpaceState3D, i: int) -> float:
+	var d := _pt_door[i]
+	if d == null:
+		return 0.0
+	var blocked := 0
+	for k: float in [-0.75, 0.0, 0.75]:
+		var c := _pt_pos[i] + _pt_wide[i] * _pt_half[i] * k
+		var q := PhysicsRayQueryParameters3D.create(c - _pt_thin[i] * 0.3, c + _pt_thin[i] * 0.3)
+		q.collide_with_areas = false
+		var hit := space.intersect_ray(q)
+		if not hit.is_empty() and _door_of(hit["collider"]) == d:
+			blocked += 1
+	return blocked / 3.0
+
+
+func _door_of(o: Object) -> Node:
+	var n := o as Node
+	for i in 4:
+		if n == null:
+			return null
+		if n.get("closed_yaw") != null:
+			return n
+		n = n.get_parent()
+	return null
+
+
+## Что звук встречает на отрезке a→b: [потеря дБ, срез Гц, препятствий]. Тела из skip не считаются.
+func _segment(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3, skip: Array) -> Array:
+	var db := 0.0
+	var cut := OPEN_CUTOFF
+	var n := 0
+	var ex: Array[RID] = []
+	for r: RID in skip:
+		ex.append(r)
+	if _player is CollisionObject3D:
+		ex.append((_player as CollisionObject3D).get_rid())
+	for i in 6:
+		var q := PhysicsRayQueryParameters3D.create(a, b)
+		q.collide_with_areas = false
+		q.exclude = ex
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			break
+		var col: Object = hit["collider"]
+		ex.append(hit["rid"])
+		if (hit["position"] as Vector3).distance_to(b) < 0.08:
+			continue
+		if _door_of(col) != null:
+			db += door_db
+			cut = minf(cut, door_cutoff_hz)
+		elif col is CSGShape3D or (col is Node and String((col as Node).get_path()).contains("/Structure/")):
+			db += wall_db
+			cut = minf(cut, wall_cutoff_hz)
+		else:
+			db += prop_db
+			cut = minf(cut, 9000.0)
+		n += 1
+		if db <= wall_db * 2.0:
+			break                      # две стены — дальше считать незачем, этот путь всё равно не громкий
+	return [db, cut, n]
+
+
+## Самый громкий путь звука от машины до ушей: напрямую сквозь стены или через проёмы — дверь ванной
+## и ещё до двух проёмов дальше (арка коридора, дверь комнаты или кухни, входная дверь).
+func _acoustics() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var lis := cam.global_position
+	var src := _drum_center()
+	if room_bounds.has_point(lis) or portals.is_empty():
+		_ac_db = 0.0
+		_ac_lc = log(OPEN_CUTOFF) / log(10.0)
+		_ac_off = Vector3.ZERO
+		_ac_wet = reverb_wet_in
+		_ac_path = "в ванной"
+		_ac_lis = Vector3.INF
+		return
+	if not _ac_ready:
+		_setup_portals()
+	var space := get_world_3d().direct_space_state
+	var n := _pt_pos.size()
+	# створки: по две за раз (двери двигаются ~секунду, этого хватает)
+	for k in 2:
+		_pt_next = (_pt_next + 1) % n
+		_pt_closed[_pt_next] = _portal_closed(space, _pt_next)
+	# стоим на месте и двери не двигались — путь тот же
+	var state := _pt_closed.duplicate()
+	if lis.distance_to(_ac_lis) < 0.05 and state == _ac_state:
+		return
+	_ac_lis = lis
+	_ac_state = state
+	if _own.is_empty():
+		for r: RID in _own_rids():
+			_own.append(r)
+	var own := _own
+	var best := _path_eval([src, lis], [_segment(space, src, lis, own)], [])
+	best.append("сквозь стены")
+	if n == 0:
+		_apply_path(best, src, lis)
+		return
+	if _cands.is_empty():
+		_build_cands(space)
+	var s0 := _segment(space, src, _pt_pos[0], own + _pt_rids[0])   # машина дрожит — считаем заново
+	# от каждого проёма до ушей — один раз за проверку
+	var lseg: Array = []
+	lseg.resize(n)
+	for ports: Array in _cands:
+		var last: int = ports[ports.size() - 1]
+		if lseg[last] == null:
+			lseg[last] = _segment(space, _pt_pos[last], lis, _pt_rids[last])
+		var pts: Array = [src]
+		var segs: Array = [s0]
+		for k in ports.size():
+			pts.append(_pt_pos[ports[k]])
+			if k > 0:
+				segs.append(_static["%d-%d" % [mini(ports[k - 1], ports[k]), maxi(ports[k - 1], ports[k])]])
+		pts.append(lis)
+		segs.append(lseg[last])
+		var c := _path_eval(pts, segs, ports)
+		if c[3] > best[3]:
+			var names: Array[String] = []
+			for p: int in ports:
+				names.append(String(portals[p]).get_file())
+			c.append(" → ".join(names))
+			best = c
+	_apply_path(best, src, lis)
+
+
+## Какими цепочками проёмов звук вообще может пройти: дверь ванной, потом до двух проёмов, между которыми
+## нет стены. Стены не двигаются — считается один раз (створки учитываются отдельно, каждый раз).
+func _build_cands(space: PhysicsDirectSpaceState3D) -> void:
+	var n := _pt_pos.size()
+	for a in n:
+		for b in range(a + 1, n):
+			_static["%d-%d" % [a, b]] = _segment(space, _pt_pos[a], _pt_pos[b], _pt_rids[a] + _pt_rids[b])
+	_cands.append([0])
+	for i in range(1, n):
+		if _static["0-%d" % i][0] <= wall_db * 0.5:
+			continue
+		_cands.append([0, i])
+		for j in range(1, n):
+			if j != i and _static["%d-%d" % [mini(i, j), maxi(i, j)]][0] > wall_db * 0.5:
+				_cands.append([0, i, j])
+
+
+## Путь по точкам pts с готовыми отрезками segs, через проёмы ports.
+## Ответ: [потеря дБ, срез Гц, длина, оценка громкости у ушей, направление последнего отрезка].
+func _path_eval(pts: Array, segs: Array, ports: Array) -> Array:
+	var db := 0.0
+	var cut := OPEN_CUTOFF
+	var length := 0.0
+	var walls := 0.0                  # сколько преград (каждая следующая глушит высокие ещё сильнее)
+	for k in segs.size():
+		db += segs[k][0]
+		cut = minf(cut, segs[k][1])
+		walls += segs[k][2]
+		length += (pts[k] as Vector3).distance_to(pts[k + 1])
+	# проёмы: створка (по тому, насколько закрыта) и поворот за угол
+	for m in ports.size():
+		var i: int = ports[m]
+		var f := _pt_closed[i]
+		db += door_db * f * f
+		cut = minf(cut, exp(lerpf(log(OPEN_CUTOFF), log(door_cutoff_hz), f * f)))
+		walls += f * f
+		var a: Vector3 = pts[m + 1] - pts[m]
+		var b: Vector3 = pts[m + 2] - pts[m + 1]
+		var turn := clampf(rad_to_deg(a.angle_to(b)) / 90.0, 0.0, 1.5)
+		db += corner_db * turn
+		cut = minf(cut, exp(lerpf(log(OPEN_CUTOFF), log(corner_cutoff_hz), minf(turn, 1.0))))
+	if walls > 1.0:
+		cut *= pow(0.7, walls - 1.0)
+	var unit := wash_player.unit_size if wash_player else 2.5
+	var heard := db - 20.0 * log(maxf(length, unit) / unit) / log(10.0)
+	var last: Vector3 = (pts[pts.size() - 2] as Vector3) - (pts[pts.size() - 1] as Vector3)
+	return [db, cut, length, heard, last.normalized()]
+
+
+func _apply_path(best: Array, src: Vector3, lis: Vector3) -> void:
+	_ac_db = maxf(best[0], floor_db)
+	_ac_lc = log(clampf(best[1], 120.0, OPEN_CUTOFF)) / log(10.0)
+	# звук приходит оттуда, откуда идёт последний отрезок пути, с расстояния = длине пути
+	var apparent: Vector3 = lis + (best[4] as Vector3) * (best[2] as float)
+	_ac_off = apparent - src
+	_ac_wet = reverb_wet_out
+	_ac_path = best[5]
+
+
+func _own_rids() -> Array[RID]:
+	var r: Array[RID] = []
+	for o: Node in find_children("*", "CollisionObject3D", true, false):
+		r.append((o as CollisionObject3D).get_rid())
+	return r
 
 
 # ---------------------------------------------------------------- камера
