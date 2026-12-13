@@ -230,11 +230,12 @@ def make_ceiling():
 # ---------------------------------------------------------------- атлас сантехники и двери
 FIX = {
     "door": (0, 0, 160, 400), "frame": (160, 0, 192, 400),
-    "enamel_in": (192, 0, 352, 160), "enamel_out": (352, 0, 512, 160),
+    "enamel_in": (192, 0, 512, 160), "enamel_out": (320, 384, 512, 512), "enamel_bot": (0, 400, 192, 512),
     "bath_rim": (192, 160, 352, 224), "sink_in": (352, 160, 512, 320), "sink_out": (192, 224, 352, 320),
     "chrome": (192, 320, 256, 384), "hose": (256, 320, 320, 384), "drain": (320, 320, 384, 384),
     "knob": (384, 320, 416, 352), "threshold": (416, 320, 512, 352),
     "dark": (384, 352, 416, 384), "white": (416, 352, 448, 384), "rubber": (448, 352, 480, 384),
+    "shower_face": (192, 384, 256, 448), "leg": (256, 384, 288, 416), "plastic": (288, 384, 320, 416),
 }
 
 
@@ -306,6 +307,33 @@ def enamel(box, w, h, grime=0.0, src="02_bath.webp"):
     return a
 
 
+def bath_stains(img):
+    """Потёки на эмали ванны по путям из blender/bath_stains_uv.json (их считает build_bathroom_fixtures.py):
+    мягкая неровная полоса, чуть темнее и рыжее; без файла — чистая ванна."""
+    path = ROOT / "blender" / "bath_stains_uv.json"
+    if not path.exists():
+        return
+    srng = np.random.default_rng(83)                     # свой генератор — не сдвигает остальные атласы
+    for mk in json.load(open(path, encoding="utf-8")):
+        x0, y0, x1, y1 = FIX[mk["reg"]]
+        col = np.asarray(mk["color"], np.float32)
+        pts = np.asarray(mk["pts"], np.float32)
+        acc = np.zeros((y1 - y0, x1 - x0), np.float32)
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32) + 0.5
+        wob = srng.uniform(0.75, 1.25, len(pts))
+        for i in range(len(pts) - 1):
+            (ax, ay, aw, aa), (bx, by, bw, ba) = pts[i], pts[i + 1]
+            dx, dy = bx - ax, by - ay
+            ll = max(dx * dx + dy * dy, 1e-6)
+            t = np.clip(((xx - ax) * dx + (yy - ay) * dy) / ll, 0, 1)
+            d = np.hypot(xx - (ax + t * dx), yy - (ay + t * dy))
+            w = (aw * wob[i] + (bw * wob[i + 1] - aw * wob[i]) * t) + 0.5
+            a = (aa + (ba - aa) * t) * (np.exp(-1.6 * (d / w) ** 2) + 0.35 * np.exp(-0.25 * (d / w) ** 2))
+            acc = np.maximum(acc, a)
+        acc *= np.clip(0.8 + soft_noise(y1 - y0, x1 - x0, 4, 0.45, srng), 0.35, 1.15)   # неровная, пятнами
+        img[y0:y1, x0:x1] *= 1 - acc[..., None] * (1 - col)
+
+
 def make_fixtures():
     img = np.zeros((512, 512, 3), np.float32) + 0.5
 
@@ -318,10 +346,15 @@ def make_fixtures():
     fr = tint(fr, (0.86, 0.85, 0.78), 0.5)
     fr[:, :3] *= 0.85                                     # край наличника
     put("frame", fr)
-    put("enamel_in", enamel((300, 760, 500, 900), 160, 160, grime=0.12))
-    eo = enamel((200, 935, 600, 975), 160, 160, grime=0.45)
-    eo *= (1 - 0.25 * np.clip(soft_noise(160, 160, 20, 1.5), 0, 1))[..., None]   # ржавые пятна снизу
+    put("enamel_in", enamel((300, 760, 500, 900), 320, 160, grime=0.12))
+    eo = enamel((200, 935, 600, 975), 192, 128, grime=0.45)
+    eo *= (1 - 0.25 * np.clip(soft_noise(128, 192, 20, 1.5), 0, 1))[..., None]   # ржавые пятна снизу
     put("enamel_out", eo)
+    eb = enamel((300, 760, 500, 900), 192, 112) * 0.88                            # дно — как низ стенок
+    eb = tint(eb, (0.86, 0.82, 0.70), 0.12)                                       # чуть пожелтело от воды
+    eb *= (1 - 0.06 * np.clip(soft_noise(112, 192, 16, 1.5), 0, 1))[..., None]
+    put("enamel_bot", eb)
+    bath_stains(img)
     put("bath_rim", enamel((200, 922, 600, 952), 160, 64, grime=0.15))
     si = enamel((320, 800, 480, 880), 160, 160, grime=0.0, src="01_sink_mirror.webp")
     yy, xx = np.mgrid[0:160, 0:160].astype(np.float32)
@@ -346,6 +379,25 @@ def make_fixtures():
     put("dark", np.full((32, 32, 3), 0.16, np.float32))
     put("white", np.full((32, 32, 3), 0.86, np.float32) * (1 + soft_noise(32, 32, 8, 0.04)[..., None]))
     put("rubber", np.full((32, 32, 3), 0.07, np.float32))
+    # без RNG — чтобы не сдвинуть случайные числа остальных атласов
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    rr = np.sqrt((xx - 31.5) ** 2 + (yy - 31.5) ** 2)
+    sf = np.clip(0.62 - 0.0045 * rr, 0, 1)[..., None] * np.array([1.0, 1.02, 1.04], np.float32)
+    for ring, cnt in ((7, 8), (13, 14), (19, 20), (25, 26)):             # дырочки лейки по кругам
+        for k in range(cnt):
+            a = 2 * math.pi * (k + 0.5 * (ring % 2)) / cnt
+            hx, hy = 31.5 + ring * math.cos(a), 31.5 + ring * math.sin(a)
+            d = np.sqrt((xx - hx) ** 2 + (yy - hy) ** 2)
+            sf[d < 1.3] = (0.10, 0.10, 0.11)
+            sf[(d >= 1.3) & (d < 2.0) & (rr < 29)] *= 0.8                # известковый налёт вокруг
+    sf[(rr > 28) & (rr < 30.5)] *= 1.35                                  # хромовый ободок
+    put("shower_face", np.clip(sf, 0, 1))
+    t = np.linspace(1, 0, 32)[:, None, None]
+    lg = np.array([0.62, 0.61, 0.58], np.float32) * (0.55 + 0.45 * t)  # крашеная чугунная ножка, низ темнее
+    lg = np.broadcast_to(lg, (32, 32, 3)).copy()
+    lg[(np.arange(32)[:, None] * 7 + np.arange(32)[None, :] * 13) % 89 < 2] = (0.36, 0.26, 0.20)   # редкие сколы
+    put("leg", lg)
+    put("plastic", np.array([0.50, 0.51, 0.52], np.float32) * (0.75 + 0.25 * t) * np.ones((32, 32, 3), np.float32))
     img = arr(to_img(img).filter(ImageFilter.GaussianBlur(0.4)))
     to_img(img).save(OUT / "bt_fixtures.png")
     json.dump(FIX, open(ROOT / "blender/bathroom_fixtures_atlas.json", "w", encoding="utf-8"), indent=1)
