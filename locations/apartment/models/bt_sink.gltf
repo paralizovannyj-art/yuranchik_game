@@ -33,7 +33,7 @@
 					"specularFactor":0
 				}
 			},
-			"name":"BtFixtures",
+			"name":"BtSink",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -44,7 +44,7 @@
 	],
 	"meshes":[
 		{
-			"name":"BtSink_nocol",
+			"name":"BtSink_nocol.001",
 			"primitives":[
 				{
 					"attributes":{
@@ -58,7 +58,7 @@
 			]
 		},
 		{
-			"name":"BtSinkCol-colonly",
+			"name":"BtSinkCol-colonly.001",
 			"primitives":[
 				{
 					"attributes":{
@@ -79,43 +79,43 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_fixtures.png",
-			"uri":"../textures/bt_fixtures.png"
+			"name":"bt_sink.png",
+			"uri":"../textures/bt_sink.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":313,
+			"count":1458,
 			"max":[
-				0.25,
+				0.24987807869911194,
 				0.8199999928474426,
-				0.41999998688697815
+				0.41960638761520386
 			],
 			"min":[
-				-0.25,
-				0.4221232831478119,
-				-0.0035300918389111757
+				-0.24980944395065308,
+				0.44103699922561646,
+				-0.001577862654812634
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":313,
+			"count":1458,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":313,
+			"count":1458,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":996,
+			"count":6168,
 			"type":"SCALAR"
 		},
 		{
@@ -129,7 +129,7 @@
 			],
 			"min":[
 				-0.25,
-				0.6200000047683716,
+				0.6399999856948853,
 				0
 			],
 			"type":"VEC3"
@@ -150,44 +150,44 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":3756,
+			"byteLength":17496,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3756,
-			"byteOffset":3756,
+			"byteLength":17496,
+			"byteOffset":17496,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2504,
-			"byteOffset":7512,
+			"byteLength":11664,
+			"byteOffset":34992,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1992,
-			"byteOffset":10016,
+			"byteLength":12336,
+			"byteOffset":46656,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":12008,
+			"byteOffset":58992,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":12296,
+			"byteOffset":59280,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":72,
-			"byteOffset":12584,
+			"byteOffset":59568,
 			"target":34963
 		}
 	],
@@ -199,7 +199,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":12656,
+			"byteLength":59640,
 			"uri":"bt_sink.bin"
 		}
 	]
