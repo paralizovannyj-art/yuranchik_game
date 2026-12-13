@@ -23,6 +23,8 @@
 ## bt_washer_glass.tres в поле material_override у BtWasherGlass (убрать — стекло снова непрозрачное, как нарисовано).
 ## Табло светится — материал корпуса bt_washer_body.tres (маска свечения bt_washer_glow.png).
 ## Рядом на отжиме чуть дрожит камера — через view_punch игрока (как толчки от шагов).
+## Оптимизация: когда машины не видно (датчик OnScreen или она за стеной), анимация не считается; у барабана
+## и белья выключена тень — они внутри корпуса, их тень не видна.
 extends Node3D
 
 enum Phase { WASH, WATER, SPIN }
@@ -148,6 +150,9 @@ enum Phase { WASH, WATER, SPIN }
 @export var body: Node3D
 @export var drum: Node3D
 @export var laundry: Node3D
+## Датчик «машина в кадре». Когда машины не видно (вне кадра или за стеной), барабан, бельё и дрожь
+## не считаются — играет только звук и идёт цикл. Пусто — анимация считается всегда.
+@export var on_screen: VisibleOnScreenNotifier3D
 
 const BUS := "Washer"
 const OPEN_CUTOFF := 20000.0
@@ -182,6 +187,7 @@ var _occ_target := 0.0
 var _ray_t := 0.0
 var _cam_t := 0.0
 var _player: Node
+var _shown := true                 # машину видно — анимация идёт
 
 
 func _ready() -> void:
@@ -246,6 +252,19 @@ func _process(delta: float) -> void:
 	_t = fmod(_t + delta, _total())
 	_rpm = _rpm_at(_t)
 	_drum_angle = fmod(_drum_angle + _rpm / 60.0 * TAU * delta, TAU)
+	_sound(delta)
+	_camera(delta)
+	# машину не видно (вне кадра или за стеной) — двигать нечего, только звук и цикл
+	var shown := (on_screen == null or on_screen.is_on_screen()) and _occ_target < 1.0
+	if shown != _shown:
+		_shown = shown
+		if shown:
+			for i in 60:                                  # бельё — сразу в положение под нынешние обороты
+				_step_laundry(1.0 / 60.0)
+		else:
+			_rest()
+	if not shown:
+		return
 	var sub := 4
 	for i in sub:
 		_step_laundry(delta / sub)
@@ -263,8 +282,16 @@ func _process(delta: float) -> void:
 		var turn := Transform3D(Basis(Vector3.BACK, -_it_angle[i] + _it_ring[i] * spread), Vector3.ZERO)
 		_items[i].transform = turn * Transform3D(b.basis * Basis(Vector3.BACK, _it_roll[i]), o)
 	_shake(delta)
-	_sound(delta)
-	_camera(delta)
+
+
+## Корпус и мелочи — точно на исходные места (машину перестало быть видно).
+func _rest() -> void:
+	if body:
+		body.transform = _body_base
+	for i in _riders.size():
+		_riders[i].global_transform = _riders_base[i]
+	for i in _neighbors.size():
+		_neighbors[i].global_transform = _neighbors_base[i]
 
 
 # ---------------------------------------------------------------- цикл
