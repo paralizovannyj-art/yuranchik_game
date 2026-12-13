@@ -253,46 +253,59 @@ def bath():
     m.lathe([(0.0075, 0.0006, "chrome", 0.2), (0.0075, 0.0034, "chrome", 0.6), (0.0055, 0.0046, "chrome", 0.9),
              (0.0, 0.0049, "chrome", 1.0)], 12, xf=dxf)                                          # шляпка винта
     m.rbox(-0.0045, 0.0045, -0.0006, 0.0006, 0.0040, 0.0050, 0.0, "rubber", xf=dxf @ rot("Z", 45))  # шлиц
-    # перелив на стенке у слива (фото автора): плоская тусклая накладка с налётом, винт по центру;
-    # из-под винта торчит жёсткая проволочная петля ~9 см — лежит на эмали, уходит вниз и вбок на 30°,
-    # на конце загнута крючком (за него раньше цепляли цепочку пробки)
+    # перелив на стенке у слива: такое же кольцо, крышка с прорезями снизу и винт
     ox, oz = bowl_point(True, 20)
     ox -= 0.002
     of = T(ox, dy, oz) @ rot("Y", -84)
-    PH = 0.0045                                                # высота накладки
-    m.lathe([(0.036, 0.0, "plate", 0), (0.0352, 0.0022, "plate", 0), (0.031, 0.0040, "plate", 0),
-             (0.0, PH, "plate", 0)], 24, xf=of, planar=("plate",))
-    m.lathe([(0.0068, PH, "chrome", 0.2), (0.0064, PH + 0.0028, "chrome", 0.7), (0.0, PH + 0.0036, "chrome", 1.0)],
-            10, xf=of)                                         # шляпка винта поверх петли
-    m.rbox(-0.0042, 0.0042, -0.0005, 0.0005, PH + 0.0026, PH + 0.0038, 0.0, "rubber", xf=of @ rot("Z", 70))
-
-    def on_wall(y, z, lift):
-        th = math.degrees(math.asin(min(1.0, (BOWL_TOP - z) / (BOWL_TOP - BOWL_BOTTOM))))
+    m.lathe([(0.039, 0.0, "chrome", 0.1), (0.038, 0.002, "chrome", 0.3), (0.034, 0.005, "chrome", 0.6),
+             (0.028, 0.0085, "chrome", 0.8), (0.018, 0.0105, "chrome", 0.9), (0.0, 0.011, "chrome", 1.0)], 24, xf=of)
+    dome = [(0.039, 0.0), (0.038, 0.002), (0.034, 0.005), (0.028, 0.0085), (0.018, 0.0105)]
+    for k in range(4):                                                                           # прорези снизу
+        r = 0.020 + 0.004 * k
+        zt = next(za + (zb - za) * (r - ra) / (rb - ra) for (ra, za), (rb, zb) in zip(dome[1:], dome)
+                  if ra <= r <= rb)
+        w = 0.011 - 0.0015 * k
+        m.rbox(-r - 0.0011, -r + 0.0011, -w, w, zt - 0.003, zt + 0.0004, 0.0, "rubber", xf=of)
+    m.lathe([(0.0065, 0.0105, "chrome", 0.2), (0.006, 0.0135, "chrome", 0.7), (0.0, 0.0145, "chrome", 1.0)], 10, xf=of)
+    m.rbox(-0.0035, 0.0035, -0.0005, 0.0005, 0.0139, 0.0149, 0.0, "rubber", xf=of @ rot("Z", 20))
+    # крепление цепочки: хромовая лапка зажата винтом накладки, по куполу вниз за край, на конце — колечко
+    strap = [(-0.004, 0.0, 0.0122), (-0.018, 0.0, 0.0117), (-0.028, 0.0, 0.0097), (-0.034, 0.0, 0.0064),
+             (-0.038, 0.0, 0.0034), (-0.041, 0.0, 0.0018), (-0.045, 0.0, 0.0016)]
+    side = (of.to_3x3() @ Vector((0, 0.0035, 0)))                # плоская полоска 7 мм по куполу
+    up = (of.to_3x3() @ Vector((0, 0, 0.0007)))
+    sp = [of @ Vector(p) for p in strap]
+    for i, (a0, a1) in enumerate(zip(sp, sp[1:])):
+        v0, v1 = i / (len(sp) - 1), (i + 1) / (len(sp) - 1)
+        m.face([a0 - side + up, a1 - side + up, a1 + side + up, a0 + side + up], "chrome",
+               [(0, v0), (0, v1), (1, v1), (1, v0)])
+        for sg in (-1, 1):
+            e0, e1 = a0 + side * sg, a1 + side * sg
+            q = [e0, e1, e1 + up, e0 + up] if sg < 0 else [e0 + up, e1 + up, e1, e0]
+            m.face(q, "chrome", [(0, v0), (0, v1), (1, v1), (1, v0)])
+    ring = of @ T(-0.0495, 0.0, 0.0018)
+    m.lathe([(0.0048, -0.0009, "chrome", 0), (0.0048, 0.0009, "chrome", 0.5), (0.0026, 0.0009, "chrome", 1.0),
+             (0.0026, -0.0009, "chrome", 0.5), (0.0048, -0.0009, "chrome", 0)], 10, xf=ring)
+    # пробка стоит на борту ванны у перелива (фото автора), цепочка от колечка на накладке
+    # провисает по стенке и поднимается через край борта к ушку пробки
+    def on_wall(y, z, lift=0.0022):
+        th = math.degrees(math.asin(min(1.0, max(0.0, (BOWL_TOP - z) / (BOWL_TOP - BOWL_BOTTOM)))))
         wx, _ = bowl_point(True, th)
         return Vector((wx - lift, y, z))
-
-    tilt = math.radians(30)                                    # вниз и к переду ванны (от задней стены)
-    dn = (-math.sin(tilt), -math.cos(tilt))                    # (y, z) вдоль петли
-    sd = (math.cos(tilt), -math.sin(tilt))                     # (y, z) поперёк
-    c0 = (dy, oz)
-
-    def wire_pt(u, v):
-        y = c0[0] + dn[0] * u + sd[0] * v
-        z = c0[1] + dn[1] * u + sd[1] * v
-        r = math.hypot(u, v)
-        lift = 0.0021 + (PH + 0.0006 if r < 0.029 else (PH * max(0.0, (0.037 - r) / 0.008) if r < 0.037 else 0.0))
-        return on_wall(y, z, lift)
-
-    L, w = 0.088, 0.0032                                       # длина петли, полуширина
-    loop = [(0.0, -0.0026), (0.02, -w), (0.05, -w), (L - 0.008, -w * 0.9)]
-    loop += [(L - 0.004 + 0.004 * math.sin(math.radians(a)), -0.0028 * math.cos(math.radians(a)))
-             for a in (0, 60, 120, 180)]                       # скруглённый низ петли
-    loop += [(L - 0.008, w * 0.9), (0.05, w), (0.02, w), (0.0, 0.0026)]
-    loop = [wire_pt(u, v) for u, v in loop]
-    loop.append(loop[0])
-    tube(m, smooth(loop, 4)[:-1], 0.0016, "chrome", seg=6, caps=False)
-    hook = [(L - 0.001, 0.0), (L + 0.004, -0.002), (L + 0.007, -0.006), (L + 0.005, -0.010)]   # крючок вбок
-    tube(m, smooth([wire_pt(u, v) for u, v in hook], 4), 0.0016, "chrome", seg=6)
+    pc = Vector((BL - 0.0245, -0.19, BH + 0.014))
+    pxf = along(pc, pc + Vector((0, 0, 1)))
+    m.lathe([(0.0, -0.014, "rubber", 0), (0.0185, -0.014, "rubber", 0.2), (0.0215, 0.006, "rubber", 0.6),
+             (0.0205, 0.009, "rubber", 0.8), (0.0, 0.010, "rubber", 1.0)], 14, xf=pxf)    # конус пробки
+    m.lathe([(0.0045, -0.0008, "chrome", 0), (0.0045, 0.0008, "chrome", 0.5), (0.0025, 0.0008, "chrome", 1.0),
+             (0.0025, -0.0008, "chrome", 0.5), (0.0045, -0.0008, "chrome", 0)], 8,
+            xf=pxf @ T(0, 0, 0.0145) @ rot("X", 90))                                  # ушко пробки
+    start = ring @ Vector((-0.0037, 0.0, 0.0))
+    pts = [start, start + Vector((-0.001, 0.004, -0.012)),
+           on_wall(-0.31, start.z - 0.040), on_wall(-0.27, start.z - 0.030), on_wall(-0.235, start.z + 0.02),
+           on_wall(-0.215, 0.52), on_wall(-0.207, BOWL_TOP - 0.006),
+           Vector((BL - 0.051, -0.205, BH + 0.0015)), Vector((BL - 0.036, -0.218, BH + 0.0022)),
+           pc + Vector((0, -0.026, -0.010)), pc + Vector((0, -0.024, 0.010)),
+           pc + Vector((0, -0.009, 0.017)), pc + Vector((0, 0, 0.0145 + 0.0035))]
+    ball_chain(m, pts)
 
     # ножки: клин-кронштейн под дном и изогнутая чугунная лапа
     zb = BOWL_BOTTOM - STEEL
@@ -364,6 +377,23 @@ def smooth(pts, sub=4):
                               + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t))
     out.append(P[-2])
     return out
+
+
+def ball_chain(m, pts, r=0.0019, step=0.0047):
+    """Шариковая цепочка: бусины через step по сглаженному пути и тонкая проволочка между ними."""
+    path = smooth(pts, 6)
+    tube(m, path, 0.0006, "chrome", seg=3, caps=False)
+    acc, nxt = 0.0, 0.0
+    for p0, p1 in zip(path, path[1:]):
+        d = p1 - p0
+        ln = d.length
+        while nxt <= acc + ln:
+            c = p0 + d * ((nxt - acc) / ln)
+            t = d.normalized()
+            m.lathe([(0.0, 0.0, "chrome", 0.2), (r * 0.87, r * 0.5, "chrome", 0.5), (r * 0.87, r * 1.5, "chrome", 0.8),
+                     (0.0, 2 * r, "chrome", 1.0)], 6, xf=along(c - t * r, c + t))
+            nxt += step
+        acc += ln
 
 
 MX_Y = -0.065                                   # ось корпуса смесителя от стены
