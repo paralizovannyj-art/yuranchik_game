@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://4ysjav3p5q5g"]
+
+[ext_resource type="Texture2D" uid="uid://br1e78micuk77" path="res://locations/apartment/textures/bt_misc.png" id="1_a460h"]
+
+[resource]
+resource_name = "BtWasherGlass"
+transparency = 1
+albedo_color = Color(0.75, 0.8, 0.78, 0.45)
+albedo_texture = ExtResource("1_a460h")
+metadata/_gltf_primary_texture_coord = 0
