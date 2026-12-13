@@ -285,27 +285,26 @@ def bath():
     ring = of @ T(-0.0495, 0.0, 0.0018)
     m.lathe([(0.0048, -0.0009, "chrome", 0), (0.0048, 0.0009, "chrome", 0.5), (0.0026, 0.0009, "chrome", 1.0),
              (0.0026, -0.0009, "chrome", 0.5), (0.0048, -0.0009, "chrome", 0)], 10, xf=ring)
-    # пробка: резиновый конус с петлёй, висит на цепочке у дна, у стенки
-    wx, wz = bowl_point(True, 64)
-    wx2, wz2 = bowl_point(True, 70)
-    nrm = Vector((-(wz - wz2), 0, wx - wx2)).normalized()      # от стенки внутрь ванны
-    if nrm.x > 0:
-        nrm = -nrm
-    pc = Vector((wx, dy + 0.02, wz)) + nrm * 0.026
-    pxf = along(pc, pc + Vector((0, 0, 1)))
-    m.lathe([(0.0, -0.014, "rubber", 0), (0.0185, -0.014, "rubber", 0.2), (0.0215, 0.006, "rubber", 0.6),
-             (0.0205, 0.009, "rubber", 0.8), (0.0, 0.010, "rubber", 1.0)], 14, xf=pxf)    # конус пробки
-    m.lathe([(0.0045, -0.0008, "chrome", 0), (0.0045, 0.0008, "chrome", 0.5), (0.0025, 0.0008, "chrome", 1.0),
-             (0.0025, -0.0008, "chrome", 0.5), (0.0045, -0.0008, "chrome", 0)], 8,
-            xf=pxf @ T(0, 0, 0.0145) @ rot("X", 90))                                  # ушко пробки
-    # шариковая цепочка: от колечка на накладке вниз по стенке к ушку пробки
+    # цепочка лежит на стенке ванны (фото автора): из колечка на накладке вниз двумя нитками узкой петлёй
+    # ~9 см, внизу — колечко-ручка, всё прижато к эмали
+    def on_wall(y, z, lift=0.0022):
+        th = math.degrees(math.asin(min(1.0, (BOWL_TOP - z) / (BOWL_TOP - BOWL_BOTTOM))))
+        wx, _ = bowl_point(True, th)
+        return Vector((wx - lift, y, z))
     start = ring @ Vector((-0.0037, 0.0, 0.0))
-    pts = [start, start + Vector((-0.002, 0.0, -0.012))]          # из колечка — отвесно вниз
-    for th in (37, 43, 49, 54):
-        px, pz = bowl_point(True, th)
-        pts.append(Vector((px - 0.0045, dy + 0.02 * (th - 20) / 34, pz)))
-    pts.append(pc + Vector((0, 0, 0.0145 + 0.0035)))
-    ball_chain(m, pts)
+    zr = start.z - 0.088                                       # центр нижнего колечка
+    for sg in (-1, 1):
+        pts = [start + Vector((0, 0.0016 * sg, 0)), on_wall(dy + 0.003 * sg, start.z - 0.012),
+               on_wall(dy + 0.0045 * sg, start.z - 0.040), on_wall(dy + 0.005 * sg, start.z - 0.065),
+               on_wall(dy + 0.0042 * sg, zr + 0.0075)]
+        ball_chain(m, pts)
+    rc = on_wall(dy, zr, lift=0.0012)
+    nz = (on_wall(dy, zr + 0.01, 0) - on_wall(dy, zr - 0.01, 0)).normalized()
+    wn = nz.cross(Vector((0, 1, 0))).normalized()               # нормаль стенки
+    if wn.x > 0:
+        wn = -wn
+    m.lathe([(0.0075, -0.0009, "chrome", 0), (0.0075, 0.0009, "chrome", 0.5), (0.0050, 0.0009, "chrome", 1.0),
+             (0.0050, -0.0009, "chrome", 0.5), (0.0075, -0.0009, "chrome", 0)], 12, xf=along(rc, rc + wn))
 
     # ножки: клин-кронштейн под дном и изогнутая чугунная лапа
     zb = BOWL_BOTTOM - STEEL
