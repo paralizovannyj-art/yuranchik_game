@@ -3,10 +3,11 @@
 ## Цикл по кругу: стирка → вода (слив/набор) → отжим → снова стирка. Начальная точка цикла — случайная,
 ## поэтому при каждом запуске машина в другой фазе.
 ##   • стирка — барабан медленно крутится в одну сторону, пауза, потом в другую (разгон и остановка плавные);
-##   • вода — барабан стоит, чуть покачивается, слышна вода;
+##   • слив — барабан стоит, чуть покачивается, слышна вода;
 ##   • отжим — барабан разгоняется до быстрых оборотов, корпус дрожит и «ходит», потом замедляется.
-## Бельё внутри — маятник: барабан тянет его вверх по стенке, тяжесть возвращает вниз. На стирке бельё
-## приподнимается и падает, на отжиме прилипает к стенке и крутится с барабаном.
+## Бельё внутри — несколько вещей (дети узла laundry), у каждой свой «маятник»: стенка барабана тянет вещь
+## вверх, тяжесть возвращает вниз. На стирке вещь поднимается по стенке, срывается и падает, кувыркаясь; у вещей
+## немного разные вес и цепкость, поэтому они перемешиваются. На отжиме всё прилипает к стенке и крутится с барабаном.
 ##
 ## Дрожь — шум (FastNoiseLite), а не синусоида. Каждый кадр корпус и мелочи ставятся в «исходную позицию +
 ## дрожь», поэтому за много циклов никуда не уползают и не падают.
@@ -17,7 +18,8 @@
 ## (как у колонок компа, props/pc/pc_speakers.gd).
 ##
 ## Модель разделена в Blender (blender/split_bt_washer.py): BtWasher_nocol — корпус, его дети BtWasherDrum
-## (барабан), BtWasherLaundry (бельё), BtWasherGlass (стекло люка). Стекло прозрачное — это материал
+## (барабан), BtWasherLaundry (бельё: комки одежды BtLaundry<вещь>, blender/build_bt_washer_laundry.py),
+## BtWasherGlass (стекло люка). Стекло прозрачное — это материал
 ## bt_washer_glass.tres в поле material_override у BtWasherGlass (убрать — стекло снова непрозрачное, как нарисовано).
 ## Табло светится — материал корпуса bt_washer_body.tres (маска свечения bt_washer_glow.png).
 ## Рядом на отжиме чуть дрожит камера — через view_punch игрока (как толчки от шагов).
@@ -61,9 +63,21 @@ enum Phase { WASH, WATER, SPIN }
 
 @export_group("Бельё")
 ## Как сильно стенка барабана тянет бельё за собой (1/с).
-@export var laundry_drag := 4.0
+@export var laundry_drag := 14.0
 ## Тяжесть белья: чем больше, тем ниже оно лежит на стирке.
 @export var laundry_weight := 60.0
+## Насколько высоко (градусы от низа) вещь поднимается по стенке, прежде чем сорваться и упасть.
+@export var laundry_fall_deg := 65.0
+## Сколько секунд вещь падает, не цепляясь за стенку.
+@export var laundry_fall_time := 0.45
+## Выше этих оборотов вещи не падают — прилипают к стенке (отжим).
+@export var laundry_stick_rpm := 120.0
+## Как сильно вещь кувыркается, когда скользит по барабану.
+@export var laundry_roll := 1.4
+## Разброс веса и цепкости между вещами (0 — все одинаковые).
+@export_range(0.0, 0.6, 0.05) var laundry_spread := 0.3
+## На отжиме вещи расходятся ровным слоем по стенке: на каком расстоянии от оси барабана (м) они лежат.
+@export var laundry_wall_radius := 0.11
 
 @export_group("Дрожь корпуса")
 ## Дрожь на стирке, миллиметры (еле заметно).
@@ -143,14 +157,21 @@ const EAR_POINTS: Array[Vector3] = [Vector3(0.32, 0.97, 0.3), Vector3(0.72, 0.5,
 var _t := 0.0                      # время внутри цикла
 var _drum_angle := 0.0             # радианы
 var _rpm := 0.0                    # текущие обороты (со знаком)
-var _lau_angle := 0.0              # положение белья (0 — внизу)
-var _lau_vel := 0.0
+var _items: Array[Node3D] = []     # вещи в барабане
+var _items_base: Array[Transform3D] = []
+var _it_angle: PackedFloat32Array  # положение вещи на окружности (0 — как в модели, внизу)
+var _it_vel: PackedFloat32Array
+var _it_roll: PackedFloat32Array   # кувырок вокруг своего центра
+var _it_slip: PackedFloat32Array   # сколько ещё падает
+var _it_drag: PackedFloat32Array
+var _it_weight: PackedFloat32Array
+var _it_fall: PackedFloat32Array
+var _it_ring: PackedFloat32Array   # на отжиме — сдвиг по кругу, чтобы вещи легли ровным слоем
 var _noise := FastNoiseLite.new()
 var _shake_phase := 0.0
 var _walk_phase := 0.0
 var _body_base: Transform3D
 var _drum_base: Transform3D
-var _lau_base: Transform3D
 var _riders: Array[Node3D] = []
 var _riders_base: Array[Transform3D] = []
 var _neighbors: Array[Node3D] = []
@@ -172,7 +193,27 @@ func _ready() -> void:
 	if drum:
 		_drum_base = drum.transform
 	if laundry:
-		_lau_base = laundry.transform
+		for c in laundry.get_children():
+			if c is Node3D:
+				_items.append(c)
+				_items_base.append((c as Node3D).transform)
+	var k := _items.size()
+	for arr in ["_it_angle", "_it_vel", "_it_roll", "_it_slip", "_it_drag", "_it_weight", "_it_fall"]:
+		var a := PackedFloat32Array()
+		a.resize(k)
+		set(arr, a)
+	for i in k:
+		_it_drag[i] = laundry_drag * randf_range(1.0 - laundry_spread, 1.0 + laundry_spread)
+		_it_weight[i] = laundry_weight * randf_range(1.0 - laundry_spread, 1.0 + laundry_spread)
+		_it_fall[i] = deg_to_rad(laundry_fall_deg) * randf_range(1.0 - laundry_spread, 1.0 + laundry_spread * 0.5)
+	# места на стенке для отжима: по кругу через равные углы, каждой вещи — ближайшее к её месту в куче
+	_it_ring.resize(k)
+	var order := range(k)
+	order.sort_custom(func(x: int, y: int) -> bool: return _base_angle(x) < _base_angle(y))
+	for j in k:
+		var i: int = order[j]
+		var target := -PI + (j + 0.5) * TAU / k
+		_it_ring[i] = wrapf(target - _base_angle(i), -PI, PI)
 	for p: NodePath in riders:
 		var n := get_node_or_null(p) as Node3D
 		if n:
@@ -197,7 +238,7 @@ func _ready() -> void:
 			p.play(randf() * p.stream.get_length())   # каждый луп — со случайного места
 	# бельё сразу в «установившемся» положении, без рывка в первые секунды
 	_rpm = _rpm_at(_t)
-	for i in 120:
+	for i in 180:
 		_step_laundry(1.0 / 60.0)
 
 
@@ -210,8 +251,17 @@ func _process(delta: float) -> void:
 		_step_laundry(delta / sub)
 	if drum:
 		drum.transform = _drum_base * Transform3D(Basis(Vector3.BACK, -_drum_angle), Vector3.ZERO)
-	if laundry:
-		laundry.transform = _lau_base * Transform3D(Basis(Vector3.BACK, -_lau_angle), Vector3.ZERO)
+	# на отжиме вещи расходятся по стенке (0 — куча внизу, 1 — ровный слой по кругу)
+	var spread := smoothstep(laundry_stick_rpm, laundry_stick_rpm * 3.0, absf(_rpm))
+	for i in _items.size():
+		var b := _items_base[i]
+		var o := b.origin
+		var r := Vector2(o.x, o.y).length()
+		if r > 0.001:
+			var k := lerpf(r, laundry_wall_radius, spread) / r
+			o = Vector3(o.x * k, o.y * k, o.z)
+		var turn := Transform3D(Basis(Vector3.BACK, -_it_angle[i] + _it_ring[i] * spread), Vector3.ZERO)
+		_items[i].transform = turn * Transform3D(b.basis * Basis(Vector3.BACK, _it_roll[i]), o)
 	_shake(delta)
 	_sound(delta)
 	_camera(delta)
@@ -255,17 +305,37 @@ func _rpm_at(t: float) -> float:
 	return spin_rpm * minf(up, down)
 
 
+## Где вещь лежит в куче (угол вокруг оси барабана, 0 — низ).
+func _base_angle(i: int) -> float:
+	var o := _items_base[i].origin
+	return atan2(o.x, -o.y)
+
+
 func _ease(x: float) -> float:
 	return smoothstep(0.0, 1.0, clampf(x, 0.0, 1.0))
 
 
 func _step_laundry(dt: float) -> void:
 	var w := _rpm / 60.0 * TAU
-	var acc := laundry_drag * (w - _lau_vel) - laundry_weight * sin(_lau_angle)
-	_lau_vel += acc * dt
-	_lau_angle += _lau_vel * dt
-	if absf(_lau_angle) > TAU:
-		_lau_angle = fmod(_lau_angle, TAU)
+	var stuck := absf(_rpm) > laundry_stick_rpm
+	for i in _items.size():
+		var th := _it_angle[i]
+		var v := _it_vel[i]
+		# поднялась выше своего порога — срывается и падает, пока не пролетит вниз
+		if not stuck and _it_slip[i] <= 0.0 and absf(wrapf(th, -PI, PI)) > _it_fall[i]:
+			_it_slip[i] = laundry_fall_time
+		var drag := _it_drag[i]
+		if _it_slip[i] > 0.0:
+			_it_slip[i] -= dt
+			drag = 1.5                                # почти не цепляется: падает
+		var acc := drag * (w - v) - _it_weight[i] * sin(th)
+		v += acc * dt
+		th += v * dt
+		if absf(th) > TAU:
+			th = fmod(th, TAU)
+		_it_vel[i] = v
+		_it_angle[i] = th
+		_it_roll[i] = fmod(_it_roll[i] + (v - w) * laundry_roll * dt, TAU)
 
 
 # ---------------------------------------------------------------- дрожь

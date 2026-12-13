@@ -7,7 +7,8 @@
 Что получается в glTF (дети — внутри корпуса, поэтому дрожат вместе с ним):
   BtWasher_nocol          — корпус, пульт, люк (рамка, ручка, петля), манжета;
     BtWasherDrum          — барабан (стенка с дырочками и дно), начало — на оси барабана;
-    BtWasherLaundry       — комок белья в барабане, начало — на той же оси;
+    BtWasherLaundry       — бельё в барабане: с 2026-12-13 пустой узел на оси, в нём комки одежды
+                            BtLaundry<вещь> (build_bt_washer_laundry.py);
     BtWasherGlass         — стекло люка (отдельно, чтобы в Godot можно было сделать его прозрачным);
   BtWasherCol-colonly     — коллизия, как была.
 Ось барабана в координатах модели Blender: X = 0,32, Z = 0,38 (центр люка DC), вдоль -Y (к нам).
@@ -89,7 +90,7 @@ def export():
     col.hide_set(False)
     body.location = (0, 0, 0)
     col.location = (0, 0, 0)
-    sel = [body, col] + list(body.children)
+    sel = [body, col] + list(body.children_recursive)
     for o in sc.objects:
         o.select_set(o in sel)
     bpy.context.view_layer.objects.active = body

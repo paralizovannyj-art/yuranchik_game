@@ -1886,10 +1886,10 @@ body = NodePath("BtWasher_nocol")
 drum = NodePath("BtWasher_nocol/BtWasherDrum")
 laundry = NodePath("BtWasher_nocol/BtWasherLaundry")
 
-[node name="BtWasher_nocol" parent="Bathroom/Appliances/Washer" index="0" unique_id=353882693]
+[node name="BtWasher_nocol" parent="Bathroom/Appliances/Washer" index="0" unique_id=138333810]
 surface_material_override/0 = ExtResource("171_eip1x")
 
-[node name="BtWasherGlass" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="1" unique_id=1103419281]
+[node name="BtWasherGlass" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="1" unique_id=188954180]
 material_override = ExtResource("172_b6tgi")
 
 [node name="SoundWash" type="AudioStreamPlayer3D" parent="Bathroom/Appliances/Washer" unique_id=2114026803]
