@@ -268,24 +268,44 @@ def bath():
         m.rbox(-r - 0.0011, -r + 0.0011, -w, w, zt - 0.003, zt + 0.0004, 0.0, "rubber", xf=of)
     m.lathe([(0.0065, 0.0105, "chrome", 0.2), (0.006, 0.0135, "chrome", 0.7), (0.0, 0.0145, "chrome", 1.0)], 10, xf=of)
     m.rbox(-0.0035, 0.0035, -0.0005, 0.0005, 0.0139, 0.0149, 0.0, "rubber", xf=of @ rot("Z", 20))
-    # пробка на цепочке: цепочка от винта перелива вниз по стенке, резиновая пробка висит у дна
-    chain = [Vector((ox - 0.016, dy, oz))]
-    for th in (24, 32, 40, 48, 56):
-        wx, wz = bowl_point(True, th)
-        chain.append(Vector((wx - 0.005, dy + 0.004 * (th - 20) / 8, wz)))
-    tube(m, smooth(chain, 3), 0.0022, "chrome", seg=5)
-    end = chain[-1]
-    wx, wz = bowl_point(True, 62)
-    nrm = Vector((-(end.z - wz), 0, end.x - wx)).normalized()        # от стенки внутрь ванны
+    # крепление цепочки: хромовая лапка зажата винтом накладки, по куполу вниз за край, на конце — колечко
+    strap = [(-0.004, 0.0, 0.0122), (-0.018, 0.0, 0.0117), (-0.028, 0.0, 0.0097), (-0.034, 0.0, 0.0064),
+             (-0.038, 0.0, 0.0034), (-0.041, 0.0, 0.0018), (-0.045, 0.0, 0.0016)]
+    side = (of.to_3x3() @ Vector((0, 0.0035, 0)))                # плоская полоска 7 мм по куполу
+    up = (of.to_3x3() @ Vector((0, 0, 0.0007)))
+    sp = [of @ Vector(p) for p in strap]
+    for i, (a0, a1) in enumerate(zip(sp, sp[1:])):
+        v0, v1 = i / (len(sp) - 1), (i + 1) / (len(sp) - 1)
+        m.face([a0 - side + up, a1 - side + up, a1 + side + up, a0 + side + up], "chrome",
+               [(0, v0), (0, v1), (1, v1), (1, v0)])
+        for sg in (-1, 1):
+            e0, e1 = a0 + side * sg, a1 + side * sg
+            q = [e0, e1, e1 + up, e0 + up] if sg < 0 else [e0 + up, e1 + up, e1, e0]
+            m.face(q, "chrome", [(0, v0), (0, v1), (1, v1), (1, v0)])
+    ring = of @ T(-0.0495, 0.0, 0.0018)
+    m.lathe([(0.0048, -0.0009, "chrome", 0), (0.0048, 0.0009, "chrome", 0.5), (0.0026, 0.0009, "chrome", 1.0),
+             (0.0026, -0.0009, "chrome", 0.5), (0.0048, -0.0009, "chrome", 0)], 10, xf=ring)
+    # пробка: резиновый конус с петлёй, висит на цепочке у дна, у стенки
+    wx, wz = bowl_point(True, 64)
+    wx2, wz2 = bowl_point(True, 70)
+    nrm = Vector((-(wz - wz2), 0, wx - wx2)).normalized()      # от стенки внутрь ванны
     if nrm.x > 0:
         nrm = -nrm
-    pc = Vector((end.x, end.y, end.z - 0.03)) + nrm * 0.026
+    pc = Vector((wx, dy + 0.02, wz)) + nrm * 0.026
     pxf = along(pc, pc + Vector((0, 0, 1)))
     m.lathe([(0.0, -0.014, "rubber", 0), (0.0185, -0.014, "rubber", 0.2), (0.0215, 0.006, "rubber", 0.6),
              (0.0205, 0.009, "rubber", 0.8), (0.0, 0.010, "rubber", 1.0)], 14, xf=pxf)    # конус пробки
-    m.lathe([(0.0042, 0.0, "chrome", 0), (0.0042, 0.014, "chrome", 0.5), (0.0, 0.014, "chrome", 1.0)], 6,
-            xf=pxf @ T(0, 0, 0.009))                                                  # петля для цепочки
-    tube(m, [(pc.x, pc.y, pc.z + 0.022), (end.x, end.y, end.z)], 0.0022, "chrome", seg=5, caps=False)
+    m.lathe([(0.0045, -0.0008, "chrome", 0), (0.0045, 0.0008, "chrome", 0.5), (0.0025, 0.0008, "chrome", 1.0),
+             (0.0025, -0.0008, "chrome", 0.5), (0.0045, -0.0008, "chrome", 0)], 8,
+            xf=pxf @ T(0, 0, 0.0145) @ rot("X", 90))                                  # ушко пробки
+    # шариковая цепочка: от колечка на накладке вниз по стенке к ушку пробки
+    start = ring @ Vector((-0.0037, 0.0, 0.0))
+    pts = [start, start + Vector((-0.002, 0.0, -0.012))]          # из колечка — отвесно вниз
+    for th in (37, 43, 49, 54):
+        px, pz = bowl_point(True, th)
+        pts.append(Vector((px - 0.0045, dy + 0.02 * (th - 20) / 34, pz)))
+    pts.append(pc + Vector((0, 0, 0.0145 + 0.0035)))
+    ball_chain(m, pts)
 
     # ножки: клин-кронштейн под дном и изогнутая чугунная лапа
     zb = BOWL_BOTTOM - STEEL
@@ -357,6 +377,23 @@ def smooth(pts, sub=4):
                               + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t))
     out.append(P[-2])
     return out
+
+
+def ball_chain(m, pts, r=0.0019, step=0.0047):
+    """Шариковая цепочка: бусины через step по сглаженному пути и тонкая проволочка между ними."""
+    path = smooth(pts, 6)
+    tube(m, path, 0.0006, "chrome", seg=3, caps=False)
+    acc, nxt = 0.0, 0.0
+    for p0, p1 in zip(path, path[1:]):
+        d = p1 - p0
+        ln = d.length
+        while nxt <= acc + ln:
+            c = p0 + d * ((nxt - acc) / ln)
+            t = d.normalized()
+            m.lathe([(0.0, 0.0, "chrome", 0.2), (r * 0.87, r * 0.5, "chrome", 0.5), (r * 0.87, r * 1.5, "chrome", 0.8),
+                     (0.0, 2 * r, "chrome", 1.0)], 6, xf=along(c - t * r, c + t))
+            nxt += step
+        acc += ln
 
 
 MX_Y = -0.065                                   # ось корпуса смесителя от стены
