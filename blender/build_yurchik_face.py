@@ -361,20 +361,52 @@ def build_eye(bm, faces, surf, sx):
 
 
 # --- рот ----------------------------------------------------------------------
-MOUTH_RINGS = [  # (a, верх, низ, вперёд) кольца 1..4; 4 — щель
-    (0.0290, 0.0150, 0.0150, 0.0000),
-    (0.0236, 0.0080, 0.0094, 0.0005),
-    (0.0224, 0.0043, 0.0050, 0.0021),
-    (0.0214, 0.0002, 0.0002, -0.0012),
-]
+# формы губ: (a, верх, низ, вперёд) для колец 1..4 (4 — щель), опускание уголков, вдавленность уголков,
+# степень (1 — губа сужается к уголкам «линзой», меньше 1 — пухлая «сосиска»)
+LIPS = {
+    "full": dict(rings=[(0.0290, 0.0150, 0.0150, 0.0000), (0.0236, 0.0080, 0.0094, 0.0005),
+                        (0.0224, 0.0043, 0.0050, 0.0021), (0.0214, 0.0002, 0.0002, -0.0012)],
+                 drop=(0.0006, 0.0012, 0.0018, 0.0022), recess=0.0018, power=0.7),
+    "thin": dict(rings=[(0.0285, 0.0140, 0.0140, 0.0000), (0.0226, 0.0055, 0.0066, 0.0002),
+                        (0.0216, 0.0030, 0.0035, 0.0009), (0.0208, 0.0002, 0.0002, -0.0009)],
+                 drop=(0.0006, 0.0012, 0.0016, 0.0020), recess=0.0008, power=1.0),
+    "flat": dict(rings=[(0.0285, 0.0140, 0.0140, 0.0000), (0.0222, 0.0062, 0.0072, -0.0003),
+                        (0.0212, 0.0034, 0.0040, 0.0003), (0.0204, 0.0002, 0.0002, -0.0007)],
+                 drop=(0.0004, 0.0008, 0.0011, 0.0013), recess=0.0004, power=1.35),
+    "tired": dict(rings=[(0.0275, 0.0130, 0.0130, 0.0000), (0.0205, 0.0040, 0.0048, -0.0002),
+                         (0.0197, 0.0021, 0.0025, 0.0003), (0.0190, 0.0002, 0.0002, -0.0005)],
+                  drop=(0.0012, 0.0024, 0.0032, 0.0036), recess=0.0005, power=1.2),
+}
+# «orig» — рот прорезан точно по губам, нарисованным на старой текстуре (замерено по атласу до лица):
+# щель на 1.630, верх губы до +7 мм (лук купидона), низ до −10 мм, уголки на x ±24 мм
+LIPS["orig"] = dict(rings=[(0.0300, 0.0115, 0.0145, 0.0000), (0.0245, 1.0, 1.0, 0.0000),
+                           (0.0235, 0.55, 0.60, 0.0007), (0.0226, 0.0002, 0.0002, -0.0010)],
+                    drop=(0.0004, 0.0, 0.0, 0.0008), recess=0.0004, power=1.0, z=1.630,
+                    up_x=(0.0, 0.006, 0.012, 0.018, 0.022, 0.0245),
+                    up=(0.0066, 0.0070, 0.0075, 0.0060, 0.0035, 0.0),
+                    lo=(-0.0100, -0.0100, -0.0099, -0.0094, -0.0072, 0.0))
+LIP_STYLE = "orig"
+MOUTH_RINGS = LIPS[LIP_STYLE]["rings"]
+CORNER_DROP = LIPS[LIP_STYLE]["drop"]
 
 
-CORNER_DROP = (0.0006, 0.0012, 0.0018, 0.0022)
+def _interp(x, xs, ys):
+    x = min(abs(x), xs[-1])
+    for i in range(1, len(xs)):
+        if x <= xs[i]:
+            t = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+            return ys[i - 1] + (ys[i] - ys[i - 1]) * t
+    return ys[-1]
 
 
 def lip_z(a, up, lo, ang, k):
     s = math.sin(ang)
-    z = (up if s > 0 else lo) * math.copysign(abs(s) ** 0.7, s)
+    st = LIPS[LIP_STYLE]
+    if "up_x" in st and k in (2, 3):          # контур губ по замеру старой текстуры
+        x = a * math.cos(ang)
+        xs = [v * a / st["up_x"][-1] for v in st["up_x"]]
+        return (_interp(x, xs, st["up"]) * up) if s > 0 else (_interp(x, xs, st["lo"]) * lo)
+    z = (up if s > 0 else lo) * math.copysign(abs(s) ** LIPS[LIP_STYLE]["power"], s)
     if k == 2 and s > 0:                       # «лук купидона» на верхней губе
         x = a * math.cos(ang)
         z -= 0.0011 * math.exp(-(x / 0.0035) ** 2)
@@ -394,7 +426,7 @@ def build_mouth(bm, faces, surf):
             x = a * co
             z = MOUTH_Z + lip_z(a, up, lo, al, k) - CORNER_DROP[k - 1] * co * co   # уголки чуть вниз
             corner = smooth((abs(co) - 0.80) / 0.2)
-            f = fwd * (1 - corner) - 0.0018 * corner * (k >= 2)
+            f = fwd * (1 - corner) - LIPS[LIP_STYLE]["recess"] * corner * (k >= 2)
             if k == 3 and math.sin(al) < 0:
                 f *= 0.85
             v.co = Vector((x, surf.front(x, z) - f, z))
@@ -501,7 +533,12 @@ def add_jaw_bone(rig):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def build():
+def build(lips=None):
+    global LIP_STYLE, MOUTH_RINGS, CORNER_DROP, MOUTH_Z
+    if lips:
+        LIP_STYLE = lips
+    MOUTH_RINGS, CORNER_DROP = LIPS[LIP_STYLE]["rings"], LIPS[LIP_STYLE]["drop"]
+    MOUTH_Z = LIPS[LIP_STYLE].get("z", 1.624)
     rig = bpy.data.objects[RIG]
     head = bpy.data.objects[HEAD]
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
@@ -686,6 +723,7 @@ def dump(lines):
                          [list(me.vertices[me.loops[li].vertex_index].co) for li in t.loops]])
         out[name] = tris
     out["eye_r"] = EYE_R
+    out["lip_style"] = LIP_STYLE
     out["rects"] = {"eye": EYE_RECT, "mouth": MOUTH_RECT, "lining": LINING_RECT}
     with open(DUMP, "w") as f:
         json.dump(out, f)

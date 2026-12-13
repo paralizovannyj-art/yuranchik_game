@@ -185,9 +185,29 @@ def paint_face(P, col, L):
     d2, s2 = poly_dist(x, z, m2)
     d4, s4 = poly_dist(x, z, m4)
     in2 = inside(x, z, m2)
+    if L.get("lip_style") == "orig":
+        # губы остаются как нарисованы на старой текстуре: только тонкая тёмная щель и мягкие уголки
+        mul *= 1 - 0.55 * (1 - smooth((d4 - 0.0003) / 0.0010))
+        for v in m4:
+            if abs(v[3]) < 0.05:
+                dc = np.sqrt((x - v[0]) ** 2 + (z - v[2]) ** 2)
+                mul *= 1 - 0.30 * (1 - smooth(dc / 0.0030))
+        col *= mul[:, None]
+        return col
     lipm = in2 & (y < -0.07)
     lip = np.median(col[lipm], 0) if lipm.any() else np.array([0.55, 0.38, 0.36])
     lip = lip * np.array([1.02, 0.94, 0.94])
+    # вокруг губ — тон кожи: нарисованные на концепте губы не вылезают за новую форму
+    d1, _ = poly_dist(x, z, m1)
+    in1 = inside(x, z, m1)
+    ring_skin = ~in1 & (d1 > 0.014) & (d1 < 0.020) & (z > 1.618) & (z < 1.645) & (y < -0.05)   # кожа щёк и над губой, не бинт
+    if ring_skin.any():
+        sk = np.median(col[ring_skin], 0)
+        lip = lip * 0.6 + sk * 0.4                                      # губы Юрчика бледные, почти как кожа
+        # старые нарисованные губы концепта (тёмная рамка) закрашиваем кожей до кольца губ
+        ko = (np.where(in1, 1.0, 1 - smooth((d1 - 0.003) / 0.011)) * ~in2 * smooth((d2 - 0.0003) / 0.0012)
+              * (1 - smooth((z - 1.640) / 0.006)) * 0.88)
+        col[:] = col * (1 - ko[:, None]) + sk[None] * ko[:, None]
     k = np.where(in2, 1.0, 1 - smooth(d2 / 0.0012)) * 0.55
     col[:] = col * (1 - k[:, None]) + lip[None] * k[:, None]
     upper = in2 & (z > np.interp(x, [v[0] for v in sorted(m4, key=lambda v: v[0])],
@@ -294,6 +314,7 @@ def dilate(img, mask, steps):
 def main():
     d = json.load(open(DUMP))
     L = d["lines"]
+    L["lip_style"] = d.get("lip_style")
     src = load(SRC_ATLAS)
     rgba = np.asarray(Image.open(SRC_ATLAS).convert("RGBA"), np.float32) / 255.0
     atlas = rgba.copy()
