@@ -253,51 +253,83 @@ def bath():
     m.lathe([(0.0075, 0.0006, "chrome", 0.2), (0.0075, 0.0034, "chrome", 0.6), (0.0055, 0.0046, "chrome", 0.9),
              (0.0, 0.0049, "chrome", 1.0)], 12, xf=dxf)                                          # шляпка винта
     m.rbox(-0.0045, 0.0045, -0.0006, 0.0006, 0.0040, 0.0050, 0.0, "rubber", xf=dxf @ rot("Z", 45))  # шлиц
-    # перелив на стенке у слива (фото автора): штампованная хромовая накладка — высокая (2,6 см), со ступенькой
-    # по краю, крутым боком и плоской макушкой, гранёная (16 сторон), прорези снизу, винт в центре
+    # перелив на стенке у слива: хромовая накладка-«коробочка» со скруглёнными рёбрами и плоской
+    # полочкой сверху (на ней стоит пробка), винт по центру, прорези снизу
     ox, oz = bowl_point(True, 20)
     ox -= 0.002
     of = T(ox, dy, oz) @ rot("Y", -84)
-    dome = [(0.039, 0.0), (0.0385, 0.004), (0.035, 0.0062), (0.032, 0.013), (0.026, 0.020), (0.016, 0.0248),
-            (0.0, 0.026)]
-    m.lathe([(r, z, "chrome", 0.1 + 0.9 * i / (len(dome) - 1)) for i, (r, z) in enumerate(dome)], 16, xf=of)
-
-    def dome_z(r):
-        return next(za + (zb - za) * (r - ra) / (rb - ra) for (ra, za), (rb, zb) in zip(dome[1:], dome)
-                    if ra <= r <= rb)
-    for k in range(3):                                                                           # прорези снизу
-        r = 0.019 + 0.005 * k
-        zt = dome_z(r)
-        w = 0.010 - 0.002 * k
-        m.rbox(-r - 0.0011, -r + 0.0011, -w, w, zt - 0.003, zt + 0.0004, 0.0, "rubber", xf=of)
-    m.lathe([(0.0065, 0.0255, "chrome", 0.2), (0.006, 0.0285, "chrome", 0.7), (0.0, 0.0295, "chrome", 1.0)], 10, xf=of)
-    m.rbox(-0.0035, 0.0035, -0.0005, 0.0005, 0.0289, 0.0299, 0.0, "rubber", xf=of @ rot("Z", 20))
-
-    # пробка (3 см) стоит на верхней части накладки, как на полочке, и опирается на стенку ванны
-    base = of @ Vector((0.027, 0.003, dome_z(0.027) + 0.0004))
-    pax = Vector((0.18, 0.0, 1.0)).normalized()                  # чуть наклонена к стенке
-    pxf = along(base, base + pax)
+    out = (of.to_3x3() @ Vector((0, 0, 1))).normalized()        # от стенки внутрь ванны
+    upv = Vector((0, 0, 1))
+    xx = (upv - out * upv.dot(out)).normalized()                 # вверх вдоль стенки
+    yy = out.cross(xx)
+    tr = of.translation
+    cf = Matrix(((xx.x, yy.x, out.x, tr.x), (xx.y, yy.y, out.y, tr.y), (xx.z, yy.z, out.z, tr.z), (0, 0, 0, 1)))
+    CT, CD, CB, CW = 0.026, 0.034, -0.036, 0.034                 # верх полочки, вынос, низ, полуширина
+    crings = [(0.0, 0.0, -0.004), (0.0, 0.0, CD - 0.005), (0.0012, 0.0012, CD - 0.0018),
+              (0.0040, 0.0035, CD - 0.0002), (0.0090, 0.0, CD)]  # (отступ, +скругление, z)
+    rings = []
+    for ins, dr, zc in crings:
+        rr = rrect(CB + ins, CT - ins, -CW + ins, CW - ins, max(0.002, 0.013 - ins + dr), n=4)
+        rings.append([cf @ Vector((x, y, zc)) for x, y in rr])
+    nr = len(rings[0])
+    for i in range(len(rings) - 1):
+        a_, b_ = rings[i], rings[i + 1]
+        for k in range(nr):
+            k1 = (k + 1) % nr
+            m.face([a_[k], a_[k1], b_[k1], b_[k]], "chrome",
+                   [(k / nr, i / 4), ((k + 1) / nr, i / 4), ((k + 1) / nr, (i + 1) / 4), (k / nr, (i + 1) / 4)])
+    m.face(rings[-1], "chrome", [(0.5, 0.5)] * nr)                                           # лицо
+    m.lathe([(0.0065, 0.0, "chrome", 0.2), (0.006, 0.003, "chrome", 0.7), (0.0, 0.004, "chrome", 1.0)], 10,
+            xf=cf @ T(-0.004, 0.0, CD - 0.0002))                                                 # винт
+    m.rbox(-0.0035, 0.0035, -0.0005, 0.0005, CD + 0.0028, CD + 0.0042, 0.0, "rubber",
+           xf=cf @ T(-0.004, 0.0, 0.0) @ rot("Z", 20))
+    for k in range(3):                                                                           # прорези
+        x = -0.020 - 0.005 * k
+        m.rbox(x - 0.0012, x + 0.0012, -0.012 + 0.002 * k, 0.012 - 0.002 * k, CD - 0.002, CD + 0.0004, 0.0,
+               "rubber", xf=cf)
+    # пробка (3 см) стоит на полочке сбоку от винта, задней стороной почти у стенки
+    PY = 0.006
+    base = cf @ Vector((CT + 0.0003, PY, 0.0165))
+    pxf = along(base, base + xx)
     PH = 0.018
     m.lathe([(0.0, 0.0, "rubber", 0), (0.0135, 0.0, "rubber", 0.2), (0.0160, 0.0145, "rubber", 0.6),
              (0.0152, 0.0170, "rubber", 0.8), (0.0, PH, "rubber", 1.0)], 14, xf=pxf)          # конус пробки
-    ear = pxf @ T(0, 0, PH + 0.0032) @ rot("X", 90)
+    top = base + xx * PH
+    ear_c = top + xx * 0.0034
     m.lathe([(0.0038, -0.0007, "chrome", 0), (0.0038, 0.0007, "chrome", 0.5), (0.0021, 0.0007, "chrome", 1.0),
-             (0.0021, -0.0007, "chrome", 0.5), (0.0038, -0.0007, "chrome", 0)], 8, xf=ear)    # ушко
-    # цепочка от ушка: через край пробки вперёд, вниз по куполу накладки и дальше по стенке ванны
-    def on_wall(y, z, lift=0.0022):
+             (0.0021, -0.0007, "chrome", 0.5), (0.0038, -0.0007, "chrome", 0)], 8,
+            xf=along(ear_c, ear_c + yy))                                                     # ушко (кольцо стоймя)
+    # цепочка: из ушка через передний край пробки падает на полочку, переваливает через скруглённую кромку,
+    # лежит на лице накладки, с нижней кромки висит отвесно; где стенка ванны подходит — ложится на эмаль
+    def wall_x(z):
         th = math.degrees(math.asin(min(1.0, max(0.0, (BOWL_TOP - z) / (BOWL_TOP - BOWL_BOTTOM)))))
-        wx, _ = bowl_point(True, th)
-        return Vector((wx - lift, y, z))
-    fwd = Vector((-1.0, 0.0, 0.0))                              # от стенки внутрь ванны
-    top = base + pax * (PH + 0.0032)
-    pts = [top - pax * 0.0018, top + fwd * 0.009 - pax * 0.0012,
-           base + pax * (PH - 0.001) + fwd * 0.0175, base + pax * 0.006 + fwd * 0.0172,
-           of @ Vector((0.012, 0.004, dome_z(0.0126) + 0.0022)),
-           of @ Vector((-0.012, 0.007, dome_z(0.0126) + 0.0022)),
-           of @ Vector((-0.030, 0.010, dome_z(0.030) + 0.0022)),
-           of @ Vector((-0.040, 0.012, 0.0024)),
-           on_wall(dy + 0.013, oz - 0.065), on_wall(dy + 0.015, oz - 0.10), on_wall(dy + 0.017, oz - 0.135)]
-    ball_chain(m, pts, step=0.0042, r=0.0016)
+        return bowl_point(True, th)[0]
+    R = 0.0016
+    L = lambda x, z, y=PY: cf @ Vector((x, y, z))
+    pts = [ear_c - xx * 0.0028 + out * 0.0005, top + out * 0.009 + xx * (R + 0.0002),
+           base + xx * (PH - 0.0004) + out * (0.0153 + R + 0.0004),                  # передняя кромка пробки
+           L(CT + R + 0.004, 0.0322, PY + 0.001),                                     # падает вниз…
+           L(CT + R + 0.0003, CD - 0.0035, PY + 0.0015),                              # …на полочку
+           L(CT - 0.0015 + R * 0.7, CD - 0.0005 + R * 0.7, PY + 0.002),               # через кромку
+           L(CT - 0.010, CD + R + 0.0003, PY + 0.005),                               # по лицу накладки
+           L(CB + 0.012, CD + R + 0.0003, PY + 0.007),
+           L(CB + 0.002, CD - 0.001 + R, PY + 0.007)]                                 # нижняя кромка
+    low = pts[-1]
+    hx, hy = low.x, low.y
+    z = low.z - 0.015
+    touch = None
+    while z > BOWL_BOTTOM + 0.05:                                # висит, пока стенка не дошла до цепочки
+        if wall_x(z) - R <= hx:
+            touch = z
+            break
+        pts.append(Vector((hx, hy, z)))
+        z -= 0.02
+    if touch is None:
+        touch = z
+    for k in range(1, 4):                                        # хвост лежит на стенке
+        zz = touch - 0.012 * k
+        pts.append(Vector((wall_x(zz) - R, hy + 0.004 * k, zz)))
+    ball_chain(m, pts, step=0.0042, r=R)
 
     # ножки: клин-кронштейн под дном и изогнутая чугунная лапа
     zb = BOWL_BOTTOM - STEEL
