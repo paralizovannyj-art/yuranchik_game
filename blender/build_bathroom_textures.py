@@ -236,6 +236,7 @@ FIX = {
     "knob": (384, 320, 416, 352), "threshold": (416, 320, 512, 352),
     "dark": (384, 352, 416, 384), "white": (416, 352, 448, 384), "rubber": (448, 352, 480, 384),
     "shower_face": (192, 384, 256, 448), "leg": (256, 384, 288, 416), "plastic": (288, 384, 320, 416),
+    "plate": (320, 384, 384, 448),
 }
 
 
@@ -366,6 +367,16 @@ def make_fixtures():
     lg[(np.arange(32)[:, None] * 7 + np.arange(32)[None, :] * 13) % 89 < 2] = (0.36, 0.26, 0.20)   # редкие сколы
     put("leg", lg)
     put("plastic", np.array([0.50, 0.51, 0.52], np.float32) * (0.75 + 0.25 * t) * np.ones((32, 32, 3), np.float32))
+    # накладка перелива (фото автора): тусклый серый металл, тёмный налёт по краю и у винта, ржавые точки
+    yy, xx = np.mgrid[0:64, 0:64].astype(np.float32)
+    rr = np.sqrt((xx - 31.5) ** 2 + (yy - 31.5) ** 2) / 31.5
+    pl = np.array([0.56, 0.56, 0.55], np.float32) * (0.92 + 0.08 * np.sin(xx * 0.9 + yy * 0.35))[..., None]
+    pl *= (1 - 0.45 * np.clip((rr - 0.72) / 0.28, 0, 1))[..., None]                  # налёт у кромки
+    blot = np.exp(-(((xx - 26) / 9) ** 2 + ((yy - 20) / 6) ** 2))                     # грязное пятно сверху
+    pl = pl * (1 - 0.55 * blot)[..., None] + np.array([0.12, 0.10, 0.08]) * (0.55 * blot)[..., None]
+    rust = ((xx * 17 + yy * 29) % 97 < 1.0) & (rr < 0.9)
+    pl[rust] = pl[rust] * 0.5 + np.array([0.30, 0.18, 0.10], np.float32) * 0.5
+    put("plate", np.clip(pl, 0, 1))
     img = arr(to_img(img).filter(ImageFilter.GaussianBlur(0.4)))
     to_img(img).save(OUT / "bt_fixtures.png")
     json.dump(FIX, open(ROOT / "blender/bathroom_fixtures_atlas.json", "w", encoding="utf-8"), indent=1)
