@@ -18,7 +18,7 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"BtScrubBrush_nocol"
+			"name":"BtSponge_nocol"
 		}
 	],
 	"materials":[
@@ -28,7 +28,7 @@
 					"specularFactor":0
 				}
 			},
-			"name":"BtSmalls",
+			"name":"BtSinkSmalls",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -39,7 +39,7 @@
 	],
 	"meshes":[
 		{
-			"name":"BtScrubBrush_nocol",
+			"name":"BtSponge_nocol",
 			"primitives":[
 				{
 					"attributes":{
@@ -62,69 +62,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_smalls.png",
-			"uri":"../textures/bt_smalls.png"
+			"name":"bt_sink_smalls.png",
+			"uri":"../textures/bt_sink_smalls.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":100,
+			"count":74,
 			"max":[
-				0.07999999821186066,
-				0.03500000014901161,
-				0.02500000037252903
+				0.0494999997317791,
+				0.0336027517914772,
+				0.032499998807907104
 			],
 			"min":[
-				-0.07999999821186066,
+				-0.0494999997317791,
 				0,
-				-0.02500000037252903
+				-0.032499998807907104
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":100,
+			"count":74,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":100,
+			"count":74,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":264,
+			"count":204,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1200,
+			"byteLength":888,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1200,
-			"byteOffset":1200,
+			"byteLength":888,
+			"byteOffset":888,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":800,
-			"byteOffset":2400,
+			"byteLength":592,
+			"byteOffset":1776,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":528,
-			"byteOffset":3200,
+			"byteLength":408,
+			"byteOffset":2368,
 			"target":34963
 		}
 	],
@@ -136,8 +136,8 @@
 	],
 	"buffers":[
 		{
-			"byteLength":3728,
-			"uri":"bt_scrub_brush.bin"
+			"byteLength":2776,
+			"uri":"bt_sponge.bin"
 		}
 	]
 }

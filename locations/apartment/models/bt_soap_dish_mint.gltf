@@ -28,7 +28,7 @@
 					"specularFactor":0
 				}
 			},
-			"name":"BtSmalls",
+			"name":"BtSinkSmalls",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -39,7 +39,7 @@
 	],
 	"meshes":[
 		{
-			"name":"BtSoapDishMint_nocol",
+			"name":"BtSoapDishMint_nocol.001",
 			"primitives":[
 				{
 					"attributes":{
@@ -62,69 +62,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_smalls.png",
-			"uri":"../textures/bt_smalls.png"
+			"name":"bt_sink_smalls.png",
+			"uri":"../textures/bt_sink_smalls.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":284,
+			"count":294,
 			"max":[
-				0.05999999865889549,
-				0.02800000086426735,
-				0.03999999910593033
+				0.06599999964237213,
+				0.01850000023841858,
+				0.04899999871850014
 			],
 			"min":[
-				-0.05999999865889549,
+				-0.06599999964237213,
 				0,
-				-0.03999999910593033
+				-0.04899999871850014
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":284,
+			"count":294,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":284,
+			"count":294,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":696,
+			"count":1428,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":3408,
+			"byteLength":3528,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3408,
-			"byteOffset":3408,
+			"byteLength":3528,
+			"byteOffset":3528,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2272,
-			"byteOffset":6816,
+			"byteLength":2352,
+			"byteOffset":7056,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1392,
-			"byteOffset":9088,
+			"byteLength":2856,
+			"byteOffset":9408,
 			"target":34963
 		}
 	],
@@ -136,7 +136,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":10480,
+			"byteLength":12264,
 			"uri":"bt_soap_dish_mint.bin"
 		}
 	]

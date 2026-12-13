@@ -4,7 +4,7 @@ build_bathroom_textures.py), без вырезок из фото — решен�
 
 Что есть: баллончики (красный, бордовый, золотой, чёрные), бутылки шампуня и геля, дозатор мыла, тюбики
 (крем стоймя, паста лёжа), банки крема, банка ватных дисков, кружки, стаканы, зубные щётки пяти цветов,
-бокал, свеча в красном стакане, стакан с ручками, мыльницы с мылом, пачка салфеток, коробка таблеток,
+бокал, свеча в красном стакане, стакан с ручками, мыльница (красная), пачка салфеток, коробка таблеток,
 косметичка, мочалки-«пионы», сетка-авоська, пульверизатор, плетёная корзинка с проводами,
 тряпка в тазу.
 
@@ -310,14 +310,6 @@ def small_box():
     return m
 
 
-def scrub_brush():
-    """Щётка-«утюжок»: чёрная колодка, рыжая щетина снизу (фото 01, лежит на раковине у смесителя)."""
-    m = Model()
-    m.rbox(-0.08, 0.08, -0.025, 0.025, 0.012, 0.035, 0.008, "s_black")
-    m.rbox(-0.075, 0.075, -0.022, 0.022, 0.0, 0.012, 0.003, "s_orange")
-    return m
-
-
 def bucket(label, inner, r0, r1, h, handle=True):
     m = cup(label, r0, r1, h, 0.004, 12, inner)
     if handle:
@@ -357,8 +349,6 @@ ITEMS = {
     "bt_mug_black": lambda: mug("mug_black", 0.04, 0.10),
     "bt_wipes_pack": wipes_pack,
     "bt_small_box": small_box,
-    "bt_scrub_brush": scrub_brush,
-    "bt_soap_dish_mint": lambda: soap_dish("s_mint", "soap_bar", 0.12, 0.08),
     "bt_trash_bin": lambda: bucket("cup_white", "s_grey", 0.10, 0.12, 0.28, handle=False),
     "bt_plunger": plunger,
     "bt_cleaner_bottle": lambda: bottle("bottle_blue", "s_white", 0.045, 0.26, 0.7, flip=False),
@@ -373,7 +363,6 @@ ITEMS = {
     "bt_toothbrush_pink": lambda: toothbrush("s_pink"),
     "bt_toothbrush_yellow": lambda: toothbrush("s_yellow"),
     "bt_toothbrush_red": lambda: toothbrush("s_red"),
-    "bt_soap_dish_white": lambda: soap_dish("s_white", "soap_bar", 0.11, 0.075),
     "bt_soap_dish_red": lambda: soap_dish("soap_red", None, 0.13, 0.09),
     "bt_pill_box": pill_box,
     "bt_cosmetic_bag": cosmetic_bag,
@@ -404,6 +393,7 @@ PLACES = [
     ("CornerShelf", "CanGold", "bt_can_gold", "corner", (0.175, -0.04, Z3), (0, 0, 60)),
     # средний ярус: пластиковая мыльница-миска, пустая стеклянная банка, коробочка
     ("CornerShelf", "SoapDish", "bt_soap_dish_white", "corner", (0.05, -0.17, Z2), (0, 0, -40)),
+    ("CornerShelf", "SoapBar", "bt_soap_bar", "corner", (0.05, -0.17, Z2 + 0.0135), (0, 0, -40)),
     ("CornerShelf", "GlassJar", "bt_glass_jar", "corner", (0.12, -0.09, Z2), (0, 0, 0)),
     ("CornerShelf", "SmallBox", "bt_small_box", "corner", (0.185, -0.035, Z2), (0, 0, 35)),
     # нижний ярус: шампунь с жёлтой этикеткой, белый тюбик, дозатор, красная бутылка
@@ -427,9 +417,12 @@ PLACES = [
     ("SinkShelf", "CreamJarPink", "bt_cream_jar_pink", "sink", (0.03, -0.06, S2), (0, 0, 0)),
     ("SinkShelf", "CanFoam", "bt_can_foam", "sink", (0.115, -0.06, S2), (0, 0, 15)),
     # раковина (фото 01): мятная мыльница слева, белая с мылом справа, щётка у смесителя; под ней мусорка и ведро
+    # (мыльницы, мыло и губка — модели build_bt_sink.py, 2026-12-13)
     ("Sink", "SoapDishMint", "bt_soap_dish_mint", "sink", (-0.175, -0.065, SK), (0, 0, 20)),
+    ("Sink", "SoapWorn", "bt_soap_worn", "sink", (-0.175, -0.065, SK + 0.0055), (0, 0, 40)),
     ("Sink", "SoapDishWhite", "bt_soap_dish_white", "sink", (0.165, -0.06, SK), (0, 0, -6)),
-    ("Sink", "ScrubBrush", "bt_scrub_brush", "sink", (-0.06, -0.045, SK + 0.004), (0, 0, 14)),
+    ("Sink", "SoapBar", "bt_soap_bar", "sink", (0.165, -0.06, SK + 0.0135), (0, 0, -6)),
+    ("Sink", "Sponge", "bt_sponge", "sink", (-0.02, -0.05, SK), (0, 0, 8)),
     ("Sink", "TrashBin", "bt_trash_bin", "sink", (-0.10, -0.20, 0.0), (0, 0, 0)),
     ("Sink", "BlueBottle", "bt_cleaner_bottle", "sink", (0.07, -0.13, 0.0), (0, 0, -40)),
     # деревянная полка над стиралкой (фото 03), слева направо от угла у двери

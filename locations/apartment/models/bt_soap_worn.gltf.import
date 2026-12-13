@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cb72lrnxc1hgb"
-path="res://.godot/imported/bt_scrub_brush.gltf-32f72c5dc83fe53bc1937bddbe2dc5bc.scn"
+uid="uid://cujqd242ckg72"
+path="res://.godot/imported/bt_soap_worn.gltf-5b2939948c6a46762febbd198e01f4ec.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/bt_scrub_brush.gltf"
-dest_files=["res://.godot/imported/bt_scrub_brush.gltf-32f72c5dc83fe53bc1937bddbe2dc5bc.scn"]
+source_file="res://locations/apartment/models/bt_soap_worn.gltf"
+dest_files=["res://.godot/imported/bt_soap_worn.gltf-5b2939948c6a46762febbd198e01f4ec.scn"]
 
 [params]
 
