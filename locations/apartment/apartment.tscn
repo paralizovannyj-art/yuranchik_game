@@ -162,8 +162,9 @@
 [ext_resource type="AudioStream" uid="uid://otbeuj4qkv6u" path="res://sounds/washer/washer_wash.ogg" id="173_1yc0w"]
 [ext_resource type="PackedScene" uid="uid://dmmm13e78ber2" path="res://locations/apartment/models/bt_mug_black.gltf" id="173_6vik1"]
 [ext_resource type="PackedScene" uid="uid://dnvxtylhgb5bh" path="res://locations/apartment/models/bt_pen_cup.gltf" id="173_o5wds"]
-[ext_resource type="AudioStream" uid="uid://bmcebephr2rv1" path="res://sounds/washer/washer_water.ogg" id="174_dxkqr"]
+[ext_resource type="AudioStream" uid="uid://byscwa8qiuw6n" path="res://sounds/washer/washer_drain.ogg" id="174_eip1x"]
 [ext_resource type="PackedScene" uid="uid://upjxwv32mdbr" path="res://locations/apartment/models/bt_wipes_pack.gltf" id="174_hhule"]
+[ext_resource type="AudioStream" uid="uid://bih730mkwwvnb" path="res://sounds/washer/washer_spin.ogg" id="175_b6tgi"]
 [ext_resource type="PackedScene" uid="uid://ospbwkoy16ue" path="res://locations/apartment/models/bt_spray_bottle.gltf" id="175_w5r5i"]
 [ext_resource type="PackedScene" uid="uid://nkq2kjnu8qoc" path="res://locations/apartment/models/bt_wicker_basket.gltf" id="176_bb6p4"]
 [ext_resource type="PackedScene" uid="uid://gu7q112qc6er" path="res://locations/apartment/models/bt_loofah_white.gltf" id="177_qkqtx"]
@@ -1879,7 +1880,7 @@ riders = Array[NodePath]([NodePath("../../Smalls/Washer/WickerBasket"), NodePath
 neighbors = Array[NodePath]([NodePath("../../Smalls/WoodShelf/CosmeticBag"), NodePath("../../Smalls/WoodShelf/Candle"), NodePath("../../Smalls/WoodShelf/SoapDishRed"), NodePath("../../Smalls/WoodShelf/SmallBox"), NodePath("../../Smalls/WoodShelf/CreamJar"), NodePath("../../Smalls/WoodShelf/CupTeal"), NodePath("../../Smalls/WoodShelf/MugPicture"), NodePath("../../Smalls/WoodShelf/MugBlue"), NodePath("../../Smalls/WoodShelf/SoapPump"), NodePath("../../Smalls/WoodShelf/PillBox"), NodePath("../../Smalls/WoodShelf/CanBlack"), NodePath("../../Smalls/WoodShelf/WineGlass"), NodePath("../../Smalls/WoodShelf/MugBlack"), NodePath("../../Smalls/WoodShelf/WipesPack"), NodePath("../../Smalls/WoodShelf/CreamTub"), NodePath("../../Smalls/WoodShelf/PenCup")])
 player_path = NodePath("../../../Player")
 wash_player = NodePath("SoundWash")
-water_player = NodePath("SoundWater")
+water_player = NodePath("SoundDrain")
 spin_player = NodePath("SoundSpin")
 body = NodePath("BtWasher_nocol")
 drum = NodePath("BtWasher_nocol/BtWasherDrum")
@@ -1899,9 +1900,9 @@ max_distance = 30.0
 attenuation_filter_cutoff_hz = 7000.0
 attenuation_filter_db = -10.0
 
-[node name="SoundWater" type="AudioStreamPlayer3D" parent="Bathroom/Appliances/Washer" unique_id=478059283]
+[node name="SoundDrain" type="AudioStreamPlayer3D" parent="Bathroom/Appliances/Washer" unique_id=478059283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.38, 0.235)
-stream = ExtResource("174_dxkqr")
+stream = ExtResource("174_eip1x")
 unit_size = 2.5
 max_distance = 30.0
 attenuation_filter_cutoff_hz = 7000.0
@@ -1909,6 +1910,7 @@ attenuation_filter_db = -10.0
 
 [node name="SoundSpin" type="AudioStreamPlayer3D" parent="Bathroom/Appliances/Washer" unique_id=1578929067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.38, 0.235)
+stream = ExtResource("175_b6tgi")
 unit_size = 2.5
 max_distance = 30.0
 attenuation_filter_cutoff_hz = 7000.0
