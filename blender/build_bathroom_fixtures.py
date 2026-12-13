@@ -264,12 +264,12 @@ def bath():
     yy = out.cross(xx)
     tr = of.translation
     cf = Matrix(((xx.x, yy.x, out.x, tr.x), (xx.y, yy.y, out.y, tr.y), (xx.z, yy.z, out.z, tr.z), (0, 0, 0, 1)))
-    CT, CD, CB, CW = 0.026, 0.036, -0.036, 0.034                 # верх полочки, вынос, низ, полуширина
-    crings = [(0.0, -0.004), (0.0, CD - 0.010), (0.0012, CD - 0.0068), (0.0035, CD - 0.0040),
-              (0.0068, CD - 0.0018), (0.0108, CD - 0.0005), (0.0150, CD)]                # (отступ, z) — валик
+    CT, CD, CB, CW = 0.026, 0.026, -0.036, 0.038                 # верх полочки, вынос, низ, полуширина
+    crings = [(0.0, -0.004), (0.0, CD - 0.0125), (0.0016, CD - 0.0088), (0.0042, CD - 0.0055),
+              (0.0075, CD - 0.0028), (0.0112, CD - 0.0010), (0.0150, CD - 0.0002), (0.0185, CD)]  # мягкий валик
     rings = []
     for ins, zc in crings:
-        rr = rrect(CB + ins, CT - ins, -CW + ins, CW - ins, max(0.003, 0.019 - ins), n=6)
+        rr = rrect(CB + ins, CT - ins, -CW + ins, CW - ins, max(0.004, 0.025 - ins), n=7)
         rings.append([cf @ Vector((x, y, zc)) for x, y in rr])
     nr = len(rings[0])
     for i in range(len(rings) - 1):
@@ -277,25 +277,35 @@ def bath():
         for k in range(nr):
             k1 = (k + 1) % nr
             m.face([a_[k], a_[k1], b_[k1], b_[k]], "chrome",
-                   [(k / nr, i / 6), ((k + 1) / nr, i / 6), ((k + 1) / nr, (i + 1) / 6), (k / nr, (i + 1) / 6)])
+                   [(k / nr, i / 7), ((k + 1) / nr, i / 7), ((k + 1) / nr, (i + 1) / 7), (k / nr, (i + 1) / 7)])
     m.face(rings[-1], "chrome", [(0.5, 0.5)] * nr)                                           # лицо
     m.lathe([(0.0065, 0.0, "chrome", 0.2), (0.006, 0.003, "chrome", 0.7), (0.0, 0.004, "chrome", 1.0)], 10,
-            xf=cf @ T(-0.004, 0.0, CD - 0.0002))                                                 # винт
+            xf=cf @ T(0.0005, 0.0, CD - 0.0002))                                                 # винт
     m.rbox(-0.0035, 0.0035, -0.0005, 0.0005, CD + 0.0028, CD + 0.0042, 0.0, "rubber",
-           xf=cf @ T(-0.004, 0.0, 0.0) @ rot("Z", 20))
+           xf=cf @ T(0.0005, 0.0, 0.0) @ rot("Z", 20))
     for k in range(3):                                                                           # прорези
-        x = -0.020 - 0.005 * k
-        m.rbox(x - 0.0012, x + 0.0012, -0.012 + 0.002 * k, 0.012 - 0.002 * k, CD - 0.002, CD + 0.0004, 0.0,
+        x = -0.0105 - 0.0035 * k
+        m.rbox(x - 0.0010, x + 0.0010, -0.011 + 0.002 * k, 0.011 - 0.002 * k, CD - 0.002, CD + 0.0004, 0.0,
                "rubber", xf=cf)
     # пробка (3 см) стоит на полочке сбоку от винта, задней стороной почти у стенки
     PY = 0.0
-    base = cf @ Vector((CT + 0.0003, PY, 0.0160))
-    pxf = along(base, base + xx)
+    def ins_at(z):                                               # отступ поверхности накладки на глубине z
+        for (i0, z0), (i1, z1) in zip(crings, crings[1:]):
+            if z0 <= z <= z1:
+                return i0 + (i1 - i0) * (z - z0) / (z1 - z0)
+        return 0.0 if z < crings[0][1] else crings[-1][0]
+    zb_, zf_ = -0.003, 0.024                                     # задний край у стенки, передний — на валике
+    drop = ins_at(zf_)
+    nx, nz = 0.027, drop                                         # пробка опирается на две точки и клонится
+    ln = math.hypot(nx, nz)
+    pax = (xx * (nx / ln) + out * (nz / ln)).normalized()
+    base = cf @ Vector((CT - drop / 2 + 0.0002, PY, (zb_ + zf_) / 2))
+    pxf = along(base, base + pax)
     PH = 0.018
     m.lathe([(0.0, 0.0, "rubber", 0), (0.0135, 0.0, "rubber", 0.2), (0.0160, 0.0145, "rubber", 0.6),
              (0.0152, 0.0170, "rubber", 0.8), (0.0, PH, "rubber", 1.0)], 14, xf=pxf)          # конус пробки
-    top = base + xx * PH
-    ear_c = top + xx * 0.0034
+    top = base + pax * PH
+    ear_c = top + pax * 0.0034
     m.lathe([(0.0038, -0.0007, "chrome", 0), (0.0038, 0.0007, "chrome", 0.5), (0.0021, 0.0007, "chrome", 1.0),
              (0.0021, -0.0007, "chrome", 0.5), (0.0038, -0.0007, "chrome", 0)], 8,
             xf=along(ear_c, ear_c + yy))                                                     # ушко (кольцо стоймя)
@@ -306,14 +316,17 @@ def bath():
         return bowl_point(True, th)[0]
     R = 0.0016
     L = lambda x, z, y=PY: cf @ Vector((x, y, z))
-    pts = [ear_c - xx * 0.0028 + out * 0.0005, top + out * 0.009 + xx * (R + 0.0002),
-           base + xx * (PH - 0.0004) + out * (0.0153 + R + 0.0004),                  # передняя кромка пробки
-           L(CT + R + 0.004, 0.0322, PY + 0.001),                                     # падает вниз…
-           L(CT + R + 0.0003, CD - 0.0035, PY + 0.0015),                              # …на полочку
-           L(CT - 0.0015 + R * 0.7, CD - 0.0005 + R * 0.7, PY + 0.002),               # через кромку
-           L(CT - 0.010, CD + R + 0.0003, PY + 0.005),                               # по лицу накладки
-           L(CB + 0.012, CD + R + 0.0003, PY + 0.007),
-           L(CB + 0.002, CD - 0.001 + R, PY + 0.007)]                                 # нижняя кромка
+    fwd = out
+    pts = [ear_c - pax * 0.0028 + fwd * 0.0005, top + fwd * 0.009 + pax * (R + 0.0002),
+           base + pax * (PH - 0.0004) + (pax.cross(yy)).normalized() * (0.0153 + R + 0.0004)]                # передняя кромка пробки
+    pts.append(L(CT - ins_at(0.0255) + R + 0.004, 0.0255, PY + 0.001))               # падает вниз
+    for zc, dy_ in ((CD - 0.0045, 0.0015), (CD - 0.0022, 0.002), (CD - 0.0006, 0.0025)):  # по валику
+        nrm = Vector((1.0, 0.0, (ins_at(zc + 0.0005) - ins_at(zc - 0.0005)) / 0.001)).normalized()
+        pts.append(L(CT - ins_at(zc) + nrm.x * (R + 0.0003), zc + nrm.z * (R + 0.0003), PY + dy_))
+    fi = crings[-1][0]
+    pts += [L(CT - fi - 0.006, CD + R + 0.0003, PY + 0.005),                          # по лицу накладки
+            L(CB + fi + 0.004, CD + R + 0.0003, PY + 0.007),
+            L(CB + 0.004, CD - 0.004 + R, PY + 0.007)]                                # нижний валик
     low = pts[-1]
     hx, hy = low.x, low.y
     z = low.z - 0.015
