@@ -264,12 +264,12 @@ def bath():
     yy = out.cross(xx)
     tr = of.translation
     cf = Matrix(((xx.x, yy.x, out.x, tr.x), (xx.y, yy.y, out.y, tr.y), (xx.z, yy.z, out.z, tr.z), (0, 0, 0, 1)))
-    CT, CD, CB, CW = 0.026, 0.034, -0.036, 0.034                 # верх полочки, вынос, низ, полуширина
-    crings = [(0.0, 0.0, -0.004), (0.0, 0.0, CD - 0.005), (0.0012, 0.0012, CD - 0.0018),
-              (0.0040, 0.0035, CD - 0.0002), (0.0090, 0.0, CD)]  # (отступ, +скругление, z)
+    CT, CD, CB, CW = 0.026, 0.036, -0.036, 0.034                 # верх полочки, вынос, низ, полуширина
+    crings = [(0.0, -0.004), (0.0, CD - 0.010), (0.0012, CD - 0.0068), (0.0035, CD - 0.0040),
+              (0.0068, CD - 0.0018), (0.0108, CD - 0.0005), (0.0150, CD)]                # (отступ, z) — валик
     rings = []
-    for ins, dr, zc in crings:
-        rr = rrect(CB + ins, CT - ins, -CW + ins, CW - ins, max(0.002, 0.013 - ins + dr), n=4)
+    for ins, zc in crings:
+        rr = rrect(CB + ins, CT - ins, -CW + ins, CW - ins, max(0.003, 0.019 - ins), n=6)
         rings.append([cf @ Vector((x, y, zc)) for x, y in rr])
     nr = len(rings[0])
     for i in range(len(rings) - 1):
@@ -277,7 +277,7 @@ def bath():
         for k in range(nr):
             k1 = (k + 1) % nr
             m.face([a_[k], a_[k1], b_[k1], b_[k]], "chrome",
-                   [(k / nr, i / 4), ((k + 1) / nr, i / 4), ((k + 1) / nr, (i + 1) / 4), (k / nr, (i + 1) / 4)])
+                   [(k / nr, i / 6), ((k + 1) / nr, i / 6), ((k + 1) / nr, (i + 1) / 6), (k / nr, (i + 1) / 6)])
     m.face(rings[-1], "chrome", [(0.5, 0.5)] * nr)                                           # лицо
     m.lathe([(0.0065, 0.0, "chrome", 0.2), (0.006, 0.003, "chrome", 0.7), (0.0, 0.004, "chrome", 1.0)], 10,
             xf=cf @ T(-0.004, 0.0, CD - 0.0002))                                                 # винт
@@ -288,8 +288,8 @@ def bath():
         m.rbox(x - 0.0012, x + 0.0012, -0.012 + 0.002 * k, 0.012 - 0.002 * k, CD - 0.002, CD + 0.0004, 0.0,
                "rubber", xf=cf)
     # пробка (3 см) стоит на полочке сбоку от винта, задней стороной почти у стенки
-    PY = 0.006
-    base = cf @ Vector((CT + 0.0003, PY, 0.0165))
+    PY = 0.0
+    base = cf @ Vector((CT + 0.0003, PY, 0.0160))
     pxf = along(base, base + xx)
     PH = 0.018
     m.lathe([(0.0, 0.0, "rubber", 0), (0.0135, 0.0, "rubber", 0.2), (0.0160, 0.0145, "rubber", 0.6),
