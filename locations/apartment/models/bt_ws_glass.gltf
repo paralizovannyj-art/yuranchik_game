@@ -21,13 +21,26 @@
 	"materials":[
 		{
 			"alphaMode":"BLEND",
-			"name":"BtWsGlass",
+			"name":"BtWsFlute",
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.6000000238418579,
+					0.6700000166893005,
+					0.6499999761581421,
+					0.30000001192092896
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.11999999731779099
+			}
+		},
+		{
+			"name":"BtWsPlastic",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
 				},
 				"metallicFactor":0,
-				"roughnessFactor":0.07999999821186066
+				"roughnessFactor":0.5
 			}
 		},
 		{
@@ -35,10 +48,10 @@
 			"name":"BtWsWater",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.8399999737739563,
-					0.8600000143051147,
-					0.7599999904632568,
-					0.44999998807907104
+					0.800000011920929,
+					0.8199999928474426,
+					0.6800000071525574,
+					0.6200000047683716
 				],
 				"metallicFactor":0,
 				"roughnessFactor":0.10000000149011612
@@ -66,6 +79,15 @@
 					},
 					"indices":7,
 					"material":1
+				},
+				{
+					"attributes":{
+						"POSITION":8,
+						"NORMAL":9,
+						"TEXCOORD_0":10
+					},
+					"indices":11,
+					"material":2
 				}
 			]
 		}
@@ -79,8 +101,8 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_cs_glass.png",
-			"uri":"../textures/bt_cs_glass.png"
+			"name":"bt_ws_items.png",
+			"uri":"../textures/bt_ws_items.png"
 		}
 	],
 	"accessors":[
@@ -121,6 +143,40 @@
 		{
 			"bufferView":4,
 			"componentType":5126,
+			"count":192,
+			"max":[
+				0.03228645771741867,
+				0.21060000360012054,
+				0.03229999914765358
+			],
+			"min":[
+				-0.03229999914765358,
+				0.012000000104308128,
+				-0.03229999914765358
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":5,
+			"componentType":5126,
+			"count":192,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":6,
+			"componentType":5126,
+			"count":192,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
+			"componentType":5123,
+			"count":516,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":8,
+			"componentType":5126,
 			"count":66,
 			"max":[
 				0.025499999523162842,
@@ -135,19 +191,19 @@
 			"type":"VEC3"
 		},
 		{
-			"bufferView":5,
+			"bufferView":9,
 			"componentType":5126,
 			"count":66,
 			"type":"VEC3"
 		},
 		{
-			"bufferView":6,
+			"bufferView":10,
 			"componentType":5126,
 			"count":66,
 			"type":"VEC2"
 		},
 		{
-			"bufferView":7,
+			"bufferView":11,
 			"componentType":5123,
 			"count":186,
 			"type":"SCALAR"
@@ -180,26 +236,50 @@
 		},
 		{
 			"buffer":0,
-			"byteLength":792,
+			"byteLength":2304,
 			"byteOffset":17168,
 			"target":34962
 		},
 		{
 			"buffer":0,
+			"byteLength":2304,
+			"byteOffset":19472,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":1536,
+			"byteOffset":21776,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":1032,
+			"byteOffset":23312,
+			"target":34963
+		},
+		{
+			"buffer":0,
 			"byteLength":792,
-			"byteOffset":17960,
+			"byteOffset":24344,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":792,
+			"byteOffset":25136,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":528,
-			"byteOffset":18752,
+			"byteOffset":25928,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":372,
-			"byteOffset":19280,
+			"byteOffset":26456,
 			"target":34963
 		}
 	],
@@ -211,7 +291,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":19652,
+			"byteLength":26828,
 			"uri":"bt_ws_glass.bin"
 		}
 	]

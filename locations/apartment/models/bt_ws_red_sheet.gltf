@@ -64,29 +64,29 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":42,
+			"count":35,
 			"max":[
 				0.07500000298023224,
 				0.0019194449996575713,
-				0.041999999433755875
+				0.04600000008940697
 			],
 			"min":[
 				-0.07500000298023224,
-				-0.029998954385519028,
-				-0.041999999433755875
+				-0.017498955130577087,
+				-0.03799999877810478
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":42,
+			"count":35,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":42,
+			"count":35,
 			"type":"VEC2"
 		},
 		{
@@ -99,26 +99,26 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":504,
+			"byteLength":420,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":504,
-			"byteOffset":504,
+			"byteLength":420,
+			"byteOffset":420,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":336,
-			"byteOffset":1008,
+			"byteLength":280,
+			"byteOffset":840,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":288,
-			"byteOffset":1344,
+			"byteOffset":1120,
 			"target":34963
 		}
 	],
@@ -130,7 +130,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1632,
+			"byteLength":1408,
 			"uri":"bt_ws_red_sheet.bin"
 		}
 	]
