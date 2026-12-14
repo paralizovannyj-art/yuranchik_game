@@ -2430,23 +2430,32 @@ transform = Transform3D(-0.9396927, 0, -0.34201998, 0, 1, 0, 0.34201998, 0, -0.9
 [node name="BoxTeal" parent="Bathroom/Smalls/Washer" unique_id=238953653 instance=ExtResource("254_bjvrd")]
 transform = Transform3D(-0.901343, -0.1045286, -0.42030293, -0.18053216, 0.97278917, 0.14522165, 0.39368635, 0.20677271, -0.8956876, -8.975, 9.262, 1.24)
 
+[node name="BtWtBoxTeal_nocol" parent="Bathroom/Smalls/Washer/BoxTeal" index="0" unique_id=1915425680]
+transform = Transform3D(-0.29062933, -0.10404746, -0.95116186, -0.27104568, 0.9623065, -0.022447791, 0.9176434, 0.25128403, -0.3078757, -0.025083065, -0.0047283173, 0.0004849434)
+
 [node name="BoxWhite" parent="Bathroom/Smalls/Washer" unique_id=913602311 instance=ExtResource("255_6v4ql")]
 transform = Transform3D(-0.81118, 0.13917305, 0.56799453, 0.012671389, 0.97522366, -0.22085787, -0.5846592, -0.1719582, -0.7928454, -8.925, 9.262, 1.25)
 
+[node name="BtWtBoxWhite_nocol" parent="Bathroom/Smalls/Washer/BoxWhite" index="0" unique_id=266952744]
+transform = Transform3D(0.64000195, -0.1652626, -0.75039065, 0.17416137, 0.9823794, -0.0678141, 0.7483755, -0.08728799, 0.6575068, 0.017271042, 0.0045232773, 0.023552895)
+
 [node name="WhiteCord" parent="Bathroom/Smalls/Washer" unique_id=501224913 instance=ExtResource("256_603vw")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
+
+[node name="BtWtWhiteCord_nocol" parent="Bathroom/Smalls/Washer/WhiteCord" index="0" unique_id=66103739]
+transform = Transform3D(0.9035577, 0, 0.42846638, 0, 1, 0, -0.42846638, 0, 0.9035577, -0.03674984, 0, 0.12527919)
 
 [node name="Tub" parent="Bathroom/Smalls/Washer" unique_id=584517050 instance=ExtResource("257_24y4x")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.835, 9.25, 1)
 
 [node name="BtWtTub_nocol" parent="Bathroom/Smalls/Washer/Tub" index="0" unique_id=745072761]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00015068054, 0, 0.006369829)
+transform = Transform3D(1, 5.4502347e-10, 1.6981971e-12, -5.4502347e-10, 0.99998057, 0.0062343418, 1.6981971e-12, -0.0062343418, 0.99998057, 0.022550583, 0.0013990402, 0.018471718)
 
 [node name="Spray" parent="Bathroom/Smalls/Washer" unique_id=828675764 instance=ExtResource("258_5mawd")]
 transform = Transform3D(-0.25881916, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, -0.25881916, -9.085, 9.25, 1.24)
 
 [node name="BtWtSpray_nocol" parent="Bathroom/Smalls/Washer/Spray" index="0" unique_id=767177259]
-transform = Transform3D(0.5693926, 0, -0.8220659, 0, 1, 0, 0.8220659, 0, 0.5693926, 0.0052273273, 0, 0.019506454)
+transform = Transform3D(-0.120013714, 0, 0.99277276, 0, 1, 0, -0.99277276, 0, -0.120013714, -0.029628277, 0, 0.034944534)
 
 [node name="EggBox" parent="Bathroom/Smalls/Washer" unique_id=771719674 instance=ExtResource("259_p0gtt")]
 transform = Transform3D(-0.9972609, 0.0523359, 0.05226426, 0.052264173, 0.9986295, -0.0027390465, -0.052335985, 4.5753494e-09, -0.9986295, -9.22, 9.25, 1.24)
@@ -2458,13 +2467,13 @@ transform = Transform3D(0.10374651, 0.044180892, -0.9936217, 0.049630832, 0.9975
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
 [node name="BtWtStraightener_nocol" parent="Bathroom/Smalls/Washer/Straightener" index="0" unique_id=1240836766]
-transform = Transform3D(0.9999541, 0, 0.009579534, 0, 1, 0, -0.009579534, 0, 0.9999541, 0, 0, 0.0215168)
+transform = Transform3D(0.9999541, 0, 0.009579534, 0, 1, 0, -0.009579534, 0, 0.9999541, 0, 0.003525734, 0.0215168)
 
 [node name="Headband" parent="Bathroom/Smalls/Washer" unique_id=1812869453 instance=ExtResource("261_481tu")]
 transform = Transform3D(-0.81915194, 0, 0.57357657, 0, 1, 0, -0.57357657, 0, -0.81915194, -8.935, 9.25, 0.965)
 
 [node name="BtWtHeadband_nocol" parent="Bathroom/Smalls/Washer/Headband" index="0" unique_id=1699595894]
-transform = Transform3D(0.42106122, 0.025793213, -0.9066655, 0.0019619921, 0.99956745, 0.02934729, 0.9070303, -0.01413587, 0.42082834, 0.045853615, 0.0015287399, -0.003765583)
+transform = Transform3D(0.57194585, 0.008441616, -0.8202477, -0.004956227, 0.9999647, 0.0068352916, 0.82027644, 0.00015593413, 0.57196677, 0.006474495, 0.0033216476, -0.0031337738)
 
 [node name="Hook" type="Node3D" parent="Bathroom/Smalls" unique_id=246879310]
 
