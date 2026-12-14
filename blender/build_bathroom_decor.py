@@ -3,7 +3,7 @@
   (светильник над зеркалом bt_wall_lamp теперь строит blender/build_bt_wall_lamp.py: основание, стекло, лампочка внутри);
   bt_vent_grille   — решётка вентиляции вверху стены с раковиной;
   (угловую полку над ванной bt_corner_shelf и вещи на ней теперь строит blender/build_bt_corner_shelf.py);
-  bt_sink_shelf    — хромовая полочка в два яруса над раковиной: мелочи — отдельные модели;
+  (полочку над раковиной bt_sink_shelf и вещи на ней теперь строит blender/build_bt_sink_shelf.py);
   (штангу и полотенца bt_towel_rail, bt_towel_green, bt_towel_grey теперь строит blender/build_bathroom_towels.py:
    полотенца висят по симуляции ткани);
   bt_hook_sponges  — крючок на плитке над ванной (мочалки — отдельные модели, build_bathroom_smalls.py).
@@ -36,7 +36,6 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_decor.png")
 # 90 — на стене за ванной (смотрит в +X), -90 — на стене у двери (смотрит в -X)
 PLACES = {
     "bt_vent_grille": ("Decor/VentGrille", (-9.82, 8.40, -0.71), 0),
-    "bt_sink_shelf": ("Decor/SinkShelf", (-9.20, 8.40, -0.71), 0),
     "bt_hook_sponges": ("Decor/HookSponges", (-10.15, 8.40, 0.05), 90),
 }
 
@@ -56,46 +55,6 @@ def vent_grille():
     return m
 
 
-# ---------------------------------------------------------------- полочка над раковиной
-def sink_shelf():
-    """Хромированная этажерка над раковиной (фото 01): две толстые стойки с шарами сверху, каждая держится
-    на двух кронштейнах с круглыми розетками у стены; между стойками два стеклянных яруса с выпуклым передом,
-    по переду каждого — хромовый кант и поручень-бортик на столбиках."""
-    m = Model()
-    w, d, ds = 0.36, 0.14, 0.06                                 # ширина, вынос середины переда, вынос боков
-    py = -0.035                                                 # стойки отстоят от стены
-    tiers = (0.91, 1.09)
-    n = 8
-
-    def front(off=0.0):
-        return [(-w / 2 + w * k / n, -(ds + (d - ds) * math.sin(math.pi * k / n)) - off) for k in range(n + 1)]
-
-    for z in tiers:
-        ring = [(-w / 2, 0.0)] + front() + [(w / 2, 0.0)]       # против часовой, вид сверху
-        cap(m, ring, z + 0.006, "glass", lambda x, y: (0.5 + x / w, 1.0 + y / d))
-        cap(m, ring, z, "glass", lambda x, y: (0.5, 0.5), down=True)
-        tube(m, [(x, y, z + 0.003) for x, y in front(0.004)], 0.0045, "chrome", seg=4, caps=False)   # кант стекла
-        rail = [(x, y, z + 0.045) for x, y in front(0.006)]
-        tube(m, rail, 0.0035, "chrome", seg=4, caps=False)                                       # бортик
-        for k in (2, n // 2, n - 2):
-            x, y, _ = rail[k]
-            tube(m, [(x, y, z + 0.006), (x, y, z + 0.045)], 0.0028, "chrome", seg=4, caps=False)
-    for sx in (-1, 1):
-        x = sx * (w / 2 + 0.008)
-        tube(m, [(x, py, tiers[0] - 0.045), (x, py, tiers[1] + 0.055)], 0.0065, "chrome", seg=6)   # стойка
-        m.lathe([(0.0, -0.013, "chrome", 0), (0.010, -0.010, "chrome", 0.25), (0.014, 0.0, "chrome", 0.5),
-                 (0.010, 0.010, "chrome", 0.75), (0.0, 0.013, "chrome", 1)], 8,
-                xf=T(x, py, tiers[1] + 0.068))                                                   # шар сверху
-        m.lathe([(0.0, -0.009, "chrome", 0), (0.009, -0.006, "chrome", 0.3), (0.009, 0.0, "chrome", 0.7),
-                 (0.0, 0.003, "chrome", 1)], 6, xf=T(x, py, tiers[0] - 0.048))                  # заглушка снизу
-        for zb in (tiers[0] - 0.02, tiers[1] + 0.035):                                          # кронштейн и розетка
-            tube(m, [(x, 0.0, zb), (x, py, zb)], 0.0045, "chrome", seg=5, caps=False)
-            m.lathe([(0.016, 0.0, "chrome", 0), (0.016, 0.006, "chrome", 0.5), (0.010, 0.012, "chrome", 1),
-                     (0.0, 0.013, "chrome", 1)], 8, xf=T(x, 0, zb) @ rot("X", 90))
-    # стаканы, щётки, паста, баллончики, тюбик, баночка — отдельные модели (build_bathroom_smalls.py)
-    return m
-
-
 # ---------------------------------------------------------------- крючок с мочалками
 def hook_sponges():
     m = Model()
@@ -109,7 +68,6 @@ def hook_sponges():
 
 ITEMS = [
     ("bt_vent_grille", "BtVentGrille", vent_grille),
-    ("bt_sink_shelf", "BtSinkShelf", sink_shelf),
     ("bt_hook_sponges", "BtHookSponges", hook_sponges),
 ]
 
