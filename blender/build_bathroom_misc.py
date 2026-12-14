@@ -3,7 +3,7 @@
                     с бельём, пульт с лотком и кнопками, ножки; ржавые потёки под пультом — в текстуре
                     (таз, пульверизатор, корзинка сверху — отдельные модели, build_bathroom_smalls.py);
                     после сборки — blender/split_bt_washer.py: барабан, бельё и стекло люка отдельно (для анимации);
-  bt_wood_shelf   — доска-полка над стиралкой на двух кронштейнах (мелочи на ней — отдельные модели);
+  (полку над стиралкой строит build_bt_wood_shelf.py — переделка по фото 2026-12-14);
   bt_socket       — двойная розетка над стиралкой;
   bt_laundry_box  — белая пластиковая корзина для белья с прорезями на крышке, у двери под полотенцами;
   bt_basin        — таз на вёдрах за ногами ванны (тряпка в нём — отдельная модель bt_rag);
@@ -37,7 +37,6 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_misc.png")
 CORNER4 = (-8.70, 8.40, 1.34)
 PLACES = {
     "bt_washer": ("Appliances/Washer", CORNER4, 180),
-    "bt_wood_shelf": ("Decor/WoodShelf", CORNER4, 180),
     "bt_socket": ("Decor/Socket", CORNER4, 180),
     "bt_laundry_box": ("Props/LaundryBox", (-8.70, 8.40, -0.71), -90),
     "bt_basin": ("Props/Basin", (-9.82, 8.40, 1.07), 0),
@@ -114,20 +113,6 @@ def washer():
     return m
 
 
-# ---------------------------------------------------------------- полка над стиралкой
-SH_Z, SH_L, SH_D = 1.10, 0.78, 0.20                       # по фото 03: на ладонь выше розетки
-
-
-def wood_shelf():
-    m = Model()
-    m.rbox(0.0, SH_L, -SH_D, 0.0, SH_Z - 0.022, SH_Z, 0.004, "shelf_wood", front="shelf_wood", top="shelf_wood")
-    for x in (0.12, SH_L - 0.12):                             # уголки-кронштейны
-        m.rbox(x - 0.01, x + 0.01, -0.15, 0.0, SH_Z - 0.03, SH_Z - 0.022, 0.0, "m_grey")
-        m.rbox(x - 0.01, x + 0.01, -0.012, 0.0, SH_Z - 0.17, SH_Z - 0.022, 0.0, "m_grey")
-    # мелочи на полке — отдельные модели (build_bathroom_smalls.py)
-    return m
-
-
 def socket():
     m = Model()
     x0, x1, z0, z1, d = 0.12, 0.27, 0.92, 0.99, 0.018
@@ -182,7 +167,6 @@ def mop():
 
 ITEMS = [
     ("bt_washer", "BtWasher", washer, (WX0, WX1, -WD, 0.0, 0.0, WH)),
-    ("bt_wood_shelf", "BtWoodShelf", wood_shelf, None),
     ("bt_socket", "BtSocket", socket, None),
     ("bt_laundry_box", "BtLaundryBox", laundry_box, (0.03, 0.43, -0.34, 0.0, 0.0, 0.50)),
     ("bt_basin", "BtBasin", basin, (-0.20, 0.20, -0.20, 0.20, 0.0, 0.56)),

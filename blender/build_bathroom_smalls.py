@@ -2,13 +2,10 @@
 но текстура НАРИСОВАНА (атлас locations/apartment/textures/bt_smalls.png, make_smalls в
 build_bathroom_textures.py), без вырезок из фото — решение автора 2026-12-09.
 
-Угловой полки над ванной и полочки над раковиной здесь нет: их и вещи на них строят build_bt_corner_shelf.py
-и build_bt_sink_shelf.py (2026-12-14).
-Что есть: баллончики (чёрные), бутылки шампуня и геля, дозатор мыла, тюбики, банки крема, банка ватных дисков,
-кружки, стаканы,
-бокал, свеча в красном стакане, стакан с ручками, мыльница (красная), пачка салфеток, коробка таблеток,
-косметичка, мочалки-«пионы», пульверизатор, плетёная корзинка с проводами,
-тряпка в тазу.
+Угловой полки над ванной, полочки над раковиной и полки над стиралкой здесь нет: их и вещи на них строят
+build_bt_corner_shelf.py, build_bt_sink_shelf.py и build_bt_wood_shelf.py (2026-12-14).
+Что есть: вещи у раковины (мусорка, бутылка), на стиралке (пульверизатор, плетёная корзинка с проводами),
+бутылка шампуня, мочалки-«пионы», вантуз, тряпка в тазу.
 
 Оси Blender: X = X Godot, -Y = +Z Godot (перед вещи), Z — вверх; начало — в центре дна вещи.
 Где стоят — PLACES: (группа, имя узла, модель, рамка, позиция в рамке (оси Blender), поворот XYZ в градусах).
@@ -306,26 +303,10 @@ def plunger():
 
 # ---------------------------------------------------------------- список моделей
 ITEMS = {
-    "bt_can_black": lambda: spray_can("can_black", "s_black", 0.023, 0.16),
     "bt_bottle_teal": lambda: bottle("bottle_teal", "s_teal", 0.026, 0.14, 0.8, flip=False),
-    "bt_soap_pump": lambda: pump_bottle("pump_white"),
-    "bt_cream_jar": lambda: jar("jar_cream", "s_white", 0.035, 0.04),
-    "bt_cream_tub": lambda: jar("jar_cream", "s_white", 0.05, 0.10, 0.02),
-    "bt_mug_black": lambda: mug("mug_black", 0.04, 0.10),
-    "bt_wipes_pack": wipes_pack,
-    "bt_small_box": small_box,
     "bt_trash_bin": lambda: bucket("cup_white", "s_grey", 0.10, 0.12, 0.28, handle=False),
     "bt_plunger": plunger,
     "bt_cleaner_bottle": lambda: bottle("bottle_blue", "s_white", 0.045, 0.26, 0.7, flip=False),
-    "bt_cup_mint": lambda: cup("cup_mint"),
-    "bt_mug_picture": lambda: mug("mug_pic"),
-    "bt_mug_blue": lambda: mug("mug_blue", 0.038, 0.09),
-    "bt_wine_glass": wine_glass,
-    "bt_candle_glass": candle_glass,
-    "bt_pen_cup": pen_cup,
-    "bt_soap_dish_red": lambda: soap_dish("soap_red", None, 0.13, 0.09),
-    "bt_pill_box": pill_box,
-    "bt_cosmetic_bag": cosmetic_bag,
     "bt_loofah_white": lambda: loofah("loofah_white", 0.065, (0.03, 0.035, 0.16)),
     "bt_loofah_pink": lambda: loofah("loofah_pink", 0.055, (-0.045, 0.04, 0.12)),
     "bt_spray_bottle": spray_bottle,
@@ -354,23 +335,7 @@ PLACES = [
     ("Sink", "Sponge", "bt_sponge", "sink", (-0.02, -0.05, SK), (0, 0, 8)),
     ("Sink", "TrashBin", "bt_trash_bin", "sink", (-0.10, -0.20, 0.0), (0, 0, 0)),
     ("Sink", "BlueBottle", "bt_cleaner_bottle", "sink", (0.07, -0.13, 0.0), (0, 0, -40)),
-    # деревянная полка над стиралкой (фото 03), слева направо от угла у двери
-    ("WoodShelf", "CosmeticBag", "bt_cosmetic_bag", "wood", (0.085, -0.075, WS), (0, 0, 8)),
-    ("WoodShelf", "Candle", "bt_candle_glass", "wood", (0.05, -0.16, WS), (0, 0, 0)),
-    ("WoodShelf", "SoapDishRed", "bt_soap_dish_red", "wood", (0.195, -0.155, WS), (0, 0, -12)),
-    ("WoodShelf", "SmallBox", "bt_small_box", "wood", (0.19, -0.045, WS), (0, 0, 5)),
-    ("WoodShelf", "CreamJar", "bt_cream_jar", "wood", (0.255, -0.075, WS), (0, 0, 20)),
-    ("WoodShelf", "CupTeal", "bt_cup_mint", "wood", (0.30, -0.03, WS), (0, 0, 0)),
-    ("WoodShelf", "MugPicture", "bt_mug_picture", "wood", (0.335, -0.115, WS), (0, 0, -35)),
-    ("WoodShelf", "MugBlue", "bt_mug_blue", "wood", (0.395, -0.05, WS), (0, 0, 120)),
-    ("WoodShelf", "SoapPump", "bt_soap_pump", "wood", (0.45, -0.035, WS), (0, 0, 30)),
-    ("WoodShelf", "PillBox", "bt_pill_box", "wood", (0.455, -0.14, WS), (0, 0, -10)),
-    ("WoodShelf", "CanBlack", "bt_can_black", "wood", (0.51, -0.04, WS), (0, 0, 0)),
-    ("WoodShelf", "WineGlass", "bt_wine_glass", "wood", (0.55, -0.125, WS), (0, 0, 0)),
-    ("WoodShelf", "MugBlack", "bt_mug_black", "wood", (0.605, -0.065, WS), (0, 0, 70)),
-    ("WoodShelf", "WipesPack", "bt_wipes_pack", "wood", (0.625, -0.16, WS), (0, 0, 4)),
-    ("WoodShelf", "CreamTub", "bt_cream_tub", "wood", (0.715, -0.125, WS), (0, 0, 20)),
-    ("WoodShelf", "PenCup", "bt_pen_cup", "wood", (0.72, -0.035, WS), (0, 0, 0)),
+    # деревянная полка над стиралкой и вещи на ней — blender/build_bt_wood_shelf.py (переделка по фото 2026-12-14)
     # крышка стиралки (фото 03): корзинка и пульверизатор (таз-сушилку и коробочку автор убрал 2026-12-09)
     ("Washer", "WickerBasket", "bt_wicker_basket", "wood", (0.24, -0.075, WT), (0, 0, 8)),
     ("Washer", "SprayBottle", "bt_spray_bottle", "wood", (0.37, -0.10, WT), (0, 0, -25)),
