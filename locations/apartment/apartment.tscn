@@ -167,8 +167,6 @@
 [ext_resource type="PackedScene" uid="uid://c0drnafpumut2" path="res://locations/apartment/models/bt_cs_can_plum.gltf" id="182_ejph3"]
 [ext_resource type="PackedScene" uid="uid://cdwnoo1cihslb" path="res://locations/apartment/models/bt_cs_can_gold.gltf" id="183_smv04"]
 [ext_resource type="PackedScene" uid="uid://dyi6cqfx4hdvm" path="res://locations/apartment/models/bt_soap_dish_mint.gltf" id="184_iaeyk"]
-[ext_resource type="PackedScene" uid="uid://crbul6ujil3vl" path="res://locations/apartment/models/bt_cs_cloth_blue.gltf" id="184_n7aib"]
-[ext_resource type="PackedScene" uid="uid://3tyffnidjc80" path="res://locations/apartment/models/bt_cs_roll.gltf" id="185_jq6fl"]
 [ext_resource type="PackedScene" uid="uid://cf2oxynifmdd3" path="res://locations/apartment/models/bt_soap_bar.gltf" id="185_sb4r1"]
 [ext_resource type="PackedScene" uid="uid://cujqd242ckg72" path="res://locations/apartment/models/bt_soap_worn.gltf" id="185_sw0rn"]
 [ext_resource type="PackedScene" uid="uid://clqdgufiqryst" path="res://locations/apartment/models/bt_sponge.gltf" id="185_ua35u"]
@@ -183,7 +181,6 @@
 [ext_resource type="Environment" uid="uid://7t37vjxdrq10" path="res://locations/apartment/lighting/apartment_env.tres" id="190_hhule"]
 [ext_resource type="Material" uid="uid://qllnqb4ibtnr" path="res://locations/apartment/lighting/apartment_grade.tres" id="191_gh0wr"]
 [ext_resource type="PackedScene" uid="uid://byq86p5vodxo6" path="res://locations/apartment/models/bt_cs_cellophane.gltf" id="191_mbuas"]
-[ext_resource type="PackedScene" uid="uid://cdm306r32cjde" path="res://locations/apartment/models/bt_cs_stick.gltf" id="192_aurmb"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/window_view.tres" id="192_iaeyk"]
 [ext_resource type="PackedScene" uid="uid://gbg6c3a64gsw" path="res://locations/apartment/models/bt_cs_tube_teal.gltf" id="193_bewiy"]
 [ext_resource type="Material" path="res://locations/apartment/lighting/snow.tres" id="193_ua35u"]
@@ -1995,20 +1992,26 @@ metadata/no_foot_ik = true
 [node name="BottleWhite" parent="Bathroom/Smalls/CornerShelf" unique_id=300899570 instance=ExtResource("179_55d2f")]
 transform = Transform3D(0.99254614, 0, 0.12186936, 0, 1, 0, -0.12186936, 0, 0.99254614, -10.09856, 9.76, -0.5606081)
 
+[node name="BtCsBottleWhite_nocol" parent="Bathroom/Smalls/CornerShelf/BottleWhite" index="0" unique_id=1266623671]
+transform = Transform3D(-0.057283893, 0, 0.99835783, 0, 1, 0, -0.99835783, 0, -0.057283893, -0.00609684, 0, 0.049503684)
+
 [node name="CanRed" parent="Bathroom/Smalls/CornerShelf" unique_id=586638400 instance=ExtResource("181_etf51")]
 transform = Transform3D(0.819152, 0, 0.5735765, 0, 1, 0, -0.5735765, 0, 0.819152, -10.056478, 9.76, -0.52645266)
+
+[node name="BtCsCanRed_nocol" parent="Bathroom/Smalls/CornerShelf/CanRed" index="0" unique_id=418971358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002371788, 0, 0.02331686)
 
 [node name="CanPlum" parent="Bathroom/Smalls/CornerShelf" unique_id=269427245 instance=ExtResource("182_ejph3")]
 transform = Transform3D(0.81411546, 0, 0.580703, 0, 1, 0, -0.580703, 0, 0.81411546, -10.012837, 9.76, -0.55496615)
 
+[node name="BtCsCanPlum_nocol" parent="Bathroom/Smalls/CornerShelf/CanPlum" index="0" unique_id=714503961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010305405, 0, 0.02365303)
+
 [node name="CanGold" parent="Bathroom/Smalls/CornerShelf" unique_id=1506789315 instance=ExtResource("183_smv04")]
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -9.980047, 9.76, -0.59536546)
 
-[node name="ClothBlue" parent="Bathroom/Smalls/CornerShelf" unique_id=647517249 instance=ExtResource("184_n7aib")]
-transform = Transform3D(0.2249508, 0, 0.9743701, 0, 1, 0, -0.9743701, 0, 0.2249508, -9.970351, 9.76, -0.64814204)
-
-[node name="Roll" parent="Bathroom/Smalls/CornerShelf" unique_id=1987676748 instance=ExtResource("185_jq6fl")]
-transform = Transform3D(0.3746064, 0, 0.9271839, 0, 1, 0, -0.9271839, 0, 0.3746064, -9.963593, 9.7655, -0.64943266)
+[node name="BtCsCanGold_nocol" parent="Bathroom/Smalls/CornerShelf/CanGold" index="0" unique_id=1126731795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.009112358, 0, 0.015522957)
 
 [node name="Bowl" parent="Bathroom/Smalls/CornerShelf" unique_id=2020689439 instance=ExtResource("186_ha11c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0668, 9.53, -0.5536)
@@ -2024,9 +2027,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.03, 9.53, -0.6494)
 
 [node name="Cellophane" parent="Bathroom/Smalls/CornerShelf" unique_id=1030503853 instance=ExtResource("191_mbuas")]
 transform = Transform3D(0.9063078, 0, 0.42261818, 0, 1, 0, -0.42261818, 0, 0.9063078, -9.990967, 9.53, -0.5668061)
-
-[node name="Stick" parent="Bathroom/Smalls/CornerShelf" unique_id=771358756 instance=ExtResource("192_aurmb")]
-transform = Transform3D(0.55919296, 0, 0.82903755, 0, 1, 0, -0.82903755, 0, 0.55919296, -9.947708, 9.53, -0.588451)
 
 [node name="TubeTeal" parent="Bathroom/Smalls/CornerShelf" unique_id=2045246195 instance=ExtResource("193_bewiy")]
 transform = Transform3D(0.56640625, 0, 0.8241262, 0, 1, 0, -0.8241262, 0, 0.56640625, -9.95637, 9.53, -0.659924)
@@ -2051,6 +2051,9 @@ transform = Transform3D(-0.15643445, 0, 0.98768836, 0, 1, 0, -0.98768836, 0, -0.
 
 [node name="Net" parent="Bathroom/Smalls/CornerShelf" unique_id=788601943 instance=ExtResource("200_6oeiu")]
 transform = Transform3D(0.9258706, 0, 0.3778408, 0, 1, 0, -0.3778408, 0, 0.9258706, -10.052328, 9.305, -0.47066244)
+
+[node name="BtCsNet_nocol" parent="Bathroom/Smalls/CornerShelf/Net" index="0" unique_id=358740472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.013750076, 0, 0.0056114197)
 
 [node name="ToyStar" parent="Bathroom/Smalls/CornerShelf" unique_id=851039226 instance=ExtResource("202_2avgk")]
 transform = Transform3D(0.9880948, 0, 0.15384626, 0, 1, 0, -0.15384626, 0, 0.9880948, -10.11, 9.2805, -0.45309535)
@@ -2662,14 +2665,11 @@ omni_range = 7.0
 [editable path="Bathroom/Smalls/CornerShelf/CanRed"]
 [editable path="Bathroom/Smalls/CornerShelf/CanPlum"]
 [editable path="Bathroom/Smalls/CornerShelf/CanGold"]
-[editable path="Bathroom/Smalls/CornerShelf/ClothBlue"]
-[editable path="Bathroom/Smalls/CornerShelf/Roll"]
 [editable path="Bathroom/Smalls/CornerShelf/Bowl"]
 [editable path="Bathroom/Smalls/CornerShelf/Wrapper"]
 [editable path="Bathroom/Smalls/CornerShelf/SoapBits"]
 [editable path="Bathroom/Smalls/CornerShelf/Jar"]
 [editable path="Bathroom/Smalls/CornerShelf/Cellophane"]
-[editable path="Bathroom/Smalls/CornerShelf/Stick"]
 [editable path="Bathroom/Smalls/CornerShelf/TubeTeal"]
 [editable path="Bathroom/Smalls/CornerShelf/BottleNavy"]
 [editable path="Bathroom/Smalls/CornerShelf/TubeWhite"]
