@@ -3,9 +3,6 @@
 		"generator":"Khronos glTF Blender I/O v5.2.41",
 		"version":"2.0"
 	},
-	"extensionsUsed":[
-		"KHR_materials_specular"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -23,17 +20,13 @@
 	],
 	"materials":[
 		{
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0
-				}
-			},
-			"name":"BtMisc",
+			"name":"BtSocketPlastic",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
 				},
-				"metallicFactor":0
+				"metallicFactor":0,
+				"roughnessFactor":0.6000000238418579
 			}
 		}
 	],
@@ -62,23 +55,23 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_misc.png",
-			"uri":"../textures/bt_misc.png"
+			"name":"bt_socket.png",
+			"uri":"../textures/bt_socket.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":66,
+			"count":509,
 			"max":[
 				0.27000001072883606,
-				0.9900000095367432,
-				0.017999999225139618
+				0.9950000047683716,
+				0.012000001035630703
 			],
 			"min":[
 				0.11999999731779099,
-				0.9200000166893005,
+				0.9150000214576721,
 				0
 			],
 			"type":"VEC3"
@@ -86,45 +79,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":66,
+			"count":509,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":66,
+			"count":509,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":132,
+			"count":1164,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":792,
+			"byteLength":6108,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":792,
-			"byteOffset":792,
+			"byteLength":6108,
+			"byteOffset":6108,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":528,
-			"byteOffset":1584,
+			"byteLength":4072,
+			"byteOffset":12216,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":264,
-			"byteOffset":2112,
+			"byteLength":2328,
+			"byteOffset":16288,
 			"target":34963
 		}
 	],
@@ -136,7 +129,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":2376,
+			"byteLength":18616,
 			"uri":"bt_socket.bin"
 		}
 	]

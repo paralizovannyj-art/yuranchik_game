@@ -132,6 +132,7 @@
 [ext_resource type="AudioStream" uid="uid://byscwa8qiuw6n" path="res://sounds/washer/washer_drain.ogg" id="174_eip1x"]
 [ext_resource type="AudioStream" uid="uid://bih730mkwwvnb" path="res://sounds/washer/washer_spin.ogg" id="175_b6tgi"]
 [ext_resource type="PackedScene" uid="uid://ospbwkoy16ue" path="res://locations/apartment/models/bt_spray_bottle.gltf" id="175_w5r5i"]
+[ext_resource type="PackedScene" uid="uid://h6kpww88ubeq" path="res://locations/apartment/models/bt_washer_cord.gltf" id="176_40age"]
 [ext_resource type="PackedScene" uid="uid://nkq2kjnu8qoc" path="res://locations/apartment/models/bt_wicker_basket.gltf" id="176_bb6p4"]
 [ext_resource type="PackedScene" uid="uid://gu7q112qc6er" path="res://locations/apartment/models/bt_loofah_white.gltf" id="177_qkqtx"]
 [ext_resource type="PackedScene" uid="uid://c1efc13khq2f6" path="res://locations/apartment/models/bt_loofah_pink.gltf" id="178_8mlqy"]
@@ -1873,7 +1874,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7
 [node name="Socket" parent="Bathroom/Decor" unique_id=729231573 instance=ExtResource("136_hdlhs")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
-[node name="BtSocket_nocol" parent="Bathroom/Decor/Socket" index="0" unique_id=1551622119]
+[node name="BtSocket_nocol" parent="Bathroom/Decor/Socket" index="0" unique_id=251884373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07249546, 0.010199547, 0)
 
 [node name="Lights" type="Node3D" parent="Bathroom" unique_id=1338783942]
@@ -2000,6 +2001,9 @@ attenuation_filter_db = -10.0
 [node name="OnScreen" type="VisibleOnScreenNotifier3D" parent="Bathroom/Appliances/Washer" unique_id=1162310781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045043945, 0, 0)
 aabb = AABB(-0.02, 0, -0.02, 0.68, 0.95, 0.52)
+
+[node name="WasherCord" parent="Bathroom/Appliances" unique_id=1116427937 instance=ExtResource("176_40age")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.785, 9.3652, 1.34)
 
 [node name="Props" type="Node3D" parent="Bathroom" unique_id=796966384]
 
@@ -2918,6 +2922,7 @@ omni_range = 7.0
 [editable path="Bathroom/Lights/WallLamp"]
 [editable path="Bathroom/Lights/WallLamp/WallLampBulb"]
 [editable path="Bathroom/Appliances/Washer"]
+[editable path="Bathroom/Appliances/WasherCord"]
 [editable path="Bathroom/Props/Basin"]
 [editable path="Bathroom/Props/Mop"]
 [editable path="Bathroom/Props/LaundryBox"]

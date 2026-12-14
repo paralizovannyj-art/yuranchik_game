@@ -4,7 +4,7 @@
                     (таз, пульверизатор, корзинка сверху — отдельные модели, build_bathroom_smalls.py);
                     после сборки — blender/split_bt_washer.py: барабан, бельё и стекло люка отдельно (для анимации);
   (полку над стиралкой строит build_bt_wood_shelf.py — переделка по фото 2026-12-14);
-  bt_socket       — двойная розетка над стиралкой;
+  (розетку над стиралкой и вилку с проводом строит build_bt_socket.py — переделка по фото 2026-12-14);
   bt_laundry_box  — белая пластиковая корзина для белья с прорезями на крышке, у двери под полотенцами;
   bt_basin        — таз на вёдрах за ногами ванны (тряпка в нём — отдельная модель bt_rag);
   bt_mop          — швабра, прислонена к стене между стиралкой и тазом.
@@ -37,7 +37,6 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_misc.png")
 CORNER4 = (-8.70, 8.40, 1.34)
 PLACES = {
     "bt_washer": ("Appliances/Washer", CORNER4, 180),
-    "bt_socket": ("Decor/Socket", CORNER4, 180),
     "bt_laundry_box": ("Props/LaundryBox", (-8.70, 8.40, -0.71), -90),
     "bt_basin": ("Props/Basin", (-9.82, 8.40, 1.07), 0),
     "bt_mop": ("Props/Mop", (-9.40, 8.40, 1.14), 90),          # между стиралкой и тазом, прислонена к стене (фото 03)
@@ -113,13 +112,6 @@ def washer():
     return m
 
 
-def socket():
-    m = Model()
-    x0, x1, z0, z1, d = 0.12, 0.27, 0.92, 0.99, 0.018
-    m.rbox(x0, x1, -d, 0.0, z0, z1, 0.004, "m_white", front="socket")
-    return m
-
-
 # ---------------------------------------------------------------- корзина для белья
 def laundry_box():
     m = Model()
@@ -167,7 +159,6 @@ def mop():
 
 ITEMS = [
     ("bt_washer", "BtWasher", washer, (WX0, WX1, -WD, 0.0, 0.0, WH)),
-    ("bt_socket", "BtSocket", socket, None),
     ("bt_laundry_box", "BtLaundryBox", laundry_box, (0.03, 0.43, -0.34, 0.0, 0.0, 0.50)),
     ("bt_basin", "BtBasin", basin, (-0.20, 0.20, -0.20, 0.20, 0.0, 0.56)),
     ("bt_mop", "BtMop", mop, None),
