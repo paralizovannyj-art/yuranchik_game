@@ -59,8 +59,9 @@ func _ready() -> void:
 	_vp.size = Vector2i(w, roundi(w * size.y / size.x))
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vp.use_hdr_2d = not compat # в обычном режиме картинка линейная, без обрезки ярких ламп
-	_vp.msaa_3d = main.msaa_3d
-	_vp.screen_space_aa = main.screen_space_aa
+	# отражение мутное и маленькое: MSAA и FXAA в нём не видны, а стоят как на экране
+	_vp.msaa_3d = Viewport.MSAA_DISABLED
+	_vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	_vp.use_taa = main.use_taa # без TAA мягкие тени зернят (как и на экране)
 	_vp.use_debanding = main.use_debanding
 	_vp.positional_shadow_atlas_size = main.positional_shadow_atlas_size
@@ -86,6 +87,10 @@ func _ready() -> void:
 		env.tonemap_white = 1.0
 		env.glow_enabled = false
 		env.adjustment_enabled = false
+		# SSAO, SSIL и объёмный туман в мутном отражении не различить, а стоят ~1,5 мс
+		env.ssao_enabled = false
+		env.ssil_enabled = false
+		env.volumetric_fog_enabled = false
 		_cam.environment = env
 	_vp.add_child(_cam)
 
