@@ -3,9 +3,6 @@
 		"generator":"Khronos glTF Blender I/O v5.2.41",
 		"version":"2.0"
 	},
-	"extensionsUsed":[
-		"KHR_materials_specular"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -23,17 +20,23 @@
 	],
 	"materials":[
 		{
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0
-				}
-			},
-			"name":"BtMisc",
+			"name":"BtWsMatte",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
 				},
-				"metallicFactor":0
+				"metallicFactor":0,
+				"roughnessFactor":0.9200000166893005
+			}
+		},
+		{
+			"name":"BtWsPaint",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":1
+				},
+				"metallicFactor":0.15000000596046448,
+				"roughnessFactor":0.3499999940395355
 			}
 		}
 	],
@@ -49,6 +52,15 @@
 					},
 					"indices":3,
 					"material":0
+				},
+				{
+					"attributes":{
+						"POSITION":4,
+						"NORMAL":5,
+						"TEXCOORD_0":6
+					},
+					"indices":7,
+					"material":1
 				}
 			]
 		}
@@ -57,28 +69,32 @@
 		{
 			"sampler":0,
 			"source":0
+		},
+		{
+			"sampler":0,
+			"source":0
 		}
 	],
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_misc.png",
-			"uri":"../textures/bt_misc.png"
+			"name":"bt_ws_items.png",
+			"uri":"../textures/bt_ws_items.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":144,
+			"count":20,
 			"max":[
 				0.7799999713897705,
-				1.100000023841858,
+				1.2799999713897705,
 				0.20000000298023224
 			],
 			"min":[
 				0,
-				0.9300000071525574,
+				1.2580000162124634,
 				0
 			],
 			"type":"VEC3"
@@ -86,45 +102,103 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":144,
+			"count":20,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":144,
+			"count":20,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":276,
+			"count":30,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":4,
+			"componentType":5126,
+			"count":748,
+			"max":[
+				0.6700000166893005,
+				1.2580000162124634,
+				0.15000000596046448
+			],
+			"min":[
+				0.10999999940395355,
+				1.1080000400543213,
+				0
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":5,
+			"componentType":5126,
+			"count":748,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":6,
+			"componentType":5126,
+			"count":748,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":7,
+			"componentType":5123,
+			"count":1200,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":1728,
+			"byteLength":240,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1728,
-			"byteOffset":1728,
+			"byteLength":240,
+			"byteOffset":240,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1152,
-			"byteOffset":3456,
+			"byteLength":160,
+			"byteOffset":480,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":552,
-			"byteOffset":4608,
+			"byteLength":60,
+			"byteOffset":640,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":8976,
+			"byteOffset":700,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":8976,
+			"byteOffset":9676,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":5984,
+			"byteOffset":18652,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":2400,
+			"byteOffset":24636,
 			"target":34963
 		}
 	],
@@ -136,7 +210,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":5160,
+			"byteLength":27036,
 			"uri":"bt_wood_shelf.bin"
 		}
 	]
