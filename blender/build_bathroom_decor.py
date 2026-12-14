@@ -2,8 +2,7 @@
   (зеркало bt_mirror теперь строит blender/build_bt_mirror.py: двойное стекло, матовая полоса, отражение в Godot);
   (светильник над зеркалом bt_wall_lamp теперь строит blender/build_bt_wall_lamp.py: основание, стекло, лампочка внутри);
   bt_vent_grille   — решётка вентиляции вверху стены с раковиной;
-  bt_corner_shelf  — угловая хромовая полка, 3 стеклянных яруса над изголовьем ванны: мелочи на ней —
-                     отдельные модели (build_bathroom_smalls.py);
+  (угловую полку над ванной bt_corner_shelf и вещи на ней теперь строит blender/build_bt_corner_shelf.py);
   bt_sink_shelf    — хромовая полочка в два яруса над раковиной: мелочи — отдельные модели;
   (штангу и полотенца bt_towel_rail, bt_towel_green, bt_towel_grey теперь строит blender/build_bathroom_towels.py:
    полотенца висят по симуляции ткани);
@@ -37,7 +36,6 @@ TEX = os.path.join(ROOT, "locations", "apartment", "textures", "bt_decor.png")
 # 90 — на стене за ванной (смотрит в +X), -90 — на стене у двери (смотрит в -X)
 PLACES = {
     "bt_vent_grille": ("Decor/VentGrille", (-9.82, 8.40, -0.71), 0),
-    "bt_corner_shelf": ("Decor/CornerShelf", (-10.15, 8.40, -0.71), 0),
     "bt_sink_shelf": ("Decor/SinkShelf", (-9.20, 8.40, -0.71), 0),
     "bt_hook_sponges": ("Decor/HookSponges", (-10.15, 8.40, 0.05), 90),
 }
@@ -55,34 +53,6 @@ def panel(m, x0, x1, z0, z1, d, reg, side="white"):
 def vent_grille():
     m = Model()
     panel(m, -0.09, 0.09, 2.115, 2.385, 0.012, "vent", side="c_white")
-    return m
-
-
-# ---------------------------------------------------------------- угловая полка над ванной
-def corner_shelf():
-    m = Model()
-    r, seg = 0.26, 6
-    arc = lambda rr, a: (rr * math.cos(a), -rr * math.sin(a))      # четверть круга от стены 2 (+X) к стене 1 (-Y)
-    tiers = (0.95, 1.16, 1.37)                                   # по фото 01, 02
-    for z in tiers:
-        pts = [(0.0, 0.0)] + [arc(r, math.pi / 2 * s / seg) for s in range(seg + 1)]
-        top = [(x, y, z + 0.006) for x, y in pts]
-        m.face(top[::-1], "glass", [(0.5 + x / (2 * r), 0.5 + y / (2 * r)) for x, y, _ in top[::-1]])
-        m.face([(x, y, z) for x, y in pts], "glass", [(0.5, 0.5)] * len(pts))
-        for s in range(seg):                                     # край стекла
-            (xa, ya), (xb, yb) = arc(r, math.pi / 2 * s / seg), arc(r, math.pi / 2 * (s + 1) / seg)
-            m.face([(xb, yb, z), (xa, ya, z), (xa, ya, z + 0.006), (xb, yb, z + 0.006)], "glass",
-                   [(0, 0), (0.1, 0), (0.1, 1), (0, 1)])
-        tube(m, [(*arc(r + 0.008, math.pi / 2 * s / seg), z + 0.03) for s in range(seg + 1)], 0.004, "chrome",
-             seg=4, caps=False)
-        for s in (0, seg // 2, seg):                             # стойки бортика
-            x, y = arc(r + 0.008, math.pi / 2 * s / seg)
-            tube(m, [(x, y, z), (x, y, z + 0.03)], 0.003, "chrome", seg=4, caps=False)
-    for a in (0.0, math.pi / 2):                                 # стойки у стен
-        x, y = arc(r * 0.92, a)
-        x, y = (x, -0.012) if a == 0 else (0.012, y)
-        tube(m, [(x, y, tiers[0] - 0.05), (x, y, tiers[-1] + 0.08)], 0.007, "chrome", seg=6)
-    # баллончики, бутылки, банка, мыльница, сетка — отдельные модели (build_bathroom_smalls.py)
     return m
 
 
@@ -139,7 +109,6 @@ def hook_sponges():
 
 ITEMS = [
     ("bt_vent_grille", "BtVentGrille", vent_grille),
-    ("bt_corner_shelf", "BtCornerShelf", corner_shelf),
     ("bt_sink_shelf", "BtSinkShelf", sink_shelf),
     ("bt_hook_sponges", "BtHookSponges", hook_sponges),
 ]
