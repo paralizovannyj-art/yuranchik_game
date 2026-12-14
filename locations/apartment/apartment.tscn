@@ -1912,11 +1912,10 @@ surface_material_override/0 = ExtResource("23_4dfpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0.049)
 light_color = Color(0.86, 1, 0.74, 1)
 light_energy = 0.5
-light_size = 0.12
 light_specular = 0.0
 light_cull_mask = 786431
 shadow_enabled = true
-shadow_blur = 0.5
+shadow_blur = 1.5
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
@@ -2103,7 +2102,7 @@ transform = Transform3D(-0.15643445, 0, 0.98768836, 0, 1, 0, -0.98768836, 0, -0.
 [node name="Net" parent="Bathroom/Smalls/CornerShelf" unique_id=788601943 instance=ExtResource("200_6oeiu")]
 transform = Transform3D(0.9258706, 0, 0.3778408, 0, 1, 0, -0.3778408, 0, 0.9258706, -10.052328, 9.305, -0.47066244)
 
-[node name="BtCsNet_nocol" parent="Bathroom/Smalls/CornerShelf/Net" index="0" unique_id=358740472]
+[node name="BtCsNet_nocol" parent="Bathroom/Smalls/CornerShelf/Net" index="0" unique_id=1398114357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.013750076, 0, 0.0056114197)
 
 [node name="ToyStar" parent="Bathroom/Smalls/CornerShelf" unique_id=851039226 instance=ExtResource("202_2avgk")]
@@ -2421,7 +2420,7 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7
 [node name="Wicker" parent="Bathroom/Smalls/Washer" unique_id=609023915 instance=ExtResource("252_0wpow")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.92, 9.25, 1.1999999)
 
-[node name="BtWtWicker_nocol" parent="Bathroom/Smalls/Washer/Wicker" index="0" unique_id=1963019532]
+[node name="BtWtWicker_nocol" parent="Bathroom/Smalls/Washer/Wicker" index="0" unique_id=2027174503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017497063, 0, 0)
 
 [node name="Bin" parent="Bathroom/Smalls/Washer" unique_id=1344241623 instance=ExtResource("253_4ajvo")]
@@ -2472,7 +2471,7 @@ transform = Transform3D(0.9999541, 0, 0.009579534, 0, 1, 0, -0.009579534, 0, 0.9
 [node name="Headband" parent="Bathroom/Smalls/Washer" unique_id=1812869453 instance=ExtResource("261_481tu")]
 transform = Transform3D(-0.81915194, 0, 0.57357657, 0, 1, 0, -0.57357657, 0, -0.81915194, -8.935, 9.25, 0.965)
 
-[node name="BtWtHeadband_nocol" parent="Bathroom/Smalls/Washer/Headband" index="0" unique_id=1699595894]
+[node name="BtWtHeadband_nocol" parent="Bathroom/Smalls/Washer/Headband" index="0" unique_id=1803940625]
 transform = Transform3D(0.57194585, 0.008441616, -0.8202477, -0.004956227, 0.9999647, 0.0068352916, 0.82027644, 0.00015593413, 0.57196677, 0.006474495, 0.0033216476, -0.0031337738)
 
 [node name="Hook" type="Node3D" parent="Bathroom/Smalls" unique_id=246879310]
