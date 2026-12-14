@@ -2421,6 +2421,9 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7
 [node name="Wicker" parent="Bathroom/Smalls/Washer" unique_id=609023915 instance=ExtResource("252_0wpow")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.92, 9.25, 1.1999999)
 
+[node name="BtWtWicker_nocol" parent="Bathroom/Smalls/Washer/Wicker" index="0" unique_id=1963019532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017497063, 0, 0)
+
 [node name="Bin" parent="Bathroom/Smalls/Washer" unique_id=1344241623 instance=ExtResource("253_4ajvo")]
 transform = Transform3D(-0.9396927, 0, -0.34201998, 0, 1, 0, 0.34201998, 0, -0.9396927, -8.95, 9.254, 1.22)
 
@@ -2433,20 +2436,38 @@ transform = Transform3D(-0.81118, 0.13917305, 0.56799453, 0.012671389, 0.9752236
 [node name="WhiteCord" parent="Bathroom/Smalls/Washer" unique_id=501224913 instance=ExtResource("256_603vw")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
+[node name="BtWtWhiteCord_nocol" parent="Bathroom/Smalls/Washer/WhiteCord" index="0" unique_id=1254118227]
+transform = Transform3D(0.9515323, 0, 0.30754876, 0, 1, 0, -0.30754876, 0, 0.9515323, -0.026987076, 0.001750946, 0.072221756)
+
 [node name="Tub" parent="Bathroom/Smalls/Washer" unique_id=584517050 instance=ExtResource("257_24y4x")]
 transform = Transform3D(-0.99254614, 0.12186938, 8.581657e-08, 0.11963028, 0.9743103, -0.1908091, -0.023253871, -0.18938681, -0.98162717, -8.85, 9.262, 1.005)
+
+[node name="BtWtTub_nocol" parent="Bathroom/Smalls/Washer/Tub" index="0" unique_id=2041970211]
+transform = Transform3D(1, -1.8626451e-09, 1.8626451e-09, -1.8626451e-09, 1, -1.4901161e-08, 1.8626451e-09, 1.4901161e-08, 1, 0.00015068054, 0.0012288094, 0.006369829)
 
 [node name="Spray" parent="Bathroom/Smalls/Washer" unique_id=828675764 instance=ExtResource("258_5mawd")]
 transform = Transform3D(-0.25881916, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, -0.25881916, -9.085, 9.25, 1.24)
 
+[node name="BtWtSpray_nocol" parent="Bathroom/Smalls/Washer/Spray" index="0" unique_id=767177259]
+transform = Transform3D(0.5693926, 0, -0.8220659, 0, 1, 0, 0.8220659, 0, 0.5693926, 0.0052273273, 0, 0.019506454)
+
 [node name="EggBox" parent="Bathroom/Smalls/Washer" unique_id=771719674 instance=ExtResource("259_p0gtt")]
 transform = Transform3D(-0.9972609, 0.0523359, 0.05226426, 0.052264173, 0.9986295, -0.0027390465, -0.052335985, 4.5753494e-09, -0.9986295, -9.22, 9.25, 1.24)
+
+[node name="BtWtEggBox_nocol" parent="Bathroom/Smalls/Washer/EggBox" index="0" unique_id=612833920]
+transform = Transform3D(0.10374651, 0.044180892, -0.9936217, 0.049630832, 0.9975384, 0.049537096, 0.99336416, -0.054453555, 0.101298496, 0.01559639, -0.002814293, 0.020320296)
 
 [node name="Straightener" parent="Bathroom/Smalls/Washer" unique_id=2046960993 instance=ExtResource("260_1qp7i")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
+[node name="BtWtStraightener_nocol" parent="Bathroom/Smalls/Washer/Straightener" index="0" unique_id=1240836766]
+transform = Transform3D(0.9999541, 0, 0.009579534, 0, 1, 0, -0.009579534, 0, 0.9999541, 0, 0, 0.0215168)
+
 [node name="Headband" parent="Bathroom/Smalls/Washer" unique_id=1812869453 instance=ExtResource("261_481tu")]
 transform = Transform3D(-0.81915194, 0, 0.57357657, 0, 1, 0, -0.57357657, 0, -0.81915194, -8.935, 9.25, 0.965)
+
+[node name="BtWtHeadband_nocol" parent="Bathroom/Smalls/Washer/Headband" index="0" unique_id=1699595894]
+transform = Transform3D(0.42106122, 0.025793213, -0.9066655, 0.0019619921, 0.99956745, 0.02934729, 0.9070303, -0.01413587, 0.42082834, 0.045853615, 0.0015287399, -0.003765583)
 
 [node name="Hook" type="Node3D" parent="Bathroom/Smalls" unique_id=246879310]
 
