@@ -1874,7 +1874,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
 [node name="BtSocket_nocol" parent="Bathroom/Decor/Socket" index="0" unique_id=1551622119]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09126186, -0.029442787, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08321667, -0.023514748, 0)
 
 [node name="Lights" type="Node3D" parent="Bathroom" unique_id=1338783942]
 
@@ -1925,6 +1925,7 @@ laundry = NodePath("BtWasher_nocol/BtWasherLaundry")
 on_screen = NodePath("OnScreen")
 
 [node name="BtWasher_nocol" parent="Bathroom/Appliances/Washer" index="0" unique_id=676215527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043870926, 0, 0)
 surface_material_override/0 = ExtResource("171_eip1x")
 
 [node name="BtWasherDrum" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="0" unique_id=799054910]
@@ -1969,6 +1970,9 @@ cast_shadow = 0
 [node name="BtLaundryTowelTop" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="11" unique_id=1023042853]
 cast_shadow = 0
 
+[node name="CollisionShape3D" parent="Bathroom/Appliances/Washer/BtWasherCol" parent_id_path=PackedInt32Array(1822579898, 469668658) index="0" unique_id=1211748628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04705429, 0, 0)
+
 [node name="SoundWash" type="AudioStreamPlayer3D" parent="Bathroom/Appliances/Washer" unique_id=2114026803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.38, 0.235)
 stream = ExtResource("173_1yc0w")
@@ -1994,6 +1998,7 @@ attenuation_filter_cutoff_hz = 7000.0
 attenuation_filter_db = -10.0
 
 [node name="OnScreen" type="VisibleOnScreenNotifier3D" parent="Bathroom/Appliances/Washer" unique_id=1162310781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045043945, 0, 0)
 aabb = AABB(-0.02, 0, -0.02, 0.68, 0.95, 0.52)
 
 [node name="Props" type="Node3D" parent="Bathroom" unique_id=796966384]
@@ -2305,7 +2310,7 @@ transform = Transform3D(0.17313373, 0, -0.98489845, 0, 1, 0, 0.98489845, 0, 0.17
 [node name="RedSheet" parent="Bathroom/Smalls/WoodShelf" unique_id=435642343 instance=ExtResource("235_hyt7i")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -9.115, 9.58, 1.17)
 
-[node name="BtWsRedSheet_nocol" parent="Bathroom/Smalls/WoodShelf/RedSheet" index="0" unique_id=1070786192]
+[node name="BtWsRedSheet_nocol" parent="Bathroom/Smalls/WoodShelf/RedSheet" index="0" unique_id=333608643]
 transform = Transform3D(1, 4.3448125e-09, -1.0803092e-10, -4.344813e-09, 0.9987644, -0.049698867, -1.0803092e-10, 0.049698867, 0.9987644, 0, 0.0011138916, 0.009055257)
 
 [node name="Strainer" parent="Bathroom/Smalls/WoodShelf" unique_id=215723530 instance=ExtResource("236_q8wux")]
@@ -2400,8 +2405,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010852814, 0, 0.011826992)
 [node name="WickerBasket" parent="Bathroom/Smalls/Washer" unique_id=2081931639 instance=ExtResource("176_bb6p4")]
 transform = Transform3D(-0.99026805, 0, -0.1391732, 0, 1, 0, 0.1391732, 0, -0.99026805, -8.94, 9.25, 1.2650001)
 
+[node name="BtWickerBasket_nocol" parent="Bathroom/Smalls/Washer/WickerBasket" index="0" unique_id=391192074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08964157, 0, 0.048251152)
+
 [node name="SprayBottle" parent="Bathroom/Smalls/Washer" unique_id=864874971 instance=ExtResource("175_w5r5i")]
 transform = Transform3D(-0.9063078, 0, 0.42261818, 0, 1, 0, -0.42261818, 0, -0.9063078, -9.07, 9.25, 1.24)
+
+[node name="BtSprayBottle_nocol" parent="Bathroom/Smalls/Washer/SprayBottle" index="0" unique_id=2047627395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.099206924, 0, -0.046260834)
 
 [node name="Hook" type="Node3D" parent="Bathroom/Smalls" unique_id=246879310]
 
