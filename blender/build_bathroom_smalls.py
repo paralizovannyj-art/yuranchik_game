@@ -2,10 +2,11 @@
 но текстура НАРИСОВАНА (атлас locations/apartment/textures/bt_smalls.png, make_smalls в
 build_bathroom_textures.py), без вырезок из фото — решение автора 2026-12-09.
 
-Что есть: баллончики (красный, бордовый, золотой, чёрные), бутылки шампуня и геля, дозатор мыла, тюбики
+Угловой полки над ванной здесь нет: её и вещи на ней строит build_bt_corner_shelf.py (2026-12-14).
+Что есть: баллончики (чёрные), бутылки шампуня и геля, дозатор мыла, тюбики
 (крем стоймя, паста лёжа), банки крема, банка ватных дисков, кружки, стаканы, зубные щётки пяти цветов,
 бокал, свеча в красном стакане, стакан с ручками, мыльница (красная), пачка салфеток, коробка таблеток,
-косметичка, мочалки-«пионы», сетка-авоська, пульверизатор, плетёная корзинка с проводами,
+косметичка, мочалки-«пионы», пульверизатор, плетёная корзинка с проводами,
 тряпка в тазу.
 
 Оси Blender: X = X Godot, -Y = +Z Godot (перед вещи), Z — вверх; начало — в центре дна вещи.
@@ -329,13 +330,8 @@ def plunger():
 
 # ---------------------------------------------------------------- список моделей
 ITEMS = {
-    "bt_can_red": lambda: spray_can("can_red", "s_white", 0.026, 0.19),
-    "bt_can_plum": lambda: spray_can("can_plum", "s_gold", 0.027, 0.20),
-    "bt_can_gold": lambda: spray_can("can_gold", "s_gold", 0.026, 0.18),
     "bt_can_black": lambda: spray_can("can_black", "s_black", 0.023, 0.16),
     "bt_can_foam": lambda: spray_can("can_black2", "s_black", 0.033, 0.17),
-    "bt_shampoo_navy": lambda: bottle("bottle_navy", "s_navy", 0.034, 0.20),
-    "bt_gel_red": lambda: bottle("bottle_red", "s_white", 0.03, 0.17, 0.65),
     "bt_bottle_teal": lambda: bottle("bottle_teal", "s_teal", 0.026, 0.14, 0.8, flip=False),
     "bt_soap_pump": lambda: pump_bottle("pump_white"),
     "bt_cream_tube": lambda: tube_standing("tube_white", "s_white"),
@@ -343,8 +339,6 @@ ITEMS = {
     "bt_cream_jar": lambda: jar("jar_cream", "s_white", 0.035, 0.04),
     "bt_cream_tub": lambda: jar("jar_cream", "s_white", 0.05, 0.10, 0.02),
     "bt_cream_jar_pink": lambda: jar("jar_pink", "s_pink", 0.028, 0.04),
-    "bt_glass_jar": lambda: cup("glass", 0.036, 0.04, 0.10, 0.003, 10, "glass"),
-    "bt_hairspray_white": lambda: spray_can("can_white", "s_gold", 0.03, 0.23),
     "bt_brush_holder": brush_holder,
     "bt_mug_black": lambda: mug("mug_black", 0.04, 0.10),
     "bt_wipes_pack": wipes_pack,
@@ -368,7 +362,6 @@ ITEMS = {
     "bt_cosmetic_bag": cosmetic_bag,
     "bt_loofah_white": lambda: loofah("loofah_white", 0.065, (0.03, 0.035, 0.16)),
     "bt_loofah_pink": lambda: loofah("loofah_pink", 0.055, (-0.045, 0.04, 0.12)),
-    "bt_net_bag": net_bag,
     "bt_spray_bottle": spray_bottle,
     "bt_wicker_basket": wicker_basket,
     "bt_rag": rag,
@@ -376,32 +369,16 @@ ITEMS = {
 
 # рамки: начало и поворот по Y узла в Godot (те же, что у полок/стиралки/крючка/таза)
 FRAMES = {
-    "corner": ((-10.15, 8.40, -0.71), 0), "sink": ((-9.20, 8.40, -0.71), 0), "wood": ((-8.70, 8.40, 1.34), 180),
+    "sink": ((-9.20, 8.40, -0.71), 0), "wood": ((-8.70, 8.40, 1.34), 180),
     "hook": ((-10.15, 8.40, 0.05), 90), "basin": ((-9.82, 8.40, 1.07), 0), "door": ((-8.70, 8.40, -0.71), -90),
 }
-Z1, Z2, Z3 = 0.956, 1.166, 1.376                   # ярусы угловой полки
 S1, S2 = 0.916, 1.096                              # ярусы полочки над раковиной
 WS, WT, SK = 1.10, 0.85, 0.82                      # деревянная полка, крышка стиралки, край раковины
 
 # Порядок и места — по фото 01–04 (2026-12-09, сверка с референсами). В угловой рамке x — вдоль стены
 # с раковиной, -y — вдоль стены за ванной; в рамке «wood» x — от угла у двери вдоль стены со стиралкой.
 PLACES = [
-    # угловая полка (фото 02, слева направо): белый лак, красный, бордовый, золотой баллончики
-    ("CornerShelf", "HairsprayWhite", "bt_hairspray_white", "corner", (0.035, -0.20, Z3), (0, 0, 10)),
-    ("CornerShelf", "CanRed", "bt_can_red", "corner", (0.075, -0.14, Z3), (0, 0, 20)),
-    ("CornerShelf", "CanPlum", "bt_can_plum", "corner", (0.12, -0.09, Z3), (0, 0, -30)),
-    ("CornerShelf", "CanGold", "bt_can_gold", "corner", (0.175, -0.04, Z3), (0, 0, 60)),
-    # средний ярус: пластиковая мыльница-миска, пустая стеклянная банка, коробочка
-    ("CornerShelf", "SoapDish", "bt_soap_dish_white", "corner", (0.05, -0.17, Z2), (0, 0, -40)),
-    ("CornerShelf", "SoapBar", "bt_soap_bar", "corner", (0.05, -0.17, Z2 + 0.0135), (0, 0, -40)),
-    ("CornerShelf", "GlassJar", "bt_glass_jar", "corner", (0.12, -0.09, Z2), (0, 0, 0)),
-    ("CornerShelf", "SmallBox", "bt_small_box", "corner", (0.185, -0.035, Z2), (0, 0, 35)),
-    # нижний ярус: шампунь с жёлтой этикеткой, белый тюбик, дозатор, красная бутылка
-    ("CornerShelf", "Shampoo", "bt_shampoo_navy", "corner", (0.035, -0.19, Z1), (0, 0, -10)),
-    ("CornerShelf", "CreamTube", "bt_cream_tube", "corner", (0.075, -0.135, Z1), (0, 0, 25)),
-    ("CornerShelf", "SoapPump", "bt_soap_pump", "corner", (0.115, -0.085, Z1), (0, 0, -20)),
-    ("CornerShelf", "Gel", "bt_gel_red", "corner", (0.17, -0.04, Z1), (0, 0, 40)),
-    ("CornerShelf", "NetBag", "bt_net_bag", "corner", (0.10, -0.245, Z1 + 0.035), (0, 0, 0)),
+    # угловая полка над ванной и вещи на ней — blender/build_bt_corner_shelf.py (переделка по фото 2026-12-14)
     # полочка над раковиной (фото 01): внизу подставка с двумя стаканчиками и щётками, паста спереди слева
     ("SinkShelf", "BrushHolder", "bt_brush_holder", "sink", (0.0, -0.06, S1), (0, 0, 0)),
     ("SinkShelf", "BrushBlue", "bt_toothbrush_blue", "sink", (-0.05, -0.055, S1 + 0.03), (-8, 12, 0)),
