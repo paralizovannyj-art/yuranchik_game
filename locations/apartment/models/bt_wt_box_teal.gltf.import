@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://nkq2kjnu8qoc"
-path="res://.godot/imported/bt_wicker_basket.gltf-22165138c1579560cbd3e8ed7f8c8520.scn"
+uid="uid://b87wgxhjej7t1"
+path="res://.godot/imported/bt_wt_box_teal.gltf-54c2d1c2b2a07bd178ee992675f74657.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/bt_wicker_basket.gltf"
-dest_files=["res://.godot/imported/bt_wicker_basket.gltf-22165138c1579560cbd3e8ed7f8c8520.scn"]
+source_file="res://locations/apartment/models/bt_wt_box_teal.gltf"
+dest_files=["res://.godot/imported/bt_wt_box_teal.gltf-54c2d1c2b2a07bd178ee992675f74657.scn"]
 
 [params]
 

@@ -3,9 +3,6 @@
 		"generator":"Khronos glTF Blender I/O v5.2.41",
 		"version":"2.0"
 	},
-	"extensionsUsed":[
-		"KHR_materials_specular"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -18,17 +15,13 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"BtSprayBottle_nocol"
+			"name":"BtWtEggBox_nocol"
 		}
 	],
 	"materials":[
 		{
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0
-				}
-			},
-			"name":"BtSmalls",
+			"doubleSided":true,
+			"name":"BtWtCard",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
@@ -39,7 +32,7 @@
 	],
 	"meshes":[
 		{
-			"name":"BtSprayBottle_nocol",
+			"name":"BtWtEggBox_nocol",
 			"primitives":[
 				{
 					"attributes":{
@@ -62,69 +55,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_smalls.png",
-			"uri":"../textures/bt_smalls.png"
+			"name":"bt_wt_items.png",
+			"uri":"../textures/bt_wt_items.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":301,
+			"count":36,
 			"max":[
-				0.035999998450279236,
-				0.23499999940395355,
-				0.07500000298023224
+				0.0981837660074234,
+				0.3380824625492096,
+				0.0969846323132515
 			],
 			"min":[
-				-0.035999998450279236,
+				-0.05999999865889549,
 				0,
-				-0.025678524747490883
+				-0.08558762073516846
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":301,
+			"count":36,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":301,
+			"count":36,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":822,
+			"count":54,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":3612,
+			"byteLength":432,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3612,
-			"byteOffset":3612,
+			"byteLength":432,
+			"byteOffset":432,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2408,
-			"byteOffset":7224,
+			"byteLength":288,
+			"byteOffset":864,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1644,
-			"byteOffset":9632,
+			"byteLength":108,
+			"byteOffset":1152,
 			"target":34963
 		}
 	],
@@ -136,8 +129,8 @@
 	],
 	"buffers":[
 		{
-			"byteLength":11276,
-			"uri":"bt_spray_bottle.bin"
+			"byteLength":1260,
+			"uri":"bt_wt_egg_box.bin"
 		}
 	]
 }

@@ -131,9 +131,7 @@
 [ext_resource type="AudioStream" uid="uid://otbeuj4qkv6u" path="res://sounds/washer/washer_wash.ogg" id="173_1yc0w"]
 [ext_resource type="AudioStream" uid="uid://byscwa8qiuw6n" path="res://sounds/washer/washer_drain.ogg" id="174_eip1x"]
 [ext_resource type="AudioStream" uid="uid://bih730mkwwvnb" path="res://sounds/washer/washer_spin.ogg" id="175_b6tgi"]
-[ext_resource type="PackedScene" uid="uid://ospbwkoy16ue" path="res://locations/apartment/models/bt_spray_bottle.gltf" id="175_w5r5i"]
 [ext_resource type="PackedScene" uid="uid://h6kpww88ubeq" path="res://locations/apartment/models/bt_washer_cord.gltf" id="176_40age"]
-[ext_resource type="PackedScene" uid="uid://nkq2kjnu8qoc" path="res://locations/apartment/models/bt_wicker_basket.gltf" id="176_bb6p4"]
 [ext_resource type="PackedScene" uid="uid://gu7q112qc6er" path="res://locations/apartment/models/bt_loofah_white.gltf" id="177_qkqtx"]
 [ext_resource type="PackedScene" uid="uid://c1efc13khq2f6" path="res://locations/apartment/models/bt_loofah_pink.gltf" id="178_8mlqy"]
 [ext_resource type="PackedScene" uid="uid://eab8pfm31auf" path="res://locations/apartment/models/bt_cs_bottle_white.gltf" id="179_55d2f"]
@@ -227,7 +225,18 @@
 [ext_resource type="PackedScene" uid="uid://d4dtd2k7lyidi" path="res://locations/apartment/models/bt_ws_scissors.gltf" id="249_a3d3o"]
 [ext_resource type="PackedScene" uid="uid://dhom0w2ijvj64" path="res://locations/apartment/models/bt_ws_pencil.gltf" id="250_ndbx8"]
 [ext_resource type="PackedScene" uid="uid://t3u3nyd8wt45" path="res://locations/apartment/models/bt_ws_egg.gltf" id="251_25afj"]
+[ext_resource type="PackedScene" uid="uid://dg2sneuhb126y" path="res://locations/apartment/models/bt_wt_stains.gltf" id="251_yu7js"]
+[ext_resource type="PackedScene" uid="uid://d3hliunaeniug" path="res://locations/apartment/models/bt_wt_wicker.gltf" id="252_0wpow"]
 [ext_resource type="PackedScene" uid="uid://gwibm3ceyjxs" path="res://locations/apartment/models/bt_ws_tub.gltf" id="252_aruwe"]
+[ext_resource type="PackedScene" uid="uid://dogmah531hsjk" path="res://locations/apartment/models/bt_wt_bin.gltf" id="253_4ajvo"]
+[ext_resource type="PackedScene" uid="uid://b87wgxhjej7t1" path="res://locations/apartment/models/bt_wt_box_teal.gltf" id="254_bjvrd"]
+[ext_resource type="PackedScene" uid="uid://bwvf70vv2o8xh" path="res://locations/apartment/models/bt_wt_box_white.gltf" id="255_6v4ql"]
+[ext_resource type="PackedScene" uid="uid://d2y3mc3dwe0iu" path="res://locations/apartment/models/bt_wt_white_cord.gltf" id="256_603vw"]
+[ext_resource type="PackedScene" uid="uid://1648yhiylffl" path="res://locations/apartment/models/bt_wt_tub.gltf" id="257_24y4x"]
+[ext_resource type="PackedScene" uid="uid://d0e1aehxt8mo3" path="res://locations/apartment/models/bt_wt_spray.gltf" id="258_5mawd"]
+[ext_resource type="PackedScene" uid="uid://xnki42wyt1y7" path="res://locations/apartment/models/bt_wt_egg_box.gltf" id="259_p0gtt"]
+[ext_resource type="PackedScene" uid="uid://bcro355vbckju" path="res://locations/apartment/models/bt_wt_straightener.gltf" id="260_1qp7i"]
+[ext_resource type="PackedScene" uid="uid://dighew7nn5taw" path="res://locations/apartment/models/bt_wt_headband.gltf" id="261_481tu"]
 [ext_resource type="PackedScene" uid="uid://blgivxjhdmd8r" path="res://locations/apartment/models/desk_lamp.gltf" id="ap_desk_lamp"]
 [ext_resource type="PackedScene" uid="uid://bvyiemxy6p6ln" path="res://locations/apartment/models/door_white_a.gltf" id="ap_door_white_a"]
 [ext_resource type="PackedScene" uid="uid://cyb1mvohfho2q" path="res://locations/apartment/models/double_door.gltf" id="ap_double_door"]
@@ -1914,7 +1923,7 @@ shadow_blur = 0.5
 [node name="Washer" parent="Bathroom/Appliances" unique_id=1822579898 node_paths=PackedStringArray("wash_player", "water_player", "spin_player", "body", "drum", "laundry", "on_screen") instance=ExtResource("138_3w0r3")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 script = ExtResource("170_edd0w")
-riders = Array[NodePath]([NodePath("../../Smalls/Washer/WickerBasket"), NodePath("../../Smalls/Washer/SprayBottle")])
+riders = Array[NodePath]([NodePath("../../Smalls/Washer/Stains"), NodePath("../../Smalls/Washer/Wicker"), NodePath("../../Smalls/Washer/Bin"), NodePath("../../Smalls/Washer/BoxTeal"), NodePath("../../Smalls/Washer/BoxWhite"), NodePath("../../Smalls/Washer/WhiteCord"), NodePath("../../Smalls/Washer/Tub"), NodePath("../../Smalls/Washer/Spray"), NodePath("../../Smalls/Washer/EggBox"), NodePath("../../Smalls/Washer/Straightener"), NodePath("../../Smalls/Washer/Headband")])
 player_path = NodePath("../../../Player")
 wash_player = NodePath("SoundWash")
 water_player = NodePath("SoundDrain")
@@ -2406,17 +2415,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010852814, 0, 0.011826992)
 
 [node name="Washer" type="Node3D" parent="Bathroom/Smalls" unique_id=1598582058]
 
-[node name="WickerBasket" parent="Bathroom/Smalls/Washer" unique_id=2081931639 instance=ExtResource("176_bb6p4")]
-transform = Transform3D(-0.99026805, 0, -0.1391732, 0, 1, 0, 0.1391732, 0, -0.99026805, -8.94, 9.25, 1.2650001)
+[node name="Stains" parent="Bathroom/Smalls/Washer" unique_id=1618532411 instance=ExtResource("251_yu7js")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
 
-[node name="BtWickerBasket_nocol" parent="Bathroom/Smalls/Washer/WickerBasket" index="0" unique_id=391192074]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08964157, 0, 0.048251152)
+[node name="Wicker" parent="Bathroom/Smalls/Washer" unique_id=609023915 instance=ExtResource("252_0wpow")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.92, 9.25, 1.1999999)
 
-[node name="SprayBottle" parent="Bathroom/Smalls/Washer" unique_id=864874971 instance=ExtResource("175_w5r5i")]
-transform = Transform3D(-0.9063078, 0, 0.42261818, 0, 1, 0, -0.42261818, 0, -0.9063078, -9.07, 9.25, 1.24)
+[node name="Bin" parent="Bathroom/Smalls/Washer" unique_id=1344241623 instance=ExtResource("253_4ajvo")]
+transform = Transform3D(-0.9396927, 0, -0.34201998, 0, 1, 0, 0.34201998, 0, -0.9396927, -8.95, 9.254, 1.22)
 
-[node name="BtSprayBottle_nocol" parent="Bathroom/Smalls/Washer/SprayBottle" index="0" unique_id=2047627395]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.099206924, 0, -0.046260834)
+[node name="BoxTeal" parent="Bathroom/Smalls/Washer" unique_id=238953653 instance=ExtResource("254_bjvrd")]
+transform = Transform3D(-0.901343, -0.1045286, -0.42030293, -0.18053216, 0.97278917, 0.14522165, 0.39368635, 0.20677271, -0.8956876, -8.975, 9.262, 1.24)
+
+[node name="BoxWhite" parent="Bathroom/Smalls/Washer" unique_id=913602311 instance=ExtResource("255_6v4ql")]
+transform = Transform3D(-0.81118, 0.13917305, 0.56799453, 0.012671389, 0.97522366, -0.22085787, -0.5846592, -0.1719582, -0.7928454, -8.925, 9.262, 1.25)
+
+[node name="WhiteCord" parent="Bathroom/Smalls/Washer" unique_id=501224913 instance=ExtResource("256_603vw")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
+
+[node name="Tub" parent="Bathroom/Smalls/Washer" unique_id=584517050 instance=ExtResource("257_24y4x")]
+transform = Transform3D(-0.99254614, 0.12186938, 8.581657e-08, 0.11963028, 0.9743103, -0.1908091, -0.023253871, -0.18938681, -0.98162717, -8.85, 9.262, 1.005)
+
+[node name="Spray" parent="Bathroom/Smalls/Washer" unique_id=828675764 instance=ExtResource("258_5mawd")]
+transform = Transform3D(-0.25881916, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, -0.25881916, -9.085, 9.25, 1.24)
+
+[node name="EggBox" parent="Bathroom/Smalls/Washer" unique_id=771719674 instance=ExtResource("259_p0gtt")]
+transform = Transform3D(-0.9972609, 0.0523359, 0.05226426, 0.052264173, 0.9986295, -0.0027390465, -0.052335985, 4.5753494e-09, -0.9986295, -9.22, 9.25, 1.24)
+
+[node name="Straightener" parent="Bathroom/Smalls/Washer" unique_id=2046960993 instance=ExtResource("260_1qp7i")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.7, 8.4, 1.34)
+
+[node name="Headband" parent="Bathroom/Smalls/Washer" unique_id=1812869453 instance=ExtResource("261_481tu")]
+transform = Transform3D(-0.81915194, 0, 0.57357657, 0, 1, 0, -0.57357657, 0, -0.81915194, -8.935, 9.25, 0.965)
 
 [node name="Hook" type="Node3D" parent="Bathroom/Smalls" unique_id=246879310]
 
@@ -2999,8 +3029,17 @@ omni_range = 7.0
 [editable path="Bathroom/Smalls/WoodShelf/Pencil2"]
 [editable path="Bathroom/Smalls/WoodShelf/Egg"]
 [editable path="Bathroom/Smalls/WoodShelf/Tub"]
-[editable path="Bathroom/Smalls/Washer/WickerBasket"]
-[editable path="Bathroom/Smalls/Washer/SprayBottle"]
+[editable path="Bathroom/Smalls/Washer/Stains"]
+[editable path="Bathroom/Smalls/Washer/Wicker"]
+[editable path="Bathroom/Smalls/Washer/Bin"]
+[editable path="Bathroom/Smalls/Washer/BoxTeal"]
+[editable path="Bathroom/Smalls/Washer/BoxWhite"]
+[editable path="Bathroom/Smalls/Washer/WhiteCord"]
+[editable path="Bathroom/Smalls/Washer/Tub"]
+[editable path="Bathroom/Smalls/Washer/Spray"]
+[editable path="Bathroom/Smalls/Washer/EggBox"]
+[editable path="Bathroom/Smalls/Washer/Straightener"]
+[editable path="Bathroom/Smalls/Washer/Headband"]
 [editable path="Bathroom/Smalls/Hook/LoofahWhite"]
 [editable path="Bathroom/Smalls/Hook/LoofahPink"]
 [editable path="Bathroom/Smalls/Basin/Rag"]

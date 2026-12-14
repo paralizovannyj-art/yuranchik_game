@@ -3,9 +3,6 @@
 		"generator":"Khronos glTF Blender I/O v5.2.41",
 		"version":"2.0"
 	},
-	"extensionsUsed":[
-		"KHR_materials_specular"
-	],
 	"scene":0,
 	"scenes":[
 		{
@@ -18,28 +15,24 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"BtWickerBasket_nocol"
+			"name":"BtWtBoxTeal_nocol"
 		}
 	],
 	"materials":[
 		{
-			"extensions":{
-				"KHR_materials_specular":{
-					"specularFactor":0
-				}
-			},
-			"name":"BtSmalls",
+			"name":"BtWtPlastic",
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
 					"index":0
 				},
-				"metallicFactor":0
+				"metallicFactor":0,
+				"roughnessFactor":0.5
 			}
 		}
 	],
 	"meshes":[
 		{
-			"name":"BtWickerBasket_nocol",
+			"name":"BtWtBoxTeal_nocol",
 			"primitives":[
 				{
 					"attributes":{
@@ -62,69 +55,69 @@
 	"images":[
 		{
 			"mimeType":"image/png",
-			"name":"bt_smalls.png",
-			"uri":"../textures/bt_smalls.png"
+			"name":"bt_wt_items.png",
+			"uri":"../textures/bt_wt_items.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":256,
+			"count":72,
 			"max":[
-				0.054999999701976776,
-				0.19103942811489105,
-				0.05000000074505806
+				0.027499999850988388,
+				0.08500000089406967,
+				0.010999999940395355
 			],
 			"min":[
-				-0.054999999701976776,
+				-0.027499999850988388,
 				0,
-				-0.05000000074505806
+				-0.010999999940395355
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":256,
+			"count":72,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":256,
+			"count":72,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":510,
+			"count":132,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":3072,
+			"byteLength":864,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3072,
-			"byteOffset":3072,
+			"byteLength":864,
+			"byteOffset":864,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":2048,
-			"byteOffset":6144,
+			"byteLength":576,
+			"byteOffset":1728,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1020,
-			"byteOffset":8192,
+			"byteLength":264,
+			"byteOffset":2304,
 			"target":34963
 		}
 	],
@@ -136,8 +129,8 @@
 	],
 	"buffers":[
 		{
-			"byteLength":9212,
-			"uri":"bt_wicker_basket.bin"
+			"byteLength":2568,
+			"uri":"bt_wt_box_teal.bin"
 		}
 	]
 }
