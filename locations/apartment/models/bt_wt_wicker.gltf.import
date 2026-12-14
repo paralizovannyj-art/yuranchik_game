@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ospbwkoy16ue"
-path="res://.godot/imported/bt_spray_bottle.gltf-5da1866bc6a89b5a646ce6d1325a0fdd.scn"
+uid="uid://d3hliunaeniug"
+path="res://.godot/imported/bt_wt_wicker.gltf-dc9e9ed013ea7dbb5e441a3acb1ca502.scn"
 
 [deps]
 
-source_file="res://locations/apartment/models/bt_spray_bottle.gltf"
-dest_files=["res://.godot/imported/bt_spray_bottle.gltf-5da1866bc6a89b5a646ce6d1325a0fdd.scn"]
+source_file="res://locations/apartment/models/bt_wt_wicker.gltf"
+dest_files=["res://.godot/imported/bt_wt_wicker.gltf-dc9e9ed013ea7dbb5e441a3acb1ca502.scn"]
 
 [params]
 
