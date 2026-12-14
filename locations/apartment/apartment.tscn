@@ -1912,10 +1912,10 @@ surface_material_override/0 = ExtResource("23_4dfpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0.049)
 light_color = Color(0.86, 1, 0.74, 1)
 light_energy = 0.5
+light_size = 0.12
 light_specular = 0.0
 light_cull_mask = 786431
 shadow_enabled = true
-shadow_blur = 1.5
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
