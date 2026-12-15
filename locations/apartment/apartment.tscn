@@ -161,6 +161,7 @@
 [ext_resource type="PackedScene" uid="uid://yg453ksjdukg" path="res://locations/apartment/models/bt_cs_tube_white.gltf" id="195_vxem4"]
 [ext_resource type="PackedScene" uid="uid://dvaye2o37jwe7" path="res://locations/apartment/models/bt_cs_can_black.gltf" id="196_dculn"]
 [ext_resource type="PackedScene" uid="uid://bvpjnje54oe3b" path="res://locations/apartment/models/bt_cs_pump.gltf" id="197_eh8pe"]
+[ext_resource type="Script" uid="uid://2wvj2j2q5pq3" path="res://graphics/shadow_casters.gd" id="197_iaeyk"]
 [ext_resource type="PackedScene" uid="uid://qgoh4q80verq" path="res://locations/apartment/models/bt_ss_bottle_fold_l.gltf" id="197_n7aib"]
 [ext_resource type="PackedScene" uid="uid://7h1h2quxutx2" path="res://locations/apartment/models/bt_ss_tube_black.gltf" id="198_jq6fl"]
 [ext_resource type="PackedScene" uid="uid://dyeyxqp1u0op7" path="res://locations/apartment/models/bt_cs_can_gel.gltf" id="198_rwdth"]
@@ -285,7 +286,6 @@
 [ext_resource type="PackedScene" uid="uid://croox3oqoauym" path="res://locations/apartment/models/speaker_right.gltf" id="yr_speaker_right"]
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
-[ext_resource type="Script" uid="uid://2wvj2j2q5pq3" path="res://graphics/shadow_casters.gd" id="197_iaeyk"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gh0wr"]
 size = Vector3(4.04, 0.30001, 1.55)
@@ -360,10 +360,6 @@ points = PackedVector3Array(0.26396823, 0.1992857, 0.40126982, 0.18873015, 0.023
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_iaeyk"]
 size = Vector3(0.41925144, 0.4353178, 0.39301682)
-
-[sub_resource type="Gradient" id="Gradient_k1efv"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0, 0, 0, 0.8, 0, 0, 0, 0.45, 0, 0, 0, 0)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_jx2e7"]
 points = PackedVector3Array(-0.59213805, 0.6755161, 0.1248568, 0.57541806, 0.7388581, 0.24708058, 0.5748348, 0.7384844, -0.31, 0.5298016, 0.007999999, -0.25191236, -0.5106793, 0.009080837, 0.25958082, -0.5735903, 0.71250665, -0.31919235, 0.5282205, 0.009080837, 0.25958082, -0.512208, 0.007999999, -0.25191236, -0.49877387, 0.73544484, 0.29824182, 0.5366106, 0.71250665, 0.3099543, 0.59213805, 0.71250665, -0.31919235, -0.5559707, 0.73791665, -0.30952927, -0.51806283, 0.71250665, 0.3099543, -0.5523098, 0.7354951, 0.24478473, 0.5214462, 0.7388494, 0.30106458, -0.59213805, 0.71250665, 0.1248568, 0.5735903, 0.71250665, 0.27299637, -0.5366106, 0.71250665, 0.29141372, -0.59213805, 0.6755161, 0.08783731)
@@ -710,18 +706,18 @@ shape = SubResource("BoxShape3D_ua35u")
 transform = Transform3D(0.92517334, 0, 0.37954515, 0, 1, 0, -0.37954515, 0, 0.92517334, 0.011366844, 0.27999973, 0.030601501)
 light_color = Color(1, 0.74, 0.36, 1)
 light_energy = 0.18
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 omni_range = 4.0
 
 [node name="DeskLampSpot" type="SpotLight3D" parent="Kvartira/DeskLamp" unique_id=1558111407]
 transform = Transform3D(-0.9249714, 0.3688455, -0.091548584, 0.02089405, 0.2898859, 0.95683324, 0.37946227, 0.8831303, -0.27584282, 0.011366844, 0.27999973, 0.030601382)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 1.4
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 spot_range = 3.0
 spot_angle = 52.0
 spot_angle_attenuation = 0.4
@@ -771,18 +767,18 @@ surface_material_override/0 = ExtResource("23_4dfpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.6
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 omni_range = 6.0
 
 [node name="SconceUpLight" type="SpotLight3D" parent="Kvartira/SconceBulb" unique_id=37302487]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.045, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 1.5
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 spot_range = 4.0
 spot_angle = 33.0
 spot_angle_attenuation = 0.5
@@ -1030,9 +1026,9 @@ surface_material_override/0 = ExtResource("23_4dfpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.23333333
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 omni_attenuation = 1.3
 
 [node name="ChandelierBulb2" parent="YurchikRoom/Chandelier" unique_id=1237144586 instance=ExtResource("22_5trja")]
@@ -1046,9 +1042,9 @@ surface_material_override/0 = ExtResource("23_4dfpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.23333333
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 omni_attenuation = 1.3
 
 [node name="ChandelierBulb3" parent="YurchikRoom/Chandelier" unique_id=2113556735 instance=ExtResource("22_5trja")]
@@ -1062,9 +1058,9 @@ surface_material_override/0 = ExtResource("23_4dfpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.23333333
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 omni_attenuation = 1.3
 
 [node name="Dresser" parent="YurchikRoom" unique_id=951672269 instance=ExtResource("yr_dresser")]
@@ -1153,9 +1149,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.947625, 9.14, -3.71)
 transform = Transform3D(-1, 7.537276e-09, -8.7097256e-08, 0, 0.99627644, 0.08621638, 8.742278e-08, 0.08621638, -0.99627644, -0.002375126, 0.23999977, 0.13000011)
 light_color = Color(0.5, 0.7, 1, 1)
 light_energy = 1.6
+light_size = 0.3
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.3
 spot_angle = 70.0
 spot_angle_attenuation = 1.5
 
@@ -1620,9 +1616,9 @@ surface_material_override/0 = SubResource("StandardMaterial3D_hyo86")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
 light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.6
+light_size = 0.1
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.1
 omni_attenuation = 1.3
 
 [node name="HoodLight" parent="Kitchen/Lights" unique_id=1601371529 instance=ExtResource("112_y46js")]
@@ -1647,18 +1643,18 @@ shape = SubResource("BoxShape3D_uryu7")
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.25, -0.03999996, 0.120000005)
 light_color = Color(1, 0.66, 0.36, 1)
 light_energy = 0.15
+light_size = 0.05
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.05
 omni_range = 3.5
 
 [node name="HoodLampSpot" type="SpotLight3D" parent="Kitchen/Lights/HoodLight" unique_id=965188278]
 transform = Transform3D(7.54979e-08, 1, 4.371139e-08, 0, -4.371139e-08, 1, 1, -7.54979e-08, -3.300118e-15, 0.25, -0.03999996, 0.120000005)
 light_color = Color(1, 0.66, 0.36, 1)
 light_energy = 1.6
+light_size = 0.05
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.05
 spot_range = 3.0
 spot_angle = 65.0
 spot_angle_attenuation = 0.6
@@ -1797,10 +1793,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.085, 0.125)
 shape = SubResource("BoxShape3D_2iouj")
 
 [node name="Door" parent="Bathroom/Doors" unique_id=553705048 instance=ExtResource("122_ocef8")]
-transform = Transform3D(-0.96592575, 0, 0.2588191, 0, 1, 0, -0.2588191, 0, -0.96592575, -8.525, 8.42, 0.8405)
+transform = Transform3D(-4.3711385e-08, 0, 0.99999994, 0, 1, 0, -0.99999994, 0, -4.3711385e-08, -8.525, 8.42, 0.8405)
 script = ExtResource("9_gh0wr")
 closed_yaw = 90.0
-open_yaw = 165.0
+open_yaw = 5.0
 
 [node name="Fixtures" type="Node3D" parent="Bathroom" unique_id=841359268]
 
@@ -1837,8 +1833,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, 8.4, -0.71)
 
 [node name="SinkShelf" parent="Bathroom/Decor" unique_id=1339619141 instance=ExtResource("130_5rxtm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 8.4, -0.71)
-
-[node name="BtSinkShelfGlass_nocol" parent="Bathroom/Decor/SinkShelf" index="1" unique_id=722833448]
 
 [node name="TowelRail" parent="Bathroom/Decor" unique_id=1080837780 instance=ExtResource("131_s5fc0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8.7, 8.4, -0.71)
@@ -1885,10 +1879,10 @@ surface_material_override/0 = ExtResource("23_4dfpm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0.049)
 light_color = Color(0.86, 1, 0.74, 1)
 light_energy = 0.5
+light_size = 0.06
 light_specular = 0.0
 light_cull_mask = 786431
 shadow_enabled = true
-light_size = 0.06
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
@@ -1910,34 +1904,8 @@ on_screen = NodePath("OnScreen")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043870926, 0, 0)
 surface_material_override/0 = ExtResource("171_eip1x")
 
-[node name="BtWasherDrum" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="0" unique_id=799054910]
-
 [node name="BtWasherGlass" parent="Bathroom/Appliances/Washer/BtWasher_nocol" index="1" unique_id=193294328]
 material_override = ExtResource("172_b6tgi")
-
-[node name="BtLaundryJeans" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="0" unique_id=775919381]
-
-[node name="BtLaundryJeansLeg" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="1" unique_id=2069828655]
-
-[node name="BtLaundrySockBlack" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="2" unique_id=548964997]
-
-[node name="BtLaundrySweater" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="3" unique_id=1407676829]
-
-[node name="BtLaundrySweaterSleeve" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="4" unique_id=164785636]
-
-[node name="BtLaundryTeeGreen" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="5" unique_id=986729301]
-
-[node name="BtLaundryTeeGreen2" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="6" unique_id=403809253]
-
-[node name="BtLaundryTeeStripe" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="7" unique_id=5179751]
-
-[node name="BtLaundryTeeStripe2" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="8" unique_id=1042203909]
-
-[node name="BtLaundryTowel" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="9" unique_id=1552415387]
-
-[node name="BtLaundryTowelSmall" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="10" unique_id=1417614000]
-
-[node name="BtLaundryTowelTop" parent="Bathroom/Appliances/Washer/BtWasher_nocol/BtWasherLaundry" parent_id_path=PackedInt32Array(1822579898, 1468685780) index="11" unique_id=1023042853]
 
 [node name="CollisionShape3D" parent="Bathroom/Appliances/Washer/BtWasherCol" parent_id_path=PackedInt32Array(1822579898, 469668658) index="0" unique_id=1211748628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04705429, 0, 0)
@@ -2386,8 +2354,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017497063, 0, 0)
 [node name="Bin" parent="Bathroom/Smalls/Washer" unique_id=1344241623 instance=ExtResource("253_4ajvo")]
 transform = Transform3D(-0.9396927, 0, -0.34201998, 0, 1, 0, 0.34201998, 0, -0.9396927, -8.95, 9.254, 1.22)
 
-[node name="BtWtBin_nocol" parent="Bathroom/Smalls/Washer/Bin" index="0" unique_id=1458873080]
-
 [node name="BoxTeal" parent="Bathroom/Smalls/Washer" unique_id=238953653 instance=ExtResource("254_bjvrd")]
 transform = Transform3D(-0.901343, -0.1045286, -0.42030293, -0.18053216, 0.97278917, 0.14522165, 0.39368635, 0.20677271, -0.8956876, -8.975, 9.262, 1.24)
 
@@ -2549,9 +2515,9 @@ transform = Transform3D(0.99813104, 0.02773148, 0.05445547, 0, 0.8911056, -0.453
 light_color = Color(0.72, 0.84, 1, 1)
 light_energy = 14.0
 light_volumetric_fog_energy = 0.15
+light_size = 0.4
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.4
 spot_range = 14.0
 spot_attenuation = 2.0
 spot_angle = 8.0
@@ -2562,9 +2528,9 @@ transform = Transform3D(0.9978801, 0.031025253, 0.05720774, 0, 0.87904906, -0.47
 light_color = Color(0.72, 0.84, 1, 1)
 light_energy = 14.0
 light_volumetric_fog_energy = 0.15
+light_size = 0.4
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.4
 spot_range = 12.0
 spot_attenuation = 2.0
 spot_angle = 9.0
@@ -2829,19 +2795,17 @@ transform = Transform3D(-0.059963994, 0, 0.99820054, 0, 1, 0, -0.99820054, 0, -0
 [node name="Bulb" parent="Landing/Props" unique_id=1129231865 instance=ExtResource("220_0epbg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 11.15, -1.95)
 
-[node name="LandingBulb_nocol" parent="Landing/Props/Bulb" index="0" unique_id=126218321]
-
-[node name="LandingBulbGlass_nocol" parent="Landing/Props/Bulb/LandingBulb_nocol" index="0" unique_id=1812115408]
-cast_shadow = 0
+[node name="LandingBulbGlass_nocol" parent="Landing/Props/Bulb/LandingBulb_nocol" parent_id_path=PackedInt32Array(1129231865, 126218321) index="0" unique_id=1812115408]
 material_override = SubResource("StandardMaterial3D_jx2e7")
+cast_shadow = 0
 
 [node name="BulbLight" type="OmniLight3D" parent="Landing/Props/Bulb" unique_id=180754936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4159994, 0)
 light_color = Color(1, 0.74, 0.46, 1)
 light_energy = 0.9
+light_size = 0.06
 light_specular = 0.0
 shadow_enabled = true
-light_size = 0.06
 omni_range = 7.0
 
 [node name="Lights" type="Node3D" parent="Landing" unique_id=632656074]
