@@ -205,6 +205,7 @@ func _ready() -> void:
 	_foot_ik = FOOT_IK.new()
 	_foot_ik.name = "FootIK"
 	_foot_ik.set("player", _player)
+	_foot_ik.active = _player.get("foot_ik") != false # в квартире выключен (галочка у Player)
 	skel.add_child(_foot_ik)
 	for ap: AnimationPlayer in _anims:
 		_make_air_clip(ap)
