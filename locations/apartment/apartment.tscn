@@ -718,7 +718,7 @@ light_color = Color(1, 0.74, 0.36, 1)
 light_energy = 0.18
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_range = 4.0
 
 [node name="DeskLampSpot" type="SpotLight3D" parent="Kvartira/DeskLamp" unique_id=1558111407]
@@ -727,7 +727,7 @@ light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 1.4
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 spot_range = 3.0
 spot_angle = 52.0
 spot_angle_attenuation = 0.4
@@ -780,7 +780,7 @@ light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.6
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_range = 6.0
 
 [node name="SconceUpLight" type="SpotLight3D" parent="Kvartira/SconceBulb" unique_id=37302487]
@@ -789,7 +789,7 @@ light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 1.5
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 spot_range = 4.0
 spot_angle = 33.0
 spot_angle_attenuation = 0.5
@@ -1041,7 +1041,7 @@ light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.23333333
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_attenuation = 1.3
 
 [node name="ChandelierBulb2" parent="YurchikRoom/Chandelier" unique_id=1237144586 instance=ExtResource("22_5trja")]
@@ -1057,7 +1057,7 @@ light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.23333333
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_attenuation = 1.3
 
 [node name="ChandelierBulb3" parent="YurchikRoom/Chandelier" unique_id=2113556735 instance=ExtResource("22_5trja")]
@@ -1073,7 +1073,7 @@ light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.23333333
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_attenuation = 1.3
 
 [node name="Dresser" parent="YurchikRoom" unique_id=951672269 instance=ExtResource("yr_dresser")]
@@ -1171,7 +1171,7 @@ light_color = Color(0.5, 0.7, 1, 1)
 light_energy = 1.6
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 spot_angle = 70.0
 spot_angle_attenuation = 1.5
 
@@ -1639,7 +1639,7 @@ light_color = Color(1, 0.68, 0.42, 1)
 light_energy = 0.6
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_attenuation = 1.3
 
 [node name="HoodLight" parent="Kitchen/Lights" unique_id=1601371529 instance=ExtResource("112_y46js")]
@@ -1667,7 +1667,7 @@ light_color = Color(1, 0.66, 0.36, 1)
 light_energy = 0.15
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_range = 3.5
 
 [node name="HoodLampSpot" type="SpotLight3D" parent="Kitchen/Lights/HoodLight" unique_id=965188278]
@@ -1676,7 +1676,7 @@ light_color = Color(1, 0.66, 0.36, 1)
 light_energy = 1.6
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 spot_range = 3.0
 spot_angle = 65.0
 spot_angle_attenuation = 0.6
@@ -1909,7 +1909,7 @@ light_energy = 0.5
 light_specular = 0.0
 light_cull_mask = 786431
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 
 [node name="Appliances" type="Node3D" parent="Bathroom" unique_id=873299217]
 
@@ -2595,7 +2595,7 @@ light_energy = 14.0
 light_volumetric_fog_energy = 0.15
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 spot_range = 14.0
 spot_attenuation = 2.0
 spot_angle = 8.0
@@ -2608,7 +2608,7 @@ light_energy = 14.0
 light_volumetric_fog_energy = 0.15
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 spot_range = 12.0
 spot_attenuation = 2.0
 spot_angle = 9.0
@@ -2886,7 +2886,7 @@ light_color = Color(1, 0.74, 0.46, 1)
 light_energy = 0.9
 light_specular = 0.0
 shadow_enabled = true
-shadow_blur = 2.5
+shadow_blur = 3.0
 omni_range = 7.0
 
 [node name="Lights" type="Node3D" parent="Landing" unique_id=632656074]
