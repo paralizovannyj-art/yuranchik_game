@@ -7,7 +7,6 @@ extends Node3D
 
 @export var min_pause := 6.0    ## минимальная пауза между «дрёмами», с
 @export var max_pause := 15.0   ## максимальная пауза, с
-@export var shadow_layer := 11  ## слой отрисовки собаки: контактная тень (Decal) его не задевает
 
 ## имя анимации → вес (вздрагивание уха — чаще всего, вздох — реже)
 const DOZE := {"SleepTwitchEar": 3.0, "SleepSigh": 2.0, "SleepTwitchPaw": 1.5}
@@ -48,8 +47,6 @@ func _ready() -> void:
 	add_child(_tree)
 	_tree.anim_player = _tree.get_path_to(player)
 	_tree.active = true
-	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		mi.layers = 1 << (shadow_layer - 1)
 	_wait = randf_range(min_pause * 0.5, max_pause)
 
 
