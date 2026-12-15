@@ -68,6 +68,7 @@ const U := 0.0254 # метров в одной единице Half-Life
 @export var can_sprint := true
 @export var can_jump := true
 @export var can_duck := true
+@export var foot_ik := true # стопы на настоящем полу (fp_foot_ik.gd); выкл — ноги как в клипе
 @export var stair_speed := 30.0 # ≈1.5 м/с — на лестнице чуть медленнее обычного шага (40)
 @export var exhausted_speed := 24.0
 @export var forward_speed := 300.0 # cl_forwardspeed

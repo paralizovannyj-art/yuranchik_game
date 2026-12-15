@@ -2559,6 +2559,7 @@ primary_speed = 26.0
 can_sprint = false
 can_jump = false
 can_duck = false
+foot_ik = false
 exhausted_speed = 18.0
 step_size = 6.0
 hull_radius = 0.25
