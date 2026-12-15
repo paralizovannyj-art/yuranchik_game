@@ -285,6 +285,7 @@
 [ext_resource type="PackedScene" uid="uid://croox3oqoauym" path="res://locations/apartment/models/speaker_right.gltf" id="yr_speaker_right"]
 [ext_resource type="PackedScene" uid="uid://bnesos10o64a6" path="res://locations/apartment/models/tablecloth.gltf" id="yr_tablecloth"]
 [ext_resource type="PackedScene" uid="uid://dt5hl2fwaucnw" path="res://locations/apartment/models/wall_writing.gltf" id="yr_wall_writing"]
+[ext_resource type="Script" uid="uid://2wvj2j2q5pq3" path="res://graphics/shadow_casters.gd" id="197_iaeyk"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gh0wr"]
 size = Vector3(4.04, 0.30001, 1.55)
@@ -2600,6 +2601,12 @@ spread = 25.0
 gravity = Vector3(0.12, -0.45, 0)
 initial_velocity_min = 0.15
 initial_velocity_max = 0.35
+
+[node name="ShadowCasters" type="Node" parent="Atmosphere" unique_id=1269841344]
+script = ExtResource("197_iaeyk")
+lights = Array[NodePath]([NodePath("../../Kvartira/SconceBulb/SconceLight"), NodePath("../../Kvartira/SconceBulb/SconceUpLight"), NodePath("../../Kvartira/DeskLamp/DeskLampLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb1/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb2/BulbLight"), NodePath("../../YurchikRoom/Chandelier/ChandelierBulb3/BulbLight"), NodePath("../../YurchikRoom/Monitor/MonitorLight"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampLight"), NodePath("../../Bathroom/Lights/WallLamp/WallLampLight"), NodePath("../Outside/YardLampRoom"), NodePath("../Outside/YardLampKitchen"), NodePath("../../Landing/Props/Bulb/BulbLight"), NodePath("../../Kvartira/DeskLamp/DeskLampSpot"), NodePath("../../Kitchen/Lights/HoodLight/HoodLampSpot"), NodePath("../../Kitchen/Lights/CeilingLamp/CeilingLampLight")])
+shared = Array[NodePath]([NodePath("../../Kvartira/Cornice"), NodePath("../../Kvartira/Skirting"), NodePath("../../YurchikRoom/Skirting"), NodePath("../../Kitchen/Skirting"), NodePath("../../YurchikRoom/DoorFrame"), NodePath("../../YurchikRoom/RoomWindow"), NodePath("../../Kitchen/Doors"), NodePath("../../Kitchen/Windows"), NodePath("../../Bathroom/Doors"), NodePath("../../Kvartira/EntryDoorFrame"), NodePath("../../Landing/Doors"), NodePath("../../Landing/Props/RailingDown"), NodePath("../../Landing/Props/RailingUp"), NodePath("../../Kvartira/DoorFrameWhiteA"), NodePath("../../Kvartira/DoorFrameDouble"), NodePath("../../Kvartira/DoorFrameWhiteB")])
+areas = Array[NodePath]([NodePath("../../Kvartira"), NodePath("../../YurchikRoom"), NodePath("../../Kitchen"), NodePath("../../Bathroom"), NodePath("../../Landing")])
 
 [node name="Landing" type="Node3D" parent="." unique_id=461316289]
 
