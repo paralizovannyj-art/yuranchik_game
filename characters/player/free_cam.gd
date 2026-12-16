@@ -36,7 +36,7 @@ func _ready() -> void:
 	_cam.top_level = true
 	_cam.current = false
 	# как у камеры зеркала: полная модель Юрчика видна, телефон и тело «из глаз» — нет
-	_cam.cull_mask = 0xFFFFF & ~(1 << (PlanarMirror.EYES_ONLY_LAYER - 1))
+	_cam.cull_mask = 0xFFFFF & ~(1 << (ViewLayers.EYES_ONLY_LAYER - 1))
 	add_child(_cam)
 
 	_layer = CanvasLayer.new()
