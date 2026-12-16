@@ -492,7 +492,6 @@ func enter_monitor() -> void:
 		return
 	state = State.ZOOMING_IN
 	_update_uses()
-	_set_post_blur(true)
 	# голова поворачивается к монитору и камера подъезжает к экрану
 	var start: Transform3D = _player.view_override
 	await _glide(_from_angles(start.origin, _look_center), 0.35)
@@ -511,7 +510,6 @@ func exit_monitor() -> void:
 	_move_mouse(Vector2.ZERO)
 	# обратно к своему углу обзора игрока (camera.fov сейчас уже подменён на view_fov — по нему зум не снимался)
 	await _glide(_from_angles(_sit_xf.origin, _look_center), zoom_out, float(_player.get("_fov_now")))
-	_set_post_blur(false)
 	_enter_look()
 	monitor_exited.emit()
 
@@ -554,19 +552,6 @@ func stand() -> void:
 	state = State.IDLE
 	_update_uses()
 	stood_up.emit()
-
-
-## Пока смотрит в монитор — картинка чёткая (без PS2-мыла), чтобы читался текст на экране.
-func _set_post_blur(sharp: bool) -> void:
-	var scr := get_tree().current_scene.get_node_or_null("Atmosphere/Grade/Screen") as CanvasItem
-	if scr == null or not (scr.material is ShaderMaterial):
-		return
-	var m := scr.material as ShaderMaterial
-	if sharp:
-		set_meta("blur", m.get_shader_parameter("blur_px"))
-		m.set_shader_parameter("blur_px", 0.0)
-	elif has_meta("blur"):
-		m.set_shader_parameter("blur_px", get_meta("blur"))
 
 
 func _move_mouse(u: Vector2) -> void:
@@ -704,7 +689,3 @@ static func _is_back(event: InputEvent) -> bool:
 	return event is InputEventKey and event.pressed and not event.echo \
 			and (event.physical_keycode == KEY_ESCAPE or event.keycode == KEY_ESCAPE)
 
-
-func _exit_tree() -> void:
-	if state == State.MONITOR or state == State.ZOOMING_IN:
-		_set_post_blur(false)

@@ -6,7 +6,7 @@
 shader_type spatial;
 render_mode cull_back;
 
-#include "res://graphics/compat_srgb.gdshaderinc"
+#include "res://props/pc/compat_srgb.gdshaderinc"
 
 uniform sampler2D screen_tex : source_color, filter_linear, hint_default_black;
 uniform float power : hint_range(0.0, 1.0) = 0.0;

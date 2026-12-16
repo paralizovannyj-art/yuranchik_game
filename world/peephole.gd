@@ -4,7 +4,7 @@ extends Area3D
 ##
 ## Как это сделано: игрок отдаёт управление глазку (player.set_controller), его камера плавно подъезжает
 ## к окуляру, экран темнеет (дверь у самого глаза), камера переносится за линзу наружу — широкий угол
-## lens_fov, — и шейдер graphics/peephole.gdshader сворачивает картинку в круг «рыбьего глаза».
+## lens_fov, — и шейдер world/peephole.gdshader сворачивает картинку в круг «рыбьего глаза».
 ## Узел стоит в центре линзы на наружной плоскости двери, −Z смотрит в подъезд.
 
 @export var hint := "Посмотреть в глазок"
@@ -51,14 +51,14 @@ func _ready() -> void:
 	add_child(_snd)
 	_snd.position = Vector3(0, 0, 0.2)
 	_layer = CanvasLayer.new()
-	_layer.layer = 0                  # ниже PS2-фильтра (Atmosphere/Grade, слой 1)
+	_layer.layer = 0
 	_layer.visible = false
 	add_child(_layer)
 	var rect := ColorRect.new()
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()
-	_mat.shader = preload("res://graphics/peephole.gdshader")
+	_mat.shader = preload("res://world/peephole.gdshader")
 	_mat.set_shader_parameter("src_half_fov", lens_fov * 0.5)
 	rect.material = _mat
 	_layer.add_child(rect)
